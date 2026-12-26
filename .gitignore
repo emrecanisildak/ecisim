@@ -1,0 +1,32 @@
+# 3B varlık kütüphanesi: ~11 GB, repo dışında tutulur (bkz. README)
+/AssetStore/
+
+# Blender yedekleri
+*.blend[0-9]*
+
+# Derleme çıktıları
+build/
+out/
+bin/
+obj/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Ortam / gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Log ve işletim sistemi
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
