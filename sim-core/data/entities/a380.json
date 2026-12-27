@@ -1,0 +1,75 @@
+{
+  "id": "a380",
+  "extends": "sabit_kanat",
+  "display_name": "Airbus A380",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; Airbus A380 uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 285000,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [43548100, 41031800, 82888300],
+  "aero": "a380",
+  "gear": "a380",
+  "max_takeoff_kg": 575000,
+  "engines": [
+    {"name": "motor_1", "engine": "trent970", "at_m": [-3.987, 25.653, -2.174]},
+    {"name": "motor_2", "engine": "trent970", "at_m": [3.009, 14.938, -3.293]},
+    {"name": "motor_3", "engine": "trent970", "at_m": [3.009, -14.938, -3.293]},
+    {"name": "motor_4", "engine": "trent970", "at_m": [-3.987, -25.653, -2.174]}
+  ],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [9.81, 47.85, 0.6], "capacity_kg": 253983}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 36, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 33], "rate_deg_s": 1.18, "flap_deg": 33},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {
+    "type": "g_command",
+    "g_command": {
+      "g": [-1, 2.5],
+      "alpha_deg": [-8, 15.6],
+      "g_lag_s": 0.6,
+      "roll_rate_max_deg_s": 15,
+      "roll_helix_max": 0.07,
+      "roll_alpha_table": [[10, 1], [20, 0.6]],
+      "roll_pull_table": [[30, 1], [60, 0.8]],
+      "sideslip_max_deg": 6,
+      "yaw_alpha_table": [[14, 1], [20, 0.5]],
+      "reference_q_pa": 9000,
+      "min_q_pa": 1200,
+      "g_gain": 0.1,
+      "alpha_limit_gain": 1,
+      "pitch_rate_gain": 1.11772,
+      "pitch_integral_gain": 0.894178,
+      "roll_gain": 3.22816,
+      "roll_integral_gain": 1.61408,
+      "sideslip_gain": 1.42965,
+      "sideslip_integral_gain": 0.428896,
+      "yaw_rate_gain": 2.8593,
+      "roll_to_yaw_per_deg": 0
+    }
+  },
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [32.227, 0.55, 1], "entry_m": [31.23, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [32.227, -0.55, 1], "entry_m": [31.23, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [31.818, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [13.09, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [10.908, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.727, 0, -0.3], "max_mass_kg": 84000, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Airbus A380: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Airbus A380: yakıt kapasitesi (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Airbus A380: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "engines": {"status": "published", "source": "Wikipedia, Airbus A380: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Uçuş bilgisayarlı uçak; kazançlar yüzeylerin bu modeldeki etkisinden hesaplandı"}
+  }
+}

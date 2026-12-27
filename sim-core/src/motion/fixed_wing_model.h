@@ -20,6 +20,7 @@ struct SurfaceModel {
     double lag = 0;                    // s
     double pitch = 0, roll = 0, yaw = 0;                // tam komutta derece
     double speedbrake = 0, speedbrake_gear = 0;         // hava freni açıkken derece
+    double flap = 0;                   // flap kolu tam açıkken derece
     struct Schedule {
         double alpha_gain, lead, pole, pressure_gain, bias;
     };

@@ -1,0 +1,20 @@
+{
+  "id": "io360_l2a",
+  "display_name": "IO-360-L2A, 160 hp",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 119312], [1500, 100907], [3000, 84485], [4500, 69893], [6000, 56985], [7500, 45621], [9000, 35668], [10500, 26999], [12000, 18521]],
+  "rated_rpm": 2700,
+  "idle_rpm": 700,
+  "fuel_kg_per_kwh": 0.27,
+  "idle_fuel_kg_s": 0.000715872,
+  "lag_s": 0.8,
+  "start_s": 25,
+  "friction_torque_nm": 8.4396,
+  "sources": {
+    "power_table": {"status": "estimated", "source": "Deniz seviyesi gücü: Wikipedia, Cessna 172: 160 hp. İrtifayla azalması Gagg-Farrar bağıntısı"},
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

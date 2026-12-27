@@ -1,0 +1,16 @@
+{
+  "id": "t700_701d_uh60",
+  "extends": "t53_l_703",
+  "display_name": "T700-GE-701D, UH-60M",
+  "note": "tools/veri/kutuphane üretir. İrtifa ve sıcaklık üsleri T53-L-703'ündür.",
+  "max_power_w": 1418320,
+  "idle_fuel_kg_s": 0.0388853,
+  "fuel_kg_per_j": 7.6e-08,
+  "start_s": 30,
+  "sources": {
+    "max_power_w": {"status": "published", "source": "Wikipedia, Sikorsky UH-60 Black Hawk: 2 × 1902 shp (ikincil kaynak)"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "T53-L-703'ten güçle ölçeklendi"},
+    "fuel_kg_per_j": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

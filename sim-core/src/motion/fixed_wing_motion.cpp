@@ -42,6 +42,7 @@ public:
         start_ = start;
         fuel_ = model_->hull.fuel_capacity * Clamp01(start.fuel_fraction);
         parking_brake_ = speedbrake_ = false;
+        flaps_ = 0;
         steering_on_ = true;
         ice_ = 0;
         std::fill(stuck_.begin(), stuck_.end(), false);
@@ -103,6 +104,7 @@ public:
         for (std::size_t i = 0; i < EngineCount(); ++i) list.push_back({EngineControl("engine", i), ControlType::Switch, 0, 1, {}});
         if (model_->gear_retractable) list.push_back({"gear", ControlType::Switch, 0, 1, {}});
         if (HasSpeedbrake()) list.push_back({"speedbrake", ControlType::Switch, 0, 1, {}});
+        if (HasFlaps()) list.push_back({"flaps", ControlType::Switch, 0, 1, {}});
         for (const char* name : {"parking_brake", "nose_wheel_steering"}) list.push_back({name, ControlType::Switch, 0, 1, {}});
         for (const char* name : kTrimNames) list.push_back({name, ControlType::Switch, -1, 1, {}});
         if (computer_)
@@ -135,6 +137,10 @@ public:
         }
         if (command.name == "speedbrake" && HasSpeedbrake()) {
             speedbrake_ = on;
+            return CommandResult::Accept();
+        }
+        if (command.name == "flaps" && HasFlaps()) {
+            flaps_ = Clamp01(command.value);
             return CommandResult::Accept();
         }
         if (command.name == "parking_brake") {
@@ -203,6 +209,7 @@ public:
         add("gear_position", gear_, "", Operator);
         add("gear_down", gear_down_, "", Operator);
         add("speedbrake", speedbrake_, "", Operator);
+        if (HasFlaps()) add("flaps", flaps_, "", Operator);
         add("parking_brake", parking_brake_, "", Operator);
         add("nose_wheel_steering", steering_on_, "", Operator);
         add("warning_alpha", !state_.on_ground && air_.alpha > model_->alpha_max * 0.95, "", Operator);
@@ -264,6 +271,9 @@ private:
     }
     bool HasSpeedbrake() const {
         return std::any_of(model_->surfaces.begin(), model_->surfaces.end(), [](const SurfaceModel& s) { return s.speedbrake != 0; });
+    }
+    bool HasFlaps() const {
+        return std::any_of(model_->surfaces.begin(), model_->surfaces.end(), [](const SurfaceModel& s) { return s.flap != 0; });
     }
     bool Idling() const {
         return std::all_of(engines_.begin(), engines_.end(), [](const JetEngine& e) { return e.Power() < 20; }) &&
@@ -393,6 +403,7 @@ private:
     double Wanted(std::size_t i, const AxisCommands& axes, const AirSample& outside) const {
         const SurfaceModel& surface = model_->surfaces[i];
         double angle = axes.pitch * surface.pitch + axes.roll * surface.roll + axes.yaw * surface.yaw;
+        angle += flaps_ * surface.flap;
         if (speedbrake_) angle += gear_ > 0 ? surface.speedbrake_gear : surface.speedbrake;
         if (surface.schedule) {
             const SurfaceModel::Schedule& s = *surface.schedule;
@@ -553,7 +564,8 @@ private:
         double f[3];
         residual(x, f);
         const double low[3] = {DegToRad(-15), -1, powered ? -0.2 : DegToRad(-80)};
-        const double high[3] = {model_->alpha_max, 1, powered ? 3.0 : DegToRad(20)};
+        double high[3] = {model_->alpha_max, 1, powered ? 3.0 : DegToRad(20)};
+        double reachable = 0;  // motorun verebildiği görülen itki
         const double probe[3] = {1e-3, 1e-3, 1e-3};
         for (int iteration = 0; iteration < 25 && Size(f) > 1e-6; ++iteration) {
             Mat3 slope;
@@ -563,6 +575,13 @@ private:
                 residual(y, g);
                 for (int i = 0; i < 3; ++i) slope.m[i][j] = (g[i] - f[i]) / probe[j];
             }
+            if (powered && slope.m[0][2] == 0 && slope.m[1][2] == 0 && x[2] > 1e-3) {  // tahmin motorun verebileceğinden büyük
+                high[2] = x[2];
+                x[2] = (x[2] + reachable) / 2;
+                residual(x, f);
+                continue;
+            }
+            reachable = x[2];
             const Vec3 step = slope.Inverted() * Vec3{f[0], f[1], f[2]};
             if (!std::isfinite(Norm(step))) break;
             const double steps[3] = {std::clamp(step.x, -0.1, 0.1), std::clamp(step.y, -0.5, 0.5), std::clamp(step.z, -0.3, 0.3)};
@@ -604,6 +623,7 @@ private:
     double height_ = 0;    // m, tekerleklerin yerden yüksekliği
     double steering_ = 0;  // -1…+1, sağa artı
     double rolled_ = 0;    // m
+    double flaps_ = 0;     // 0-1, kolun konumu
     double trim_[3] = {};
     double trim_throttle_ = 0;
     bool gear_down_ = true, speedbrake_ = false, parking_brake_ = false, steering_on_ = true;

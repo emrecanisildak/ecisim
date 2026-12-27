@@ -1,0 +1,68 @@
+{
+  "id": "a380",
+  "display_name": "Airbus A380 iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 10,
+  "steer_max_lateral_g": 0.12,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [30.725, 0, -6.45],
+      "spring_n_per_m": 1201010,
+      "damping_ns_per_m": 172584,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 60
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.563, 4.167, -6.45],
+      "spring_n_per_m": 3989080,
+      "damping_ns_per_m": 573224,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.563, -4.167, -6.45],
+      "spring_n_per_m": 3989080,
+      "damping_ns_per_m": 573224,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    },
+    {
+      "name": "govde_sol",
+      "at_m": [-4.062, 1.34, -6.45],
+      "spring_n_per_m": 3989080,
+      "damping_ns_per_m": 573224,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "govde_sag",
+      "at_m": [-4.062, -1.34, -6.45],
+      "spring_n_per_m": 3989080,
+      "damping_ns_per_m": 573224,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [36.181, 0, 0]},
+    {"name": "karin", "at_m": [-7.35, 0, -3.41]},
+    {"name": "kuyruk", "at_m": [-28.498, 0, 0.62]},
+    {"name": "kanat_ucu_sol", "at_m": [-15.765, 40.028, 0.449]},
+    {"name": "kanat_ucu_sag", "at_m": [-15.765, -40.028, 0.449]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 25 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

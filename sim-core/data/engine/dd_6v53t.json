@@ -1,0 +1,16 @@
+{
+  "id": "dd_6v53t",
+  "display_name": "6V53T, 275 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 489], [1064, 699], [1400, 839], [1680, 867], [1960, 839], [2380, 783], [2800, 699], [2968, 419], [3136, 0]],
+  "friction_table": [[0, 21], [1400, 35], [3080, 77]],
+  "inertia_kgm2": 1.99,
+  "idle_rpm": 700,
+  "max_rpm": 3080,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 205 kW: Wikipedia, M113 armored personnel carrier; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

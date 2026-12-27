@@ -1,0 +1,43 @@
+{
+  "id": "mavic3pro",
+  "extends": "phantom3_adv",
+  "display_name": "DJI Mavic 3 Pro",
+  "note": "Yayımlanan kütle, pil ve hızla kurulmuş bir dron. Pervanesi aynı çaptaki Phantom 3 pervanesinin rüzgâr tüneli verisini kullanır; Mavic 3 Pro ölçümü değildir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 0.52,
+  "cg_m": [0.012, 0, 0.002],
+  "inertia_kgm2": [0.0042, 0.0048, 0.0082],
+  "gear": "mavic3pro",
+  "rotors": [
+    {"name": "on_sag", "at_m": [0.136, -0.13, 0.055]},
+    {"name": "arka_sol", "at_m": [-0.122, 0.136, 0.039]},
+    {"name": "on_sol", "at_m": [0.136, 0.13, 0.055]},
+    {"name": "arka_sag", "at_m": [-0.122, -0.136, 0.039]}
+  ],
+  "remove": ["fit.pil_yuvasi"],
+  "body": {
+    "at_m": [0, 0, 0],
+    "table": [
+      [-39.94, 0.00594, -0.0051, -0.000214],
+      [-19.94, 0.00786, -0.00201, -0.000346],
+      [-9.91, 0.00845, 0.00126, -0.000326],
+      [-0.06, 0.00789, 0.00449, -0.000221],
+      [9.97, 0.0074, 0.00569, -0.000147],
+      [19.94, 0.0067, 0.0059, -0.000106],
+      [39.99, 0.00564, 0.00832, -6.7e-05]
+    ],
+    "vertical_area_m2": 0.04,
+    "rotation_drag_m5": 0.0003
+  },
+  "limits": {"tilt_deg": 35, "yaw_deg_s": 200, "climb_mps": 8, "descent_mps": 6, "speed_mps": 21, "speed_change_mps2": 4, "altitude_m": 500},
+  "interference": {"side_force_factor": 1.7},
+  "fit": [{"mount": "pil_yuvasi", "equipment": "lipo_4s_5000"}],
+  "sources": {
+    "mass_kg": {"status": "estimated", "source": "0,958 kg uçuş kütlesi (kaynakla doğrulanmadı) eksi pil ve kamera"},
+    "cg_m": {"status": "estimated", "source": "Pil ve kamera takılıyken merkez başlangıç noktasına gelir"},
+    "inertia_kgm2": {"status": "estimated", "source": "Phantom 3'ten kütle ve boyutla"},
+    "rotors": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"},
+    "body": {"status": "estimated", "source": "Phantom 3 rüzgâr tüneli tablosunun 0,40 katı"},
+    "interference": {"status": "estimated", "source": "Yayımlanan 21 m/s'yi 35° eğimde verecek biçimde ayarlandı; ötekiler Phantom 3'ün"},
+    "limits": {"status": "estimated", "source": "Azami hız 21 m/s: Wikipedia, DJI Mavic; ötekiler kaynakla doğrulanmadı"}
+  }
+}

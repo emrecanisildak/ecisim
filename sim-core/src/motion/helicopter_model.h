@@ -71,7 +71,7 @@ struct HelicopterModel {
 // Düz uçuş dengesi: hız başın yönünde, dönme yok.
 struct HelicopterTrim {
     HelicopterCommand command;
-    RotorState rotor;
+    RotorStates rotor;
     double pitch = 0, roll = 0;  // rad
     double power = 0;            // W, motorlardan istenen toplam
     bool converged = false;
@@ -87,7 +87,7 @@ struct LoadCheck {
 };
 LoadCheck CheckLoad(const HelicopterModel& model, const MassProperties& mass, const AirSample& air);
 
-// Rotorun ve kuyruk rotorunun istediği güç, kayıplar dahil, W.
+// Rotorların ve kuyruk rotorunun istediği güç, kayıplar dahil, W.
 double PowerRequired(const HelicopterModel& model, const HelicopterLoads& loads, double omega);
 
 }  // namespace simcore

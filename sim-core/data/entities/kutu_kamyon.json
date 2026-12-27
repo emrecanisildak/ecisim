@@ -1,0 +1,64 @@
+{
+  "id": "kutu_kamyon",
+  "extends": "agir_arac",
+  "display_name": "Kapalı kasa kamyon",
+  "note": "Belirli bir marka değildir; değerler sınıfına göre tahmindir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 7200,
+  "cg_m": [-2.35, 0, 1.36],
+  "inertia_kgm2": [4518.58, 33553.5, 36291.4],
+  "aero": {"cda_m2": 5, "height_m": 1.72},
+  "axles": [
+    {
+      "name": "on",
+      "x_m": 0,
+      "half_track_m": 1.02,
+      "tire": "kutu_kamyon",
+      "wheel_inertia_kgm2": 12.1968,
+      "steer_max_deg": 40,
+      "ride_frequency_hz": 1.6,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 158400,
+      "bump_travel_m": 0.18,
+      "brake_torque_nm": 5778.55
+    },
+    {
+      "name": "arka",
+      "x_m": -5.324,
+      "half_track_m": 1.02,
+      "tire": "kutu_kamyon",
+      "wheel_inertia_kgm2": 12.1968,
+      "driven": true,
+      "ride_frequency_hz": 1.6,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 158400,
+      "bump_travel_m": 0.18,
+      "brake_torque_nm": 3852.37,
+      "parking_brake_torque_nm": 4815.46
+    }
+  ],
+  "steering": {"rate_deg_s": 28},
+  "engine": "dizel_7l_185kw",
+  "gearbox": "kutu_kamyon",
+  "driveline": {"final_drive": 5.046},
+  "speed_limiter_mps": 25,
+  "retarder": {"torque_nm": 2800, "stages": 3},
+  "resources": [{"name": "electrical", "supply": 8000, "policy": "kapat"}],
+  "seats": [
+    {"name": "surucu", "at_m": [0.05, 0.58, 1.4], "entry_m": [0.05, 1.86], "entry_s": 12},
+    {"name": "yolcu", "at_m": [0.05, -0.58, 1.4], "entry_m": [0.05, -1.86], "entry_s": 12, "crew": true, "controls": []}
+  ],
+  "mounts": [{"name": "kasa", "at_m": [-4.4, 0, 1.7], "max_mass_kg": 5500, "accepts": ["cargo"]}],
+  "sources": {
+    "mass_kg": {"status": "estimated", "source": "Sınıfına göre tahmin"},
+    "cg_m": {"status": "estimated", "source": "Yük dağılımı ve gövde yüksekliğinden"},
+    "inertia_kgm2": {"status": "estimated", "source": "Gövde ölçüsü ve M113 / zırhlı araç deneme değerlerinin (Design.md Ek A.6) atalet yarıçaplarından"},
+    "axles": {"status": "estimated", "source": "Aks yerleri ve iz genişliği çizim ve 3B modelden; süspansiyon ve fren sınıfına göre"},
+    "driveline.final_drive": {"status": "estimated", "source": "Azami hızda motor devrinden"},
+    "aero": {"status": "estimated", "source": "Ön alan × 0,75-0,9"},
+    "speed_limiter_mps": {"status": "estimated", "source": "azami hız 90 km/sa"},
+    "steering.rate_deg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "retarder": {"status": "estimated", "source": "Şanzıman yavaşlatıcısı; sınıfına göre"},
+    "seats": {"status": "estimated", "source": "Yerleşim çizimlerine göre; süre tahmin"},
+    "mounts": {"status": "estimated", "source": "Kasanın yeri modelden; yük sınırı tahmin"}
+  }
+}

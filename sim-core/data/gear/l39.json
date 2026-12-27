@@ -1,0 +1,50 @@
+{
+  "id": "l39",
+  "display_name": "L-39 Albatros iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 6,
+  "steer_max_lateral_g": 0.25,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [3.897, 0, -1.76],
+      "spring_n_per_m": 48413,
+      "damping_ns_per_m": 3935.4,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 32
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.433, 1.15, -1.76],
+      "spring_n_per_m": 217858,
+      "damping_ns_per_m": 17709.3,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.433, -1.15, -1.76],
+      "spring_n_per_m": 217858,
+      "damping_ns_per_m": 17709.3,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [7.217, 0, 0]},
+    {"name": "karin", "at_m": [-1.222, 0, -0.924]},
+    {"name": "kuyruk", "at_m": [-3.537, 0, -0.06]},
+    {"name": "kanat_ucu_sol", "at_m": [-0.992, 4.75, -0.23]},
+    {"name": "kanat_ucu_sag", "at_m": [-0.992, -4.75, -0.23]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 8 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

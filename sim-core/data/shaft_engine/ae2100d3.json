@@ -1,0 +1,23 @@
+{
+  "id": "ae2100d3",
+  "display_name": "AE 2100D3, 4637 shp",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 3457810], [1500, 3457810], [3000, 3457810], [4500, 3457810], [6000, 3150212], [7500, 2726617], [9000, 2345851], [10500, 2005129], [12000, 1661649]],
+  "rated_rpm": 1020,
+  "idle_rpm": 700,
+  "fuel_kg_per_kwh": 0.31,
+  "idle_fuel_kg_s": 0.0238205,
+  "lag_s": 0.8,
+  "start_s": 25,
+  "friction_torque_nm": 647.444,
+  "sources": {
+    "power_table": {
+      "status": "estimated",
+      "source": "Deniz seviyesi gücü: Wikipedia, Lockheed Martin C-130J Super Hercules: 4637 shp. İrtifayla azalması 5000 m'ye kadar sabit, sonra yoğunluk^0,85"
+    },
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

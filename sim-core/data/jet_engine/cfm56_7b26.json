@@ -1,0 +1,50 @@
+{
+  "id": "cfm56_7b26",
+  "display_name": "CFM56-7B26 boyutunda turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [7019, 4563, 2106, -351, -2808, -5264, -6902, -8540],
+      [4857, 3157, 1457, -243, -1943, -3643, -4776, -5909],
+      [3268, 2125, 981, -163, -1307, -2451, -3214, -3977],
+      [2130, 1384, 639, -106, -852, -1597, -2094, -2591],
+      [1568, 1019, 470, -78, -627, -1176, -1542, -1908],
+      [1144, 743, 343, -57, -458, -858, -1125, -1392],
+      [834, 542, 250, -42, -334, -626, -820, -1015],
+      [520, 338, 156, -26, -208, -390, -511, -633]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [116988, 96288, 91105, 90241, 87893, 83644, 80230, 75825],
+      [80946, 66623, 63037, 62439, 64059, 67671, 68349, 66618],
+      [54474, 44836, 42422, 42020, 43110, 45541, 47898, 50867],
+      [35495, 29214, 27642, 27380, 28090, 29674, 31210, 33144],
+      [26131, 21507, 20349, 20156, 20679, 21845, 22976, 24400],
+      [19063, 15690, 14845, 14704, 15086, 15936, 16761, 17800],
+      [13906, 11446, 10830, 10727, 11005, 11626, 12228, 12985],
+      [8665, 7132, 6748, 6684, 6857, 7244, 7619, 8091]
+    ]
+  },
+  "response_table": [[25, 0.6], [50, 0.15]],
+  "angular_momentum_kgm2_s": 449.776,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.135706,
+  "dry_fuel_kg_per_ns": 1.45e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel yüksek baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Boeing 737 Next Generation: 26.300 lbf"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

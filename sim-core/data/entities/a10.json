@@ -1,0 +1,51 @@
+{
+  "id": "a10",
+  "extends": "sabit_kanat",
+  "display_name": "A-10 Thunderbolt II",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; A-10 Thunderbolt II uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 11321,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [46009.2, 108052, 150980],
+  "aero": "a10",
+  "gear": "a10",
+  "max_takeoff_kg": 20865,
+  "engines": [{"name": "motor_sol", "engine": "tf34", "at_m": [-1.644, 1.42, 1.43]}, {"name": "motor_sag", "engine": "tf34", "at_m": [-1.644, -1.42, 1.43]}],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [2.18, 10.52, 0.6], "capacity_kg": 4990}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 80, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 96, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 80, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 20], "rate_deg_s": 5, "flap_deg": 20},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {"type": "direct", "feel_q_pa": 6000},
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [{"name": "pilot", "at_m": [4.411, 0, 0.107], "entry_m": [4.41, 1.7], "entry_s": 25}],
+  "mounts": [
+    {"name": "burun", "at_m": [7.281, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [2.927, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [2.439, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kanat_1_sol", "at_m": [-0.325, 2.805, -0.45], "max_mass_kg": 1600, "accepts": ["store", "tank"]},
+    {"name": "kanat_1_sag", "at_m": [-0.325, -2.805, -0.45], "max_mass_kg": 1600, "accepts": ["store", "tank"]},
+    {"name": "kanat_2_sol", "at_m": [-0.65, 3.9, -0.45], "max_mass_kg": 800, "accepts": ["store"]},
+    {"name": "kanat_2_sag", "at_m": [-0.65, -3.9, -0.45], "max_mass_kg": 800, "accepts": ["store"]},
+    {"name": "kanat_3_sol", "at_m": [-0.976, 4.996, -0.45], "max_mass_kg": 533, "accepts": ["store"]},
+    {"name": "kanat_3_sag", "at_m": [-0.976, -4.996, -0.45], "max_mass_kg": 533, "accepts": ["store"]},
+    {"name": "kanat_4_sol", "at_m": [-1.301, 6.092, -0.45], "max_mass_kg": 400, "accepts": ["store"]},
+    {"name": "kanat_4_sag", "at_m": [-1.301, -6.092, -0.45], "max_mass_kg": 400, "accepts": ["store"]},
+    {"name": "kanat_5_sol", "at_m": [-1.626, 7.187, -0.45], "max_mass_kg": 320, "accepts": ["store"]},
+    {"name": "kanat_5_sag", "at_m": [-1.626, -7.187, -0.45], "max_mass_kg": 320, "accepts": ["store"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Fairchild Republic A-10 Thunderbolt II: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Fairchild Republic A-10 Thunderbolt II: yakıt kapasitesi (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Fairchild Republic A-10 Thunderbolt II: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "engines": {"status": "published", "source": "Wikipedia, Fairchild Republic A-10 Thunderbolt II: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
+  }
+}

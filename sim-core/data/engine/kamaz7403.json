@@ -1,0 +1,16 @@
+{
+  "id": "kamaz7403",
+  "display_name": "KamAZ-7403, 260 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 488], [988, 698], [1300, 837], [1560, 865], [1820, 837], [2210, 782], [2600, 698], [2756, 419], [2912, 0]],
+  "friction_table": [[0, 21], [1300, 35], [2860, 77]],
+  "inertia_kgm2": 1.86,
+  "idle_rpm": 700,
+  "max_rpm": 2860,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 190 kW: Wikipedia, BTR-80; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

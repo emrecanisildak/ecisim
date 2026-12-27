@@ -1,0 +1,50 @@
+{
+  "id": "mig21",
+  "display_name": "MiG-21bis iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 6,
+  "steer_max_lateral_g": 0.25,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [4.158, 0, -1.97],
+      "spring_n_per_m": 70902.1,
+      "damping_ns_per_m": 6443.79,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 32
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.462, 1.32, -1.97],
+      "spring_n_per_m": 319059,
+      "damping_ns_per_m": 28997,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.462, -1.32, -1.97],
+      "spring_n_per_m": 319059,
+      "damping_ns_per_m": 28997,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [9.738, 0, 0]},
+    {"name": "karin", "at_m": [-1.59, 0, -1.029]},
+    {"name": "kuyruk", "at_m": [-4.254, 0, -0.05]},
+    {"name": "kanat_ucu_sol", "at_m": [-2.133, 3.75, -0.034]},
+    {"name": "kanat_ucu_sag", "at_m": [-2.133, -3.75, -0.034]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 10 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

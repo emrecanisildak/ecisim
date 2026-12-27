@@ -37,6 +37,7 @@ RotorModel::RotorModel(const Definition& d)
       cone(DegToRad(d.Number("main_rotor.cone_deg"))),
       flap_inertia(d.Number("main_rotor.flap_inertia_kgm2")),
       flap_stop(DegToRad(d.Number("main_rotor.flap_stop_deg"))),
+      hub_stiffness(d.Number("main_rotor.hub_stiffness_nm_per_rad")),
       speed(d.Number("main_rotor.speed_rpm") * kPi / 30),
       turn(d.At("main_rotor.clockwise") ? -1 : 1),
       tip_loss(d.Number("main_rotor.tip_loss")),
@@ -137,6 +138,7 @@ RotorLoads RotorModel::Evaluate(const RotorFlow& flow, const RotorCommand& comma
     }
     const double share = static_cast<double>(blades) / kAzimuths;
     out.force = {fx * share, turn * fy * share, fz * share};
+    out.moment = {hub_stiffness * state.right, -hub_stiffness * state.aft, 0};
     out.torque = torque * share;
     out.stalled = stalled / kAzimuths / (0.5 * radius * radius);
 

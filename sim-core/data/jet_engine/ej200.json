@@ -1,0 +1,72 @@
+{
+  "id": "ej200",
+  "display_name": "EJ200 boyutunda art yakıcılı turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [3603, 1081, -1441, -3963, -4804, -4804, -4804, -4804, -4804, -4804],
+      [2493, 748, -997, -2742, -3324, -3324, -3324, -3324, -3324, -3324],
+      [1678, 503, -671, -1846, -2237, -2237, -2237, -2237, -2237, -2237],
+      [1093, 328, -437, -1203, -1458, -1458, -1458, -1458, -1458, -1458],
+      [805, 241, -322, -885, -1073, -1073, -1073, -1073, -1073, -1073],
+      [587, 176, -235, -646, -783, -783, -783, -783, -783, -783],
+      [428, 128, -171, -471, -571, -571, -571, -571, -571, -571],
+      [267, 80, -107, -294, -356, -356, -356, -356, -356, -356]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [60051, 63920, 76595, 101564, 128217, 122710, 102346, 43260, 9397, 15018],
+      [41550, 44227, 52998, 70274, 88716, 114466, 106956, 77065, 6636, 10391],
+      [27962, 29764, 35666, 47292, 59703, 77476, 100107, 88547, 52762, 6993],
+      [18220, 19394, 23239, 30815, 38902, 50482, 66885, 85658, 71192, 19538],
+      [13413, 14277, 17108, 22686, 28639, 37164, 49240, 71413, 73188, 43426],
+      [9785, 10415, 12481, 16549, 20892, 27112, 35921, 52097, 53392, 31680],
+      [7138, 7598, 9105, 12073, 15241, 19778, 26205, 38005, 38950, 23111],
+      [4448, 4734, 5673, 7523, 9497, 12324, 16328, 23681, 24269, 14400]
+    ]
+  },
+  "thrust_max_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [89854, 95643, 114609, 151970, 191851, 188770, 167092, 97388, 9867, 15769],
+      [62172, 66177, 79300, 105151, 132745, 171353, 165421, 132341, 47550, 10911],
+      [41840, 44535, 53367, 70764, 89333, 115927, 150090, 139619, 98560, 7343],
+      [27262, 29019, 34773, 46108, 58208, 75536, 100080, 129510, 114955, 53839],
+      [20070, 21363, 25599, 33944, 42852, 55609, 73677, 106855, 113263, 79661],
+      [14641, 15585, 18675, 24763, 31261, 40567, 53749, 77952, 82627, 58113],
+      [10681, 11369, 13624, 18065, 22805, 29594, 39210, 56867, 60277, 42395],
+      [6655, 7084, 8489, 11256, 14210, 18440, 24432, 35433, 37558, 26416]
+    ]
+  },
+  "afterburner": {"rate_per_s": 5, "entry_power": 60, "exit_power": 40},
+  "response_table": [[25, 1], [50, 0.1]],
+  "angular_momentum_kgm2_s": 195.42,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.10569,
+  "dry_fuel_kg_per_ns": 2.2e-05,
+  "max_fuel_kg_per_ns": 5.5e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Eurofighter Typhoon: 13.500 / 20.200 lbf"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"},
+    "thrust_max_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Eurofighter Typhoon: 13.500 / 20.200 lbf"
+    },
+    "max_fuel_kg_per_ns": {"status": "estimated", "source": "Art yakıcının alışılmış özgül tüketimi"},
+    "afterburner": {"status": "estimated", "source": "F-16 motorununki"}
+  }
+}

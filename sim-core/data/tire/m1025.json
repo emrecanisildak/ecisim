@@ -1,0 +1,17 @@
+{
+  "id": "m1025",
+  "display_name": "HMMWV M1025 lastiği",
+  "note": "tools/veri/kutuphane üretir.",
+  "radius_m": 0.46,
+  "longitudinal_stiffness": 18,
+  "cornering_stiffness": 13,
+  "friction_longitudinal": 0.85,
+  "friction_lateral": 0.85,
+  "rated_load_n": 6668.52,
+  "load_sensitivity": 0.07,
+  "slide_ratio": 0.8,
+  "slide_speed_mps": 12,
+  "relaxation_m": 0.45,
+  "rolling_resistance": 0.013,
+  "sources": {"radius_m": {"status": "estimated", "source": "3B modelden veya lastik ölçüsünden"}, "cornering_stiffness": {"status": "estimated", "source": "Araç sınıfına göre"}}
+}

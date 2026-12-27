@@ -1,0 +1,69 @@
+{
+  "id": "m1025",
+  "extends": "kara_araci",
+  "display_name": "HMMWV M1025",
+  "note": "Yayımlanan kütle, ölçü, güç ve azami hızla kurulmuş bir araç; yürüyen aksam ayrıntıları tahmindir. Silahları işlevsizdir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 2720,
+  "cg_m": [-1.75, 0, 0.78],
+  "inertia_kgm2": [1426.55, 3550.43, 3840.15],
+  "aero": {"cda_m2": 2.48, "height_m": 0.92},
+  "axles": [
+    {
+      "name": "on",
+      "x_m": 0,
+      "half_track_m": 0.91,
+      "tire": "m1025",
+      "wheel_inertia_kgm2": 3.19939,
+      "steer_max_deg": 30,
+      "driven": true,
+      "ride_frequency_hz": 1.5,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 24480,
+      "bump_travel_m": 0.12,
+      "brake_torque_nm": 2966.91
+    },
+    {
+      "name": "arka",
+      "x_m": -3.3,
+      "half_track_m": 0.91,
+      "tire": "m1025",
+      "wheel_inertia_kgm2": 3.19939,
+      "driven": true,
+      "ride_frequency_hz": 1.5,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 24480,
+      "bump_travel_m": 0.12,
+      "brake_torque_nm": 1977.94,
+      "parking_brake_torque_nm": 1901.86
+    }
+  ],
+  "steering": {"rate_deg_s": 35},
+  "engine": "gm_65l",
+  "gearbox": "m1025",
+  "driveline": {"final_drive": 6.212},
+  "speed_limiter_mps": 31.3889,
+  "abs": {"slip_target": 0.09, "rate_per_s": 10, "min_speed_mps": 1.5},
+  "traction_control": {"slip_target": 0.12, "rate_per_s": 6},
+  "resources": [{"name": "electrical", "supply": 1800, "policy": "kapat"}],
+  "seats": [
+    {"name": "surucu", "at_m": [-1.68, 0.65, 0.92], "entry_m": [-1.68, 1.76], "entry_s": 4},
+    {"name": "on_yolcu", "at_m": [-1.68, -0.65, 0.92], "entry_m": [-1.68, -1.76], "entry_s": 4, "controls": []},
+    {"name": "arka_sol", "at_m": [-2.45, 0.65, 0.92], "entry_m": [-2.45, 1.76], "entry_s": 4, "controls": []},
+    {"name": "arka_sag", "at_m": [-2.45, -0.65, 0.92], "entry_m": [-2.45, -1.76], "entry_s": 4, "controls": []}
+  ],
+  "mounts": [{"name": "tavan", "at_m": [-1.75, 0, 1.83], "max_mass_kg": 400, "accepts": ["turret", "avionics"]}],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Humvee: boş 5200-, dolu 7700 lb; 2720 kg donanımlı araç tahmini (ikincil kaynak)"},
+    "cg_m": {"status": "estimated", "source": "Yük dağılımı ve gövde yüksekliğinden"},
+    "inertia_kgm2": {"status": "estimated", "source": "Gövde ölçüsü ve M113 / zırhlı araç deneme değerlerinin (Design.md Ek A.6) atalet yarıçaplarından"},
+    "axles": {"status": "estimated", "source": "Aks yerleri ve iz genişliği çizim ve 3B modelden; süspansiyon ve fren sınıfına göre"},
+    "driveline.final_drive": {"status": "estimated", "source": "Azami hızda motor devrinden"},
+    "aero": {"status": "estimated", "source": "Ön alan × 0,75-0,9"},
+    "speed_limiter_mps": {"status": "published", "source": "Wikipedia, Humvee: azami hız 113 km/sa (ikincil kaynak)"},
+    "steering.rate_deg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "abs": {"status": "estimated", "source": "Otomobildekine göre; gerçek araçta olmayabilir"},
+    "traction_control": {"status": "estimated", "source": "Otomobildekine göre; gerçek araçta olmayabilir"},
+    "seats": {"status": "estimated", "source": "Yerleşim çizimlerine göre; süre tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu"}
+  }
+}

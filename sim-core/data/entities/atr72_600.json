@@ -1,0 +1,48 @@
+{
+  "id": "atr72_600",
+  "extends": "sabit_kanat",
+  "display_name": "ATR 72-600",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; ATR 72-600 uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 13010,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [115185, 277558, 345178],
+  "aero": "atr72_600",
+  "gear": "atr72_600",
+  "max_takeoff_kg": 23000,
+  "propeller_engines": [
+    {"name": "motor_sol", "engine": "pw127m", "propeller": "atr72_600", "at_m": [2.097, 4.05, 0.92]},
+    {"name": "motor_sag", "engine": "pw127m", "propeller": "atr72_600", "at_m": [2.097, -4.05, 0.92]}
+  ],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [1.88, 16.23, 0.6], "capacity_kg": 5000}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 40, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 48, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 40, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 30], "rate_deg_s": 3.75, "flap_deg": 30},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {"type": "direct", "feel_q_pa": 3500},
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [9.844, 0.45, -0.4], "entry_m": [8.84, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [9.844, -0.45, -0.4], "entry_m": [8.84, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [10.416, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [4.891, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [4.075, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.272, 0, -0.3], "max_mass_kg": 7550, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, ATR 72: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, ATR 72: yakıt kapasitesi (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, ATR 72: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "propeller_engines": {"status": "published", "source": "Wikipedia, ATR 72: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
+  }
+}

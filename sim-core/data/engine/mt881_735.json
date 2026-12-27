@@ -1,0 +1,16 @@
+{
+  "id": "mt881_735",
+  "display_name": "MT 881 Ka-500, 735 kW",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 1820], [1026, 2600], [1350, 3119], [1620, 3223], [1890, 3119], [2295, 2911], [2700, 2600], [2862, 1560], [3024, 0]],
+  "friction_table": [[0, 78], [1350, 130], [2970, 286]],
+  "inertia_kgm2": 6.77,
+  "idle_rpm": 700,
+  "max_rpm": 2970,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 735 kW: Wikipedia, T-155 Fırtına; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

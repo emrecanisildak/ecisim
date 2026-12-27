@@ -1,0 +1,103 @@
+{
+  "id": "m113",
+  "extends": "kara_araci",
+  "display_name": "M113",
+  "note": "Yayımlanan kütle, ölçü, güç ve azami hızla kurulmuş bir araç; yürüyen aksam ayrıntıları tahmindir. Silahları işlevsizdir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_includes_crew": true,
+  "mass_kg": 12300,
+  "cg_m": [-1.333, 0, 1.05],
+  "inertia_kgm2": [6500, 24000, 27000],
+  "aero": {"cda_m2": 5.14, "height_m": 1.25},
+  "axles": [
+    {
+      "name": "aks_1",
+      "x_m": 0,
+      "half_track_m": 1.08,
+      "tire": "m113",
+      "wheel_inertia_kgm2": 20,
+      "driven": true,
+      "ride_frequency_hz": 1.4,
+      "damping_ratio": 0.3,
+      "bump_travel_m": 0.28,
+      "brake_torque_nm": 2280.96,
+      "parking_brake_torque_nm": 1140.48
+    },
+    {
+      "name": "aks_2",
+      "x_m": -0.66675,
+      "half_track_m": 1.08,
+      "tire": "m113",
+      "wheel_inertia_kgm2": 20,
+      "driven": true,
+      "ride_frequency_hz": 1.4,
+      "damping_ratio": 0.3,
+      "bump_travel_m": 0.28,
+      "brake_torque_nm": 2280.96,
+      "parking_brake_torque_nm": 1140.48
+    },
+    {
+      "name": "aks_3",
+      "x_m": -1.3335,
+      "half_track_m": 1.08,
+      "tire": "m113",
+      "wheel_inertia_kgm2": 20,
+      "driven": true,
+      "ride_frequency_hz": 1.4,
+      "damping_ratio": 0.3,
+      "bump_travel_m": 0.28,
+      "brake_torque_nm": 2280.96,
+      "parking_brake_torque_nm": 1140.48
+    },
+    {
+      "name": "aks_4",
+      "x_m": -2.00025,
+      "half_track_m": 1.08,
+      "tire": "m113",
+      "wheel_inertia_kgm2": 20,
+      "driven": true,
+      "ride_frequency_hz": 1.4,
+      "damping_ratio": 0.3,
+      "bump_travel_m": 0.28,
+      "brake_torque_nm": 2280.96,
+      "parking_brake_torque_nm": 1140.48
+    },
+    {
+      "name": "aks_5",
+      "x_m": -2.667,
+      "half_track_m": 1.08,
+      "tire": "m113",
+      "wheel_inertia_kgm2": 20,
+      "driven": true,
+      "ride_frequency_hz": 1.4,
+      "damping_ratio": 0.3,
+      "bump_travel_m": 0.28,
+      "brake_torque_nm": 2280.96,
+      "parking_brake_torque_nm": 1140.48
+    }
+  ],
+  "steering": {"rate_deg_s": 40},
+  "engine": "dd_6v53t",
+  "gearbox": "m113",
+  "driveline": {"final_drive": 5.67},
+  "speed_limiter_mps": 18.7778,
+  "tracks": {"turn_rate_deg_s": 50, "max_lateral_g": 0.35, "steer_torque_nm": 17500},
+  "resources": [{"name": "electrical", "supply": 8000, "policy": "kapat"}],
+  "seats": [
+    {"name": "surucu", "at_m": [0.05, 0.6, 1], "entry_m": [0.05, 2.04], "entry_s": 12},
+    {"name": "komutan", "at_m": [-1.2, 0, 1.5], "entry_m": [-1.2, 2.04], "entry_s": 12, "crew": true, "controls": []}
+  ],
+  "mounts": [{"name": "tavan", "at_m": [-1.33, 0, 2.5], "max_mass_kg": 400, "accepts": ["turret", "avionics"]}],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, M113 armored personnel carrier: 12,3 t (ikincil kaynak)"},
+    "cg_m": {"status": "estimated", "source": "Yük dağılımı ve gövde yüksekliğinden"},
+    "inertia_kgm2": {"status": "estimated", "source": "Design.md Ek A.6, deneme değeri"},
+    "axles": {"status": "estimated", "source": "Aks yerleri ve iz genişliği çizim ve 3B modelden; süspansiyon ve fren sınıfına göre"},
+    "driveline.final_drive": {"status": "estimated", "source": "Azami hızda motor devrinden"},
+    "aero": {"status": "estimated", "source": "Ön alan × 0,75-0,9"},
+    "speed_limiter_mps": {"status": "published", "source": "Wikipedia, M113 armored personnel carrier: azami hız 67.6 km/sa (ikincil kaynak)"},
+    "steering.rate_deg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "tracks": {"status": "estimated", "source": "Yerinde dönüşü rahat yapacak büyüklükte; kaynaksız"},
+    "seats": {"status": "estimated", "source": "Yerleşim çizimlerine göre; süre tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu"}
+  }
+}

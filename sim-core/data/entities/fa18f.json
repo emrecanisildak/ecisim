@@ -1,0 +1,79 @@
+{
+  "id": "fa18f",
+  "extends": "savas_ucagi",
+  "display_name": "F/A-18F Super Hornet",
+  "note": "Yayımlanan ölçü, kütle ve itkiyle kurulmuş, F-16 katsayılı bir uçak; F/A-18F Super Hornet uçuş özellikleri değildir. Kütle tek kişilik F/A-18E'nindir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 14552,
+  "cg_m": [-0.063, 0, 0],
+  "inertia_kgm2": [35700.4, 176119, 207583],
+  "aero": "fa18f",
+  "gear": "fa18f",
+  "engines": [{"name": "motor_sol", "engine": "f414", "at_m": [-3.881, 0.52, 0]}, {"name": "motor_sag", "engine": "f414", "at_m": [-3.881, -0.52, 0]}],
+  "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [6.23, 1.6, 0.7], "capacity_kg": 6241.43}],
+  "surfaces": [
+    {"name": "stabilator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.0495, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-21.5, 21.5], "rate_deg_s": 80, "lag_s": 0.0495, "roll_deg": -21.5},
+    {"name": "rudder", "limit_deg": [-30, 30], "rate_deg_s": 120, "lag_s": 0.0495, "yaw_deg": -30},
+    {
+      "name": "leading_edge_flap",
+      "limit_deg": [0, 25],
+      "rate_deg_s": 25,
+      "lag_s": 0.136,
+      "schedule": {"alpha_gain": 1.38, "lead": 2, "pole_per_s": 7.25, "pressure_gain_deg": -9.05, "bias_deg": 1.45}
+    },
+    {"name": "speedbrake", "limit_deg": [0, 60], "rate_deg_s": 30, "speedbrake_deg": 60, "speedbrake_gear_deg": 43}
+  ],
+  "control_law": {
+    "g_command": {
+      "g": [-3, 7.5],
+      "alpha_deg": [-15, 25],
+      "g_lag_s": 0.2,
+      "roll_rate_max_deg_s": 270,
+      "roll_helix_max": 0.11,
+      "roll_alpha_table": [[10, 1], [25, 0.35]],
+      "roll_pull_table": [[60, 1], [180, 0.5], [308, 0.35]],
+      "sideslip_max_deg": 10,
+      "yaw_alpha_table": [[20, 1], [30, 0]],
+      "reference_q_pa": 16758,
+      "min_q_pa": 1436,
+      "g_gain": 0.122,
+      "alpha_limit_gain": 2,
+      "pitch_rate_gain": 1.619,
+      "pitch_integral_gain": 2.49,
+      "roll_gain": 0.558,
+      "roll_integral_gain": 1.116,
+      "sideslip_gain": 4.882,
+      "sideslip_integral_gain": 2.929,
+      "yaw_rate_gain": 2.929,
+      "roll_to_yaw_per_deg": 0.05
+    }
+  },
+  "resources": [{"name": "electrical", "supply": 60000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [5.743, 0, -0.05], "entry_m": [5.74, 1.7], "entry_s": 25},
+    {"name": "arka", "at_m": [4.46, 0, 0.1], "entry_m": [4.46, 1.7], "entry_s": 25, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [9.35, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [3.296, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [2.746, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kanat_1_sol", "at_m": [-0.366, 2.179, -0.45], "max_mass_kg": 1800, "accepts": ["store", "tank"]},
+    {"name": "kanat_1_sag", "at_m": [-0.366, -2.179, -0.45], "max_mass_kg": 1800, "accepts": ["store", "tank"]},
+    {"name": "kanat_2_sol", "at_m": [-0.732, 3.882, -0.45], "max_mass_kg": 900, "accepts": ["store"]},
+    {"name": "kanat_2_sag", "at_m": [-0.732, -3.882, -0.45], "max_mass_kg": 900, "accepts": ["store"]},
+    {"name": "kanat_3_sol", "at_m": [-1.099, 5.584, -0.45], "max_mass_kg": 600, "accepts": ["store"]},
+    {"name": "kanat_3_sag", "at_m": [-1.099, -5.584, -0.45], "max_mass_kg": 600, "accepts": ["store"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Boeing F/A-18E/F Super Hornet: boş 14552 kg (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Boeing F/A-18E/F Super Hornet: F/A-18F iç yakıt 13.760 lb (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "engines": {"status": "published", "source": "Wikipedia, Boeing F/A-18E/F Super Hornet: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "F-16'nın NASA TP-1538 eyleyicileri; kanardlı ve kuyruksuz türlerde stabilator, yunuslama yüzeylerinin tümünü temsil eder"},
+    "control_law": {"status": "estimated", "source": "F-16 kazançları, bu uçağın atalet ve kanat ölçüsüne göre ölçeklendi"},
+    "control_law.g_command.g": {"status": "estimated", "source": "+7,5 g sınırı; kaynakla doğrulanmadı"}
+  }
+}

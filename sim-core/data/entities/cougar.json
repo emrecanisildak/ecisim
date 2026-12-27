@@ -1,0 +1,79 @@
+{
+  "id": "cougar",
+  "extends": "agir_arac",
+  "display_name": "Cougar 6x6 MRAP",
+  "note": "Yayımlanan kütle, ölçü, güç ve azami hızla kurulmuş bir araç; yürüyen aksam ayrıntıları tahmindir. Silahları işlevsizdir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 17200,
+  "cg_m": [-2.55, 0, 1.07],
+  "inertia_kgm2": [14927.5, 53885.9, 58283],
+  "aero": {"cda_m2": 4.61, "height_m": 1.32},
+  "axles": [
+    {
+      "name": "aks_1",
+      "x_m": 0,
+      "half_track_m": 1.08,
+      "tire": "cougar",
+      "wheel_inertia_kgm2": 21.1932,
+      "steer_max_deg": 32,
+      "driven": true,
+      "ride_frequency_hz": 1.6,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 378400,
+      "bump_travel_m": 0.18,
+      "brake_torque_nm": 10109.2
+    },
+    {
+      "name": "aks_2",
+      "x_m": -3.35,
+      "half_track_m": 1.08,
+      "tire": "cougar",
+      "wheel_inertia_kgm2": 21.1932,
+      "driven": true,
+      "ride_frequency_hz": 1.6,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 378400,
+      "bump_travel_m": 0.18,
+      "brake_torque_nm": 10109.2,
+      "parking_brake_torque_nm": 7581.91
+    },
+    {
+      "name": "aks_3",
+      "x_m": -4.75,
+      "half_track_m": 1.08,
+      "tire": "cougar",
+      "wheel_inertia_kgm2": 21.1932,
+      "driven": true,
+      "ride_frequency_hz": 1.6,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 378400,
+      "bump_travel_m": 0.18,
+      "brake_torque_nm": 10109.2,
+      "parking_brake_torque_nm": 7581.91
+    }
+  ],
+  "steering": {"rate_deg_s": 28},
+  "engine": "cat_c7_cougar",
+  "gearbox": "cougar",
+  "driveline": {"final_drive": 5.95},
+  "speed_limiter_mps": 29.1667,
+  "retarder": {"torque_nm": 8800, "stages": 3},
+  "resources": [{"name": "electrical", "supply": 8000, "policy": "kapat"}],
+  "seats": [
+    {"name": "surucu", "at_m": [-1.1, 0.6, 1.7], "entry_m": [-1.1, 2.07], "entry_s": 12},
+    {"name": "komutan", "at_m": [-1.1, -0.6, 1.7], "entry_m": [-1.1, -2.07], "entry_s": 12, "crew": true, "controls": []}
+  ],
+  "mounts": [{"name": "tavan", "at_m": [-2.55, 0, 2.64], "max_mass_kg": 400, "accepts": ["turret", "avionics"]}],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Cougar (MRAP): boş 17,2 t (ikincil kaynak)"},
+    "cg_m": {"status": "estimated", "source": "Yük dağılımı ve gövde yüksekliğinden"},
+    "inertia_kgm2": {"status": "estimated", "source": "Gövde ölçüsü ve M113 / zırhlı araç deneme değerlerinin (Design.md Ek A.6) atalet yarıçaplarından"},
+    "axles": {"status": "estimated", "source": "Aks yerleri ve iz genişliği çizim ve 3B modelden; süspansiyon ve fren sınıfına göre"},
+    "driveline.final_drive": {"status": "estimated", "source": "Azami hızda motor devrinden"},
+    "aero": {"status": "estimated", "source": "Ön alan × 0,75-0,9"},
+    "speed_limiter_mps": {"status": "published", "source": "Wikipedia, Cougar (MRAP): azami hız 105 km/sa (ikincil kaynak)"},
+    "steering.rate_deg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "retarder": {"status": "estimated", "source": "Şanzıman yavaşlatıcısı; sınıfına göre"},
+    "seats": {"status": "estimated", "source": "Yerleşim çizimlerine göre; süre tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu"}
+  }
+}

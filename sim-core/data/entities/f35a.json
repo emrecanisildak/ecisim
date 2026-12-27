@@ -1,0 +1,76 @@
+{
+  "id": "f35a",
+  "extends": "savas_ucagi",
+  "display_name": "F-35A Lightning II",
+  "note": "Yayımlanan ölçü, kütle ve itkiyle kurulmuş, F-16 katsayılı bir uçak; F-35A Lightning II uçuş özellikleri değildir.  tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 13290.3,
+  "cg_m": [-0.074, 0, 0],
+  "inertia_kgm2": [20003, 117760, 135007],
+  "aero": "f35a",
+  "gear": "f35a",
+  "engines": [{"name": "motor", "engine": "f135", "at_m": [-3.579, 0, 0]}],
+  "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [5.33, 1.6, 0.7], "capacity_kg": 8278.06}],
+  "surfaces": [
+    {"name": "stabilator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.0495, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-21.5, 21.5], "rate_deg_s": 80, "lag_s": 0.0495, "roll_deg": -21.5},
+    {"name": "rudder", "limit_deg": [-30, 30], "rate_deg_s": 120, "lag_s": 0.0495, "yaw_deg": -30},
+    {
+      "name": "leading_edge_flap",
+      "limit_deg": [0, 25],
+      "rate_deg_s": 25,
+      "lag_s": 0.136,
+      "schedule": {"alpha_gain": 1.38, "lead": 2, "pole_per_s": 7.25, "pressure_gain_deg": -9.05, "bias_deg": 1.45}
+    },
+    {"name": "speedbrake", "limit_deg": [0, 60], "rate_deg_s": 30, "speedbrake_deg": 60, "speedbrake_gear_deg": 43}
+  ],
+  "control_law": {
+    "g_command": {
+      "g": [-3, 9],
+      "alpha_deg": [-15, 25],
+      "g_lag_s": 0.2,
+      "roll_rate_max_deg_s": 270,
+      "roll_helix_max": 0.11,
+      "roll_alpha_table": [[10, 1], [25, 0.35]],
+      "roll_pull_table": [[60, 1], [180, 0.5], [308, 0.35]],
+      "sideslip_max_deg": 10,
+      "yaw_alpha_table": [[20, 1], [30, 0]],
+      "reference_q_pa": 16758,
+      "min_q_pa": 1436,
+      "g_gain": 0.121,
+      "alpha_limit_gain": 2,
+      "pitch_rate_gain": 1.004,
+      "pitch_integral_gain": 1.544,
+      "roll_gain": 0.434,
+      "roll_integral_gain": 0.868,
+      "sideslip_gain": 4.411,
+      "sideslip_integral_gain": 2.646,
+      "yaw_rate_gain": 2.646,
+      "roll_to_yaw_per_deg": 0.05
+    }
+  },
+  "resources": [{"name": "electrical", "supply": 60000, "policy": "kapat"}],
+  "seats": [{"name": "pilot", "at_m": [4.896, 0, -0.06], "entry_m": [4.9, 1.7], "entry_s": 25}],
+  "mounts": [
+    {"name": "burun", "at_m": [8.111, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [2.82, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [2.35, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kanat_1_sol", "at_m": [-0.313, 1.707, -0.45], "max_mass_kg": 1800, "accepts": ["store", "tank"]},
+    {"name": "kanat_1_sag", "at_m": [-0.313, -1.707, -0.45], "max_mass_kg": 1800, "accepts": ["store", "tank"]},
+    {"name": "kanat_2_sol", "at_m": [-0.627, 3.04, -0.45], "max_mass_kg": 900, "accepts": ["store"]},
+    {"name": "kanat_2_sag", "at_m": [-0.627, -3.04, -0.45], "max_mass_kg": 900, "accepts": ["store"]},
+    {"name": "kanat_3_sol", "at_m": [-0.94, 4.374, -0.45], "max_mass_kg": 600, "accepts": ["store"]},
+    {"name": "kanat_3_sag", "at_m": [-0.94, -4.374, -0.45], "max_mass_kg": 600, "accepts": ["store"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Lockheed Martin F-35 Lightning II: boş 13290.3 kg (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Lockheed Martin F-35 Lightning II: iç yakıt 18.250 lb (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "engines": {"status": "published", "source": "Wikipedia, Lockheed Martin F-35 Lightning II: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "F-16'nın NASA TP-1538 eyleyicileri; kanardlı ve kuyruksuz türlerde stabilator, yunuslama yüzeylerinin tümünü temsil eder"},
+    "control_law": {"status": "estimated", "source": "F-16 kazançları, bu uçağın atalet ve kanat ölçüsüne göre ölçeklendi"},
+    "control_law.g_command.g": {"status": "estimated", "source": "+9 yayımlandı; eksi sınır benzer uçaklardan"}
+  }
+}

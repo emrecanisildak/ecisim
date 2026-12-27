@@ -1,0 +1,26 @@
+{
+  "id": "mirage2000",
+  "extends": "f16",
+  "display_name": "Mirage 2000 boyutunda uçak, F-16 katsayılarıyla",
+  "note": "Mirage 2000 aerodinamik verisi yayımlanmamıştır. F-16'nın boyutsuz katsayıları bu uçağın kanat alanı, açıklığı ve veteriyle kullanılır; bir ölçüm değildir. Dalga sürüklemesi yayımlanan azami Mach sayısına ayarlandı. tools/veri/kutuphane üretir.",
+  "area_m2": 41,
+  "span_m": 9.13,
+  "chord_m": 5.08346,
+  "terms": [
+    {
+      "name": "cx_wave",
+      "axis": "x",
+      "table": {
+        "inputs": ["mach"],
+        "points": [[0, 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.3]],
+        "values": [0, 0, -0.0048, -0.0144, -0.0208, -0.0216, -0.0204, -0.0188, -0.0172, -0.0156, -0.014]
+      }
+    }
+  ],
+  "sources": {
+    "area_m2": {"status": "published", "source": "Wikipedia, Dassault Mirage 2000: kanat 41 m², açıklık 9.13 m (ikincil kaynak)"},
+    "span_m": {"status": "published", "source": "Wikipedia, Dassault Mirage 2000: kanat 41 m², açıklık 9.13 m (ikincil kaynak)"},
+    "chord_m": {"status": "estimated", "source": "F-16'daki ortalama veter oranıyla alan ve açıklıktan"},
+    "terms.cx_wave": {"status": "estimated", "source": "Biçimi genel transonik eğri; büyüklüğü yayımlanan azami Mach sayısından"}
+  }
+}

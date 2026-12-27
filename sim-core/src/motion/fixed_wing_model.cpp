@@ -25,6 +25,7 @@ SurfaceModel ReadSurface(const Json& item) {
     surface.yaw = item.at("yaw_deg");
     surface.speedbrake = item.at("speedbrake_deg");
     surface.speedbrake_gear = item.contains("speedbrake_gear_deg") ? item.at("speedbrake_gear_deg").get<double>() : surface.speedbrake;
+    surface.flap = item.at("flap_deg");
     if (item.contains("schedule")) {
         const Json& s = item.at("schedule");
         surface.schedule = {s.at("alpha_gain"), s.at("lead"), s.at("pole_per_s"), s.at("pressure_gain_deg"), s.at("bias_deg")};

@@ -1,0 +1,70 @@
+{
+  "id": "a330_mrtt",
+  "extends": "sabit_kanat",
+  "display_name": "A330 MRTT",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; A330 MRTT uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 125000,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [6010910, 11766100, 17421500],
+  "aero": "a330_mrtt",
+  "gear": "a330_mrtt",
+  "max_takeoff_kg": 233000,
+  "engines": [{"name": "motor_sol", "engine": "trent772b", "at_m": [3.201, 9.335, -2.606]}, {"name": "motor_sag", "engine": "trent772b", "at_m": [3.201, -9.335, -2.606]}],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [5.82, 36.18, 0.6], "capacity_kg": 111000}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 36, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 32], "rate_deg_s": 1.6, "flap_deg": 32},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {
+    "type": "g_command",
+    "g_command": {
+      "g": [-1, 2.5],
+      "alpha_deg": [-8, 14.9],
+      "g_lag_s": 0.6,
+      "roll_rate_max_deg_s": 15,
+      "roll_helix_max": 0.07,
+      "roll_alpha_table": [[10, 1], [20, 0.6]],
+      "roll_pull_table": [[30, 1], [60, 0.8]],
+      "sideslip_max_deg": 6,
+      "yaw_alpha_table": [[14, 1], [20, 0.5]],
+      "reference_q_pa": 9000,
+      "min_q_pa": 1200,
+      "g_gain": 0.1,
+      "alpha_limit_gain": 1,
+      "pitch_rate_gain": 1.23257,
+      "pitch_integral_gain": 0.986052,
+      "roll_gain": 1.26335,
+      "roll_integral_gain": 0.631676,
+      "sideslip_gain": 0.912906,
+      "sideslip_integral_gain": 0.273872,
+      "yaw_rate_gain": 1.82581,
+      "roll_to_yaw_per_deg": 0
+    }
+  },
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [26.175, 0.55, 1], "entry_m": [25.17, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [26.175, -0.55, 1], "entry_m": [25.17, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [26.45, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [10.584, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [8.82, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.588, 0, -0.3], "max_mass_kg": 45000, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Airbus A330 MRTT: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Airbus A330 MRTT: yakıt kapasitesi (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Airbus A330 MRTT: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "engines": {"status": "published", "source": "Wikipedia, Airbus A330 MRTT: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Uçuş bilgisayarlı uçak; kazançlar yüzeylerin bu modeldeki etkisinden hesaplandı"}
+  }
+}

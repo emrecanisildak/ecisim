@@ -93,10 +93,12 @@ target_link_libraries(simcore PUBLIC Threads::Threads PRIVATE $<BUILD_INTERFACE:
 
 add_executable(tanim tools/tanim.cpp)
 target_link_libraries(tanim PRIVATE simcore simcore_warnings)
+add_executable(denge tools/denge.cpp)
+target_link_libraries(denge PRIVATE simcore simcore_warnings)
 
 if(SIMCORE_BUILD_TESTS)
   enable_testing()
-  foreach(name loader entity lights car heavy aircraft helicopter uav drone human)
+  foreach(name loader entity lights car heavy aircraft helicopter uav drone human library)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE simcore simcore_warnings)
     target_compile_definitions(test_${name} PRIVATE SIMCORE_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")

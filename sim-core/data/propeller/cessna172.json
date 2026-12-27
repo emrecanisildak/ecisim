@@ -1,0 +1,28 @@
+{
+  "id": "cessna172",
+  "display_name": "Cessna 172 pervanesi",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "diameter_m": 1.905,
+  "blades": 2,
+  "clockwise": true,
+  "inertia_kgm2": 3.78023,
+  "sections_table": [
+    [0.1905, 0.1072, 52.47, -3],
+    [0.3334, 0.1357, 36.76, -3],
+    [0.5239, 0.1429, 26.04, -3],
+    [0.7144, 0.1314, 20.32, -3],
+    [0.8573, 0.1029, 17.57, -3],
+    [0.9525, 0.0572, 16.17, -3]
+  ],
+  "pitch_deg": [20.5, 20.5],
+  "governor_rpm": [2160, 2700],
+  "max_rpm": 2970,
+  "sources": {
+    "diameter_m": {"status": "published", "source": "Wikipedia, Cessna 172: 2 palli, 6 ft 3 inç, sabit hatve (ikincil kaynak)"},
+    "blades": {"status": "published", "source": "Wikipedia, Cessna 172: 2 palli, 6 ft 3 inç, sabit hatve (ikincil kaynak)"},
+    "sections_table": {"status": "estimated", "source": "Bu sınıfta tipik veter; burulma seyir hızındaki akış açısından"},
+    "governor_rpm": {"status": "estimated", "source": "Motor ailesinin alışılmış pervane devri"},
+    "inertia_kgm2": {"status": "estimated", "source": "Pal kütlesinden tahmin"},
+    "pitch_deg": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

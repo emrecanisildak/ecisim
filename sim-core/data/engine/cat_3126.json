@@ -1,0 +1,16 @@
+{
+  "id": "cat_3126",
+  "display_name": "Caterpillar 3126, 260 kW",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 724], [912, 1035], [1200, 1241], [1440, 1283], [1680, 1241], [2040, 1159], [2400, 1035], [2544, 621], [2688, 0]],
+  "friction_table": [[0, 31], [1200, 52], [2640, 114]],
+  "inertia_kgm2": 2.49,
+  "idle_rpm": 700,
+  "max_rpm": 2640,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 260 kW: Wikipedia, M1126 infantry carrier vehicle; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

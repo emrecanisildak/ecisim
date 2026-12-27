@@ -1,0 +1,50 @@
+{
+  "id": "b747_400",
+  "extends": "sabit_kanat",
+  "display_name": "Boeing 747-400",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; Boeing 747-400 uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 183523,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [18309100, 24946300, 42390300],
+  "aero": "b747_400",
+  "gear": "b747_400",
+  "max_takeoff_kg": 396890,
+  "engines": [
+    {"name": "motor_1", "engine": "cf6_80c2", "at_m": [-5.697, 21.136, -1.293]},
+    {"name": "motor_2", "engine": "cf6_80c2", "at_m": [1.221, 12.196, -2.46]},
+    {"name": "motor_3", "engine": "cf6_80c2", "at_m": [1.221, -12.196, -2.46]},
+    {"name": "motor_4", "engine": "cf6_80c2", "at_m": [-5.697, -21.136, -1.293]}
+  ],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [6.66, 38.66, 0.6], "capacity_kg": 173472}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 36, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 30], "rate_deg_s": 1.2, "flap_deg": 30},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {"type": "direct", "feel_q_pa": 3500},
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [27.572, 0.55, 3.7], "entry_m": [26.57, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [27.572, -0.55, 3.7], "entry_m": [26.57, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [30.086, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [12.719, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [10.599, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.707, 0, -0.3], "max_mass_kg": 70000, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Boeing 747-400: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Boeing 747-400: 216.840 L; 0,80 kg/L ile (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Boeing 747-400: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "engines": {"status": "published", "source": "Wikipedia, Boeing 747-400: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
+  }
+}

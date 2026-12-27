@@ -1,0 +1,16 @@
+{
+  "id": "dizel_7l_185kw",
+  "display_name": "7 L dizel, 185 kW",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[585, 538], [874, 768], [1150, 922], [1380, 952], [1610, 922], [1955, 860], [2300, 768], [2438, 461], [2576, 0]],
+  "friction_table": [[0, 23], [1150, 38], [2530, 84]],
+  "inertia_kgm2": 1.81,
+  "idle_rpm": 650,
+  "max_rpm": 2530,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 185 kW: sınıfına göre; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

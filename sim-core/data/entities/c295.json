@@ -1,0 +1,48 @@
+{
+  "id": "c295",
+  "extends": "sabit_kanat",
+  "display_name": "C-295",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; C-295 uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 11000,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [88665.4, 190819, 251275],
+  "aero": "c295",
+  "gear": "c295",
+  "max_takeoff_kg": 23200,
+  "propeller_engines": [
+    {"name": "motor_sol", "engine": "pw127g", "propeller": "c295", "at_m": [4.125, 3.418, 0.656]},
+    {"name": "motor_sag", "engine": "pw127g", "propeller": "c295", "at_m": [4.125, -3.418, 0.656]}
+  ],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [2, 15.49, 0.6], "capacity_kg": 5760}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 40, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 48, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 40, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 23], "rate_deg_s": 2.88, "flap_deg": 23},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {"type": "direct", "feel_q_pa": 3500},
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [8.354, 0.45, -0.45], "entry_m": [7.35, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [8.354, -0.45, -0.45], "entry_m": [7.35, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [10.135, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [4.41, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [3.675, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.245, 0, -0.3], "max_mass_kg": 9000, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "estimated", "source": "Azami kalkış 23.200 kg: Wikipedia, EADS CASA C-295; boş kütle kaynaksız"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, EADS CASA C-295: 7500 L (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "estimated", "source": "Azami kalkış 23.200 kg: Wikipedia, EADS CASA C-295; boş kütle kaynaksız"},
+    "propeller_engines": {"status": "published", "source": "Wikipedia, EADS CASA C-295: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
+  }
+}

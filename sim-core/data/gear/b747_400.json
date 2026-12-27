@@ -1,0 +1,68 @@
+{
+  "id": "b747_400",
+  "display_name": "Boeing 747-400 iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 10,
+  "steer_max_lateral_g": 0.12,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [26.545, 0, -5.55],
+      "spring_n_per_m": 789728,
+      "damping_ns_per_m": 113483,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 60
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.658, 3.873, -5.55],
+      "spring_n_per_m": 2623030,
+      "damping_ns_per_m": 376925,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.658, -3.873, -5.55],
+      "spring_n_per_m": 2623030,
+      "damping_ns_per_m": 376925,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    },
+    {
+      "name": "govde_sol",
+      "at_m": [-3.338, 0.88, -5.55],
+      "spring_n_per_m": 2623030,
+      "damping_ns_per_m": 376925,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "govde_sag",
+      "at_m": [-3.338, -0.88, -5.55],
+      "spring_n_per_m": 2623030,
+      "damping_ns_per_m": 376925,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [34.326, 0, 0]},
+    {"name": "karin", "at_m": [-7.071, 0, -2.915]},
+    {"name": "kuyruk", "at_m": [-27.902, 0, 0.53]},
+    {"name": "kanat_ucu_sol", "at_m": [-16.202, 32.881, 0.898]},
+    {"name": "kanat_ucu_sag", "at_m": [-16.202, -32.881, 0.898]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 25 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

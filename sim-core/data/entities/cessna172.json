@@ -1,0 +1,44 @@
+{
+  "id": "cessna172",
+  "extends": "sabit_kanat",
+  "display_name": "Cessna 172",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; Cessna 172 uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 767.025,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [1449.41, 1899, 2710],
+  "aero": "cessna172",
+  "gear": "cessna172",
+  "max_takeoff_kg": 1111.3,
+  "propeller_engines": [{"name": "motor", "engine": "io360_l2a", "propeller": "cessna172", "at_m": [2.86, 0, -0.161]}],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [1.19, 6.6, 0.6], "capacity_kg": 152.628}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 90, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 108, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 90, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 30], "rate_deg_s": 5, "flap_deg": 30}
+  ],
+  "control_law": {"type": "direct", "feel_q_pa": 1500},
+  "resources": [{"name": "electrical", "supply": 1500, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [0.75, 0.27, -0.25], "entry_m": [-0.25, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [0.75, -0.27, -0.25], "entry_m": [-0.25, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [2.783, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [1.491, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [1.242, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.083, 0, -0.3], "max_mass_kg": 250, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Cessna 172: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Cessna 172: yakıt kapasitesi (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Cessna 172: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "propeller_engines": {"status": "published", "source": "Wikipedia, Cessna 172: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
+  }
+}

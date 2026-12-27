@@ -1,0 +1,72 @@
+{
+  "id": "rm12",
+  "display_name": "RM12 boyutunda art yakıcılı turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [3240, 972, -1296, -3564, -4320, -4320, -4320, -4320, -4320, -4320],
+      [2242, 673, -897, -2466, -2989, -2989, -2989, -2989, -2989, -2989],
+      [1509, 453, -603, -1660, -2012, -2012, -2012, -2012, -2012, -2012],
+      [983, 295, -393, -1081, -1311, -1311, -1311, -1311, -1311, -1311],
+      [724, 217, -289, -796, -965, -965, -965, -965, -965, -965],
+      [528, 158, -211, -581, -704, -704, -704, -704, -704, -704],
+      [385, 116, -154, -424, -514, -514, -514, -514, -514, -514],
+      [240, 72, -96, -264, -320, -320, -320, -320, -320, -320]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [54000, 57479, 68877, 91285, 87022, 74767, 48536, 5750, 8450, 13505],
+      [37364, 39771, 47657, 63193, 79776, 76528, 63897, 27200, 5847, 9344],
+      [25145, 26765, 32072, 42527, 53687, 69669, 66595, 49075, 7226, 6288],
+      [16384, 17439, 20898, 27710, 34982, 45395, 60146, 55431, 35587, 4097],
+      [12061, 12839, 15384, 20400, 25753, 33419, 44278, 54045, 43627, 8038],
+      [8799, 9366, 11223, 14882, 18787, 24380, 32302, 39427, 31826, 5864],
+      [6419, 6833, 8187, 10856, 13705, 17785, 23564, 28762, 23218, 4278],
+      [4000, 4257, 5102, 6765, 8540, 11082, 14683, 17922, 14467, 2666]
+    ]
+  },
+  "thrust_max_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [80500, 85687, 102678, 136087, 133056, 120268, 89973, 9360, 8873, 14180],
+      [55699, 59288, 71045, 94204, 118926, 117261, 103877, 60759, 6139, 9811],
+      [37484, 39899, 47811, 63397, 80034, 103859, 102302, 83138, 33076, 6603],
+      [24424, 25998, 31153, 41308, 52149, 67673, 89661, 86376, 63950, 4302],
+      [17981, 19139, 22934, 30411, 38391, 49820, 66007, 81765, 71008, 28787],
+      [13117, 13962, 16731, 22185, 28007, 36344, 48153, 59648, 51802, 21001],
+      [9569, 10186, 12205, 16184, 20431, 26513, 35128, 43514, 37790, 15320],
+      [5962, 6347, 7605, 10084, 12731, 16520, 21888, 27113, 23547, 9546]
+    ]
+  },
+  "afterburner": {"rate_per_s": 5, "entry_power": 60, "exit_power": 40},
+  "response_table": [[25, 1], [50, 0.1]],
+  "angular_momentum_kgm2_s": 171.124,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.09504,
+  "dry_fuel_kg_per_ns": 2.2e-05,
+  "max_fuel_kg_per_ns": 5.5e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Saab JAS 39 Gripen: 54 / 80,5 kN"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"},
+    "thrust_max_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Saab JAS 39 Gripen: 54 / 80,5 kN"
+    },
+    "max_fuel_kg_per_ns": {"status": "estimated", "source": "Art yakıcının alışılmış özgül tüketimi"},
+    "afterburner": {"status": "estimated", "source": "F-16 motorununki"}
+  }
+}

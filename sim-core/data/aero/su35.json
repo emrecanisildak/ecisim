@@ -1,0 +1,26 @@
+{
+  "id": "su35",
+  "extends": "f16",
+  "display_name": "Su-35 boyutunda uçak, F-16 katsayılarıyla",
+  "note": "Su-35 aerodinamik verisi yayımlanmamıştır. F-16'nın boyutsuz katsayıları bu uçağın kanat alanı, açıklığı ve veteriyle kullanılır; bir ölçüm değildir. Dalga sürüklemesi yayımlanan azami Mach sayısına ayarlandı. tools/veri/kutuphane üretir.",
+  "area_m2": 62,
+  "span_m": 15.3,
+  "chord_m": 4.58719,
+  "terms": [
+    {
+      "name": "cx_wave",
+      "axis": "x",
+      "table": {
+        "inputs": ["mach"],
+        "points": [[0, 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.3]],
+        "values": [0, 0, -0.006, -0.018, -0.026, -0.027, -0.0255, -0.0235, -0.0215, -0.0195, -0.0175]
+      }
+    }
+  ],
+  "sources": {
+    "area_m2": {"status": "published", "source": "Wikipedia, Sukhoi Su-35: kanat 62 m², açıklık 15.3 m (ikincil kaynak)"},
+    "span_m": {"status": "published", "source": "Wikipedia, Sukhoi Su-35: kanat 62 m², açıklık 15.3 m (ikincil kaynak)"},
+    "chord_m": {"status": "estimated", "source": "F-16'daki ortalama veter oranıyla alan ve açıklıktan"},
+    "terms.cx_wave": {"status": "estimated", "source": "Biçimi genel transonik eğri; büyüklüğü yayımlanan azami Mach sayısından"}
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "b737_800",
+  "extends": "sabit_kanat",
+  "display_name": "Boeing 737-800",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; Boeing 737-800 uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 41413,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [701545, 1756460, 2408850],
+  "aero": "b737_800",
+  "gear": "b737_800",
+  "max_takeoff_kg": 79016,
+  "engines": [{"name": "motor_sol", "engine": "cfm56_7b26", "at_m": [3.074, 5.546, -1.721]}, {"name": "motor_sag", "engine": "cfm56_7b26", "at_m": [3.074, -5.546, -1.721]}],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [3.17, 21.47, 0.6], "capacity_kg": 20817.6}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 36, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 40], "rate_deg_s": 2.22, "flap_deg": 40},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {"type": "direct", "feel_q_pa": 3500},
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [17.421, 0.5, 0.9], "entry_m": [16.42, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [17.421, -0.5, 0.9], "entry_m": [16.42, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [17.904, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [7.105, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [5.921, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.395, 0, -0.3], "max_mass_kg": 17000, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Boeing 737 Next Generation: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Boeing 737 Next Generation: 26.022 L; 0,80 kg/L ile (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Boeing 737 Next Generation: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "engines": {"status": "published", "source": "Wikipedia, Boeing 737 Next Generation: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "c130j",
+  "extends": "sabit_kanat",
+  "display_name": "C-130J Super Hercules",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; C-130J Super Hercules uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 34274.3,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [1259320, 778884, 1997440],
+  "aero": "c130j",
+  "gear": "c130j",
+  "max_takeoff_kg": 74389.1,
+  "propeller_engines": [
+    {"name": "motor_1", "engine": "ae2100d3", "propeller": "c130j", "at_m": [4.857, 10.195, 1.179]},
+    {"name": "motor_2", "engine": "ae2100d3", "propeller": "c130j", "at_m": [4.995, 4.947, 0.977]},
+    {"name": "motor_3", "engine": "ae2100d3", "propeller": "c130j", "at_m": [4.995, -4.947, 0.977]},
+    {"name": "motor_4", "engine": "ae2100d3", "propeller": "c130j", "at_m": [4.857, -10.195, 1.179]}
+  ],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [3.34, 24.25, 0.6], "capacity_kg": 20500}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 35, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 42, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 35, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 36], "rate_deg_s": 3, "flap_deg": 36}
+  ],
+  "control_law": {"type": "direct", "feel_q_pa": 3500},
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [9.694, 0.55, -0.7], "entry_m": [8.69, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [9.694, -0.55, -0.7], "entry_m": [8.69, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [11.81, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [5.363, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [4.469, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.298, 0, -0.3], "max_mass_kg": 19000, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Lockheed Martin C-130J Super Hercules: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "estimated", "source": "Kaynakta kapasite yok; sınıfına göre"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Lockheed Martin C-130J Super Hercules: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "propeller_engines": {"status": "published", "source": "Wikipedia, Lockheed Martin C-130J Super Hercules: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
+  }
+}

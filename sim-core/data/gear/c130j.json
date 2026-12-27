@@ -1,0 +1,50 @@
+{
+  "id": "c130j",
+  "display_name": "C-130J Super Hercules iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 10,
+  "steer_max_lateral_g": 0.12,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [10.167, 0, -4.1],
+      "spring_n_per_m": 205532,
+      "damping_ns_per_m": 26416.6,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 60
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-1.006, 2.193, -4.1],
+      "spring_n_per_m": 1039080,
+      "damping_ns_per_m": 133551,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-1.006, -2.193, -4.1],
+      "spring_n_per_m": 1039080,
+      "damping_ns_per_m": 133551,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [13.597, 0, 0]},
+    {"name": "karin", "at_m": [-2.981, 0, -2.145]},
+    {"name": "kuyruk", "at_m": [-12.636, 0, 0.39]},
+    {"name": "kanat_ucu_sol", "at_m": [-0.464, 20.187, 1.477]},
+    {"name": "kanat_ucu_sag", "at_m": [-0.464, -20.187, 1.477]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 20 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

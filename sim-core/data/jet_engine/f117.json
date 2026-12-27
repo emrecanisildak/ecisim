@@ -1,0 +1,50 @@
+{
+  "id": "f117",
+  "display_name": "F117-PW-100 boyutunda turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [10793, 7016, 3238, -540, -4317, -8095, -10613, -13132],
+      [7468, 4854, 2240, -373, -2987, -5601, -7344, -9086],
+      [5026, 3267, 1508, -251, -2010, -3769, -4942, -6115],
+      [3275, 2129, 982, -164, -1310, -2456, -3220, -3984],
+      [2411, 1567, 723, -121, -964, -1808, -2371, -2933],
+      [1759, 1143, 528, -88, -703, -1319, -1729, -2140],
+      [1283, 834, 385, -64, -513, -962, -1262, -1561],
+      [799, 520, 240, -40, -320, -600, -786, -973]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [179886, 148056, 140087, 138759, 135148, 128615, 123366, 116592],
+      [124466, 102443, 96929, 96010, 98501, 104054, 105096, 102435],
+      [83762, 68941, 65230, 64612, 66288, 70025, 73651, 78215],
+      [54578, 44921, 42503, 42100, 43192, 45627, 47990, 50963],
+      [40180, 33070, 31290, 30993, 31797, 33590, 35329, 37518],
+      [29312, 24125, 22826, 22610, 23197, 24504, 25773, 27370],
+      [21383, 17600, 16652, 16494, 16922, 17876, 18802, 19967],
+      [13324, 10966, 10376, 10277, 10544, 11139, 11715, 12441]
+    ]
+  },
+  "response_table": [[25, 0.6], [50, 0.15]],
+  "angular_momentum_kgm2_s": 770.132,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.208668,
+  "dry_fuel_kg_per_ns": 1.45e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel yüksek baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Boeing C-17 Globemaster III: 40.440 lbf"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

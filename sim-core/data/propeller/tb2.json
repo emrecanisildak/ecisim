@@ -1,0 +1,28 @@
+{
+  "id": "tb2",
+  "display_name": "Bayraktar TB2 itici pervanesi",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "diameter_m": 1.64,
+  "blades": 2,
+  "clockwise": true,
+  "inertia_kgm2": 1.23273,
+  "sections_table": [
+    [0.164, 0.1046, 54.69, -3],
+    [0.287, 0.1324, 38.88, -3],
+    [0.451, 0.1394, 27.72, -3],
+    [0.615, 0.1282, 21.65, -3],
+    [0.738, 0.1004, 18.71, -3],
+    [0.82, 0.0558, 17.21, -3]
+  ],
+  "pitch_deg": [10, 45],
+  "governor_rpm": [1840, 2300],
+  "max_rpm": 2530,
+  "sources": {
+    "diameter_m": {"status": "published", "source": "Wikipedia, Baykar Bayraktar TB2: 2 palli, değişken hatveli; çap kaynakla doğrulanmadı (ikincil kaynak)"},
+    "blades": {"status": "published", "source": "Wikipedia, Baykar Bayraktar TB2: 2 palli, değişken hatveli; çap kaynakla doğrulanmadı (ikincil kaynak)"},
+    "sections_table": {"status": "estimated", "source": "Bu sınıfta tipik veter; burulma seyir hızındaki akış açısından"},
+    "governor_rpm": {"status": "estimated", "source": "Motor ailesinin alışılmış pervane devri"},
+    "inertia_kgm2": {"status": "estimated", "source": "Pal kütlesinden tahmin"},
+    "pitch_deg": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

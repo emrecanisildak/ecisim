@@ -1,0 +1,16 @@
+{
+  "id": "v92s2",
+  "display_name": "V-92S2, 1000 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[540, 2460], [760, 3514], [1000, 4217], [1200, 4358], [1400, 4217], [1700, 3936], [2000, 3514], [2120, 2108], [2240, 0]],
+  "friction_table": [[0, 105], [1000, 176], [2200, 387]],
+  "inertia_kgm2": 6.77,
+  "idle_rpm": 600,
+  "max_rpm": 2200,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 736 kW: Wikipedia, T-90M; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "pw127g",
+  "display_name": "PW127G, 2645 shp",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 1972376], [1500, 1972376], [3000, 1972376], [4500, 1725486], [6000, 1501771], [7500, 1299834], [9000, 1118316], [10500, 955886], [12000, 792142]],
+  "rated_rpm": 1200,
+  "idle_rpm": 800,
+  "fuel_kg_per_kwh": 0.31,
+  "idle_fuel_kg_s": 0.0135875,
+  "lag_s": 0.8,
+  "start_s": 25,
+  "friction_torque_nm": 313.913,
+  "sources": {
+    "power_table": {"status": "estimated", "source": "Deniz seviyesi gücü: Wikipedia, EADS CASA C-295: 2645 shp. İrtifayla azalması 3000 m'ye kadar sabit, sonra yoğunluk^0,85"},
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

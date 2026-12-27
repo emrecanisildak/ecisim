@@ -1,0 +1,13 @@
+{
+  "id": "lipo_4s_5000",
+  "extends": "lipo_4s_4480",
+  "display_name": "Mavic 3 akıllı pili, 4 hücre 5000 mAh",
+  "mass_kg": 0.335,
+  "capacity_ah": 5,
+  "resistance_ohm": 0.035,
+  "sources": {
+    "capacity_ah": {"status": "published", "source": "Wikipedia, DJI Mavic: Mavic 3 pili 5000 mAh (ikincil kaynak)"},
+    "mass_kg": {"status": "estimated", "source": "335 g; kaynakla doğrulanmadı"},
+    "resistance_ohm": {"status": "estimated", "source": "Phantom 3 pilinden"}
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "t6",
+  "extends": "sabit_kanat",
+  "display_name": "T-6 Texan II",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; T-6 Texan II uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 2135.06,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [3461.57, 7954.59, 8401.4],
+  "aero": "t6",
+  "gear": "t6",
+  "max_takeoff_kg": 2948.35,
+  "propeller_engines": [{"name": "motor", "engine": "pt6a_68", "propeller": "t6", "at_m": [4.815, 0, 0.129]}],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [1.34, 6.11, 0.6], "capacity_kg": 544.311}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 80, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 96, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 80, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 50], "rate_deg_s": 10, "flap_deg": 50},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {"type": "direct", "feel_q_pa": 6000},
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [0.313, 0, 0.157], "entry_m": [0.31, 1.7], "entry_s": 25},
+    {"name": "arka", "at_m": [-0.914, 0, 0.307], "entry_m": [-0.91, 1.7], "entry_s": 25, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [4.755, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [1.829, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [1.524, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Beechcraft T-6 Texan II: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Beechcraft T-6 Texan II: yakıt kapasitesi (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Beechcraft T-6 Texan II: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "propeller_engines": {"status": "published", "source": "Wikipedia, Beechcraft T-6 Texan II: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
+  }
+}

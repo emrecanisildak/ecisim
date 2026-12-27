@@ -87,6 +87,14 @@ struct TrailerModel {
     double brake_delay, brake_rise;       // s; römork hattı daha uzundur
 };
 
+// Palet: aynı taraftaki tekerlekler tek hız paylaşır. Direksiyon iki paletin hız farkını ister (Design.md Ek A.6).
+struct TrackModel {
+    double turn_rate;     // rad/s; tam direksiyonda, kaymasız
+    double lateral;       // m/s²; hızlanınca istenen dönüş bu yanal ivmeyi aşmaz
+    double steer_torque;  // N·m; direksiyon dişlisinin bir palete verebildiği en büyük tork
+    double half_width;    // m; palet ortasından gövde ortasına
+};
+
 struct DoorModel {
     std::string name;
     double open_time;
@@ -106,6 +114,7 @@ struct GroundModel {
     std::optional<AirBrakeModel> air_brake;
     std::optional<RetarderModel> retarder;
     std::optional<TrailerModel> trailer;
+    std::optional<TrackModel> tracks;
     std::vector<DoorModel> doors;
     bool door_interlock = false;  // kapı açıkken gaz kesilir
 

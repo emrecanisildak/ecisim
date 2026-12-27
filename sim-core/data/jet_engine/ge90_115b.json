@@ -1,0 +1,50 @@
+{
+  "id": "ge90_115b",
+  "display_name": "GE90-115B boyutunda turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [30773, 20002, 9232, -1539, -12309, -23080, -30260, -37440],
+      [21292, 13840, 6388, -1065, -8517, -15969, -20937, -25906],
+      [14329, 9314, 4299, -716, -5732, -10747, -14090, -17434],
+      [9337, 6069, 2801, -467, -3735, -7002, -9181, -11360],
+      [6873, 4468, 2062, -344, -2749, -5155, -6759, -8363],
+      [5014, 3259, 1504, -251, -2006, -3761, -4931, -6101],
+      [3658, 2378, 1097, -183, -1463, -2743, -3597, -4451],
+      [2279, 1482, 684, -114, -912, -1709, -2241, -2773]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [512880, 422129, 399407, 395620, 385325, 366698, 351733, 332421],
+      [354871, 292079, 276357, 273736, 280839, 296672, 299644, 292057],
+      [238818, 196560, 185980, 184217, 188996, 199652, 209988, 223001],
+      [155610, 128076, 121182, 120033, 123147, 130090, 136825, 145304],
+      [114557, 94287, 89212, 88366, 90659, 95770, 100728, 106970],
+      [83571, 68784, 65081, 64464, 66137, 69866, 73483, 78036],
+      [60966, 50179, 47478, 47028, 48248, 50968, 53607, 56929],
+      [37987, 31266, 29583, 29302, 30063, 31758, 33402, 35472]
+    ]
+  },
+  "response_table": [[25, 0.6], [50, 0.15]],
+  "angular_momentum_kgm2_s": 2853.24,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.594941,
+  "dry_fuel_kg_per_ns": 1.45e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel yüksek baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Boeing 777: 115.300 lbf"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

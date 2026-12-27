@@ -14,26 +14,26 @@ Travel ReadTravel(const Definition& d, const char* path) {
     return travel;
 }
 
-constexpr int kUnknowns = 9;
+constexpr int kUnknowns = 12;  // ikinci rotor yoksa ilk 9'u
 using Column = std::array<double, kUnknowns>;
 
 // Kısmi pivotlu Gauss yok etme; tekil sistemde false.
-bool Solve(std::array<Column, kUnknowns>& a, Column& b) {
-    for (int col = 0; col < kUnknowns; ++col) {
+bool Solve(std::array<Column, kUnknowns>& a, Column& b, int count) {
+    for (int col = 0; col < count; ++col) {
         int pivot = col;
-        for (int row = col + 1; row < kUnknowns; ++row)
+        for (int row = col + 1; row < count; ++row)
             if (std::abs(a[row][col]) > std::abs(a[pivot][col])) pivot = row;
         if (std::abs(a[pivot][col]) < 1e-12) return false;
         std::swap(a[pivot], a[col]);
         std::swap(b[pivot], b[col]);
-        for (int row = col + 1; row < kUnknowns; ++row) {
+        for (int row = col + 1; row < count; ++row) {
             const double f = a[row][col] / a[col][col];
-            for (int k = col; k < kUnknowns; ++k) a[row][k] -= f * a[col][k];
+            for (int k = col; k < count; ++k) a[row][k] -= f * a[col][k];
             b[row] -= f * b[col];
         }
     }
-    for (int row = kUnknowns - 1; row >= 0; --row) {
-        for (int k = row + 1; k < kUnknowns; ++k) b[row] -= a[row][k] * b[k];
+    for (int row = count - 1; row >= 0; --row) {
+        for (int k = row + 1; k < count; ++k) b[row] -= a[row][k] * b[k];
         b[row] /= a[row][row];
     }
     return true;
@@ -77,7 +77,7 @@ HelicopterModel::HelicopterModel(const Definition& d) : hull(d), aero(d), file(d
 }
 
 double PowerRequired(const HelicopterModel& model, const HelicopterLoads& loads, double omega) {
-    return (loads.rotor.torque * omega + loads.tail.power + model.drive.accessory) / (1 - model.drive.loss);
+    return (loads.Torque() * omega + loads.tail.power + model.drive.accessory) / (1 - model.drive.loss);
 }
 
 LoadCheck CheckLoad(const HelicopterModel& model, const MassProperties& mass, const AirSample& air) {
@@ -97,6 +97,7 @@ HelicopterTrim FindTrim(const HelicopterModel& model, const MassProperties& mass
                         double height_above_ground, const Vec3& extra_force, const Vec3& extra_moment) {
     const HelicopterAero& aero = model.aero;
     const double weight = mass.mass * kGravity, omega = aero.rotor.speed;
+    const int count = aero.second ? kUnknowns : 9;
     HelicopterTrim trim;
     HelicopterLoads loads;
 
@@ -106,7 +107,7 @@ HelicopterTrim FindTrim(const HelicopterModel& model, const MassProperties& mass
         trim.command.cyclic_travel = std::clamp(model.rig.forward.PositionOf(x[1]), -1.0, 1.0);
         trim.pitch = x[4];
         trim.roll = x[5];
-        trim.rotor = {x[6], x[7], x[8] * 10};
+        trim.rotor = {{x[6], x[7], x[8] * 10}, {x[9], x[10], x[11] * 10}};
     };
     const auto residual = [&](const Column& x) {
         unpack(x);
@@ -119,38 +120,40 @@ HelicopterTrim FindTrim(const HelicopterModel& model, const MassProperties& mass
         flow.hub_height = height_above_ground + aero.rotor.position.z;
         loads = aero.Evaluate(flow, trim.command, trim.rotor, omega);
         Vec3 moment = loads.moment + extra_moment - Cross(mass.cg, up) * weight;
-        moment.z -= aero.rotor.turn * loads.rotor.torque;
+        moment.z += aero.TorqueReaction(loads, 0);
         const Vec3 force = loads.force + extra_force - up * weight;
         return Column{force.x / weight, force.y / weight, force.z / weight, moment.x / weight, moment.y / weight, moment.z / weight,
-                      loads.rotor.rate.aft, loads.rotor.rate.right, loads.rotor.rate.inflow * 0.05};
+                      loads.rotor.rate.aft, loads.rotor.rate.right, loads.rotor.rate.inflow * 0.05,
+                      loads.second.rate.aft, loads.second.rate.right, loads.second.rate.inflow * 0.05};
     };
-    const auto size = [](const Column& f) {
+    const auto size = [&](const Column& f) {
         double sum = 0;
-        for (const double v : f) sum += v * v;
+        for (int i = 0; i < count; ++i) sum += f[i] * f[i];
         return std::sqrt(sum);
     };
 
-    const double hover = std::sqrt(weight / (2 * air.density * aero.rotor.Area()));
-    Column x{DegToRad(14), 0, 0, DegToRad(7), 0, 0, 0, 0, hover * hover / std::max(hover, speed) / 10};
+    const double hover = std::sqrt(weight / (2 * air.density * aero.rotor.Area() * (aero.second ? 2 : 1)));
+    const double inflow = hover * hover / std::max(hover, speed) / 10;
+    Column x{DegToRad(14), 0, 0, aero.second ? 0 : DegToRad(7), 0, 0, 0, 0, inflow, 0, 0, inflow};
     Column f = residual(x);
     for (int iteration = 0; iteration < 60 && size(f) > 1e-7; ++iteration) {
         std::array<Column, kUnknowns> slope;
-        for (int j = 0; j < kUnknowns; ++j) {
+        for (int j = 0; j < count; ++j) {
             constexpr double kProbe = 1e-5;
             Column y = x;
             y[j] += kProbe;
             const Column g = residual(y);
-            for (int i = 0; i < kUnknowns; ++i) slope[i][j] = (g[i] - f[i]) / kProbe;
+            for (int i = 0; i < count; ++i) slope[i][j] = (g[i] - f[i]) / kProbe;
         }
         Column step = f;
-        if (!Solve(slope, step)) break;
+        if (!Solve(slope, step, count)) break;
         // Hatayı azaltana kadar adımı yarıla.
         const double before = size(f);
         double scale = 1;
-        for (const double v : step) scale = std::min(scale, 0.3 / std::max(std::abs(v), 1e-9));
-        Column next;
+        for (int i = 0; i < count; ++i) scale = std::min(scale, 0.3 / std::max(std::abs(step[i]), 1e-9));
+        Column next = x;
         for (int attempt = 0; attempt < 8; ++attempt, scale *= 0.5) {
-            for (int i = 0; i < kUnknowns; ++i) next[i] = x[i] - scale * step[i];
+            for (int i = 0; i < count; ++i) next[i] = x[i] - scale * step[i];
             f = residual(next);
             if (size(f) < before) break;
         }

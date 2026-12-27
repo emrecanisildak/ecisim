@@ -1,5 +1,5 @@
-// Tekerlekli kara aracı: 6-DOF gövde, fırça lastik, süspansiyon, otomatik şanzıman, ABS ve çekiş kontrolü;
-// ağır araçta havalı süspansiyon ve fren, retarder, beşinci tekere bağlı ikinci gövde (Design.md 13).
+// Kara aracı: 6-DOF gövde, fırça lastik, süspansiyon, otomatik şanzıman, ABS ve çekiş kontrolü;
+// ağır araçta havalı süspansiyon ve fren, retarder, beşinci tekere bağlı ikinci gövde; palet (Design.md 13).
 // Araç adı içermez; bütün farklar veridedir.
 #include <array>
 #include <cmath>
@@ -137,6 +137,8 @@ public:
         legs_down_ = false;
         feet_[0] = feet_[1] = {};
         roll_moment_ = 0;
+        travel_[0] = travel_[1] = 0;
+        steer_load_ = 0;
 
         steer_ = 0;
         throttle_ = 0;
@@ -314,6 +316,12 @@ public:
 
         add("steering", -steer_, "", Visual);  // -1…+1, sağa artı; direksiyon hız sınırından geçmiş
         for (std::size_t i = 0; i < doors_.size(); ++i) add("door." + model_->doors[i].name, doors_[i], "", Visual);
+        if (model_->tracks)
+            for (int side = 0; side < 2; ++side) {
+                const std::string prefix = side == 0 ? "track.sol." : "track.sag.";
+                add(prefix + "speed", wheels_[side].spin_rate * AxleOf(0).tire.radius, "m/s", Visual);
+                add(prefix + "travel", travel_[side], "m", Visual);  // ileri artı
+            }
         for (std::size_t i = 0; i < wheels_.size(); ++i) {
             const Wheel& wheel = wheels_[i];
             const std::string prefix = "wheel." + AxleOf(i).name + (i % 2 == 0 ? "_sol." : "_sag.");
@@ -624,6 +632,7 @@ private:
         // steer_ sola artıdır (gövde ekseni), kumanda sağa artı.
         double largest = 0;
         for (const AxleModel& axle : model_->axles) largest = std::max(largest, axle.steer_max);
+        if (model_->tracks) largest = model_->tracks->turn_rate;
         const double step = largest > 0 ? model_->steer_rate / largest * dt : 0;
         steer_ += std::clamp(-std::clamp(command, -1.0, 1.0) - steer_, -step, step);
 
@@ -805,7 +814,7 @@ private:
         const GearboxModel& box = model_->gearbox;
         if (box.cuts_torque && shift_left_ > 0) throttle = 0;
         throttle_ += (throttle * traction_cut_ - throttle_) * std::min(1.0, dt / engine.response);
-        const double engine_torque = EngineTorque(throttle_);
+        const double engine_torque = EngineTorque(throttle_) - steer_load_;
         torque = 0;
         inertia = box.inertia;
 
@@ -889,6 +898,8 @@ private:
                     limit_[i] += dt * torque * wheels_[i].brake_release * Clamp01(std::abs(wheels_[i].spin_rate) * AxleOf(i).tire.radius / 3.0);
         }
 
+        if (model_->tracks) return SpinTracks(share * static_cast<double>(n / 2), drive_inertia, dt);
+
         // (diag(J) + Jt·s²·11ᵀ)·Δω = b: tek mertebeli düzeltmeyle kapalı çözüm.
         const double gain = drive_inertia / (1 + drive_inertia * coupling);
         const auto apply = [&](std::size_t i, double impulse) {
@@ -914,6 +925,59 @@ private:
             }
 
         for (std::size_t i = 0; i < n; ++i) UpdateWheel(i, dt);
+    }
+
+    // İki bilinmeyenli aynı çözüm: her paletin torku ve ataleti tekerleklerinin toplamıdır. Direksiyon dişlisi iki paletin
+    // hız farkını kendi torku ve motorun gücü yettiğince tutar; direksiyon ortadayken fark sıfırdır.
+    void SpinTracks(double share, double drive_inertia, double dt) {
+        double inertia[2] = {}, push[2] = {}, limit[2] = {}, speed[2], held[2] = {};
+        for (std::size_t i = 0; i < wheels_.size(); ++i) {
+            inertia[i % 2] += effective_[i];
+            push[i % 2] += speed_[i];
+            limit[i % 2] += limit_[i];
+        }
+        const double coupled = share * share * (1 / inertia[0] + 1 / inertia[1]);
+        const double gain = drive_inertia / (1 + drive_inertia * coupled) * share * share;
+        double response[2][2];
+        for (int a = 0; a < 2; ++a)
+            for (int b = 0; b < 2; ++b) response[a][b] = (a == b ? 1 / inertia[a] : 0) - gain / (inertia[a] * inertia[b]);
+        const auto apply = [&](double left, double right) {
+            for (int a = 0; a < 2; ++a) speed[a] += response[a][0] * left + response[a][1] * right;
+        };
+        speed[0] = wheels_[0].spin_rate;
+        speed[1] = wheels_[1].spin_rate;
+        apply(push[0], push[1]);
+
+        const TrackModel& track = *model_->tracks;
+        const double radius = AxleOf(0).tire.radius;
+        const double forward = std::abs(Dot(states_[0].velocity, frames_[0].rotation * Vec3{1, 0, 0}));
+        const double turn = std::min(track.turn_rate, track.lateral / std::max(forward, 0.1));
+        const double wanted = -2 * steer_ * turn * track.half_width / radius;  // sol eksi sağ; steer_ sola artı
+        const bool steering = engine_on_ && selector_ != 'P';
+        // Direksiyonun payı rölantinin altında sıfırdır, iki katında tamdır: motoru boğmaz, önce devirlenmesini bekler.
+        const double alive = std::clamp((engine_speed_ * kRpm / model_->engine.idle_rpm - 0.85) / 1.15, 0.0, 1.0);
+        const double power = steering ? alive * std::max(0.0, Interpolate(model_->engine.torque, engine_speed_ * kRpm)) * engine_speed_ : 0;
+        const double before = std::abs(speed[0] - speed[1]);
+        const double steer_limit = steering ? dt * std::min(track.steer_torque, power / std::max(before, 0.1)) : 0;
+        const double difference = response[0][0] + response[1][1] - 2 * response[0][1];
+        double steer = 0;
+        for (int iteration = 0; iteration < kBrakeIterations; ++iteration) {
+            const double next = std::clamp(steer + (wanted - (speed[0] - speed[1])) / difference, -steer_limit, steer_limit);
+            apply(next - steer, steer - next);
+            steer = next;
+            for (int a = 0; a < 2; ++a) {
+                const double stop = std::clamp(held[a] - speed[a] / response[a][a], -limit[a], limit[a]);
+                apply(a == 0 ? stop - held[0] : 0, a == 1 ? stop - held[1] : 0);
+                held[a] = stop;
+            }
+        }
+        // Dişlinin iki palete verdiği ters torklar hız farkıyla güç çeker; motor bunu bir sonraki adımda duyar.
+        steer_load_ = engine_speed_ > 1 ? std::max(0.0, steer / dt * (speed[0] - speed[1])) / engine_speed_ : 0;
+        for (std::size_t i = 0; i < wheels_.size(); ++i) {
+            speed_[i] = speed[i % 2];
+            UpdateWheel(i, dt);
+        }
+        for (int a = 0; a < 2; ++a) travel_[a] += speed[a] * radius * dt;
     }
 
     static double DampingTime(double vx, double roll) {
@@ -976,6 +1040,8 @@ private:
     bool coupled_ = false, legs_down_ = false;
     double legs_ = 0;               // 0 toplanmış, 1 inik
     Foot feet_[2];
+    double travel_[2] = {};         // m, paletlerin aldığı yol, sol ve sağ
+    double steer_load_ = 0;         // N·m, direksiyon dişlisinin motordan çektiği
     double roll_moment_ = 0;        // N·m, tablanın römorka verdiği
     Vec3 hitch_force_;              // N, römorka etkiyen, çekicinin ekseni
 };

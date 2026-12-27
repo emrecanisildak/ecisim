@@ -8,6 +8,7 @@ namespace {
 
 constexpr double kStopDeceleration = 1.2, kGuideAcceleration = 1.5;  // m/s²
 constexpr double kPitchSlew = 8, kRollSlew = 15;  // °/s
+constexpr double kSpeedLead = 5;          // s; seyir hızına yaklaşırken öne bakılan süre
 constexpr double kGlideSpeed = 36;         // m/s; motorsuz alçalmada en az alçalma hızına yakın
 
 double Clamp(double v, double limit) { return std::clamp(v, -limit, limit); }
@@ -30,6 +31,8 @@ void HelicopterPilot::Begin(Manoeuvre manoeuvre) {
     heading_ = now.Value("heading");
     const double psi = DegToRad(heading_);
     ramp_ = now.state.velocity.x * std::cos(psi) - now.state.velocity.y * std::sin(psi);
+    last_airspeed_ = now.Value("indicated_airspeed");
+    closing_ = 0;
     holding_point_ = false;
     flare_ = 0;
     manoeuvre_ = manoeuvre;
@@ -113,7 +116,8 @@ void HelicopterPilot::FlyVelocity(const StatePacket& now, double forward, double
 void HelicopterPilot::FlyForward(const StatePacket& now, double speed, double bank, double dt, double acceleration) {
     const double airspeed = now.Value("indicated_airspeed");
     const double error = Clamp(speed - airspeed, 5);
-    pitch_trim_ = Clamp(pitch_trim_ - 0.12 * error * dt, 12);
+    // Hedefe varacağı birkaç saniye önceden bellidir: burun trimi hızlanırken birikip hedefi aşırmaz.
+    pitch_trim_ = Clamp(pitch_trim_ - 0.12 * Clamp(speed - airspeed - kSpeedLead * (closing_ - acceleration), 5) * dt, 12);
     HoldAttitude(now, Clamp(pitch_trim_ - 1.2 * error - RadToDeg(acceleration / kGravity), 15), bank, dt);
     if (airspeed < 15) {
         HoldHeading(now, heading_, dt);
@@ -185,7 +189,9 @@ void HelicopterPilot::Stop(const StatePacket& now, double dt) {
 void HelicopterPilot::Update(double dt) {
     if (manoeuvre_ == Manoeuvre::Idle) return;
     const StatePacket now = helicopter_.Packet();
-    const double height = now.Value("radar_altitude");
+    const double height = now.Value("radar_altitude"), airspeed = now.Value("indicated_airspeed");
+    closing_ += ((airspeed - last_airspeed_) / dt - closing_) * std::min(dt / 0.5, 1.0);
+    last_airspeed_ = airspeed;
     switch (manoeuvre_) {
         case Manoeuvre::Idle: break;
         case Manoeuvre::Hover:

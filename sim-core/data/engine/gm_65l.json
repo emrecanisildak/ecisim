@@ -1,0 +1,16 @@
+{
+  "id": "gm_65l",
+  "display_name": "GM 6,5 L dizel",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 279], [1292, 399], [1700, 479], [2040, 495], [2380, 479], [2890, 447], [3400, 399], [3604, 239], [3808, 0]],
+  "friction_table": [[0, 12], [1700, 20], [3740, 44]],
+  "inertia_kgm2": 1.43,
+  "idle_rpm": 700,
+  "max_rpm": 3740,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 142 kW: kaynakla doğrulanmadı; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

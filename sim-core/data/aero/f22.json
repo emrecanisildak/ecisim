@@ -1,0 +1,26 @@
+{
+  "id": "f22",
+  "extends": "f16",
+  "display_name": "F-22 Raptor boyutunda uçak, F-16 katsayılarıyla",
+  "note": "F-22 Raptor aerodinamik verisi yayımlanmamıştır. F-16'nın boyutsuz katsayıları bu uçağın kanat alanı, açıklığı ve veteriyle kullanılır; bir ölçüm değildir. Dalga sürüklemesi yayımlanan azami Mach sayısına ayarlandı. tools/veri/kutuphane üretir.",
+  "area_m2": 78.04,
+  "span_m": 13.56,
+  "chord_m": 6.51484,
+  "terms": [
+    {
+      "name": "cx_wave",
+      "axis": "x",
+      "table": {
+        "inputs": ["mach"],
+        "points": [[0, 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.3]],
+        "values": [0, 0, -0.0057, -0.0171, -0.0247, -0.02565, -0.024225, -0.022325, -0.020425, -0.018525, -0.016625]
+      }
+    }
+  ],
+  "sources": {
+    "area_m2": {"status": "published", "source": "Wikipedia, Lockheed Martin F-22 Raptor: kanat 78.04 m², açıklık 13.56 m (ikincil kaynak)"},
+    "span_m": {"status": "published", "source": "Wikipedia, Lockheed Martin F-22 Raptor: kanat 78.04 m², açıklık 13.56 m (ikincil kaynak)"},
+    "chord_m": {"status": "estimated", "source": "F-16'daki ortalama veter oranıyla alan ve açıklıktan"},
+    "terms.cx_wave": {"status": "estimated", "source": "Biçimi genel transonik eğri; büyüklüğü yayımlanan azami Mach sayısından"}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "utd20",
+  "display_name": "UTD-20/3, 300 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 578], [988, 826], [1300, 992], [1560, 1025], [1820, 992], [2210, 926], [2600, 826], [2756, 496], [2912, 0]],
+  "friction_table": [[0, 25], [1300, 41], [2860, 91]],
+  "inertia_kgm2": 2.17,
+  "idle_rpm": 700,
+  "max_rpm": 2860,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 225 kW: Wikipedia, BMP-2; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

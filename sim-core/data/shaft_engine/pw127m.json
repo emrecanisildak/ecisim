@@ -1,0 +1,20 @@
+{
+  "id": "pw127m",
+  "display_name": "PW127M, 2750 shp",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 2050675], [1500, 2050675], [3000, 1963382], [4500, 1717618], [6000, 1494923], [7500, 1293907], [9000, 1113216], [10500, 951528], [12000, 788530]],
+  "rated_rpm": 1200,
+  "idle_rpm": 800,
+  "fuel_kg_per_kwh": 0.31,
+  "idle_fuel_kg_s": 0.0141269,
+  "lag_s": 0.8,
+  "start_s": 25,
+  "friction_torque_nm": 326.375,
+  "sources": {
+    "power_table": {"status": "estimated", "source": "Deniz seviyesi gücü: Wikipedia, ATR 72: 2750 shp. İrtifayla azalması 2500 m'ye kadar sabit, sonra yoğunluk^0,85"},
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

@@ -56,19 +56,12 @@ public:
         flow.hub_height = HubHeight(environment);
         flow.air = air;
         loads_ = model_->aero.Evaluate(flow, command_, rotor_, omega_);
-        rotor_.aft += loads_.rotor.rate.aft * dt;
-        rotor_.right += loads_.rotor.rate.right * dt;
-        rotor_.inflow += loads_.rotor.rate.inflow * dt;
-        const double flapping = std::hypot(rotor_.aft, rotor_.right), stop = model_->aero.rotor.flap_stop;
-        mast_bumping_ = flapping >= stop;
-        if (mast_bumping_) {
-            rotor_.aft *= stop / flapping;
-            rotor_.right *= stop / flapping;
-        }
-        const double mast_torque = Drive(air, dt);
+        mast_bumping_ = Flap(rotor_.main, loads_.rotor.rate, dt);
+        if (model_->aero.second) mast_bumping_ |= Flap(rotor_.second, loads_.second.rate, dt);
+        const double inertia_torque = Drive(air, dt);
 
         Vec3 moment = loads_.moment + extra.moment;
-        moment.z -= model_->aero.rotor.turn * mast_torque;
+        moment.z += model_->aero.TorqueReaction(loads_, inertia_torque);
         jsbsim_->SetLoads(loads_.force + extra.force, moment);
         SetMass(extra);
         UpdateLoadCheck(air);
@@ -85,12 +78,16 @@ public:
     // Rotorun aşağı akımı, diskin altında kalan noktada.
     Vec3 AirflowAt(const Vec3& point) const override {
         if (!model_) return {};
-        const RotorModel& rotor = model_->aero.rotor;
-        const Vec3 arm = point - rotor.position;
-        // İz geriye yatınca nokta izin dışında kalabilir.
-        const double back = -arm.z * std::tan(std::min(loads_.rotor.wake_angle, 1.4));
-        if (arm.z > 0 || std::hypot(arm.x + back, arm.y) > rotor.radius) return {};
-        return {0, 0, -rotor_.inflow};
+        double down = 0;
+        const auto add = [&](const RotorModel& rotor, const RotorLoads& loads, const RotorState& state) {
+            const Vec3 arm = point - rotor.position;
+            // İz geriye yatınca nokta izin dışında kalabilir.
+            const double back = -arm.z * std::tan(std::min(loads.wake_angle, 1.4));
+            if (arm.z <= 0 && std::hypot(arm.x + back, arm.y) <= rotor.radius) down = std::hypot(down, state.inflow);  // çakışan izlerin momentumu toplanır
+        };
+        add(model_->aero.rotor, loads_.rotor, rotor_.main);
+        if (const auto& second = model_->aero.second) add(second->rotor, loads_.second, rotor_.second);
+        return {0, 0, -down};
     }
 
     ControlList Controls() const override {
@@ -190,12 +187,14 @@ public:
         add("inertia_y", mass_.inertia.m[1][1], "kg·m²", Instructor);
         add("inertia_z", mass_.inertia.m[2][2], "kg·m²", Instructor);
         add("trimmed", trimmed_, "", Instructor);  // başlangıç koşulunda denge bulundu mu
-        add("rotor_thrust", loads_.rotor.force.z, "N", Instructor);
-        add("rotor_power", loads_.rotor.torque * omega_, "W", Instructor);
-        add("tail_rotor_thrust", loads_.tail.thrust, "N", Instructor);
-        add("tail_rotor_power", loads_.tail.power, "W", Instructor);
+        add("rotor_thrust", loads_.rotor.force.z + loads_.second.force.z, "N", Instructor);
+        add("rotor_power", loads_.Torque() * omega_, "W", Instructor);
+        if (!model_->aero.second) {
+            add("tail_rotor_thrust", loads_.tail.thrust, "N", Instructor);
+            add("tail_rotor_power", loads_.tail.power, "W", Instructor);
+        }
         add("shaft_power", power_, "W", Instructor);  // motorların toplamı
-        add("induced_velocity", rotor_.inflow, "m/s", Instructor);
+        add("induced_velocity", rotor_.main.inflow, "m/s", Instructor);
         add("blade_stall", loads_.rotor.stalled, "", Instructor);
         add("vortex_ring", loads_.rotor.vortex, "", Instructor);
         add("mast_bumping", mast_bumping_, "", Instructor);
@@ -203,12 +202,19 @@ public:
 
         add("rotor.main.angle", azimuth_, "deg", Visual);   // kuyruktan, dönüş yönünde
         add("rotor.main.speed", RadToDeg(omega_), "deg/s", Visual);
-        add("rotor.main.aft", RadToDeg(rotor_.aft), "deg", Visual);
-        add("rotor.main.right", RadToDeg(rotor_.right), "deg", Visual);
+        add("rotor.main.aft", RadToDeg(rotor_.main.aft), "deg", Visual);
+        add("rotor.main.right", RadToDeg(rotor_.main.right), "deg", Visual);
         add("rotor.main.collective", RadToDeg(command_.rotor.collective), "deg", Visual);
-        add("rotor.tail.angle", tail_azimuth_, "deg", Visual);
-        add("rotor.tail.speed", RadToDeg(omega_ * model_->aero.tail.gear_ratio), "deg/s", Visual);
-        add("rotor.tail.pitch", RadToDeg(command_.tail), "deg", Visual);
+        if (model_->aero.second) {
+            add("rotor.second.angle", azimuth_, "deg", Visual);
+            add("rotor.second.speed", RadToDeg(omega_), "deg/s", Visual);
+            add("rotor.second.aft", RadToDeg(rotor_.second.aft), "deg", Visual);
+            add("rotor.second.right", RadToDeg(rotor_.second.right), "deg", Visual);
+        } else {
+            add("rotor.tail.angle", tail_azimuth_, "deg", Visual);
+            add("rotor.tail.speed", RadToDeg(omega_ * model_->aero.tail.gear_ratio), "deg/s", Visual);
+            add("rotor.tail.pitch", RadToDeg(command_.tail), "deg", Visual);
+        }
         for (const TailSurface& s : model_->aero.surfaces)
             if (!s.incidence_by_cyclic.empty()) add("surface." + s.name, RadToDeg(model_->aero.Incidence(s, command_.cyclic_travel)), "deg", Visual);
         for (std::size_t i = 0; i < model_->contacts.size(); ++i)
@@ -246,7 +252,7 @@ private:
             if (sas_on_) {
                 forward += DegToRad(pitch_out);
                 right += DegToRad(roll_out);
-                tail += DegToRad(yaw_out);
+                tail += rig.tail.low > rig.tail.high ? DegToRad(yaw_out) : -DegToRad(yaw_out);  // sol pedal hangi uçtaysa
             }
         }
         command_.rotor.collective = Follow(command_.rotor.collective, rig.collective.At(2 * collective_ - 1), rig.collective_lag, dt);
@@ -256,7 +262,19 @@ private:
         command_.cyclic_travel = rig.forward.PositionOf(command_.rotor.forward);
     }
 
-    // Regülatör, motorlar, kavrama ve rotor devri. Rotor direğinden gövdeye geçen torku döndürür.
+    // Diskin eğimi ve aşağı akımı ilerler; göbek durdurucusuna dayanınca true.
+    bool Flap(RotorState& rotor, const RotorState& rate, double dt) const {
+        rotor.aft += rate.aft * dt;
+        rotor.right += rate.right * dt;
+        rotor.inflow += rate.inflow * dt;
+        const double flapping = std::hypot(rotor.aft, rotor.right), stop = model_->aero.rotor.flap_stop;
+        if (flapping < stop) return false;
+        rotor.aft *= stop / flapping;
+        rotor.right *= stop / flapping;
+        return true;
+    }
+
+    // Regülatör, motorlar, kavrama ve rotor devri. Bir rotorun pallerini hızlandıran torku döndürür.
     double Drive(const AirSample& air, double dt) {
         const DriveModel& drive = model_->drive;
         const double rated = model_->aero.rotor.speed;
@@ -276,15 +294,15 @@ private:
         const double turning = std::max(omega_, 0.3 * rated);
         const double driving = power_ * (1 - drive.loss) / turning;
         const double tail = (loads_.tail.power + (omega_ > 1 ? drive.accessory : 0)) / turning;
-        const double blades = model_->aero.rotor.blades * model_->aero.rotor.flap_inertia;
+        const double blades = model_->aero.BladeInertia();
         const double brake = rotor_brake_ ? drive.brake : 0;
-        const double acceleration = (driving - loads_.rotor.torque - tail - brake) / (blades + drive.inertia);
+        const double acceleration = (driving - loads_.Torque() - tail - brake) / (blades * (model_->aero.second ? 2 : 1) + drive.inertia);
         const double before = omega_;
         omega_ = std::max(0.0, omega_ + acceleration * dt);
         torque_ = power_ / turning / (drive.limit / rated);
         azimuth_ = std::fmod(azimuth_ + RadToDeg(omega_ * dt), 360.0);
         tail_azimuth_ = std::fmod(tail_azimuth_ + RadToDeg(omega_ * model_->aero.tail.gear_ratio * dt), 360.0);
-        return loads_.rotor.torque + blades * (omega_ - before) / dt;
+        return blades * (omega_ - before) / dt;
     }
 
     void SetMass(const Contributions& extra) {
@@ -392,7 +410,7 @@ private:
     StartState start_;
     HelicopterCommand command_;
     HelicopterLoads loads_;
-    RotorState rotor_;
+    RotorStates rotor_;
     double omega_ = 0;       // rad/s
     double azimuth_ = 0, tail_azimuth_ = 0;  // °
     double fuel_ = 0;        // kg

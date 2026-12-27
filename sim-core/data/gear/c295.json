@@ -1,0 +1,50 @@
+{
+  "id": "c295",
+  "display_name": "C-295 iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 6,
+  "steer_max_lateral_g": 0.25,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [9.154, 0, -2.9],
+      "spring_n_per_m": 75608,
+      "damping_ns_per_m": 8415.8,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 32
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.796, 1.459, -2.9],
+      "spring_n_per_m": 434746,
+      "damping_ns_per_m": 48390.8,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.796, -1.459, -2.9],
+      "spring_n_per_m": 434746,
+      "damping_ns_per_m": 48390.8,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [11.605, 0, 0]},
+    {"name": "karin", "at_m": [-2.451, 0, -1.512]},
+    {"name": "kuyruk", "at_m": [-9.96, 0, 0.275]},
+    {"name": "kanat_ucu_sol", "at_m": [0.251, 12.898, 0.871]},
+    {"name": "kanat_ucu_sag", "at_m": [0.251, -12.898, 0.871]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 15 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

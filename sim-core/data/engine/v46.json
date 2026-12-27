@@ -1,0 +1,16 @@
+{
+  "id": "v46",
+  "display_name": "V-46, 780 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[540, 1945], [760, 2779], [1000, 3335], [1200, 3446], [1400, 3335], [1700, 3112], [2000, 2779], [2120, 1667], [2240, 0]],
+  "friction_table": [[0, 83], [1000, 139], [2200, 306]],
+  "inertia_kgm2": 5.39,
+  "idle_rpm": 600,
+  "max_rpm": 2200,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 582 kW: Wikipedia, T-72; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

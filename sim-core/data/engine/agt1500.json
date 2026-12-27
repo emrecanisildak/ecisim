@@ -1,0 +1,16 @@
+{
+  "id": "agt1500",
+  "display_name": "AGT1500 gaz türbini, 1500 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[900, 5058], [1200, 5307], [1500, 5058], [2010, 4452], [2490, 3918], [3000, 3562], [3150, 2137], [3300, 0]],
+  "friction_table": [[0, 107], [1500, 178], [3300, 392]],
+  "inertia_kgm2": 10.22,
+  "idle_rpm": 900,
+  "max_rpm": 3300,
+  "response_s": 0.9,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 1119 kW: Wikipedia, M1 Abrams; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

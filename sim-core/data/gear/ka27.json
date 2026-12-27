@@ -1,0 +1,17 @@
+{
+  "id": "ka27",
+  "display_name": "Ka-27 iniş takımı",
+  "note": "Tekerlekler el freni çekili sayılır: yuvarlanmaz, sürtünür. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "retractable": false,
+  "skids": [
+    {"name": "ana_sol", "at_m": [-1.85, 1.62, -1.93], "spring_n_per_m": 294200, "damping_ns_per_m": 23914.9, "friction": 0.6},
+    {"name": "ana_sag", "at_m": [-1.85, -1.62, -1.93], "spring_n_per_m": 294200, "damping_ns_per_m": 23914.9, "friction": 0.6},
+    {"name": "burun_sol", "at_m": [1.75, 1.32, -1.93], "spring_n_per_m": 294200, "damping_ns_per_m": 23914.9, "friction": 0.6},
+    {"name": "burun_sag", "at_m": [1.75, -1.32, -1.93], "spring_n_per_m": 294200, "damping_ns_per_m": 23914.9, "friction": 0.6}
+  ],
+  "structure": [{"name": "burun", "at_m": [5.2, 0, -0.5]}, {"name": "karin", "at_m": [-0.565, 0, -1.45]}, {"name": "kuyruk", "at_m": [-5.3, 0, -0.95]}],
+  "sources": {
+    "skids": {"status": "estimated", "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay 8 cm çökecek biçimde, sönüm ve sürtünme kaynaksız"},
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

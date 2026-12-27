@@ -1,0 +1,50 @@
+{
+  "id": "mirage2000",
+  "display_name": "Mirage 2000 iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 6,
+  "steer_max_lateral_g": 0.25,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [5.157, 0, -2.09],
+      "spring_n_per_m": 92143.3,
+      "damping_ns_per_m": 8374.25,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 32
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.573, 1.38, -2.09],
+      "spring_n_per_m": 414645,
+      "damping_ns_per_m": 37684.1,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.573, -1.38, -2.09],
+      "spring_n_per_m": 414645,
+      "damping_ns_per_m": 37684.1,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [9.727, 0, 0]},
+    {"name": "karin", "at_m": [-1.53, 0, -1.095]},
+    {"name": "kuyruk", "at_m": [-3.737, 0, 0]},
+    {"name": "kanat_ucu_sol", "at_m": [-3.3, 4.65, -0.255]},
+    {"name": "kanat_ucu_sag", "at_m": [-3.3, -4.65, -0.255]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 10 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

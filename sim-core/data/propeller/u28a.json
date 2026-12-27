@@ -1,0 +1,28 @@
+{
+  "id": "u28a",
+  "display_name": "U-28A Draco pervanesi",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "diameter_m": 2.67,
+  "blades": 4,
+  "clockwise": true,
+  "inertia_kgm2": 20.7926,
+  "sections_table": [
+    [0.267, 0.1502, 72.18, -3],
+    [0.4672, 0.1902, 59.36, -3],
+    [0.7343, 0.2002, 46.72, -3],
+    [1.0012, 0.1842, 38.04, -3],
+    [1.2015, 0.1442, 33.3, -3],
+    [1.335, 0.0801, 30.74, -3]
+  ],
+  "pitch_deg": [8, 60],
+  "governor_rpm": [1360, 1700],
+  "max_rpm": 1870,
+  "sources": {
+    "diameter_m": {"status": "published", "source": "Wikipedia, Pilatus PC-12: 4 palli, 2,67 m (ikincil kaynak)"},
+    "blades": {"status": "published", "source": "Wikipedia, Pilatus PC-12: 4 palli, 2,67 m (ikincil kaynak)"},
+    "sections_table": {"status": "estimated", "source": "Bu sınıfta tipik veter; burulma seyir hızındaki akış açısından"},
+    "governor_rpm": {"status": "estimated", "source": "Motor ailesinin alışılmış pervane devri"},
+    "inertia_kgm2": {"status": "estimated", "source": "Pal kütlesinden tahmin"},
+    "pitch_deg": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

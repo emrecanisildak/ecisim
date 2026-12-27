@@ -1,0 +1,26 @@
+{
+  "id": "fa18f",
+  "extends": "f16",
+  "display_name": "F/A-18F Super Hornet boyutunda uçak, F-16 katsayılarıyla",
+  "note": "F/A-18F Super Hornet aerodinamik verisi yayımlanmamıştır. F-16'nın boyutsuz katsayıları bu uçağın kanat alanı, açıklığı ve veteriyle kullanılır; bir ölçüm değildir. Dalga sürüklemesi yayımlanan azami Mach sayısına ayarlandı. tools/veri/kutuphane üretir.",
+  "area_m2": 46.5,
+  "span_m": 13.62,
+  "chord_m": 3.86476,
+  "terms": [
+    {
+      "name": "cx_wave",
+      "axis": "x",
+      "table": {
+        "inputs": ["mach"],
+        "points": [[0, 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.3]],
+        "values": [0, 0, -0.0069, -0.0207, -0.0299, -0.03105, -0.029325, -0.027025, -0.024725, -0.022425, -0.020125]
+      }
+    }
+  ],
+  "sources": {
+    "area_m2": {"status": "published", "source": "Wikipedia, Boeing F/A-18E/F Super Hornet: kanat 46.5 m², açıklık 13.62 m (ikincil kaynak)"},
+    "span_m": {"status": "published", "source": "Wikipedia, Boeing F/A-18E/F Super Hornet: kanat 46.5 m², açıklık 13.62 m (ikincil kaynak)"},
+    "chord_m": {"status": "estimated", "source": "F-16'daki ortalama veter oranıyla alan ve açıklıktan"},
+    "terms.cx_wave": {"status": "estimated", "source": "Biçimi genel transonik eğri; büyüklüğü yayımlanan azami Mach sayısından"}
+  }
+}

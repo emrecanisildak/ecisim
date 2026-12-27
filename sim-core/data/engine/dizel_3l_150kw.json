@@ -1,0 +1,16 @@
+{
+  "id": "dizel_3l_150kw",
+  "display_name": "3 L dizel, 150 kW",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[675, 279], [1368, 398], [1800, 477], [2160, 493], [2520, 477], [3060, 446], [3600, 398], [3816, 239], [4032, 0]],
+  "friction_table": [[0, 12], [1800, 20], [3960, 44]],
+  "inertia_kgm2": 1.5,
+  "idle_rpm": 750,
+  "max_rpm": 3960,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 150 kW: sınıfına göre; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

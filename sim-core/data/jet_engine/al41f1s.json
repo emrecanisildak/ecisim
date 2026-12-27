@@ -1,0 +1,72 @@
+{
+  "id": "al41f1s",
+  "display_name": "AL-41F1S boyutunda art yakıcılı turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [5178, 1553, -2071, -5696, -6904, -6904, -6904, -6904, -6904, -6904],
+      [3583, 1075, -1433, -3941, -4777, -4777, -4777, -4777, -4777, -4777],
+      [2411, 723, -964, -2652, -3215, -3215, -3215, -3215, -3215, -3215],
+      [1571, 471, -628, -1728, -2095, -2095, -2095, -2095, -2095, -2095],
+      [1157, 347, -463, -1272, -1542, -1542, -1542, -1542, -1542, -1542],
+      [844, 253, -337, -928, -1125, -1125, -1125, -1125, -1125, -1125],
+      [616, 185, -246, -677, -821, -821, -821, -821, -821, -821],
+      [384, 115, -153, -422, -511, -511, -511, -511, -511, -511]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [86300, 91860, 110076, 145959, 165159, 150910, 115982, 21609, 13505, 21582],
+      [59712, 63560, 76163, 100992, 127494, 145622, 130626, 80650, 9344, 14933],
+      [40185, 42774, 51256, 67965, 85800, 111342, 127116, 105409, 47068, 10050],
+      [26184, 27871, 33398, 44285, 55906, 72549, 96121, 107659, 81982, 6548],
+      [19276, 20518, 24587, 32602, 41157, 53409, 70763, 101255, 89316, 40234],
+      [14062, 14968, 17936, 23783, 30025, 38963, 51623, 73867, 65157, 29351],
+      [10259, 10919, 13085, 17350, 21903, 28424, 37659, 53887, 47533, 21412],
+      [6392, 6804, 8153, 10811, 13648, 17711, 23465, 33577, 29617, 13342]
+    ]
+  },
+  "thrust_max_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [137300, 146146, 175127, 232216, 265161, 251171, 209748, 89376, 14180, 22662],
+      [95000, 101121, 121173, 160674, 202838, 234169, 218947, 158113, 14586, 15680],
+      [63932, 68052, 81546, 108129, 136504, 177140, 204800, 181335, 108463, 10552],
+      [41657, 44341, 53134, 70455, 88944, 115422, 152926, 175269, 145866, 40631],
+      [30667, 32643, 39116, 51868, 65479, 84972, 112581, 161266, 149824, 89232],
+      [22372, 23814, 28536, 37838, 47768, 61988, 82130, 117646, 109298, 65096],
+      [16321, 17372, 20817, 27604, 34847, 45221, 59915, 85824, 79735, 47488],
+      [10169, 10825, 12971, 17200, 21713, 28177, 37332, 53476, 49682, 29590]
+    ]
+  },
+  "afterburner": {"rate_per_s": 5, "entry_power": 60, "exit_power": 40},
+  "response_table": [[25, 1], [50, 0.1]],
+  "angular_momentum_kgm2_s": 307.491,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.151888,
+  "dry_fuel_kg_per_ns": 2.2e-05,
+  "max_fuel_kg_per_ns": 5.5e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Sukhoi Su-35: 86,3 / 137,3 kN"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"},
+    "thrust_max_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Sukhoi Su-35: 86,3 / 137,3 kN"
+    },
+    "max_fuel_kg_per_ns": {"status": "estimated", "source": "Art yakıcının alışılmış özgül tüketimi"},
+    "afterburner": {"status": "estimated", "source": "F-16 motorununki"}
+  }
+}

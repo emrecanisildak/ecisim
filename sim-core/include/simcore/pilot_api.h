@@ -19,6 +19,7 @@ public:
     CommandResult CutoffEngine(int engine = 1) { return Send({EngineControl("engine", engine), 0, ""}); }
     CommandResult SetGear(bool down) { return Switch("gear", down); }
     CommandResult SetSpeedbrake(bool open) { return Switch("speedbrake", open); }
+    CommandResult SetFlaps(double value) { return Send({"flaps", value, ""}); }  // 0…1
     CommandResult SetParkingBrake(bool on) { return Switch("parking_brake", on); }
     CommandResult SetNoseWheelSteering(bool on) { return Switch("nose_wheel_steering", on); }
 };

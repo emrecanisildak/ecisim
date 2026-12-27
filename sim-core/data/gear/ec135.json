@@ -1,0 +1,17 @@
+{
+  "id": "ec135",
+  "display_name": "EC-135 iniş takımı",
+  "note": "Kızak dört noktayla temsil edilir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "retractable": false,
+  "skids": [
+    {"name": "on_sol", "at_m": [1.65, 1, -1.43], "spring_n_per_m": 71343.4, "damping_ns_per_m": 5799.37, "friction": 0.6},
+    {"name": "on_sag", "at_m": [1.65, -1, -1.43], "spring_n_per_m": 71343.4, "damping_ns_per_m": 5799.37, "friction": 0.6},
+    {"name": "arka_sol", "at_m": [-1.15, 1, -1.43], "spring_n_per_m": 71343.4, "damping_ns_per_m": 5799.37, "friction": 0.6},
+    {"name": "arka_sag", "at_m": [-1.15, -1, -1.43], "spring_n_per_m": 71343.4, "damping_ns_per_m": 5799.37, "friction": 0.6}
+  ],
+  "structure": [{"name": "burun", "at_m": [4.481, 0, -0.5]}, {"name": "karin", "at_m": [-0.51, 0, -0.9]}, {"name": "kuyruk", "at_m": [-7.75, 0, 0.63]}],
+  "sources": {
+    "skids": {"status": "estimated", "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay 8 cm çökecek biçimde, sönüm ve sürtünme kaynaksız"},
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

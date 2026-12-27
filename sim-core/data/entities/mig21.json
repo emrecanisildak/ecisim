@@ -1,0 +1,74 @@
+{
+  "id": "mig21",
+  "extends": "savas_ucagi",
+  "display_name": "MiG-21bis",
+  "note": "Yayımlanan ölçü, kütle ve itkiyle kurulmuş, F-16 katsayılı bir uçak; MiG-21bis uçuş özellikleri değildir. Kütle, ölçü ve motor MiG-21bis'indir. Gerçek uçağın kumandaları mekaniktir; burada uçuş bilgisayarlı F-16 kanunu kullanılır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 5850,
+  "cg_m": [-0.06, 0, 0],
+  "inertia_kgm2": [3959.58, 45635, 47217.7],
+  "aero": "mig21",
+  "gear": "mig21",
+  "engines": [{"name": "motor", "engine": "r25", "at_m": [-3.892, 0, -0.001]}],
+  "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [5, 1.6, 0.7], "capacity_kg": 2300}],
+  "surfaces": [
+    {"name": "stabilator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.0495, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-21.5, 21.5], "rate_deg_s": 80, "lag_s": 0.0495, "roll_deg": -21.5},
+    {"name": "rudder", "limit_deg": [-30, 30], "rate_deg_s": 120, "lag_s": 0.0495, "yaw_deg": -30},
+    {
+      "name": "leading_edge_flap",
+      "limit_deg": [0, 25],
+      "rate_deg_s": 25,
+      "lag_s": 0.136,
+      "schedule": {"alpha_gain": 1.38, "lead": 2, "pole_per_s": 7.25, "pressure_gain_deg": -9.05, "bias_deg": 1.45}
+    },
+    {"name": "speedbrake", "limit_deg": [0, 60], "rate_deg_s": 30, "speedbrake_deg": 60, "speedbrake_gear_deg": 43}
+  ],
+  "control_law": {
+    "g_command": {
+      "g": [-3, 7],
+      "alpha_deg": [-15, 22],
+      "g_lag_s": 0.2,
+      "roll_rate_max_deg_s": 270,
+      "roll_helix_max": 0.11,
+      "roll_alpha_table": [[10, 1], [25, 0.35]],
+      "roll_pull_table": [[60, 1], [180, 0.5], [308, 0.35]],
+      "sideslip_max_deg": 10,
+      "yaw_alpha_table": [[20, 1], [30, 0]],
+      "reference_q_pa": 16758,
+      "min_q_pa": 1436,
+      "g_gain": 0.099,
+      "alpha_limit_gain": 2,
+      "pitch_rate_gain": 0.901,
+      "pitch_integral_gain": 1.385,
+      "roll_gain": 0.238,
+      "roll_integral_gain": 0.476,
+      "sideslip_gain": 4.274,
+      "sideslip_integral_gain": 2.564,
+      "yaw_rate_gain": 2.564,
+      "roll_to_yaw_per_deg": 0.05
+    }
+  },
+  "resources": [{"name": "electrical", "supply": 60000, "policy": "kapat"}],
+  "seats": [{"name": "pilot", "at_m": [3.799, 0, 0.074], "entry_m": [3.8, 1.7], "entry_s": 25}],
+  "mounts": [
+    {"name": "burun", "at_m": [8.856, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [2.646, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [2.205, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kanat_1_sol", "at_m": [-0.294, 1.145, -0.45], "max_mass_kg": 500, "accepts": ["store", "tank"]},
+    {"name": "kanat_1_sag", "at_m": [-0.294, -1.145, -0.45], "max_mass_kg": 500, "accepts": ["store", "tank"]},
+    {"name": "kanat_2_sol", "at_m": [-0.588, 2.933, -0.45], "max_mass_kg": 250, "accepts": ["store"]},
+    {"name": "kanat_2_sag", "at_m": [-0.588, -2.933, -0.45], "max_mass_kg": 250, "accepts": ["store"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Mikoyan-Gurevich MiG-21: boş 5850 kg (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "estimated", "source": "Kaynakta kapasite yok; benzer uçakların iç yakıtı"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "engines": {"status": "published", "source": "Wikipedia, Mikoyan-Gurevich MiG-21: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "F-16'nın NASA TP-1538 eyleyicileri; kanardlı ve kuyruksuz türlerde stabilator, yunuslama yüzeylerinin tümünü temsil eder"},
+    "control_law": {"status": "estimated", "source": "F-16 kazançları, bu uçağın atalet ve kanat ölçüsüne göre ölçeklendi"},
+    "control_law.g_command.g": {"status": "estimated", "source": "Benzer uçakların sınırı"}
+  }
+}

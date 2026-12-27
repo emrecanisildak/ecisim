@@ -1,0 +1,50 @@
+{
+  "id": "trent772b",
+  "display_name": "Trent 772B boyutunda turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [18960, 12324, 5688, -948, -7584, -14220, -18644, -23068],
+      [13119, 8527, 3936, -656, -5248, -9839, -12900, -15961],
+      [8829, 5739, 2649, -441, -3531, -6621, -8681, -10741],
+      [5753, 3739, 1726, -288, -2301, -4314, -5657, -6999],
+      [4235, 2753, 1270, -212, -1694, -3176, -4164, -5152],
+      [3089, 2008, 927, -154, -1236, -2317, -3038, -3759],
+      [2254, 1465, 676, -113, -902, -1690, -2216, -2742],
+      [1404, 913, 421, -70, -562, -1053, -1381, -1709]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [316000, 260086, 246086, 243753, 237410, 225933, 216713, 204814],
+      [218646, 179958, 170271, 168657, 173033, 182788, 184619, 179945],
+      [147142, 121106, 114588, 113501, 116446, 123011, 129379, 137397],
+      [95876, 78911, 74664, 73956, 75874, 80152, 84302, 89526],
+      [70582, 58093, 54966, 54445, 55857, 59007, 62062, 65907],
+      [51491, 42380, 40099, 39718, 40749, 43046, 45275, 48080],
+      [37563, 30917, 29252, 28975, 29727, 31403, 33029, 35075],
+      [23405, 19264, 18227, 18054, 18522, 19567, 20580, 21855]
+    ]
+  },
+  "response_table": [[25, 0.6], [50, 0.15]],
+  "angular_momentum_kgm2_s": 1557.5,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.36656,
+  "dry_fuel_kg_per_ns": 1.45e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel yüksek baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Airbus A330 MRTT: 316 kN"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

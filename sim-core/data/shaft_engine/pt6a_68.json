@@ -1,0 +1,23 @@
+{
+  "id": "pt6a_68",
+  "display_name": "PT6A-68, 1100 shp",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 820270], [1500, 820270], [3000, 820270], [4500, 820270], [6000, 713919], [7500, 617921], [9000, 531630], [10500, 454414], [12000, 376572]],
+  "rated_rpm": 2000,
+  "idle_rpm": 1000,
+  "fuel_kg_per_kwh": 0.31,
+  "idle_fuel_kg_s": 0.00565075,
+  "lag_s": 0.8,
+  "start_s": 25,
+  "friction_torque_nm": 78.33,
+  "sources": {
+    "power_table": {
+      "status": "estimated",
+      "source": "Deniz seviyesi gücü: Wikipedia, Beechcraft T-6 Texan II: 1100 shp. İrtifayla azalması 4500 m'ye kadar sabit, sonra yoğunluk^0,85"
+    },
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

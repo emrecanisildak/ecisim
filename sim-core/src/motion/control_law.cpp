@@ -16,15 +16,20 @@ using Table = std::vector<std::vector<double>>;
 
 double Unit(double value) { return std::clamp(value, -1.0, 1.0); }
 
-// Lövye yüzeye doğrudan bağlıdır.
+// Lövye yüzeye doğrudan bağlıdır. Hızlanınca kumanda ağırlaşır: aynı kuvvet yüzeyi daha az oynatır (feel_q_pa).
 class DirectLaw : public ControlLaw {
 public:
+    explicit DirectLaw(const Definition& aircraft) {
+        if (aircraft.Has("control_law.feel_q_pa")) feel_q_ = aircraft.Number("control_law.feel_q_pa");
+    }
     void Reset(const AxisCommands& trim) override { trim_ = trim; }
     AxisCommands Step(const FlightCondition& now, double) override {
-        return {Unit(trim_.pitch + now.pitch_stick), Unit(now.roll_stick), Unit(now.pedal)};
+        const double share = feel_q_ > 0 && now.dynamic_pressure > feel_q_ ? feel_q_ / now.dynamic_pressure : 1;
+        return {Unit(trim_.pitch + now.pitch_stick * share), Unit(now.roll_stick * share), Unit(now.pedal * share)};
     }
 
 private:
+    double feel_q_ = 0;  // Pa; 0: kapalı
     AxisCommands trim_;
 };
 
@@ -188,7 +193,7 @@ private:
 std::unique_ptr<ControlLaw> MakeControlLaw(const Definition& aircraft) {
     const std::string type = aircraft.At("control_law.type");
     if (type == "g_command") return std::make_unique<GCommandLaw>(aircraft);
-    if (type == "direct") return std::make_unique<DirectLaw>();
+    if (type == "direct") return std::make_unique<DirectLaw>(aircraft);
     throw std::runtime_error("control_law.type: '" + type + "' yok");
 }
 

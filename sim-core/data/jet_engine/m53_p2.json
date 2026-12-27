@@ -1,0 +1,72 @@
+{
+  "id": "m53_p2",
+  "display_name": "M53-P2 boyutunda art yakıcılı turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [3858, 1157, -1543, -4244, -5144, -5144, -5144, -5144, -5144, -5144],
+      [2669, 801, -1068, -2936, -3559, -3559, -3559, -3559, -3559, -3559],
+      [1796, 539, -719, -1976, -2395, -2395, -2395, -2395, -2395, -2395],
+      [1171, 351, -468, -1288, -1561, -1561, -1561, -1561, -1561, -1561],
+      [862, 259, -345, -948, -1149, -1149, -1149, -1149, -1149, -1149],
+      [629, 189, -251, -692, -838, -838, -838, -838, -838, -838],
+      [459, 138, -183, -504, -611, -611, -611, -611, -611, -611],
+      [286, 86, -114, -314, -381, -381, -381, -381, -381, -381]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [64300, 68443, 82015, 108751, 137289, 147375, 129127, 71803, 10062, 16081],
+      [44490, 47357, 56748, 75247, 94993, 123271, 129025, 101430, 32003, 11126],
+      [29941, 31870, 38189, 50639, 63927, 82958, 109913, 108535, 74562, 7488],
+      [19509, 20766, 24884, 32995, 41654, 54054, 71618, 101420, 89001, 38772],
+      [14362, 15287, 18319, 24291, 30665, 39794, 52724, 76466, 88333, 60429],
+      [10477, 11152, 13364, 17720, 22371, 29030, 38463, 55783, 64440, 44084],
+      [7643, 8136, 9749, 12927, 16320, 21178, 28059, 40694, 47010, 32160],
+      [4763, 5069, 6075, 8055, 10169, 13196, 17483, 25356, 29291, 20038]
+    ]
+  },
+  "thrust_max_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [95100, 101227, 121300, 160843, 203051, 221563, 203464, 137786, 10565, 16885],
+      [65801, 70041, 83930, 111290, 140495, 182319, 194833, 165830, 84242, 11683],
+      [44282, 47136, 56482, 74895, 94549, 122695, 162562, 166464, 128925, 7862],
+      [28854, 30713, 36803, 48800, 61607, 79946, 105923, 150286, 139064, 81300],
+      [21242, 22610, 27094, 35926, 45354, 58855, 77979, 113093, 133452, 103288],
+      [15496, 16494, 19765, 26209, 33086, 42936, 56887, 82503, 97355, 75350],
+      [11305, 12033, 14419, 19119, 24137, 31322, 41500, 60187, 71022, 54969],
+      [7044, 7498, 8984, 11913, 15039, 19516, 25858, 37502, 44253, 34251]
+    ]
+  },
+  "afterburner": {"rate_per_s": 5, "entry_power": 60, "exit_power": 40},
+  "response_table": [[25, 1], [50, 0.1]],
+  "angular_momentum_kgm2_s": 212.854,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.113168,
+  "dry_fuel_kg_per_ns": 2.2e-05,
+  "max_fuel_kg_per_ns": 5.5e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Dassault Mirage 2000: 64,3 / 95,1 kN"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"},
+    "thrust_max_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Dassault Mirage 2000: 64,3 / 95,1 kN"
+    },
+    "max_fuel_kg_per_ns": {"status": "estimated", "source": "Art yakıcının alışılmış özgül tüketimi"},
+    "afterburner": {"status": "estimated", "source": "F-16 motorununki"}
+  }
+}

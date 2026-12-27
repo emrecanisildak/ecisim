@@ -1,0 +1,79 @@
+{
+  "id": "mirage2000",
+  "extends": "savas_ucagi",
+  "display_name": "Mirage 2000",
+  "note": "Yayımlanan ölçü, kütle ve itkiyle kurulmuş, F-16 katsayılı bir uçak; Mirage 2000 uçuş özellikleri değildir. 3B model iki kişiliktir; sayılar tek kişilik 2000C'nindir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 7500,
+  "cg_m": [-0.083, 0, 0],
+  "inertia_kgm2": [8267.96, 55831.2, 62817.2],
+  "aero": "mirage2000",
+  "gear": "mirage2000",
+  "engines": [{"name": "motor", "engine": "m53_p2", "at_m": [-3.303, 0, 0]}],
+  "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [4.88, 1.6, 0.7], "capacity_kg": 3160}],
+  "surfaces": [
+    {"name": "stabilator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.0495, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-21.5, 21.5], "rate_deg_s": 80, "lag_s": 0.0495, "roll_deg": -21.5},
+    {"name": "rudder", "limit_deg": [-30, 30], "rate_deg_s": 120, "lag_s": 0.0495, "yaw_deg": -30},
+    {
+      "name": "leading_edge_flap",
+      "limit_deg": [0, 25],
+      "rate_deg_s": 25,
+      "lag_s": 0.136,
+      "schedule": {"alpha_gain": 1.38, "lead": 2, "pole_per_s": 7.25, "pressure_gain_deg": -9.05, "bias_deg": 1.45}
+    },
+    {"name": "speedbrake", "limit_deg": [0, 60], "rate_deg_s": 30, "speedbrake_deg": 60, "speedbrake_gear_deg": 43}
+  ],
+  "control_law": {
+    "g_command": {
+      "g": [-3, 9],
+      "alpha_deg": [-15, 25],
+      "g_lag_s": 0.2,
+      "roll_rate_max_deg_s": 270,
+      "roll_helix_max": 0.11,
+      "roll_alpha_table": [[10, 1], [25, 0.35]],
+      "roll_pull_table": [[60, 1], [180, 0.5], [308, 0.35]],
+      "sideslip_max_deg": 10,
+      "yaw_alpha_table": [[20, 1], [30, 0]],
+      "reference_q_pa": 16758,
+      "min_q_pa": 1436,
+      "g_gain": 0.071,
+      "alpha_limit_gain": 2,
+      "pitch_rate_gain": 0.442,
+      "pitch_integral_gain": 0.681,
+      "roll_gain": 0.219,
+      "roll_integral_gain": 0.437,
+      "sideslip_gain": 2.499,
+      "sideslip_integral_gain": 1.5,
+      "yaw_rate_gain": 1.5,
+      "roll_to_yaw_per_deg": 0.05
+    }
+  },
+  "resources": [{"name": "electrical", "supply": 60000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [4.622, 0, -0.043], "entry_m": [4.62, 1.7], "entry_s": 25},
+    {"name": "arka", "at_m": [3.452, 0, 0.107], "entry_m": [3.45, 1.7], "entry_s": 25, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [8.865, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [2.585, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [2.154, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kanat_1_sol", "at_m": [-0.287, 1.461, -0.45], "max_mass_kg": 1800, "accepts": ["store", "tank"]},
+    {"name": "kanat_1_sag", "at_m": [-0.287, -1.461, -0.45], "max_mass_kg": 1800, "accepts": ["store", "tank"]},
+    {"name": "kanat_2_sol", "at_m": [-0.574, 2.602, -0.45], "max_mass_kg": 900, "accepts": ["store"]},
+    {"name": "kanat_2_sag", "at_m": [-0.574, -2.602, -0.45], "max_mass_kg": 900, "accepts": ["store"]},
+    {"name": "kanat_3_sol", "at_m": [-0.862, 3.743, -0.45], "max_mass_kg": 600, "accepts": ["store"]},
+    {"name": "kanat_3_sag", "at_m": [-0.862, -3.743, -0.45], "max_mass_kg": 600, "accepts": ["store"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Dassault Mirage 2000: boş 7500 kg (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Dassault Mirage 2000: iç yakıt 3950 L; 0,80 kg/L ile (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "engines": {"status": "published", "source": "Wikipedia, Dassault Mirage 2000: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "F-16'nın NASA TP-1538 eyleyicileri; kanardlı ve kuyruksuz türlerde stabilator, yunuslama yüzeylerinin tümünü temsil eder"},
+    "control_law": {"status": "estimated", "source": "F-16 kazançları, bu uçağın atalet ve kanat ölçüsüne göre ölçeklendi"},
+    "control_law.g_command.g": {"status": "estimated", "source": "Benzer uçakların +9 / -3 sınırı"}
+  }
+}

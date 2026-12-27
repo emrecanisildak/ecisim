@@ -5,7 +5,7 @@
   "note": "Bütün sabit kanatlı uçakların şablonu. Ölçü taşımaz.",
   "mass_includes_crew": false,
   "seats": [
-    { "name": "pilot", "crew": true, "controls": ["pitch", "roll", "yaw", "throttle", "brake_left", "brake_right", "engine", "gear", "speedbrake", "parking_brake", "nose_wheel_steering", "pitch_trim", "roll_trim", "yaw_trim", "nav_lights", "strobe", "landing_light", "cockpit_light"] }
+    { "name": "pilot", "crew": true, "controls": ["pitch", "roll", "yaw", "throttle", "brake_left", "brake_right", "engine", "gear", "speedbrake", "flaps", "parking_brake", "nose_wheel_steering", "pitch_trim", "roll_trim", "yaw_trim", "nav_lights", "strobe", "landing_light", "cockpit_light"] }
   ],
   "light_switches": [
     { "name": "nav_lights", "options": ["kapali", "acik"], "initial": "acik" },

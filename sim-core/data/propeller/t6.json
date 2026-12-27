@@ -1,0 +1,28 @@
+{
+  "id": "t6",
+  "display_name": "T-6 Texan II pervanesi",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "diameter_m": 2.46,
+  "blades": 4,
+  "clockwise": true,
+  "inertia_kgm2": 15.129,
+  "sections_table": [
+    [0.246, 0.1384, 70.6, -3],
+    [0.4305, 0.1753, 57.2, -3],
+    [0.6765, 0.1845, 44.42, -3],
+    [0.9225, 0.1697, 35.9, -3],
+    [1.107, 0.1328, 31.33, -3],
+    [1.23, 0.0738, 28.88, -3]
+  ],
+  "pitch_deg": [8, 60],
+  "governor_rpm": [1600, 2000],
+  "max_rpm": 2200,
+  "sources": {
+    "diameter_m": {"status": "published", "source": "Wikipedia, Beechcraft T-6 Texan II: 4 palli, 2,46 m (ikincil kaynak)"},
+    "blades": {"status": "published", "source": "Wikipedia, Beechcraft T-6 Texan II: 4 palli, 2,46 m (ikincil kaynak)"},
+    "sections_table": {"status": "estimated", "source": "Bu sınıfta tipik veter; burulma seyir hızındaki akış açısından"},
+    "governor_rpm": {"status": "estimated", "source": "Motor ailesinin alışılmış pervane devri"},
+    "inertia_kgm2": {"status": "estimated", "source": "Pal kütlesinden tahmin"},
+    "pitch_deg": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

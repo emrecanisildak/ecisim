@@ -1,0 +1,16 @@
+{
+  "id": "vta903t",
+  "display_name": "VTA-903T, 600 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 1149], [988, 1642], [1300, 1970], [1560, 2036], [1820, 1970], [2210, 1839], [2600, 1642], [2756, 985], [2912, 0]],
+  "friction_table": [[0, 49], [1300, 82], [2860, 181]],
+  "inertia_kgm2": 4.17,
+  "idle_rpm": 700,
+  "max_rpm": 2860,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 447 kW: Wikipedia, Bradley Fighting Vehicle; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

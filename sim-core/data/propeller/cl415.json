@@ -1,0 +1,28 @@
+{
+  "id": "cl415",
+  "display_name": "CL-415 pervanesi",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "diameter_m": 3.97,
+  "blades": 4,
+  "clockwise": true,
+  "inertia_kgm2": 144.475,
+  "sections_table": [
+    [0.397, 0.268, 64, -3],
+    [0.6947, 0.3394, 48.87, -3],
+    [1.0918, 0.3573, 36.27, -3],
+    [1.4888, 0.3287, 28.69, -3],
+    [1.7865, 0.2573, 24.85, -3],
+    [1.985, 0.1429, 22.84, -3]
+  ],
+  "pitch_deg": [8, 60],
+  "governor_rpm": [960, 1200],
+  "max_rpm": 1320,
+  "sources": {
+    "diameter_m": {"status": "published", "source": "Wikipedia, Canadair CL-415: 4 palli, 3,97 m (ikincil kaynak)"},
+    "blades": {"status": "published", "source": "Wikipedia, Canadair CL-415: 4 palli, 3,97 m (ikincil kaynak)"},
+    "sections_table": {"status": "estimated", "source": "Bu sınıfta tipik veter; burulma seyir hızındaki akış açısından"},
+    "governor_rpm": {"status": "estimated", "source": "Motor ailesinin alışılmış pervane devri"},
+    "inertia_kgm2": {"status": "estimated", "source": "Pal kütlesinden tahmin"},
+    "pitch_deg": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

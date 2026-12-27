@@ -1,0 +1,50 @@
+{
+  "id": "tb2",
+  "display_name": "Bayraktar TB2 iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 8,
+  "steer_max_lateral_g": 0.25,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [1.728, 0, -1],
+      "spring_n_per_m": 11768,
+      "damping_ns_per_m": 756.256,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 25
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.192, 0.78, -1],
+      "spring_n_per_m": 52955.9,
+      "damping_ns_per_m": 3403.15,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.192, -0.78, -1],
+      "spring_n_per_m": 52955.9,
+      "damping_ns_per_m": 3403.15,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [2.928, 0, 0]},
+    {"name": "karin", "at_m": [-0.65, 0, -0.522]},
+    {"name": "kuyruk", "at_m": [-2.79, 0, 0.15]},
+    {"name": "kanat_ucu_sol", "at_m": [-0.397, 5.749, 0.185]},
+    {"name": "kanat_ucu_sag", "at_m": [-0.397, -5.749, 0.185]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 5 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

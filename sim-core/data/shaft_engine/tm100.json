@@ -1,0 +1,20 @@
+{
+  "id": "tm100",
+  "display_name": "100 hp turbo benzinli motor",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 74570], [1500, 74570], [3000, 74570], [4500, 74570], [6000, 71155], [7500, 61587], [9000, 52986], [10500, 45290], [12000, 37532]],
+  "rated_rpm": 2300,
+  "idle_rpm": 900,
+  "fuel_kg_per_kwh": 0.29,
+  "idle_fuel_kg_s": 0.000480562,
+  "lag_s": 0.6,
+  "start_s": 6,
+  "friction_torque_nm": 6.19209,
+  "sources": {
+    "power_table": {"status": "estimated", "source": "Deniz seviyesi gücü: Wikipedia, Baykar Bayraktar TB2: 100 hp. İrtifayla azalması 5500 m'ye kadar sabit, sonra yoğunluk^0,85"},
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

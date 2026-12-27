@@ -1,0 +1,26 @@
+{
+  "id": "f35a",
+  "extends": "f16",
+  "display_name": "F-35A Lightning II boyutunda uçak, F-16 katsayılarıyla",
+  "note": "F-35A Lightning II aerodinamik verisi yayımlanmamıştır. F-16'nın boyutsuz katsayıları bu uçağın kanat alanı, açıklığı ve veteriyle kullanılır; bir ölçüm değildir. Dalga sürüklemesi yayımlanan azami Mach sayısına ayarlandı. tools/veri/kutuphane üretir.",
+  "area_m2": 42.7354,
+  "span_m": 10.668,
+  "chord_m": 4.53473,
+  "terms": [
+    {
+      "name": "cx_wave",
+      "axis": "x",
+      "table": {
+        "inputs": ["mach"],
+        "points": [[0, 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.3]],
+        "values": [0, 0, -0.0084, -0.0252, -0.0364, -0.0378, -0.0357, -0.0329, -0.0301, -0.0273, -0.0245]
+      }
+    }
+  ],
+  "sources": {
+    "area_m2": {"status": "published", "source": "Wikipedia, Lockheed Martin F-35 Lightning II: kanat 42.7354 m², açıklık 10.668 m (ikincil kaynak)"},
+    "span_m": {"status": "published", "source": "Wikipedia, Lockheed Martin F-35 Lightning II: kanat 42.7354 m², açıklık 10.668 m (ikincil kaynak)"},
+    "chord_m": {"status": "estimated", "source": "F-16'daki ortalama veter oranıyla alan ve açıklıktan"},
+    "terms.cx_wave": {"status": "estimated", "source": "Biçimi genel transonik eğri; büyüklüğü yayımlanan azami Mach sayısından"}
+  }
+}

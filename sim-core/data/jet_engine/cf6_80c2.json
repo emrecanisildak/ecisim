@@ -1,0 +1,50 @@
+{
+  "id": "cf6_80c2",
+  "display_name": "CF6-80C2 boyutunda turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [16894, 10981, 5068, -845, -6758, -12671, -16613, -20555],
+      [11689, 7598, 3507, -584, -4676, -8767, -11495, -14222],
+      [7867, 5113, 2360, -393, -3147, -5900, -7736, -9571],
+      [5126, 3332, 1538, -256, -2050, -3844, -5040, -6236],
+      [3774, 2453, 1132, -189, -1509, -2830, -3711, -4591],
+      [2753, 1789, 826, -138, -1101, -2065, -2707, -3349],
+      [2008, 1305, 602, -100, -803, -1506, -1975, -2443],
+      [1251, 813, 375, -63, -501, -938, -1230, -1522]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.95]],
+    "values": [
+      [281572, 231750, 219276, 217196, 211544, 201318, 193102, 182500],
+      [194825, 160352, 151721, 150282, 154181, 162874, 164506, 160340],
+      [131111, 107912, 102104, 101135, 103759, 109609, 115284, 122428],
+      [85430, 70314, 66529, 65898, 67608, 71420, 75117, 79772],
+      [62892, 51764, 48978, 48513, 49772, 52578, 55300, 58727],
+      [45881, 37763, 35730, 35391, 36309, 38356, 40342, 42842],
+      [33471, 27548, 26065, 25818, 26488, 27982, 29430, 31254],
+      [20855, 17165, 16241, 16087, 16504, 17435, 18338, 19474]
+    ]
+  },
+  "response_table": [[25, 0.6], [50, 0.15]],
+  "angular_momentum_kgm2_s": 1348.36,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.326624,
+  "dry_fuel_kg_per_ns": 1.45e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel yüksek baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Boeing 747-400: 56.500-63.300 lbf"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

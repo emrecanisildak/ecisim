@@ -1,0 +1,26 @@
+{
+  "id": "mig21",
+  "extends": "f16",
+  "display_name": "MiG-21bis boyutunda uçak, F-16 katsayılarıyla",
+  "note": "MiG-21bis aerodinamik verisi yayımlanmamıştır. F-16'nın boyutsuz katsayıları bu uçağın kanat alanı, açıklığı ve veteriyle kullanılır; bir ölçüm değildir. Dalga sürüklemesi yayımlanan azami Mach sayısına ayarlandı. tools/veri/kutuphane üretir.",
+  "area_m2": 23,
+  "span_m": 7.154,
+  "chord_m": 3.63936,
+  "terms": [
+    {
+      "name": "cx_wave",
+      "axis": "x",
+      "table": {
+        "inputs": ["mach"],
+        "points": [[0, 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.3]],
+        "values": [0, 0, -0.0051, -0.0153, -0.0221, -0.02295, -0.021675, -0.019975, -0.018275, -0.016575, -0.014875]
+      }
+    }
+  ],
+  "sources": {
+    "area_m2": {"status": "published", "source": "Wikipedia, Mikoyan-Gurevich MiG-21: kanat 23 m², açıklık 7.154 m (ikincil kaynak)"},
+    "span_m": {"status": "published", "source": "Wikipedia, Mikoyan-Gurevich MiG-21: kanat 23 m², açıklık 7.154 m (ikincil kaynak)"},
+    "chord_m": {"status": "estimated", "source": "F-16'daki ortalama veter oranıyla alan ve açıklıktan"},
+    "terms.cx_wave": {"status": "estimated", "source": "Biçimi genel transonik eğri; büyüklüğü yayımlanan azami Mach sayısından"}
+  }
+}

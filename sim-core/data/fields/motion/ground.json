@@ -12,7 +12,7 @@
       }
     },
     "axles": {
-      "type": "list", "required": true, "doc": "Önden arkaya akslar; tekerlek başına değerler",
+      "type": "list", "required": true, "doc": "Önden arkaya akslar (palette yer tekerlekleri); tekerlek başına değerler",
       "fields": {
         "name": { "type": "text", "required": true },
         "x_m": { "type": "number", "unit": "m", "min": -30, "max": 5, "required": true, "doc": "Ön akstan uzaklık, geride eksi" },
@@ -78,6 +78,14 @@
       "fields": {
         "torque_nm": { "type": "number", "unit": "N·m", "min": 100, "max": 100000, "required": true, "doc": "En üst kademede çeken tekerleklerin toplam torku" },
         "stages": { "type": "number", "min": 1, "max": 10, "required": true }
+      }
+    },
+    "tracks": {
+      "type": "object", "doc": "Paletli araç: aynı taraftaki bütün tekerlekler tek hız paylaşır, direksiyon iki paletin hız farkını ister",
+      "fields": {
+        "turn_rate_deg_s": { "type": "number", "unit": "°/s", "min": 1, "max": 180, "required": true, "doc": "Tam direksiyonda istenen dönüş hızı, palet kaymasaydı; steering.rate_deg_s bunun saniyedeki değişimidir" },
+        "max_lateral_g": { "type": "number", "unit": "g", "min": 0.05, "max": 2, "default": 0.35, "doc": "Hız arttıkça istenen dönüş bu yanal ivmeyle sınırlanır" },
+        "steer_torque_nm": { "type": "number", "unit": "N·m", "min": 100, "max": 1000000, "required": true, "depends_on": ["mass_kg"], "doc": "Direksiyon dişlisinin bir palete verebildiği en büyük tork, tekerlek yarıçapında" }
       }
     },
     "doors": {

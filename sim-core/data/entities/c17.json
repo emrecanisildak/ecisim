@@ -1,0 +1,75 @@
+{
+  "id": "c17",
+  "extends": "sabit_kanat",
+  "display_name": "C-17 Globemaster III",
+  "note": "Yayımlanan ölçü, kütle ve motor değeriyle kurulmuş bir uçak; C-17 Globemaster III uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 128140,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [8246180, 9812520, 17697500],
+  "aero": "c17",
+  "gear": "c17",
+  "max_takeoff_kg": 265352,
+  "engines": [
+    {"name": "motor_1", "engine": "f117", "at_m": [3.169, 15.254, 0.029]},
+    {"name": "motor_2", "engine": "f117", "at_m": [6.706, 8.008, 0.324]},
+    {"name": "motor_3", "engine": "f117", "at_m": [6.706, -8.008, 0.324]},
+    {"name": "motor_4", "engine": "f117", "at_m": [3.169, -15.254, 0.029]}
+  ],
+  "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [6.16, 31.05, 0.6], "capacity_kg": 107645}],
+  "surfaces": [
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 36, "lag_s": 0.05, "roll_deg": 25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "yaw_deg": -25},
+    {"name": "flap", "limit_deg": [0, 40], "rate_deg_s": 2.67, "flap_deg": 40},
+    {"name": "spoiler", "limit_deg": [0, 50], "rate_deg_s": 40, "speedbrake_deg": 50}
+  ],
+  "control_law": {
+    "type": "g_command",
+    "g_command": {
+      "g": [-1, 2.5],
+      "alpha_deg": [-8, 15],
+      "g_lag_s": 0.6,
+      "roll_rate_max_deg_s": 15,
+      "roll_helix_max": 0.07,
+      "roll_alpha_table": [[10, 1], [20, 0.6]],
+      "roll_pull_table": [[30, 1], [60, 0.8]],
+      "sideslip_max_deg": 6,
+      "yaw_alpha_table": [[14, 1], [20, 0.5]],
+      "reference_q_pa": 9000,
+      "min_q_pa": 1200,
+      "g_gain": 0.1,
+      "alpha_limit_gain": 1,
+      "pitch_rate_gain": 1.13628,
+      "pitch_integral_gain": 0.909027,
+      "roll_gain": 2.1097,
+      "roll_integral_gain": 1.05485,
+      "sideslip_gain": 1.08495,
+      "sideslip_integral_gain": 0.325484,
+      "yaw_rate_gain": 2.16989,
+      "roll_to_yaw_per_deg": 0
+    }
+  },
+  "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [20.149, 0.65, 0.7], "entry_m": [19.15, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [20.149, -0.65, 0.7], "entry_m": [19.15, 2.2], "entry_s": 30, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [22.171, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [9.546, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [7.955, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kabin", "at_m": [0.53, 0, -0.3], "max_mass_kg": 77000, "accepts": ["cargo"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, Boeing C-17 Globemaster III: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "published", "source": "Wikipedia, Boeing C-17 Globemaster III: 35.546 galon; 0,80 kg/L ile (ikincil kaynak)"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Boeing C-17 Globemaster III: boş ve azami kalkış kütlesi (ikincil kaynak)"},
+    "engines": {"status": "published", "source": "Wikipedia, Boeing C-17 Globemaster III: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
+    "control_law": {"status": "estimated", "source": "Uçuş bilgisayarlı uçak; kazançlar yüzeylerin bu modeldeki etkisinden hesaplandı"}
+  }
+}

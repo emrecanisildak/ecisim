@@ -1,0 +1,28 @@
+{
+  "id": "c130j",
+  "display_name": "C-130J Super Hercules pervanesi",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "diameter_m": 4.11,
+  "blades": 6,
+  "clockwise": true,
+  "inertia_kgm2": 253.382,
+  "sections_table": [
+    [0.411, 0.262, 78.52, -3],
+    [0.7193, 0.3319, 68.68, -3],
+    [1.1303, 0.3494, 57.62, -3],
+    [1.5413, 0.3214, 48.92, -3],
+    [1.8495, 0.2515, 43.71, -3],
+    [2.055, 0.1397, 40.76, -3]
+  ],
+  "pitch_deg": [8, 60],
+  "governor_rpm": [816, 1020],
+  "max_rpm": 1122,
+  "sources": {
+    "diameter_m": {"status": "estimated", "source": "6 pal: Wikipedia; çap 4,11 m kaynakla doğrulanmadı"},
+    "blades": {"status": "estimated", "source": "6 pal: Wikipedia; çap 4,11 m kaynakla doğrulanmadı"},
+    "sections_table": {"status": "estimated", "source": "Bu sınıfta tipik veter; burulma seyir hızındaki akış açısından"},
+    "governor_rpm": {"status": "estimated", "source": "Motor ailesinin alışılmış pervane devri"},
+    "inertia_kgm2": {"status": "estimated", "source": "Pal kütlesinden tahmin"},
+    "pitch_deg": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

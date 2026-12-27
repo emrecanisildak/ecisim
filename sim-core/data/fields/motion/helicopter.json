@@ -7,7 +7,7 @@
     "inertia_xz_kgm2": { "type": "number", "unit": "kg·m²", "min": -10000000, "max": 10000000, "default": 0, "depends_on": ["mass_kg"], "doc": "Çarpım ataleti Σ m·x·z (z yukarı)" },
     "gear": { "type": "part", "part": "gear", "required": true, "doc": "Kızak veya tekerlek" },
     "main_rotor": {
-      "type": "object", "required": true, "doc": "Tahterevalli göbekli ana rotor",
+      "type": "object", "required": true, "doc": "Ana rotor; tandemde öndeki, eş eksenlide üstteki",
       "fields": {
         "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "doc": "Göbeğin yeri" },
         "blades": { "type": "number", "min": 2, "max": 8, "required": true, "doc": "Pal sayısı" },
@@ -18,6 +18,7 @@
         "cone_deg": { "type": "number", "unit": "°", "min": 0, "max": 15, "required": true, "doc": "Göbekte sabit koniklik açısı" },
         "flap_inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.001, "max": 100000, "required": true, "doc": "Bir palin çırpma ataleti; dönüş ataleti de bundan alınır" },
         "flap_stop_deg": { "type": "number", "unit": "°", "min": 1, "max": 30, "required": true, "doc": "Göbeğin direğe dayandığı açı" },
+        "hub_stiffness_nm_per_rad": { "type": "number", "unit": "N·m/rad", "min": 0, "max": 100000000, "default": 0, "doc": "Diskin eğimi başına göbekten gövdeye geçen moment; tahterevallide 0, mafsallı ve mafsalsız göbekte artı" },
         "speed_rpm": { "type": "number", "unit": "devir/dk", "min": 10, "max": 5000, "required": true, "doc": "Regülatörün tuttuğu devir" },
         "clockwise": { "type": "bool", "default": false, "doc": "Üstten bakınca saat yönünde mi döner" },
         "airfoil": { "type": "part", "part": "airfoil", "required": true },
@@ -28,8 +29,21 @@
         "ground_effect": { "type": "number", "min": 0, "max": 0.2, "default": 0.0379, "doc": "Aşağı akımın yere yakın azalması: 1/(1 + k·(çap/yükseklik)²)" }
       }
     },
+    "second_rotor": {
+      "type": "object", "doc": "Ana rotorun ölçülerini taşıyan, ters dönen ikinci rotor: tandemde arkadaki, eş eksenlide alttaki. Yazılırsa tail_rotor yazılmaz; controls.tail_deg pedalın pal açısı farkıdır, sağ pedal artı",
+      "fields": {
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "doc": "Göbeğin yeri" },
+        "wash_from_main": { "type": "number", "min": 0, "max": 2, "default": 0, "doc": "Ana rotorun aşağı akımından bu rotora düşen oran" },
+        "wash_to_main": { "type": "number", "min": 0, "max": 2, "default": 0, "doc": "Bu rotorun aşağı akımından ana rotora düşen oran" },
+        "pitch_collective": { "type": "number", "min": -5, "max": 5, "default": 0, "doc": "Öne kumanda açısı başına kolektif farkı: ana rotorda azalır, ikincide artar (tandem)" },
+        "pitch_cyclic": { "type": "number", "min": 0, "max": 1, "default": 1, "doc": "Öne kumandanın disk eğimine giden oranı" },
+        "speed_trim_table": { "type": "table", "columns": 2, "doc": "[ileri hız m/s, iki diskin birlikte öne yatması °]: gövdeyi hızda düz tutan boyuna saykılik trimi (tandem)" },
+        "pedal_collective": { "type": "number", "min": -5, "max": 5, "default": 0, "doc": "Pedal açısı başına ana rotora eklenen, ikinciden çıkarılan kolektif (eş eksenli)" },
+        "pedal_cyclic": { "type": "number", "min": -5, "max": 5, "default": 0, "doc": "Pedal açısı başına ana rotorun sağa, ikincinin sola yatması (tandem)" }
+      }
+    },
     "tail_rotor": {
-      "type": "object", "required": true,
+      "type": "object", "doc": "Kuyruk rotoru; second_rotor yoksa zorunlu",
       "fields": {
         "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true },
         "blades": { "type": "number", "min": 2, "max": 16, "required": true },

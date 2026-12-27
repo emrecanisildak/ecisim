@@ -1,0 +1,50 @@
+{
+  "id": "cl415",
+  "display_name": "CL-415 iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 6,
+  "steer_max_lateral_g": 0.25,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [5.67, 0, -3.02],
+      "spring_n_per_m": 134006,
+      "damping_ns_per_m": 13341.3,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 32
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.63, 2.6, -3.02],
+      "spring_n_per_m": 603027,
+      "damping_ns_per_m": 60035.7,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.63, -2.6, -3.02],
+      "spring_n_per_m": 603027,
+      "damping_ns_per_m": 60035.7,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [8.772, 0, 0]},
+    {"name": "karin", "at_m": [-1.981, 0, -1.595]},
+    {"name": "kuyruk", "at_m": [-8.656, 0, 0.29]},
+    {"name": "kanat_ucu_sol", "at_m": [-1.542, 14.3, 0.613]},
+    {"name": "kanat_ucu_sag", "at_m": [-1.542, -14.3, 0.613]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 12 cm çökecek biçimde; sönüm ve sürtünme kaynaksız; iz açıklığı modelden değil: gerçek uçağınki daha geniştir, 5.2 m tahmindir"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "mb873",
+  "display_name": "MB 873 Ka-501, 1100 kW",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 2828], [988, 4040], [1300, 4848], [1560, 5010], [1820, 4848], [2210, 4525], [2600, 4040], [2756, 2424], [2912, 0]],
+  "friction_table": [[0, 121], [1300, 202], [2860, 444]],
+  "inertia_kgm2": 10.05,
+  "idle_rpm": 700,
+  "max_rpm": 2860,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 1100 kW: Wikipedia, Leopard 2; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

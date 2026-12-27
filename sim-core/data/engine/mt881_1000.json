@@ -1,0 +1,16 @@
+{
+  "id": "mt881_1000",
+  "display_name": "MT 881 Ka-501, 1000 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 1662], [1140, 2375], [1500, 2850], [1800, 2944], [2100, 2850], [2550, 2660], [3000, 2375], [3180, 1425], [3360, 0]],
+  "friction_table": [[0, 71], [1500, 119], [3300, 261]],
+  "inertia_kgm2": 6.86,
+  "idle_rpm": 700,
+  "max_rpm": 3300,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 746 kW: Wikipedia, Sabra (tank); devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

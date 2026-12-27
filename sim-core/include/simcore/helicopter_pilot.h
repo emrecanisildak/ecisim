@@ -51,6 +51,7 @@ private:
     double collective_ = 0, pitch_stick_ = 0, roll_stick_ = 0, pedal_ = 0;  // kumandaların tutulan bölümü
     double pitch_trim_ = 0, roll_trim_ = 0;    // °, istenen hızı veren gövde açısı
     double pitch_goal_ = 0, roll_goal_ = 0;    // °, istenen açıya yumuşak geçiş
+    double last_airspeed_ = 0, closing_ = 0;   // m/s ve m/s²: gösterge hızı ve süzülmüş değişimi
     int flare_ = 0;  // motorsuz iniş: 0 süzülme, 1 burun yukarı, 2 yumuşatma
 };
 

@@ -132,6 +132,13 @@ GroundModel::GroundModel(const Definition& vehicle)
         air_brake = {vehicle.Number("air_brake.delay_s"), vehicle.Number("air_brake.rise_s"), vehicle.Number("air_brake.max_kpa"),
                      vehicle.Number("air_brake.spring_brake_kpa"), vehicle.Number("air_brake.charge_kpa_s"), vehicle.Number("air_brake.full_use_kpa")};
     if (vehicle.Has("retarder")) retarder = {vehicle.Number("retarder.torque_nm"), vehicle.At("retarder.stages").get<int>()};
+    if (vehicle.Has("tracks")) {
+        tracks = {DegToRad(vehicle.Number("tracks.turn_rate_deg_s")), vehicle.Number("tracks.max_lateral_g") * kGravity,
+                  vehicle.Number("tracks.steer_torque_nm"), axles[0].half_track};
+        for (const AxleModel& axle : axles)
+            if (!axle.driven || axle.steer_max != 0 || axle.half_track != tracks->half_width || axle.tire.radius != axles[0].tire.radius)
+                throw std::runtime_error("tracks: paletin bütün tekerlekleri çeken, dönmeyen, aynı izde ve aynı yarıçapta olmalı ('" + axle.name + "')");
+    }
     if (vehicle.Has("doors"))
         for (const Json& door : vehicle.At("doors")) doors.push_back({door.at("name"), door.at("open_s")});
     door_interlock = vehicle.At("door_interlock");

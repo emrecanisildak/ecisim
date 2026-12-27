@@ -1,0 +1,25 @@
+{
+  "id": "mavic3pro",
+  "display_name": "Mavic 3 Pro ayakları",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "retractable": false,
+  "skids": [
+    {"name": "on_sol", "at_m": [0.1, 0.11, -0.056], "spring_n_per_m": 2500, "damping_ns_per_m": 16, "friction": 0.6},
+    {"name": "on_sag", "at_m": [0.1, -0.11, -0.056], "spring_n_per_m": 2500, "damping_ns_per_m": 16, "friction": 0.6},
+    {"name": "arka_sol", "at_m": [-0.09, 0.05, -0.056], "spring_n_per_m": 2500, "damping_ns_per_m": 16, "friction": 0.6},
+    {"name": "arka_sag", "at_m": [-0.09, -0.05, -0.056], "spring_n_per_m": 2500, "damping_ns_per_m": 16, "friction": 0.6}
+  ],
+  "structure_spring_n_per_m": 5000,
+  "structure_damping_ns_per_m": 70,
+  "structure": [
+    {"name": "ust", "at_m": [0, 0, 0.05]},
+    {"name": "kol_on_sag", "at_m": [0.136, -0.13, 0.055]},
+    {"name": "kol_arka_sol", "at_m": [-0.122, 0.136, 0.039]},
+    {"name": "kol_on_sol", "at_m": [0.136, 0.13, 0.055]},
+    {"name": "kol_arka_sag", "at_m": [-0.122, -0.136, 0.039]}
+  ],
+  "sources": {
+    "skids": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay ve sönüm Phantom 3'ünki"},
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "cat_c7",
+  "display_name": "Caterpillar C7, 330 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 685], [912, 979], [1200, 1175], [1440, 1214], [1680, 1175], [2040, 1096], [2400, 979], [2544, 587], [2688, 0]],
+  "friction_table": [[0, 29], [1200, 49], [2640, 108]],
+  "inertia_kgm2": 2.36,
+  "idle_rpm": 700,
+  "max_rpm": 2640,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 246 kW: Wikipedia, Family of Medium Tactical Vehicles; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

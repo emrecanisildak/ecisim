@@ -176,13 +176,13 @@ TEST_CASE("kararlılık türevleri NASA CR-3144'teki AH-1G ile uyuşur") {
             command.cyclic_travel -= d[7] / model.rig.forward.high;
             command.rotor.right += d[8];
             command.tail -= d[9];
-            RotorState rotor = trim.rotor;
+            RotorStates rotor = trim.rotor;
             HelicopterLoads loads;
             for (int i = 0; i < 1500; ++i) {  // çırpma ve aşağı akım otursun
                 loads = model.aero.Evaluate(flow, command, rotor, model.aero.rotor.speed);
-                rotor.aft += loads.rotor.rate.aft * 0.004;
-                rotor.right += loads.rotor.rate.right * 0.004;
-                rotor.inflow += loads.rotor.rate.inflow * 0.004;
+                rotor.main.aft += loads.rotor.rate.aft * 0.004;
+                rotor.main.right += loads.rotor.rate.right * 0.004;
+                rotor.main.inflow += loads.rotor.rate.inflow * 0.004;
             }
             Vec3 moment = loads.moment - Cross(body.cg, loads.force);
             moment.z -= loads.rotor.torque;
@@ -471,13 +471,13 @@ TEST_CASE("hızlı dikey alçalmada kendi aşağı akımına çöker, ileri hız
         HelicopterFlow flow;
         flow.velocity = velocity;
         flow.air = air;
-        RotorState rotor = hover.rotor;
+        RotorStates rotor = hover.rotor;
         HelicopterLoads loads;
         for (int i = 0; i < 3000; ++i) {
             loads = model.aero.Evaluate(flow, hover.command, rotor, model.aero.rotor.speed);
-            rotor.aft += loads.rotor.rate.aft * 0.004;
-            rotor.right += loads.rotor.rate.right * 0.004;
-            rotor.inflow += loads.rotor.rate.inflow * 0.004;
+            rotor.main.aft += loads.rotor.rate.aft * 0.004;
+            rotor.main.right += loads.rotor.rate.right * 0.004;
+            rotor.main.inflow += loads.rotor.rate.inflow * 0.004;
         }
         return loads.rotor;
     };

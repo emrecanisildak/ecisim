@@ -1,0 +1,20 @@
+{
+  "id": "pw123af",
+  "display_name": "PW123AF, 1775 kW",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 1775000], [1500, 1775000], [3000, 1627943], [4500, 1424167], [6000, 1239518], [7500, 1072846], [9000, 923025], [10500, 788961], [12000, 653811]],
+  "rated_rpm": 1200,
+  "idle_rpm": 800,
+  "fuel_kg_per_kwh": 0.31,
+  "idle_fuel_kg_s": 0.0122278,
+  "lag_s": 0.8,
+  "start_s": 25,
+  "friction_torque_nm": 282.5,
+  "sources": {
+    "power_table": {"status": "estimated", "source": "Deniz seviyesi gücü: Wikipedia, Canadair CL-415: 1775 kW. İrtifayla azalması 2000 m'ye kadar sabit, sonra yoğunluk^0,85"},
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

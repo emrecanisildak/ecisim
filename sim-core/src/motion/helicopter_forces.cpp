@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace simcore {
 namespace {
@@ -23,16 +24,31 @@ void SurfaceCoefficients(const TailSurface& s, double slope, double alpha, doubl
 
 }  // namespace
 
-TailRotorModel::TailRotorModel(const Definition& d)
-    : position(d.Vector("tail_rotor.at_m")),
-      blades(d.At("tail_rotor.blades")),
-      radius(d.Number("tail_rotor.radius_m")),
-      chord(d.Number("tail_rotor.chord_m")),
-      gear_ratio(d.Number("tail_rotor.gear_ratio")),
-      lift_slope(d.Number("tail_rotor.lift_slope_per_rad")),
-      drag(d.Number("tail_rotor.drag")),
-      max_loading(d.Number("tail_rotor.max_loading")),
-      induced_factor(d.Number("tail_rotor.induced_factor")) {}
+TailRotorModel::TailRotorModel(const Definition& d) {
+    if (!d.Has("tail_rotor")) return;
+    position = d.Vector("tail_rotor.at_m");
+    blades = d.At("tail_rotor.blades");
+    radius = d.Number("tail_rotor.radius_m");
+    chord = d.Number("tail_rotor.chord_m");
+    gear_ratio = d.Number("tail_rotor.gear_ratio");
+    lift_slope = d.Number("tail_rotor.lift_slope_per_rad");
+    drag = d.Number("tail_rotor.drag");
+    max_loading = d.Number("tail_rotor.max_loading");
+    induced_factor = d.Number("tail_rotor.induced_factor");
+}
+
+SecondRotor::SecondRotor(const Definition& d, const RotorModel& main)
+    : rotor(d),
+      wash_from_main(d.Number("second_rotor.wash_from_main")),
+      wash_to_main(d.Number("second_rotor.wash_to_main")),
+      pitch_collective(d.Number("second_rotor.pitch_collective")),
+      pitch_cyclic(d.Number("second_rotor.pitch_cyclic")),
+      pedal_collective(d.Number("second_rotor.pedal_collective")),
+      pedal_cyclic(d.Number("second_rotor.pedal_cyclic")) {
+    rotor.position = d.Vector("second_rotor.at_m");
+    if (d.Has("second_rotor.speed_trim_table")) speed_trim = d.At("second_rotor.speed_trim_table").get<std::vector<std::vector<double>>>();
+    rotor.turn = -main.turn;
+}
 
 TailRotorModel::Loads TailRotorModel::Evaluate(double pitch, double omega, double axial, double in_plane, const AirSample& air) const {
     Loads out;
@@ -78,6 +94,9 @@ BodyAero::BodyAero(const Definition& d)
       yaw_side(d.Number("body.yaw_side_m3")) {}
 
 HelicopterAero::HelicopterAero(const Definition& definition) : rotor(definition), tail(definition), body(definition) {
+    if (definition.Has("second_rotor")) second.emplace(definition, rotor);
+    if (definition.Has("tail_rotor") == second.has_value())
+        throw std::runtime_error("tail_rotor ile second_rotor'dan tam olarak biri yazılmalı: ana rotorun torkunu biri karşılar");
     for (const Json& item : definition.At("tail_surfaces")) {
         TailSurface s;
         s.name = item.at("name");
@@ -96,11 +115,17 @@ HelicopterAero::HelicopterAero(const Definition& definition) : rotor(definition)
     }
 }
 
+double HelicopterAero::TorqueReaction(const HelicopterLoads& loads, double inertia_torque) const {
+    double reaction = rotor.turn * (loads.rotor.torque + inertia_torque);
+    if (second) reaction += second->rotor.turn * (loads.second.torque + inertia_torque);
+    return -reaction;
+}
+
 double HelicopterAero::Incidence(const TailSurface& s, double cyclic_travel) const {
     return s.incidence + (s.incidence_by_cyclic.empty() ? 0 : DegToRad(Interpolate(s.incidence_by_cyclic, cyclic_travel)));
 }
 
-HelicopterLoads HelicopterAero::Evaluate(const HelicopterFlow& flow, const HelicopterCommand& command, const RotorState& state, double omega) const {
+HelicopterLoads HelicopterAero::Evaluate(const HelicopterFlow& flow, const HelicopterCommand& command, const RotorStates& state, double omega) const {
     HelicopterLoads out;
     const auto velocity_at = [&](const Vec3& r) { return flow.velocity + Cross(flow.rates, r); };
     const auto apply = [&](const Vec3& force, const Vec3& r) {
@@ -108,8 +133,25 @@ HelicopterLoads HelicopterAero::Evaluate(const HelicopterFlow& flow, const Helic
         out.moment += Cross(r, force);
     };
 
-    out.rotor = rotor.Evaluate({velocity_at(rotor.position), flow.rates, flow.hub_height, flow.air}, command.rotor, state, omega);
+    RotorCommand first = command.rotor;
+    Vec3 main_velocity = velocity_at(rotor.position);
+    if (second) {
+        const SecondRotor& s = *second;
+        const double collective = s.pedal_collective * command.tail - s.pitch_collective * command.rotor.forward, right = s.pedal_cyclic * command.tail;
+        const double forward = s.pitch_cyclic * command.rotor.forward + (s.speed_trim.empty() ? 0 : DegToRad(Interpolate(s.speed_trim, flow.velocity.x)));
+        first = {command.rotor.collective + collective, forward, command.rotor.right + right};
+        const RotorCommand other{command.rotor.collective - collective, first.forward, command.rotor.right - right};
+        Vec3 velocity = velocity_at(s.rotor.position);
+        velocity.z += s.wash_from_main * state.main.inflow;  // akan hava aşağı gider: rotor yükseliyormuş gibi
+        main_velocity.z += s.wash_to_main * state.second.inflow;
+        const double height = flow.hub_height + s.rotor.position.z - rotor.position.z;
+        out.second = s.rotor.Evaluate({velocity, flow.rates, height, flow.air}, other, state.second, omega);
+        apply(out.second.force, s.rotor.position);
+        out.moment += out.second.moment;
+    }
+    out.rotor = rotor.Evaluate({main_velocity, flow.rates, flow.hub_height, flow.air}, first, state.main, omega);
     apply(out.rotor.force, rotor.position);
+    out.moment += out.rotor.moment;
     const double wake = out.rotor.wake_angle;
 
     // Kuyruk rotoru, ana rotorun gövdeye verdiği ters torku karşılar: saat yönünün tersi rotorda sağa iter.
@@ -122,7 +164,7 @@ HelicopterLoads HelicopterAero::Evaluate(const HelicopterFlow& flow, const Helic
     apply(tail_force, tail.position);
 
     {  // gövde: küçük açılarda doğrusal katsayılar, 30°'den sonra yassı gövde sürüklemesi
-        const double wash = (1.299 + wake * (0.671 + wake * (-1.172 + 0.351 * wake))) * state.inflow;
+        const double wash = (1.299 + wake * (0.671 + wake * (-1.172 + 0.351 * wake))) * state.main.inflow;
         const Vec3 v = flow.velocity;
         const double ahead = v.x, right = -v.y, down = -v.z - wash;
         const double speed = std::sqrt(ahead * ahead + right * right + down * down);
@@ -147,7 +189,7 @@ HelicopterLoads HelicopterAero::Evaluate(const HelicopterFlow& flow, const Helic
 
     for (const TailSurface& s : surfaces) {
         Vec3 v = velocity_at(s.position);
-        if (!s.wash.empty()) v.z += Interpolate(s.wash, RadToDeg(wake)) * state.inflow;
+        if (!s.wash.empty()) v.z += Interpolate(s.wash, RadToDeg(wake)) * state.main.inflow;
         v += push * (s.tail_rotor_wash * out.tail.inflow);
         const double normal = s.vertical ? v.y : v.z, sideways = s.vertical ? v.z : v.y;
         const double speed = std::sqrt(v.x * v.x + normal * normal + sideways * sideways);

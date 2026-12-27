@@ -34,7 +34,7 @@ F-16'nın aerodinamiği, kütlesi ve motoru NASA TP-1538 (1979) raporundandır. 
 
 - **Kumanda yasası (Ek A.1):** Tarif edilen yasa bu veriyle hücum açısını tutamadı: 25° sınırda 69°'ye, 9 g sınırda 12 g'ye çıktı. Yerine G hatasını yunuslama hızına çeviren, hücum açısı ve yatış-yunuslama birleşimini de sınırlayan bir yasa yazıldı (`src/motion/control_law.cpp`).
 - **Kütle, yakıt, motor ve kumanda yüzeyleri** JSBSim'in kendi bölümlerinde değil burada hesaplanır; böylece takılan ekipman ve motorlar öbür türlerdekiyle aynı yoldan geçer.
-- **Cessna 172** atlandı.
+- **Cessna 172** ilk sırada atlanmıştı; sonradan kütüphaneyle eklendi.
 
 Henüz yok: kuyruk kancası, yakıt akıtan harici tank, bırakılan yükün ayrı cisim olması, yer etkisi, N1/N2 göstergeleri, ana elektrik şalteri.
 
@@ -83,3 +83,32 @@ Henüz yok: pal esnemesi, asılı yük, rotorun yere veya engele çarpması, bı
 - **Basamaklı merdiven** kaynaktaki yavaş tırmanma hızını (0,71 m/s) rahat yürüyüşe karşılık sayar, öbür tempoları aynı oranda yavaşlatır. Dik el merdiveninin hızı, duruş geçiş süreleri ve ekipman takma süreleri tahmindir.
 
 Kişiler için engeller `IObstacles`, dik merdivenler `World::SetLadders` ile verilir. Araçlar engellere henüz çarpmaz. Zemin sınıfı ile engel sınıfı, birden çok iş parçacığı kullanılıyorsa eşzamanlı okunabilmelidir.
+
+## Kütüphane: 50 tür
+
+Türler, ticari simülatör kütüphanesi VR-Forces'ta bulunan araçlardan seçildi; adlar [MAK ONE 2026 Model Catalog](https://docs.mak.com/support/MAK_ONE_2026_Model_Catalog.pdf) ile karşılaştırıldı. O kütüphaneden veri veya model alınmadı.
+
+| Sınıf | Türler |
+| --- | --- |
+| Savaş ve eğitim uçağı | JAS 39 Gripen `gripen`, Eurofighter Typhoon `typhoon`, F-22 Raptor `f22`, F-35A Lightning II `f35a`, Su-35 `su35`, Mirage 2000 `mirage2000`, F/A-18F Super Hornet `fa18f`, A-10 Thunderbolt II `a10`, MiG-21bis `mig21`, T-6 Texan II `t6`, L-39 Albatros `l39` |
+| Nakliye ve görev uçağı | C-130J Super Hercules `c130j`, C-17 Globemaster III `c17`, C-295 `c295`, A330 MRTT `a330_mrtt`, CL-415 `cl415`, U-28A Draco `u28a` |
+| Sivil uçak | Airbus A320 `a320`, Boeing 737-800 `b737_800`, Boeing 777-300ER `b777_300er`, Boeing 747-400 `b747_400`, Airbus A380 `a380`, ATR 72-600 `atr72_600`, Cessna 172 `cessna172` |
+| Helikopter | AH-64D Apache `ah64d`, UH-60M Black Hawk `uh60m`, CH-47F Chinook `ch47f`, EC-135 `ec135`, AS 550 Fennec `as550`, AW139 `aw139`, Ka-27 `ka27` |
+| İHA ve drone | Bayraktar TB2 `tb2`, DJI Mavic 3 Pro `mavic3pro` |
+| Paletli araç | M1A2 Abrams `m1a2`, Leopard 2A4 `leopard2a4`, M60T Sabra `m60t`, T-72A `t72`, T-90M `t90m`, M113 `m113`, M2A2 Bradley `m2a2`, BMP-2 `bmp2`, T-155 Fırtına `t155` |
+| Tekerlekli askerî araç | BTR-80 `btr80`, M1126 Stryker `m1126`, HMMWV M1025 `m1025`, Cougar 6x6 MRAP `cougar`, M1083 MTV kamyon `m1083`, M142 HIMARS `m142` |
+| Sivil kara aracı | Pikap, çift kabinli 4x4 `pikap`, Kapalı kasa kamyon `kutu_kamyon` |
+
+Dosyaları `tools/veri/kutuphane` yazar; elle değiştirilmez. Bir değeri değiştirmek veya tür eklemek için oradaki tabloya yazılır:
+
+```powershell
+python tools\veri\kutuphane\uret.py             # 50 türün dosyaları
+python tools\veri\kutuphane\uret.py --ayarla    # yayımlanan azami hızı veren sürüklemeyi yeniden arar
+```
+
+- **Yayımlanan:** boyut, kütle, motor gücü veya itkisi, rotor çapı, azami hız. Kaynak çoğunlukla Wikipedia'dır, yani ikinci eldir; her değerin kaynağı `tanim data <tür>` çıktısında yazar.
+- **Tahmin:** geri kalan her şey. Sesüstü savaş uçaklarının aerodinamiği F-16'nın tablosundan ölçeklenir; öbür uçaklarınki geometriden ders kitabı bağıntılarıyla hesaplanır. Atalet, takım yayları, vites oranları, süspansiyon ve rotor profilleri sınıfa göre tahmindir.
+- **Ayar:** Uçakta ve helikopterde sürükleme, yayımlanan azami hızı verecek şekilde ayarlandı. Azami hızın tutması bu yüzden doğrulama sayılmaz.
+- **Sınama** (`tests/test_library.cpp`): Uçak kalkar, tırmanır, döner ve konar. Helikopter askıda durur, hızlanır ve iner. Kara aracı azami hızına çıkar, frenler, döner. TB2 yer istasyonundan uçar. Bunlar türün kullanılabilir olduğunu gösterir, gerçeğine ne kadar benzediğini göstermez.
+- **Palet:** İki palet ayrı sürülür; dönüşte kayma ve yerinde dönüş hesaplanır. Taret ve top döndürülmez. Silah, radar ve ikaz sistemi yalnızca kütlesi olan yer tutucudur.
+- **Tekerlekli helikopterlerin takımı** frenli kızak gibi davranır, yerde yürümez. CH-47 ve Ka-27'de iki rotor ayrı hesaplanır.
