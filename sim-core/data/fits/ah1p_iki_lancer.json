@@ -1,0 +1,10 @@
+{
+  "id": "ah1p_iki_lancer",
+  "note": "İki dış kanat noktasında lançer, burunda kamera ve taret yer tutucusu.",
+  "fit": [
+    { "mount": "kanat_dis_sol", "equipment": "lancer_yer_tutucu" },
+    { "mount": "kanat_dis_sag", "equipment": "lancer_yer_tutucu" },
+    { "mount": "burun", "equipment": "kamera_kulesi_yer_tutucu" },
+    { "mount": "burun_alti", "equipment": "taret_yer_tutucu" }
+  ]
+}

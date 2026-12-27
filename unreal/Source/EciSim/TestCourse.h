@@ -5,7 +5,7 @@
 #include "TestCourse.generated.h"
 
 /**
- * Sade deneme sahası: düz zemin, yol, 200 ft daire, koniler, pist, birkaç kutu bina ve ışık.
+ * Sade deneme sahası: düz zemin, yol, 200 ft daire, koniler, pist, helikopter alanı, birkaç kutu bina ve ışık.
  * Yalnızca görüntüdür; zemini çekirdek düz kabul eder, koni ve binalara çarpılmaz.
  */
 UCLASS()
@@ -18,6 +18,8 @@ public:
 
 	/** Pistin güney ucu, cm. Pist kuzeye uzanır: 3000 m x 45 m. */
 	static constexpr double RunwayX = -20000, RunwayY = 40000;
+	/** Helikopter alanı, cm. */
+	static constexpr double PadX = -10000, PadY = 30000;
 
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;

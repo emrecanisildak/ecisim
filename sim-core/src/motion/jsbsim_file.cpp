@@ -1,4 +1,5 @@
 // Tür dosyasından JSBSim uçak tanımı üretir. Tek kaynak JSON'dur (Design.md 4.3).
+// Aerodinamik parçası olmayan türde (rotorlu araç) JSBSim yalnızca gövdeyi ve yer temasını hesaplar.
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -25,7 +26,9 @@ std::string Number(double value) {
 
 class Writer {
 public:
-    explicit Writer(const Definition& aircraft) : aircraft_(aircraft), aero_(aircraft.Part("aero", aircraft.At("aero"))) {
+    explicit Writer(const Definition& aircraft)
+        : aircraft_(aircraft), aero_(aircraft.Has("aero") ? &aircraft.Part("aero", aircraft.At("aero")) : nullptr) {
+        if (!aero_) return;
         for (const Json& surface : aircraft.At("surfaces")) {
             const std::string name = surface.at("name");
             variables_[name + "_deg"] = kRoot + name + "_deg";
@@ -48,7 +51,8 @@ public:
                 "<direction><x>1</x><y>0</y><z>0</z></direction></force>\n"
                 "<moment name=\"load_moment\" frame=\"BODY\"><direction><x>1</x><y>0</y><z>0</z></direction></moment>\n"
                 "</external_reactions>\n";
-        Aerodynamics();
+        if (aero_) Aerodynamics();
+        else out_ << "<aerodynamics/>\n";  // boş bölüm olmazsa JSBSim eksenleri seçemez
         out_ << "</fdm_config>\n";
         return out_.str();
     }
@@ -73,8 +77,9 @@ private:
 
     void Metrics() {
         const Json origin = Json::array({0, 0, 0});
-        out_ << "<metrics><wingarea unit=\"M2\">" << Number(aero_.Number("area_m2")) << "</wingarea><wingspan unit=\"M\">"
-             << Number(aero_.Number("span_m")) << "</wingspan><chord unit=\"M\">" << Number(aero_.Number("chord_m")) << "</chord>"
+        const auto size = [&](const char* name) { return Number(aero_ ? aero_->Number(name) : 1); };
+        out_ << "<metrics><wingarea unit=\"M2\">" << size("area_m2") << "</wingarea><wingspan unit=\"M\">" << size("span_m")
+             << "</wingspan><chord unit=\"M\">" << size("chord_m") << "</chord>"
              << Location("name=\"AERORP\"", origin) << Location("name=\"EYEPOINT\"", origin) << Location("name=\"VRP\"", origin)
              << "</metrics>\n";
         // Kütle her adımda dışarıdan yazılır; buradaki değerler yalnızca dosyanın okunması içindir.
@@ -97,15 +102,30 @@ private:
                  << "</damping_coeff><max_steer unit=\"DEG\">" << Number(wheel.at("steer_max_deg")) << "</max_steer><brake_group>" << group
                  << "</brake_group><retractable>" << (retractable ? 1 : 0) << "</retractable></contact>\n";
         }
+        for (const Json& skid : gear.At("skids")) Skid(skid);
         // Gövde noktaları serttir: uçağın bütün ağırlığı tek noktada yaklaşık 5 cm çöktürür.
         const double stiffness = aircraft_.Number("mass_kg") * kGravity / 0.05;
         if (gear.Has("structure"))
-            for (const Json& point : gear.At("structure"))
-                out_ << "<contact type=\"STRUCTURE\" name=\"" << point.at("name").get<std::string>() << "\">" << Location("", point.at("at_m"))
-                     << "<static_friction>" << Number(point.at("friction")) << "</static_friction><dynamic_friction>"
-                     << Number(point.at("friction")) << "</dynamic_friction><spring_coeff unit=\"N/M\">" << Number(stiffness)
-                     << "</spring_coeff><damping_coeff unit=\"N/M/SEC\">" << Number(stiffness * 0.05) << "</damping_coeff></contact>\n";
+            for (const Json& point : gear.At("structure")) FixedPoint(point, stiffness, stiffness * 0.05);
         out_ << "</ground_reactions>\n";
+    }
+
+    // Kızak, yuvarlanmayan tekerlek olarak yazılır: JSBSim'in STRUCTURE noktası duran araçta tam tutmaz, yavaşça kayar.
+    void Skid(const Json& skid) {
+        const std::string friction = Number(skid.at("friction"));
+        out_ << "<contact type=\"BOGEY\" name=\"" << skid.at("name").get<std::string>() << "\">" << Location("", skid.at("at_m"))
+             << "<static_friction>" << friction << "</static_friction><dynamic_friction>" << friction << "</dynamic_friction><rolling_friction>"
+             << friction << "</rolling_friction><spring_coeff unit=\"N/M\">" << Number(skid.at("spring_n_per_m"))
+             << "</spring_coeff><damping_coeff unit=\"N/M/SEC\">" << Number(skid.at("damping_ns_per_m"))
+             << "</damping_coeff><max_steer unit=\"DEG\">0</max_steer><brake_group>NONE</brake_group><retractable>0</retractable>"
+             << "<table name=\"CORNERING_COEFF\" type=\"internal\"><tableData>-90 " << friction << "\n90 " << friction << "</tableData></table></contact>\n";
+    }
+    // Gövdenin yere değen noktası: sürtünmesi her yönde aynıdır.
+    void FixedPoint(const Json& point, double spring, double damping) {
+        out_ << "<contact type=\"STRUCTURE\" name=\"" << point.at("name").get<std::string>() << "\">" << Location("", point.at("at_m"))
+             << "<static_friction>" << Number(point.at("friction")) << "</static_friction><dynamic_friction>" << Number(point.at("friction"))
+             << "</dynamic_friction><spring_coeff unit=\"N/M\">" << Number(spring) << "</spring_coeff><damping_coeff unit=\"N/M/SEC\">"
+             << Number(damping) << "</damping_coeff></contact>\n";
     }
 
     const std::string& Property(const std::string& variable, const std::string& where) const {
@@ -113,7 +133,7 @@ private:
         if (it != variables_.end()) return it->second;
         std::string known;
         for (const auto& [name, property] : variables_) known += (known.empty() ? "" : ", ") + name;
-        throw std::runtime_error("aero/" + aero_.Id() + ": " + where + ": '" + variable + "' bu uçakta yok (" + known + ")");
+        throw std::runtime_error("aero/" + aero_->Id() + ": " + where + ": '" + variable + "' bu uçakta yok (" + known + ")");
     }
 
     void Table(const Json& json, const std::string& where) {
@@ -159,11 +179,11 @@ private:
 
     void Coefficient(const std::string& axis) {
         out_ << "<function name=\"simcore/coefficient/" << axis << "\"><product><sum><value>0</value>\n";
-        for (const Json& term : aero_.At("terms"))
+        for (const Json& term : aero_->At("terms"))
             if (term.at("axis") == axis) Term(term);
         out_ << "</sum>";
-        if (aero_.Has("axis_factors"))
-            for (const Json& factor : aero_.At("axis_factors"))
+        if (aero_->Has("axis_factors"))
+            for (const Json& factor : aero_->At("axis_factors"))
                 if (factor.at("name") == axis) Table(factor.at("table"), "axis_factors." + axis);
         out_ << "</product></function>\n";
     }
@@ -182,10 +202,10 @@ private:
         Rate("p_hat", "p", "bw-ft");
         Rate("q_hat", "q", "cbarw-ft");
         Rate("r_hat", "r", "bw-ft");
-        for (const Json& term : aero_.At("terms"))
+        for (const Json& term : aero_->At("terms"))
             if (term.at("axis") == "z")
                 for (const Json& factor : term.at("factors"))
-                    if (factor == "cz") throw std::runtime_error("aero/" + aero_.Id() + ": z eksenindeki terim cz çarpanını kullanamaz");
+                    if (factor == "cz") throw std::runtime_error("aero/" + aero_->Id() + ": z eksenindeki terim cz çarpanını kullanamaz");
         for (const char* axis : {"z", "x", "y", "l", "m", "n"}) Coefficient(axis);  // z önce: cz diğerlerinde çarpandır
 
         const auto axis = [&](const char* name, const char* coefficient, const char* arm) {
@@ -204,7 +224,7 @@ private:
     }
 
     const Definition& aircraft_;
-    const Definition& aero_;
+    const Definition* aero_;
     std::map<std::string, std::string> variables_;  // veri dosyasındaki ad -> JSBSim özelliği
     std::ostringstream out_;
 };

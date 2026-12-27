@@ -23,6 +23,9 @@ public:
 	static bool IsAircraft(const ASimEntity& Vehicle);
 	/** Gazı keser, frene basar. */
 	static void Park(ASimEntity& Vehicle);
+	/** Helikopterde yardımcı pilot açıkken tuşlar hız, yön ve tırmanma ister; kapalıyken kumandaları doğrudan oynatır. */
+	bool IsAssisted() const { return bAssist; }
+	double GetWantedSpeed() const { return GuideSpeed; }  // m/s
 	int32 CameraMode = 0;  // 0 arkadan, 1 sürücü veya pilot gözü, 2 yandan
 	FString Message;       // son reddedilen komutun nedeni
 
@@ -31,6 +34,8 @@ private:
 	void StartInAir(ASimEntity& Aircraft);
 	void Drive(ASimEntity& Vehicle, float DeltaTime);
 	void Fly(ASimEntity& Aircraft, float DeltaTime);
+	void FlyHelicopter(ASimEntity& Helicopter, float DeltaTime);
+	void ResetInput();
 	void PressDemoKeys(const ASimEntity& Vehicle);
 	void Hold(const FKey& Key, bool bDown);
 	void NextFit(ASimEntity& Vehicle);
@@ -38,9 +43,11 @@ private:
 	double Steer = 0;
 	FVector Stick = FVector::ZeroVector;  // yunuslama, yatış, sapma
 	double Throttle = 0;
+	bool bAssist = true;
+	double GuideSpeed = 0;
 	int32 FitIndex = 0;
-	bool bAirStart = false;    // -SimHava: uçak havada başlar
-	bool bDemo = false;        // -SimDeneme: tuşlara kendisi basar; araç sağa döner, uçak kalkar
+	bool bAirStart = false;    // -SimHava: hava aracı havada başlar
+	bool bDemo = false;        // -SimDeneme: tuşlara kendisi basar; araç sağa döner, uçak ve helikopter kalkar
 	FString ShotPath;          // -SimResim=dosya.png -SimResimAn=saniye: ekran görüntüsü alıp kapanır
 	double ShotTime = 0;
 	int32 FramesAfterShot = -1;

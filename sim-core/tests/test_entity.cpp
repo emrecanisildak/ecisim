@@ -41,7 +41,6 @@ private:
 };
 REGISTER_SUBSYSTEM("draining_tank", DrainingTank);
 REGISTER_SUBSYSTEM("gimbal", Subsystem);
-REGISTER_SUBSYSTEM("camera", Subsystem);
 
 struct Fixture {
     test::TempData data;

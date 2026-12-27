@@ -56,6 +56,7 @@ void USimWorldSubsystem::Tick(float DeltaTime)
 	{
 		try
 		{
+			for (ASimEntity* Entity : Entities) Entity->StepPilot(simcore::World::kStep);
 			State->World->Step();
 		}
 		catch (const std::exception& Error)

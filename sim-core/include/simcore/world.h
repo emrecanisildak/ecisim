@@ -27,6 +27,7 @@ public:
     void SetTerrain(std::shared_ptr<const ITerrain> terrain);
     void SetWind(const Vec3& wind) { environment_.wind = wind; }
     void SetAirDensity(double density) { environment_.air_density = density; }
+    void SetTemperatureOffset(double kelvin) { environment_.temperature_offset = kelvin; }  // standart güne göre
     const Environment& GetEnvironment() const { return environment_; }
 
 private:

@@ -163,6 +163,29 @@ TEST_CASE("düz uçuş dengesi ve boyuna türevler yayımlanmış F-16 benzetimi
     CHECK(-by_alpha.up / speed == Approx(-0.6761).epsilon(0.05));
 }
 
+TEST_CASE("JSBSim'e verilen konum, duruş ve hız aynı okunur") {
+    const JsbsimFile file(*Library()->Entity("f16"));
+    JsbsimAircraft body(file, {"stabilator", "aileron", "rudder", "leading_edge_flap", "speedbrake"}, 3);
+    const Environment environment;
+    body.SetEnvironment(environment, 1000);
+    body.SetMass({9000, {0.1, 0.02, -0.05}, Mat3::Diagonal(13000, 75000, 85000)});
+    body.SetGear(0);
+    body.SetLoads({}, {});
+    // Yön 60°, sağa 20° yatık ve burnu yukarıda.
+    Quat orientation = OrientationFrom(60, {0, 0, 1});
+    orientation.Integrate({0, -DegToRad(10), 0}, 1);
+    orientation.Integrate({DegToRad(20), 0, 0}, 1);
+    body.Place({500, -300, 1000}, orientation, {40, -90, 3}, {0.1, -0.05, 0.02});
+    State state;
+    state.orientation = body.Orientation();
+    CHECK(state.HeadingDeg() == Approx(60));
+    CHECK(state.PitchDeg() == Approx(10));
+    CHECK(state.RollDeg() == Approx(20));
+    CHECK(Norm(body.Position() - Vec3{500, -300, 1000}) < 0.01);
+    CHECK(Norm(body.Velocity() - Vec3{40, -90, 3}) < 0.01);
+    CHECK(Norm(body.BodyRates() - Vec3{0.1, -0.05, 0.02}) < 1e-4);
+}
+
 TEST_CASE("motor tepkisi NASA TP-1538 kuralına uyar") {
     const JetEngineModel model(Library()->Entity("f16")->Part("jet_engine", "f16_motor"));
     CHECK(model.Thrust(50, 0, 0.2) == Approx(12680 * kPoundForce).epsilon(1e-4));

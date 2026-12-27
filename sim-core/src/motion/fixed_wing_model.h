@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "airframe.h"
 #include "jet_engine.h"
 #include "jsbsim_aircraft.h"
 
@@ -30,34 +31,14 @@ struct EngineInstall {
     Vec3 position;
 };
 
-struct TankModel {
-    std::string name;
-    Vec3 position, size;
-    double capacity = 0;  // kg
-};
-
-struct WheelModel {
-    std::string name;
-    Vec3 contact;  // yüksüz tekerleğin alt noktası
-    double stiffness = 0;
-    double steer_max = 0;  // rad
-};
-
 struct FixedWingModel {
     explicit FixedWingModel(const Definition& definition);
 
-    // Boş uçak + yakıt; başlangıç noktasına göre.
-    void AddHull(double& mass, Vec3& mass_moment, Mat3& inertia) const;
-
-    double mass = 0;
-    Vec3 cg;
-    Mat3 inertia_origin;
+    HullModel hull;
     std::vector<SurfaceModel> surfaces;
     std::vector<std::string> surface_names;
     std::vector<EngineInstall> engines;
-    std::vector<TankModel> tanks;
-    double fuel_capacity = 0;
-    std::vector<WheelModel> wheels;
+    std::vector<ContactModel> wheels;
     double gear_time = 0;            // s
     bool gear_retractable = false;
     double steer_acceleration = 0;   // m/s², burun tekerleğinin isteyebileceği en büyük yanal ivme

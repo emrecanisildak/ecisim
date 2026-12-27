@@ -1,0 +1,22 @@
+{
+  "id": "ah1p",
+  "display_name": "AH-1P kızağı",
+  "note": "İz ve göbeğin kızak tabanından yüksekliği yayımlanmış ölçüdür. Kızağın boyu, esnekliği, sürtünmesi ve gövde noktaları tahmindir.",
+  "retractable": false,
+  "skids": [
+    { "name": "on_sol", "at_m": [1.65, 1.118, -1.504], "spring_n_per_m": 150000, "damping_ns_per_m": 12000, "friction": 0.5 },
+    { "name": "on_sag", "at_m": [1.65, -1.118, -1.504], "spring_n_per_m": 150000, "damping_ns_per_m": 12000, "friction": 0.5 },
+    { "name": "arka_sol", "at_m": [-0.89, 1.118, -1.504], "spring_n_per_m": 150000, "damping_ns_per_m": 12000, "friction": 0.5 },
+    { "name": "arka_sag", "at_m": [-0.89, -1.118, -1.504], "spring_n_per_m": 150000, "damping_ns_per_m": 12000, "friction": 0.5 }
+  ],
+  "structure": [
+    { "name": "burun", "at_m": [3.9, 0, -0.6] },
+    { "name": "karin", "at_m": [2.6, 0, -1.15] },
+    { "name": "kuyruk_kizagi", "at_m": [-7.6, 0, -0.5] },
+    { "name": "kanat_ucu_sol", "at_m": [0.2, 1.63, -0.35] },
+    { "name": "kanat_ucu_sag", "at_m": [0.2, -1.63, -0.35] }
+  ],
+  "sources": {
+    "skids": { "status": "estimated", "source": "İz 7 ft 4 inç ve göbeğin kızak tabanından yüksekliği 11,58 ft: ADA025476. Boyuna yer, yay ve sönüm tahmin" }
+  }
+}

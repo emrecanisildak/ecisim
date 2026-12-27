@@ -1,0 +1,19 @@
+{
+  "id": "t53_l_703",
+  "display_name": "T53-L-703",
+  "max_power_w": 1342260,
+  "pressure_exponent": 1.39,
+  "temperature_exponent": -3.03,
+  "idle_fuel_kg_s": 0.0368,
+  "fuel_kg_per_j": 6.85e-8,
+  "lag_s": 0.5,
+  "start_s": 30,
+  "idle_speed": 0.7,
+  "sources": {
+    "max_power_w": { "status": "published", "source": "ADA067757: 1.800 shp, deniz seviyesi, standart gün" },
+    "pressure_exponent": { "status": "estimated", "source": "ADA025476, Figure 5: altı güç noktasına en küçük kareler; en büyük sapma %4,5" },
+    "temperature_exponent": { "status": "estimated", "source": "ADA025476, Figure 5: pressure_exponent ile birlikte" },
+    "idle_fuel_kg_s": { "status": "estimated", "source": "ADA025476 yakıt akışı eğrilerine doğru: 335-1.290 shp" },
+    "fuel_kg_per_j": { "status": "estimated", "source": "ADA025476 yakıt akışı eğrilerine doğru: 0,405 lb/saat/shp" }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "ah1p",
+  "extends": "helikopter",
+  "display_name": "AH-1P Cobra",
+  "note": "Metal palli AH-1P. Başlangıç noktası rotor direğinin ekseninde, FS 200, WL 73'tür (raporlardaki FS ve WL inç; x = (200 - FS)·0,0254, z = (WL - 73)·0,0254). AH-1P için bulunamayan değerler AH-1G'nindir.",
+  "mass_kg": 3062,
+  "cg_m": [-0.036, 0, 0],
+  "inertia_kgm2": [2950, 14900, 12200],
+  "inertia_xz_kgm2": -1288,
+  "gear": "ah1p",
+  "main_rotor": {
+    "at_m": [0, 0, 2.026],
+    "blades": 2, "radius_m": 6.706, "chord_m": 0.6858, "cutout": 0.15, "twist_deg": -10, "cone_deg": 2.75,
+    "flap_inertia_kgm2": 1873, "flap_stop_deg": 12, "speed_rpm": 324,
+    "airfoil": "bell_540",
+    "tip_loss": 0.97, "induced_factor": 1.17, "induced_growth": 1.0, "drag_factor": 1.0, "ground_effect": 0.0379
+  },
+  "tail_rotor": {
+    "at_m": [-8.146, -0.377, 1.15],
+    "blades": 2, "radius_m": 1.2954, "chord_m": 0.2921, "gear_ratio": 5.123,
+    "lift_slope_per_rad": 5.7, "drag": 0.01, "max_loading": 0.165, "induced_factor": 1.2
+  },
+  "body": {
+    "at_m": [0, 0, -0.483],
+    "drag_m2": 0.961, "drag_alpha_m2": -0.373, "drag_alpha2_m2": 3.861, "drag_beta2_m2": 13.114, "drag_top_m2": 7.869, "drag_side_m2": 14.502,
+    "lift_m2": -0.382, "lift_alpha_m2": 1.453, "side_beta_m2": -8.719,
+    "roll_beta_m3": 6.975, "pitch_m3": -0.1954, "pitch_alpha_m3": 7.940, "pitch_top_m3": 8.495, "yaw_beta_m3": -25.863, "yaw_side_m3": -16.990
+  },
+  "tail_surfaces": [
+    { "name": "kanat", "axis": "horizontal", "at_m": [0.203, 0, -0.279], "area_m2": 2.583, "aspect_ratio": 3.91, "incidence_deg": 14,
+      "wash_table": [[0, 1.3], [45, 1.27], [90, 0.82]] },
+    { "name": "elevator", "axis": "horizontal", "at_m": [-5.042, 0, -0.432], "area_m2": 1.366, "aspect_ratio": 3, "incidence_deg": -5.4, "pressure_ratio": 0.8,
+      "wash_table": [[0, 1], [90, 1]],
+      "cyclic_table": [[-1, 11.2], [-0.8, 8.8], [-0.6, 7.1], [-0.4, 5.8], [-0.2, 5.35], [0, 5.6], [0.2, 6.3], [0.4, 7.8], [0.6, 10], [0.8, 13], [1, 16.5]] },
+    { "name": "dikey_kuyruk", "axis": "vertical", "at_m": [-7.645, 0, 0.279], "area_m2": 1.728, "aspect_ratio": 1.56, "sweep_deg": 45, "pressure_ratio": 0.9, "tail_rotor_wash": 0.9 }
+  ],
+  "controls": {
+    "collective_deg": [8.6, 29.6],
+    "cyclic_forward_deg": [-13.5, 13.5],
+    "cyclic_right_deg": [-9, 9],
+    "tail_deg": [19.4, -11.4],
+    "cyclic_lag_s": 0.08, "collective_lag_s": 0.08, "tail_lag_s": 0.05
+  },
+  "engines": [ { "name": "motor", "engine": "t53_l_703" } ],
+  "transmission": {
+    "limit_w": 961950, "continuous_w": 845620, "loss": 0.03, "accessory_w": 7500,
+    "inertia_kgm2": 250, "governor_w_per_rad_s": 250000
+  },
+  "tanks": [ { "name": "govde", "at_m": [-0.1, 0, -0.2], "size_m": [1.8, 0.8, 0.8], "capacity_kg": 749 } ],
+  "sas": {
+    "authority": 0.125,
+    "pitch": { "feedforward": [0, 2.70, 0], "feedback": [-0.612, -3.550, -3.677], "lags_s": [2.4, 2.3] },
+    "roll": { "feedforward": [0, 2.16, 0], "feedback": [0, 1.41, 0.395], "lags_s": [2.7, 1.0] },
+    "yaw": { "feedforward": [0, 2.79, 0], "feedback": [-0.050, -1.375, -0.408], "lags_s": [1.85, 1.70] }
+  },
+  "limits": { "speed_m_s": 97.7, "rotor_rpm": [294, 339], "max_mass_kg": 4536, "cg_x_m": [-0.025, 0.254], "cg_y_m": 0.10 },
+  "resources": [ { "name": "electrical", "supply": 8400, "policy": "kapat" } ],
+  "seats": [
+    { "name": "pilot", "at_m": [1.65, 0, 0.3] },
+    { "name": "nisanci", "at_m": [2.97, 0, 0.0], "crew": true, "controls": [] }
+  ],
+  "mounts": [
+    { "name": "burun", "at_m": [3.9, 0, -0.35], "max_mass_kg": 120, "accepts": ["camera"] },
+    { "name": "burun_alti", "at_m": [2.6, 0, -0.95], "max_mass_kg": 250, "accepts": ["turret"] },
+    { "name": "rotor_diregi", "at_m": [0, 0, 2.6], "max_mass_kg": 120, "accepts": ["radar"] },
+    { "name": "govde_ici_1", "at_m": [-1.2, 0, 0.2], "max_mass_kg": 60, "accepts": ["avionics"] },
+    { "name": "govde_ici_2", "at_m": [-1.6, 0, 0.2], "max_mass_kg": 60, "accepts": ["avionics"] },
+    { "name": "kanat_dis_sol", "at_m": [0.2, 1.52, -0.65], "max_mass_kg": 320, "accepts": ["store", "tank", "pod"] },
+    { "name": "kanat_ic_sol", "at_m": [0.2, 1.08, -0.65], "max_mass_kg": 320, "accepts": ["store", "tank", "pod"] },
+    { "name": "kanat_ic_sag", "at_m": [0.2, -1.08, -0.65], "max_mass_kg": 320, "accepts": ["store", "tank", "pod"] },
+    { "name": "kanat_dis_sag", "at_m": [0.2, -1.52, -0.65], "max_mass_kg": 320, "accepts": ["store", "tank", "pod"] }
+  ],
+  "sources": {
+    "mass_kg": { "status": "published", "source": "ADA067757: 6.751 lb, test donanımı dahil" },
+    "cg_m": { "status": "estimated", "source": "ADA067757: boş ağırlık merkezi FS 201,43; yüksekliği tahmin" },
+    "inertia_kgm2": { "status": "estimated", "source": "NASA CR-3144, AH-1G 2.948 kg değerinden mürettebat çıkarıldı" },
+    "inertia_xz_kgm2": { "status": "estimated", "source": "NASA CR-3144, AH-1G; işareti kuyruğun yukarıda olmasından" },
+    "main_rotor": { "status": "published", "source": "NASA CR-3144, Table IV-1 (AH-1G; AH-1P ile aynı metal pal)" },
+    "main_rotor.cone_deg": { "status": "published", "source": "NASA TM-84281: 0,048 rad" },
+    "main_rotor.cutout": { "status": "estimated", "source": "Göbek tutucusunun boyu tahmin" },
+    "main_rotor.flap_stop_deg": { "status": "estimated", "source": "Tahterevalli göbeklerde alışılmış değer" },
+    "main_rotor.tip_loss": { "status": "estimated", "source": "Genel yaklaşım" },
+    "main_rotor.induced_factor": { "status": "estimated", "source": "ADA025476 askı gücüne ayarlandı" },
+    "main_rotor.induced_growth": { "status": "estimated", "source": "ADA025476 düz uçuş gücüne ayarlandı" },
+    "main_rotor.drag_factor": { "status": "estimated", "source": "Profil tablosu olduğu gibi kullanılıyor" },
+    "main_rotor.ground_effect": { "status": "estimated", "source": "Hayden, 1976: birçok helikopterin ortalaması" },
+    "tail_rotor": { "status": "published", "source": "ADA025476 (veter 11,5 inç); NASA CR-3144 (yer, dişli oranı). ADA067757 veteri 8,41 inç yazar, AH-1G'den kopyalanmış görünüyor" },
+    "tail_rotor.lift_slope_per_rad": { "status": "estimated", "source": "Genel yaklaşım" },
+    "tail_rotor.drag": { "status": "estimated", "source": "Genel yaklaşım" },
+    "tail_rotor.max_loading": { "status": "published", "source": "NASA CR-3144, Table IV-1" },
+    "tail_rotor.induced_factor": { "status": "estimated", "source": "Genel yaklaşım" },
+    "body": { "status": "published", "source": "NASA TM-84281, Table J-1 (AH-1G). Yan kuvvetin işareti NASA CR-3144'teki Yv ile karşılaştırılıp eksi alındı" },
+    "body.drag_m2": { "status": "estimated", "source": "NASA TM-84281 değeri 0,511; ADA025476 düz uçuş gücüne uysun diye 0,45 eklendi (düz cam, kızak, göbek)" },
+    "tail_surfaces.kanat": { "status": "published", "source": "NASA CR-3144, Table IV-1" },
+    "tail_surfaces.kanat.wash_table": { "status": "estimated", "source": "NASA TM-84281'deki gövde aşağı akım eğrisi" },
+    "tail_surfaces.elevator": { "status": "published", "source": "NASA CR-3144, Table IV-1 ve Figure IV-2; NASA TM-84281" },
+    "tail_surfaces.dikey_kuyruk": { "status": "published", "source": "NASA TM-84281, Table J-1" },
+    "controls": { "status": "published", "source": "NASA CR-3144, Figure IV-2; ADA025476 (kuyruk rotoru)" },
+    "controls.collective_lag_s": { "status": "estimated", "source": "Saykılik servosuyla aynı" },
+    "transmission.limit_w": { "status": "published", "source": "ADA067757: 1.290 shp, 30 dakika" },
+    "transmission.continuous_w": { "status": "published", "source": "ADA067757: 1.134 shp" },
+    "tanks.govde.capacity_kg": { "status": "published", "source": "ADA067757: 254 galon" },
+    "sas": { "status": "published", "source": "NASA CR-3144, Figure IV-3 (AH-1G)" },
+    "limits.rotor_rpm": { "status": "published", "source": "NASA CR-3144, Table IV-1: motorsuz 294-339" },
+    "limits.max_mass_kg": { "status": "published", "source": "ADA025476: 10.000 lb" },
+    "limits.cg_x_m": { "status": "published", "source": "ADA025476: FS 190 (hafif) - 201" }
+  }
+}

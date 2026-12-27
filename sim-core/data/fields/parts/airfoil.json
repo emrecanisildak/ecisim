@@ -1,0 +1,8 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "thickness": { "type": "number", "min": 0.02, "max": 0.3, "required": true, "doc": "Kalınlık / veter; hızlı açı değişiminde tutunma kaybının gecikmesi bundan hesaplanır" },
+    "lift": { "type": "grid", "options": ["mach", "alpha_deg"], "required": true, "doc": "Kaldırma katsayısı, 0-180°. Profil simetriktir: 0°'de sıfır, eksi açıda ters işaretli" },
+    "drag": { "type": "grid", "options": ["mach", "alpha_deg"], "required": true, "doc": "Sürükleme katsayısı, 0-180°" }
+  }
+}

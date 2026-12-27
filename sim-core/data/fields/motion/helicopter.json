@@ -1,0 +1,151 @@
+{
+  "fields": {
+    "mass_kg": { "type": "number", "unit": "kg", "min": 0.1, "max": 100000, "required": true, "doc": "Boş kütle: yakıt, mürettebat ve yük hariç" },
+    "cg_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "depends_on": ["mass_kg"], "doc": "Boş helikopterin ağırlık merkezi: ileri, sol, yukarı" },
+    "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0.001, "max": 100000000, "required": true, "depends_on": ["mass_kg"], "doc": "Ağırlık merkezine göre yatış, yunuslama, sapma ataleti" },
+    "inertia_xz_kgm2": { "type": "number", "unit": "kg·m²", "min": -10000000, "max": 10000000, "default": 0, "depends_on": ["mass_kg"], "doc": "Çarpım ataleti Σ m·x·z (z yukarı)" },
+    "gear": { "type": "part", "part": "gear", "required": true, "doc": "Kızak veya tekerlek" },
+    "main_rotor": {
+      "type": "object", "required": true, "doc": "Tahterevalli göbekli ana rotor",
+      "fields": {
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "doc": "Göbeğin yeri" },
+        "blades": { "type": "number", "min": 2, "max": 8, "required": true, "doc": "Pal sayısı" },
+        "radius_m": { "type": "number", "unit": "m", "min": 0.1, "max": 20, "required": true },
+        "chord_m": { "type": "number", "unit": "m", "min": 0.01, "max": 3, "required": true },
+        "cutout": { "type": "number", "min": 0, "max": 0.5, "default": 0.15, "doc": "Göbekte profilsiz kalan bölüm, yarıçapın oranı" },
+        "twist_deg": { "type": "number", "unit": "°", "min": -30, "max": 10, "required": true, "doc": "Göbekten uca toplam burulma" },
+        "cone_deg": { "type": "number", "unit": "°", "min": 0, "max": 15, "required": true, "doc": "Göbekte sabit koniklik açısı" },
+        "flap_inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.001, "max": 100000, "required": true, "doc": "Bir palin çırpma ataleti; dönüş ataleti de bundan alınır" },
+        "flap_stop_deg": { "type": "number", "unit": "°", "min": 1, "max": 30, "required": true, "doc": "Göbeğin direğe dayandığı açı" },
+        "speed_rpm": { "type": "number", "unit": "devir/dk", "min": 10, "max": 5000, "required": true, "doc": "Regülatörün tuttuğu devir" },
+        "clockwise": { "type": "bool", "default": false, "doc": "Üstten bakınca saat yönünde mi döner" },
+        "airfoil": { "type": "part", "part": "airfoil", "required": true },
+        "tip_loss": { "type": "number", "min": 0.8, "max": 1, "default": 0.97, "doc": "Kaldırmanın bittiği yarıçap oranı" },
+        "induced_factor": { "type": "number", "min": 1, "max": 1.5, "default": 1.15, "depends_on": ["main_rotor.twist_deg", "main_rotor.radius_m"], "doc": "Askıda eşit dağılmayan aşağı akımın güce etkisi" },
+        "induced_growth": { "type": "number", "min": 0, "max": 5, "default": 0, "depends_on": ["main_rotor.twist_deg", "main_rotor.radius_m"], "doc": "Bu etkinin ilerleme oranıyla (hız / pal ucu hızı) artışı" },
+        "drag_factor": { "type": "number", "min": 0.5, "max": 3, "default": 1, "doc": "Profil sürüklemesinin çarpanı: yüzey pürüzü" },
+        "ground_effect": { "type": "number", "min": 0, "max": 0.2, "default": 0.0379, "doc": "Aşağı akımın yere yakın azalması: 1/(1 + k·(çap/yükseklik)²)" }
+      }
+    },
+    "tail_rotor": {
+      "type": "object", "required": true,
+      "fields": {
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true },
+        "blades": { "type": "number", "min": 2, "max": 16, "required": true },
+        "radius_m": { "type": "number", "unit": "m", "min": 0.05, "max": 5, "required": true },
+        "chord_m": { "type": "number", "unit": "m", "min": 0.005, "max": 1, "required": true },
+        "gear_ratio": { "type": "number", "min": 1, "max": 30, "required": true, "doc": "Kuyruk rotoru devri / ana rotor devri" },
+        "lift_slope_per_rad": { "type": "number", "unit": "1/rad", "min": 1, "max": 8, "default": 5.7 },
+        "drag": { "type": "number", "min": 0.001, "max": 0.1, "default": 0.01, "doc": "Kaldırmasız profil sürüklemesi" },
+        "max_loading": { "type": "number", "min": 0.02, "max": 0.3, "default": 0.165, "doc": "En yüksek itki katsayısı / doluluk" },
+        "induced_factor": { "type": "number", "min": 1, "max": 1.5, "default": 1.2 }
+      }
+    },
+    "body": {
+      "type": "object", "required": true, "doc": "Gövdenin havadaki kuvvetleri, dinamik basınca bölünmüş. Açılar radyan; hava aşağıdan gelince α, sağdan gelince β artıdır. 15° altında doğrusal katsayılar, 30° üstünde yassı gövde",
+      "fields": {
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "doc": "Kuvvetlerin ve momentlerin noktası" },
+        "drag_m2": { "type": "number", "unit": "m²", "min": 0, "max": 100, "required": true },
+        "drag_alpha_m2": { "type": "number", "unit": "m²", "min": -1000, "max": 1000, "default": 0 },
+        "drag_alpha2_m2": { "type": "number", "unit": "m²", "min": 0, "max": 1000, "default": 0 },
+        "drag_beta2_m2": { "type": "number", "unit": "m²", "min": 0, "max": 1000, "default": 0 },
+        "drag_top_m2": { "type": "number", "unit": "m²", "min": 0, "max": 1000, "required": true, "doc": "Hava tam alttan veya üstten gelirken" },
+        "drag_side_m2": { "type": "number", "unit": "m²", "min": 0, "max": 1000, "required": true, "doc": "Hava tam yandan gelirken" },
+        "lift_m2": { "type": "number", "unit": "m²", "min": -100, "max": 100, "default": 0 },
+        "lift_alpha_m2": { "type": "number", "unit": "m²", "min": -1000, "max": 1000, "default": 0 },
+        "side_beta_m2": { "type": "number", "unit": "m²", "min": -1000, "max": 0, "default": 0, "doc": "Sağa artı yan kuvvet" },
+        "roll_beta_m3": { "type": "number", "unit": "m³", "min": -1000, "max": 1000, "default": 0, "doc": "Sağa yatış artı" },
+        "pitch_m3": { "type": "number", "unit": "m³", "min": -1000, "max": 1000, "default": 0, "doc": "Burun yukarı artı" },
+        "pitch_alpha_m3": { "type": "number", "unit": "m³", "min": -1000, "max": 1000, "default": 0 },
+        "pitch_top_m3": { "type": "number", "unit": "m³", "min": -1000, "max": 1000, "default": 0 },
+        "yaw_beta_m3": { "type": "number", "unit": "m³", "min": -1000, "max": 1000, "default": 0, "doc": "Burun sağa artı; eksi değer kararsızdır" },
+        "yaw_side_m3": { "type": "number", "unit": "m³", "min": -1000, "max": 1000, "default": 0 }
+      }
+    },
+    "tail_surfaces": {
+      "type": "list", "default": [], "doc": "Kanatçık, yatay ve dikey kuyruk. Rotorların akımı içindedirler",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "axis": { "type": "text", "options": ["horizontal", "vertical"], "required": true },
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "doc": "Basınç merkezi" },
+        "area_m2": { "type": "number", "unit": "m²", "min": 0.001, "max": 100, "required": true },
+        "aspect_ratio": { "type": "number", "min": 0.3, "max": 20, "required": true },
+        "sweep_deg": { "type": "number", "unit": "°", "min": -60, "max": 60, "default": 0 },
+        "incidence_deg": { "type": "number", "unit": "°", "min": -45, "max": 45, "default": 0, "doc": "Yatayda yukarı, dikeyde sola kaldırma artı" },
+        "max_lift": { "type": "number", "min": 0.3, "max": 3, "default": 1.2 },
+        "pressure_ratio": { "type": "number", "min": 0.1, "max": 1, "default": 1, "doc": "Gövdenin arkasında kalan dinamik basınç oranı" },
+        "tail_rotor_wash": { "type": "number", "min": 0, "max": 2, "default": 0, "doc": "Kuyruk rotoru aşağı akımından alınan oran" },
+        "wash_table": { "type": "table", "columns": 2, "doc": "[ana rotor izinin dikeyden açısı °, aşağı akımdan alınan oran]" },
+        "cyclic_table": { "type": "table", "columns": 2, "doc": "[saykılik konumu: -1 geride, 1 ileride; ek açı °]. Kumandaya bağlı yüzey" }
+      }
+    },
+    "controls": {
+      "type": "object", "required": true, "doc": "Kumandaların iki ucundaki pal açıları",
+      "fields": {
+        "collective_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -20, "max": 60, "required": true, "doc": "Pal kökünde: kol aşağıda, kol yukarıda" },
+        "cyclic_forward_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -30, "max": 30, "required": true, "doc": "Diskin öne yatışı: çubuk geride, çubuk ileride" },
+        "cyclic_right_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -30, "max": 30, "required": true, "doc": "Diskin sağa yatışı: çubuk solda, çubuk sağda" },
+        "tail_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -40, "max": 40, "required": true, "doc": "Kuyruk rotoru: sol pedal, sağ pedal. Artı açı ana rotorun torkunu karşılar" },
+        "cyclic_lag_s": { "type": "number", "unit": "s", "min": 0, "max": 1, "default": 0.08 },
+        "collective_lag_s": { "type": "number", "unit": "s", "min": 0, "max": 1, "default": 0.08 },
+        "tail_lag_s": { "type": "number", "unit": "s", "min": 0, "max": 1, "default": 0.05 }
+      }
+    },
+    "engines": {
+      "type": "list", "required": true, "doc": "Aynı aktarmaya bağlı motorlar",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "engine": { "type": "part", "part": "turboshaft", "required": true }
+      }
+    },
+    "transmission": {
+      "type": "object", "required": true,
+      "fields": {
+        "limit_w": { "type": "number", "unit": "W", "min": 100, "max": 50000000, "required": true, "doc": "Kısa süreli güç sınırı; tork göstergesinde %100. Aşılabilir, ikaz verir" },
+        "continuous_w": { "type": "number", "unit": "W", "min": 100, "max": 50000000, "required": true },
+        "loss": { "type": "number", "min": 0, "max": 0.2, "default": 0.03, "doc": "Aktarmada kaybolan güç oranı" },
+        "accessory_w": { "type": "number", "unit": "W", "min": 0, "max": 500000, "default": 0, "doc": "Pompa, jeneratör ve soğutmanın çektiği güç" },
+        "inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0, "max": 100000, "required": true, "doc": "Paller dışındaki dönen parçalar, ana rotor devrine indirgenmiş" },
+        "governor_w_per_rad_s": { "type": "number", "unit": "W/(rad/s)", "min": 1, "max": 100000000, "required": true, "depends_on": ["main_rotor.flap_inertia_kgm2", "main_rotor.blades"], "doc": "Regülatörün devir hatasına tepkisi" },
+        "rotor_brake_nm": { "type": "number", "unit": "N·m", "min": 1, "max": 1000000, "doc": "Rotor freni torku; yazılmazsa fren yoktur" }
+      }
+    },
+    "tanks": {
+      "type": "list", "required": true, "doc": "Sabit yakıt tankları; hepsinden aynı oranda çekilir",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -100, "max": 100, "required": true },
+        "size_m": { "type": "numbers", "size": 3, "unit": "m", "min": 0, "max": 50, "default": [0, 0, 0] },
+        "capacity_kg": { "type": "number", "unit": "kg", "min": 0.01, "max": 100000, "required": true }
+      }
+    },
+    "sas": {
+      "type": "object", "doc": "Kararlılık desteği. Çıkış ° = ileri(s) × kumanda % - geri(s) × hız °/s; ikisinin payı [n0, n1, n2], paydası (t1·s + 1)(t2·s + 1). Kumanda ileri, sağa ve sol pedala; hız burun yukarı, sağa yatış ve burun sağa artıdır",
+      "fields": {
+        "authority": { "type": "number", "min": 0, "max": 1, "required": true, "doc": "Tam kumanda yolunun oranı, tek yönde" },
+        "pitch": { "type": "object", "required": true, "fields": {
+          "feedforward": { "type": "numbers", "size": 3, "required": true },
+          "feedback": { "type": "numbers", "size": 3, "required": true },
+          "lags_s": { "type": "numbers", "size": 2, "min": 0.001, "max": 100, "required": true } } },
+        "roll": { "type": "object", "required": true, "fields": {
+          "feedforward": { "type": "numbers", "size": 3, "required": true },
+          "feedback": { "type": "numbers", "size": 3, "required": true },
+          "lags_s": { "type": "numbers", "size": 2, "min": 0.001, "max": 100, "required": true } } },
+        "yaw": { "type": "object", "required": true, "fields": {
+          "feedforward": { "type": "numbers", "size": 3, "required": true },
+          "feedback": { "type": "numbers", "size": 3, "required": true },
+          "lags_s": { "type": "numbers", "size": 2, "min": 0.001, "max": 100, "required": true } } }
+      }
+    },
+    "limits": {
+      "type": "object", "required": true, "doc": "İkazların ve yükleme denetiminin sınırları",
+      "fields": {
+        "speed_m_s": { "type": "number", "unit": "m/s", "min": 1, "max": 200, "required": true, "doc": "En yüksek gösterge hızı" },
+        "rotor_rpm": { "type": "numbers", "size": 2, "unit": "devir/dk", "min": 1, "max": 6000, "required": true, "doc": "Motorsuz uçuşta izin verilen en düşük ve en yüksek devir" },
+        "max_mass_kg": { "type": "number", "unit": "kg", "min": 1, "max": 100000, "required": true, "doc": "En yüksek uçuş kütlesi" },
+        "cg_x_m": { "type": "numbers", "size": 2, "unit": "m", "min": -50, "max": 50, "required": true, "doc": "Ağırlık merkezinin arka ve ön sınırı" },
+        "cg_y_m": { "type": "number", "unit": "m", "min": 0, "max": 10, "required": true, "doc": "Ağırlık merkezinin yana en büyük kayması" }
+      }
+    }
+  }
+}

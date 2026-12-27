@@ -1,0 +1,10 @@
+{
+  "id": "lancer_yer_tutucu",
+  "type": "store",
+  "display_name": "Lançer yer tutucusu",
+  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "mass_kg": 250,
+  "cda_m2": 0.12,
+  "plan_area_m2": 0.9,
+  "releasable": true
+}

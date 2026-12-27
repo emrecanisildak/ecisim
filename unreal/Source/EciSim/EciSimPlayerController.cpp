@@ -26,6 +26,8 @@ bool AEciSimPlayerController::IsAircraft(const ASimEntity& Vehicle)
 
 void AEciSimPlayerController::Park(ASimEntity& Vehicle)
 {
+	// Havadaki helikopter olduğu yerde askıda bekler, yerdekinin kolektifi iner.
+	if (Vehicle.IsHelicopter()) return Vehicle.Guide(0, 0, 0, 0);
 	Vehicle.Send(TEXT("throttle"), 0);
 	for (const TCHAR* Brake : {TEXT("brake"), TEXT("brake_left"), TEXT("brake_right")})
 		if (Vehicle.HasControl(Brake)) Vehicle.Send(Brake, 1);
@@ -48,7 +50,7 @@ void AEciSimPlayerController::BeginPlay()
 		for (int32 I = 0; I < 100 && GetVehicle() && GetVehicle()->GetTypeId() != Type; ++I) NextVehicle();
 	FString Fit;
 	if (FParse::Value(Args, TEXT("SimDonanim="), Fit) && GetVehicle()) Message = GetVehicle()->AttachFit(Fit);
-	if (bAirStart && GetVehicle() && IsAircraft(*GetVehicle())) StartInAir(*GetVehicle());
+	if (bAirStart && GetVehicle() && (IsAircraft(*GetVehicle()) || GetVehicle()->IsHelicopter())) StartInAir(*GetVehicle());
 }
 
 void AEciSimPlayerController::NextVehicle()
@@ -58,19 +60,27 @@ void AEciSimPlayerController::NextVehicle()
 	ASimEntity* Old = GetVehicle();
 	if (Old && (!IsAircraft(*Old) || Old->GetReadout(TEXT("gear_down")) != 0)) Park(*Old);
 	Possess(All[(All.IndexOfByKey(Old) + 1) % All.Num()]);
+	ResetInput();
+	FitIndex = 0;
+}
+
+void AEciSimPlayerController::ResetInput()
+{
+	const ASimEntity& Vehicle = *GetVehicle();
 	Steer = 0;
 	Stick = FVector::ZeroVector;
-	Throttle = GetVehicle()->GetReadout(TEXT("throttle_position"));
-	FitIndex = 0;
+	Throttle = Vehicle.GetReadout(Vehicle.IsHelicopter() ? TEXT("collective_position") : TEXT("throttle_position"));
+	GuideSpeed = Vehicle.GetReadout(TEXT("indicated_airspeed"));
+	if (GuideSpeed < 5) GuideSpeed = 0;
 	Message.Empty();
 }
 
 void AEciSimPlayerController::StartInAir(ASimEntity& Aircraft)
 {
-	Aircraft.PlaceAt(FVector(ATestCourse::RunwayX, ATestCourse::RunwayY, 150000), 0, 180);
-	Throttle = Aircraft.GetReadout(TEXT("trim_throttle"));
-	Stick = FVector::ZeroVector;
-	Message.Empty();
+	const bool bHelicopter = Aircraft.IsHelicopter();
+	Aircraft.PlaceAt(FVector(ATestCourse::RunwayX, ATestCourse::RunwayY, bHelicopter ? 30000 : 150000), 0, bHelicopter ? 45 : 180);
+	ResetInput();
+	if (!bHelicopter) Throttle = Aircraft.GetReadout(TEXT("trim_throttle"));
 }
 
 void AEciSimPlayerController::NextFit(ASimEntity& Vehicle)
@@ -107,14 +117,14 @@ void AEciSimPlayerController::PlayerTick(float DeltaTime)
 	if (WasInputKeyJustPressed(EKeys::BackSpace))
 	{
 		Vehicle->ResetToStart();
-		Throttle = 0;
-		Stick = FVector::ZeroVector;
-		Message.Empty();
+		ResetInput();
+		if (!Vehicle->IsHelicopter()) Throttle = 0;
 	}
 	if (WasInputKeyJustPressed(EKeys::T)) NextFit(*Vehicle);
 
 	if (bDemo) PressDemoKeys(*Vehicle);
 	if (IsAircraft(*Vehicle)) Fly(*Vehicle, DeltaTime);
+	else if (Vehicle->IsHelicopter()) FlyHelicopter(*Vehicle, DeltaTime);
 	else Drive(*Vehicle, DeltaTime);
 
 	if (ShotPath.IsEmpty()) return;
@@ -196,6 +206,68 @@ void AEciSimPlayerController::Fly(ASimEntity& Aircraft, float DeltaTime)
 	if (WasInputKeyJustPressed(EKeys::H)) StartInAir(Aircraft);
 }
 
+void AEciSimPlayerController::FlyHelicopter(ASimEntity& Helicopter, float DeltaTime)
+{
+	const auto Held = [this](const FKey& A, const FKey& B) { return IsInputKeyDown(A) || IsInputKeyDown(B) ? 1.0 : 0.0; };
+	const auto Analog = [this](const FKey& Key) { const double V = GetInputAnalogKeyState(Key); return FMath::Abs(V) > 0.1 ? V * FMath::Abs(V) : 0.0; };
+	const double Forward = FMath::Clamp(Held(EKeys::Up, EKeys::W) - Held(EKeys::Down, EKeys::S) + Analog(EKeys::Gamepad_LeftY), -1.0, 1.0);
+	const double Right = FMath::Clamp(Held(EKeys::Right, EKeys::D) - Held(EKeys::Left, EKeys::A) + Analog(EKeys::Gamepad_LeftX), -1.0, 1.0);
+	const double Turn = Held(EKeys::E, EKeys::Gamepad_RightShoulder) - Held(EKeys::Q, EKeys::Gamepad_LeftShoulder);
+	const double Up = FMath::Clamp(Held(EKeys::PageUp, EKeys::R) - Held(EKeys::PageDown, EKeys::F) + Analog(EKeys::Gamepad_RightTriggerAxis) - Analog(EKeys::Gamepad_LeftTriggerAxis), -1.0, 1.0);
+	const bool bShift = IsInputKeyDown(EKeys::LeftShift);
+
+	if (WasInputKeyJustPressed(EKeys::M))
+	{
+		bAssist = !bAssist;
+		Helicopter.ReleasePilot();
+		Helicopter.HoldTrim();
+		ResetInput();
+	}
+	if (bAssist)
+	{
+		const FString Manoeuvre = Helicopter.GetManoeuvre();
+		const bool bLanding = Manoeuvre == TEXT("iniş") || Manoeuvre == TEXT("motorsuz iniş");
+		const bool bStop = WasInputKeyJustPressed(EKeys::SpaceBar);
+		// İniş, herhangi bir yön tuşuna basılana kadar pilottadır.
+		if (!bLanding || bStop || Forward != 0 || Right != 0 || Turn != 0 || Up != 0)
+		{
+			if (bLanding) ResetInput();
+			GuideSpeed = bStop ? 0 : FMath::Clamp(GuideSpeed + 8 * Forward * DeltaTime, -8.0, 70.0);
+			if (Forward == 0 && FMath::Abs(GuideSpeed) < 1.5) GuideSpeed = 0;
+			Helicopter.Guide(GuideSpeed, Right, Up * (bShift ? 8 : 4), Turn);
+		}
+		if (WasInputKeyJustPressed(EKeys::L)) Helicopter.Land();
+		if (WasInputKeyJustPressed(EKeys::O)) Helicopter.Autorotate();
+	}
+	else
+	{
+		// Çubuk trim konumundan oynatılır; Boşluk kuvvet trimidir: çubuğun yeri yeni sıfır olur.
+		const double Reach = bShift ? 0.6 : 0.25;
+		const FVector Wanted(-Forward * Reach, Right * Reach, Turn * Reach);
+		for (int32 I = 0; I < 3; ++I) Stick[I] += FMath::Clamp(Wanted[I] - Stick[I], -1.5 * DeltaTime, 1.5 * DeltaTime);
+		if (WasInputKeyJustPressed(EKeys::SpaceBar))
+		{
+			Helicopter.HoldTrim();
+			Stick = FVector::ZeroVector;
+		}
+		Throttle = FMath::Clamp(Throttle + 0.2 * Up * DeltaTime, 0.0, 1.0);
+		Helicopter.Send(TEXT("cyclic_pitch"), Stick.X);
+		Helicopter.Send(TEXT("cyclic_roll"), Stick.Y);
+		Helicopter.Send(TEXT("pedal"), Stick.Z);
+		Helicopter.Send(TEXT("collective"), Throttle);
+	}
+
+	if (WasInputKeyJustPressed(EKeys::K)) Message = Helicopter.Send(TEXT("sas"), Helicopter.GetReadout(TEXT("sas")) != 0 ? 0 : 1);
+	if (WasInputKeyJustPressed(EKeys::I))
+	{
+		// Çok motorluda birinci motor: tek motor arızası böyle denenir.
+		const FString Lever = Helicopter.HasControl(TEXT("engine_lever")) ? TEXT("engine_lever") : TEXT("engine_lever_1");
+		Message = Helicopter.Send(Lever, Helicopter.GetReadout(Lever) != 0 ? 0 : 2);
+	}
+	if (WasInputKeyJustPressed(EKeys::J)) Message = FString::Printf(TEXT("%d yük bırakıldı"), Helicopter.Jettison());
+	if (WasInputKeyJustPressed(EKeys::H)) StartInAir(Helicopter);
+}
+
 void AEciSimPlayerController::Hold(const FKey& Key, bool bDown)
 {
 	if (IsInputKeyDown(Key) != bDown) InputKey(FInputKeyEventArgs::CreateSimulated(Key, bDown ? IE_Pressed : IE_Released, bDown ? 1.0f : 0.0f));
@@ -204,6 +276,15 @@ void AEciSimPlayerController::Hold(const FKey& Key, bool bDown)
 void AEciSimPlayerController::PressDemoKeys(const ASimEntity& Vehicle)
 {
 	const double Now = GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime();
+	if (Vehicle.IsHelicopter())
+	{
+		// Kalkar, ileri hızlanır, sağa döner.
+		const bool bUp = Vehicle.GetReadout(TEXT("radar_altitude")) < 8;
+		Hold(EKeys::R, !bAirStart && bUp && Now < 15);
+		Hold(EKeys::W, !bAirStart && !bUp && GuideSpeed < 30);
+		Hold(EKeys::D, bAirStart ? Now > 1 : Now > 22);
+		return;
+	}
 	if (!IsAircraft(Vehicle))
 	{
 		Hold(EKeys::W, true);
@@ -237,8 +318,9 @@ void ASimCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 	OutVT.POV.FOV = 75;
 	if (Player->CameraMode == 1)
 	{
-		OutVT.POV.Location = Body.TransformPosition(Shape.Eye);
-		OutVT.POV.Rotation = (Body.GetRotation() * FRotator(Shape.EyePitch, 0, 0).Quaternion()).Rotator();
+		const FTransform Drawn = Vehicle->GetDrawnBody();
+		OutVT.POV.Location = Drawn.TransformPosition(Shape.Eye);
+		OutVT.POV.Rotation = (Drawn.GetRotation() * FRotator(Shape.EyePitch, 0, 0).Quaternion()).Rotator();
 	}
 	else
 	{

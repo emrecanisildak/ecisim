@@ -1,5 +1,5 @@
 {
-  "note": "Türün 3B modeli ve paketteki hangi değerin hangi kemiği oynattığı. Eksenler Unreal'ın (x ileri, y sağ, z yukarı), kayma metre, dönme radyan. offset_m modeli gövdenin başlangıç noktasına (ön aks altı) taşır. mount_materials: takma noktası boşken gizlenen malzemeler. hidden_materials: hiç çizilmeyen malzemeler (saydam HUD camı FBX'ten opak gelir, yazıları da sabittir). mount_bones: takma noktası boşken gizlenen kemikler. clips: modelin hazır klibi, okunan değer from iken başında, to iken sonundadır; rest_at modelin çizildiği konuma denk gelen klip anıdır (0-1). Savas_01 modelinin ana tekerleği kanada göre F-16'dakinden yaklaşık 1,3 m geridedir; offset_m tekerleği fizikteki yerine getirir, kanat bu kadar önde çizilir. Her model kendi klasörüne alınır: aynı adlı malzemeler (M_Boya) modelden modele farklıdır. Direksiyon simidinin 8,4 radyanı (tam kırışta 480°) tahmindir, yalnızca görüntüyü etkiler.",
+  "note": "Türün 3B modeli ve paketteki hangi değerin hangi kemiği oynattığı. Eksenler Unreal'ın (x ileri, y sağ, z yukarı), kayma metre, dönme radyan. offset_m modeli gövdenin başlangıç noktasına (ön aks altı) taşır. mount_materials: takma noktası boşken gizlenen malzemeler. hidden_materials: hiç çizilmeyen malzemeler (saydam HUD camı FBX'ten opak gelir, yazıları da sabittir). mount_bones: takma noktası boşken gizlenen kemikler. clips: modelin hazır klibi, okunan değer from iken başında, to iken sonundadır; rest_at modelin çizildiği konuma denk gelen klip anıdır (0-1). Savas_01 modelinin ana tekerleği kanada göre F-16'dakinden yaklaşık 1,3 m geridedir; offset_m tekerleği fizikteki yerine getirir, kanat bu kadar önde çizilir. Her model kendi klasörüne alınır: aynı adlı malzemeler (M_Boya) modelden modele farklıdır. Kemikte from ve to yazılırsa değer önce bu aralıkta 0-1 arasına çevrilir, sonra scale ile çarpılır. AH-1P için kütüphanede Cobra yoktur: dört palli, tekerlekli başka bir taarruz helikopteri (Helikopter_03) kullanılır; fizik iki palli, kızaklı Cobra'nındır. Modelin rotoru gerçeğinden 0,59 m yukarıda çizilir; yerde kuyruk tekerine oturması için burnu 7,3° kaldırılır (Root kemiği, ana tekerleğin değdiği noktanın çevresinde), yerden 1,5 m yükselince düzelir. Direksiyon simidinin 8,4 radyanı (tam kırışta 480°) tahmindir, yalnızca görüntüyü etkiler.",
   "types": {
     "otomobil": {
       "source": "01_Kara_Araclari/Otomobil/Sedan/FBX/SK_Otomobil_bozkir_01_Beyaz.fbx",
@@ -35,6 +35,18 @@
         "kanat_ic_sol": ["StoreTank_L"], "kanat_ic_sag": ["StoreTank_R"],
         "kanat_orta_sol": ["StoreIn_L"], "kanat_orta_sag": ["StoreIn_R"],
         "kanat_ucu_sol": ["StoreTip_L"], "kanat_ucu_sag": ["StoreTip_R"]
+      }
+    },
+    "ah1p": {
+      "source": "02_Hava_Araclari/Helikopterler/Helikopter_03/SK_Helikopter_03.fbx",
+      "mesh": "/Game/AssetStore/Helikopter_03/SK_Helikopter_03",
+      "rig": "taarruz_helikopteri",
+      "offset_m": [0.1, 0, -1.454],
+      "camera": { "distance_m": 19, "height_m": 3.8, "side_m": 17, "focus_m": [-1.5, 0, 0.6], "eye_m": [2.35, 0, 1.6], "eye_pitch_deg": -5 },
+      "mount_bones": {
+        "burun": ["Camera"], "burun_alti": ["Turret"],
+        "kanat_dis_sol": ["StoreAT11_L", "StoreAT12_L", "StoreAT21_L", "StoreAT22_L"], "kanat_dis_sag": ["StoreAT11_R", "StoreAT12_R", "StoreAT21_R", "StoreAT22_R"],
+        "kanat_ic_sol": ["StoreIn_L"], "kanat_ic_sag": ["StoreIn_R"]
       }
     }
   },
@@ -73,6 +85,18 @@
         { "bone": "NoseWheel", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 4.35 },
         { "bone": "MainWheel_L", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 3.03 },
         { "bone": "MainWheel_R", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 3.03 }
+      ]
+    },
+    "taarruz_helikopteri": {
+      "bones": [
+        { "bone": "Root", "readout": "radar_altitude", "from": 1.5, "to": 0, "rotate": [0, -1, 0], "scale": 0.127 },
+        { "bone": "Root", "readout": "radar_altitude", "from": 1.5, "to": 0, "move": [0, 0, 1], "scale": -0.248 },
+        { "bone": "RotorPitch", "readout": "rotor.main.aft", "rotate": [0, -1, 0], "scale": 0.017453 },
+        { "bone": "RotorRoll", "readout": "rotor.main.right", "rotate": [-1, 0, 0], "scale": 0.017453 },
+        { "bone": "Rotor", "readout": "rotor.main.angle", "rotate": [0, 0, -1], "scale": 0.017453 },
+        { "bone": "TailRotor", "readout": "rotor.tail.angle", "rotate": [0, 1, 0], "scale": 0.017453 },
+        { "bone": "Stab_L", "readout": "surface.elevator", "rotate": [0, -1, 0], "scale": 0.017453 },
+        { "bone": "Stab_R", "readout": "surface.elevator", "rotate": [0, -1, 0], "scale": 0.017453 }
       ]
     }
   }

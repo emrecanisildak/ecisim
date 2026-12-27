@@ -275,4 +275,76 @@ bool FSimAircraftPartsTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimHelicopterTest, "EciSim.HelikopterRotoruPilotuVeYukleri", Flags)
+bool FSimHelicopterTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	const auto Spawn = [&Test](double Height, double Speed)
+	{
+		FSimSpawn Start;
+		Start.Type = TEXT("ah1p");
+		Start.Fit = TEXT("ah1p_iki_lancer");
+		Start.Location = FVector(0, 0, Height * 100);
+		Start.Speed = Speed;
+		Start.Fuel = 0.4;
+		Start.bEngineOn = true;
+		ASimEntity* Entity = Test.Sim->SpawnEntity(Start);
+		if (Entity) Entity->SeatCrew(90);
+		return Entity;
+	};
+	ASimEntity* Craft = Spawn(0, 0);
+	if (!TestNotNull(TEXT("ah1p"), Craft)) return false;
+	TestTrue(TEXT("helikopterdir"), Craft->IsHelicopter());
+	const auto Bone = [&Craft](const TCHAR* Name) { return Craft->GetMesh()->GetBoneTransformByName(Name, EBoneSpaces::WorldSpace); };
+	const FVector Back(-1, 0, 0), Ahead(1, 0, 0), Right(0, 1, 0);
+
+	Test.Run(3);
+	// Tekerlek yarıçapları modelden: ana 33 cm, kuyruk 21 cm.
+	const double Main = Bone(TEXT("MainWheel_L")).GetLocation().Z - 33, Tail = Bone(TEXT("TailWheel")).GetLocation().Z - 21;
+	AddInfo(FString::Printf(TEXT("tekerlek altı: ana %.1f cm, kuyruk %.1f cm"), Main, Tail));
+	TestTrue(TEXT("model yerde üç tekerleğine oturur"), FMath::Abs(Main) < 8 && FMath::Abs(Tail) < 8);
+	TestTrue(TEXT("pilotun gözü modelle birlikte kalkar"), Craft->GetDrawnBody().Rotator().Pitch > 5);
+	const FVector Blade = TurnedBone(*Craft, TEXT("Rotor"), Ahead);
+	Test.Run(1.0 / 60);
+	const FVector Next = TurnedBone(*Craft, TEXT("Rotor"), Ahead);
+	TestTrue(TEXT("rotor yukarıdan bakınca saatin tersine döner"), Blade.X * Next.Y - Blade.Y * Next.X < -0.2);
+
+	Craft->Guide(0, 0, 3, 0);
+	Test.Run(15);
+	Craft->Guide(0, 0, 0, 0);
+	Test.Run(5);
+	const double Height = Craft->GetReadout(TEXT("radar_altitude"));
+	AddInfo(FString::Printf(TEXT("kalkıştan sonra %.1f m"), Height));
+	TestTrue(TEXT("kalkar"), Height > 8);
+	TestTrue(TEXT("havada model yataydır"), FMath::Abs(Craft->GetDrawnBody().Rotator().Pitch - Craft->GetActorRotation().Pitch) < 0.01);
+	const double Before = Craft->GetActorLocation().Y;
+	Craft->Guide(0, 1, 0, 0);
+	Test.Run(1);
+	TestTrue(TEXT("sağa giderken disk sağa eğik"), Craft->GetActorRotation().Roll > 1);
+	Test.Run(4);
+	TestTrue(TEXT("sağa, +Y'ye kayar"), Craft->GetActorLocation().Y > Before + 500);
+
+	Craft = Spawn(300, 40);
+	Test.Run(1.0 / 60);
+	const double Fore = Craft->GetReadout(TEXT("rotor.main.aft"));
+	Craft->Send(TEXT("cyclic_pitch"), -0.3);
+	Craft->Send(TEXT("cyclic_roll"), 0.3);
+	Test.Run(0.2);
+	const double Aft = Craft->GetReadout(TEXT("rotor.main.aft")), Side = Craft->GetReadout(TEXT("rotor.main.right"));
+	TestTrue(TEXT("çubuk itilince disk öne eğilir"), Aft < Fore - 0.5);
+	TestTrue(TEXT("çizilen disk paketteki açıda: boyuna"), FMath::Abs(TurnedBone(*Craft, TEXT("RotorPitch"), Ahead).Z - FMath::Sin(FMath::DegreesToRadians(Aft))) < 0.005);
+	TestTrue(TEXT("çizilen disk paketteki açıda: yanal"), FMath::Abs(TurnedBone(*Craft, TEXT("RotorRoll"), Right).Z + FMath::Sin(FMath::DegreesToRadians(Side))) < 0.01);
+	const double Elevator = Craft->GetReadout(TEXT("surface.elevator"));
+	TestTrue(TEXT("yatay kuyruk paketteki açıda"), FMath::Abs(TurnedBone(*Craft, TEXT("Stab_L"), Back).Z + FMath::Sin(FMath::DegreesToRadians(Elevator))) < 0.005);
+
+	Craft = Spawn(300, 0);
+	Test.Run(1.0 / 60);
+	TestTrue(TEXT("takılı lançer görünür"), Bone(TEXT("StoreAT11_L")).GetScale3D().X > 0.9);
+	TestTrue(TEXT("boş nokta görünmez"), Bone(TEXT("StoreIn_L")).GetScale3D().X < 0.01);
+	TestEqual(TEXT("iki lançer bırakılır"), Craft->Jettison(), 2);
+	Test.Run(0.1);
+	TestTrue(TEXT("bırakılan lançer görünmez"), Bone(TEXT("StoreAT11_L")).GetScale3D().X < 0.01);
+	return true;
+}
+
 #endif

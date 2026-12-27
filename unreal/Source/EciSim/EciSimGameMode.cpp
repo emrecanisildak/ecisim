@@ -18,7 +18,7 @@ void AEciSimGameMode::StartPlay()
 {
 	GetWorld()->SpawnActor<ATestCourse>();
 	auto* Sim = GetWorld()->GetSubsystem<USimWorldSubsystem>();
-	int32 Cars = 0, Aircraft = 0;
+	int32 Cars = 0, Aircraft = 0, Helicopters = 0;
 	for (const FString& Type : Sim->GetEntityTypes())
 	{
 		FSimSpawn Spawn;
@@ -34,6 +34,14 @@ void AEciSimGameMode::StartPlay()
 			Spawn.Location = FVector(ATestCourse::RunwayX + 6000 + 4000.0 * Aircraft++, ATestCourse::RunwayY, 0);
 			Spawn.Fuel = 0.5;
 			Entity = Sim->SpawnEntity(Spawn);
+		}
+		else if (Entity->IsHelicopter())
+		{
+			Entity->Destroy();
+			Spawn.Location = FVector(ATestCourse::PadX, ATestCourse::PadY + 4000.0 * Helicopters++, 0);
+			Spawn.Fuel = 0.5;
+			Entity = Sim->SpawnEntity(Spawn);
+			Entity->Seat(TEXT("pilot"), 90);
 		}
 		else if (Entity->HasControl(TEXT("steer"))) ++Cars;
 		else { Entity->Destroy(); continue; }

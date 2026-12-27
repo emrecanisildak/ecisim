@@ -1,5 +1,6 @@
 #include "simcore/subsystem.h"
 
+#include <cmath>
 #include <stdexcept>
 
 namespace simcore {
@@ -27,6 +28,7 @@ void Subsystem::Configure(DefinitionPtr definition) {
     definition_ = std::move(definition);
     mass_ = definition_->Number("mass_kg");
     cda_ = definition_->Number("cda_m2");
+    plan_area_ = definition_->Number("plan_area_m2");
     inertia_ = definition_->Vector("inertia_kgm2");
     releasable_ = definition_->At("releasable");
     priority_ = definition_->At("priority");
@@ -53,6 +55,8 @@ Contribution Subsystem::Contribute(const SubsystemContext& context) const {
     out.inertia = inertia_;
     // Dinamik basınç × CdA, havanın geldiği yönde. Tek taraflı yükün sapma momenti takma noktasından doğar.
     out.force = context.air_velocity * (0.5 * context.air_density * cda_ * Norm(context.air_velocity));
+    // Üstten veya alttan gelen hava, örneğin rotorun aşağı akımı. Uzun gövdelerde sürükleme katsayısı yaklaşık 1,1'dir.
+    out.force.z += 0.5 * context.air_density * 1.1 * plan_area_ * context.air_velocity.z * std::abs(context.air_velocity.z);
     return out;
 }
 

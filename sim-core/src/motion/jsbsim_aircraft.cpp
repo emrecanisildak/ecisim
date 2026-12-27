@@ -195,7 +195,7 @@ void JsbsimAircraft::Place(const Vec3& position, const Quat& orientation, const 
     ic->SetAltitudeASLFtIC(cg.z / kFoot);
     ic->SetPsiRadIC(std::atan2(-m[1][0], m[0][0]));
     ic->SetThetaRadIC(std::asin(std::clamp(m[2][0], -1.0, 1.0)));
-    ic->SetPhiRadIC(std::atan2(-m[2][1], m[2][2]));  // sağa yatışta sol kanat yukarı bakar
+    ic->SetPhiRadIC(std::atan2(m[2][1], m[2][2]));  // sağa yatışta gövdenin sol ekseni yukarı bakar
     ic->SetVNorthFpsIC(cg_velocity.x / kFoot);
     ic->SetVEastFpsIC(-cg_velocity.y / kFoot);
     ic->SetVDownFpsIC(-cg_velocity.z / kFoot);

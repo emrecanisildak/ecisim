@@ -178,8 +178,8 @@ FString ASimEntity::AttachFit(const FString& Fit)
 
 int32 ASimEntity::Jettison()
 {
-	if (!State || !HasControl(TEXT("pitch"))) return 0;
-	const int32 Count = simcore::PilotApi(State->Entity()).EmergencyJettison();
+	if (!State || (!HasControl(TEXT("pitch")) && !IsHelicopter())) return 0;
+	const int32 Count = IsHelicopter() ? simcore::HelicopterApi(State->Entity()).EmergencyJettison() : simcore::PilotApi(State->Entity()).EmergencyJettison();
 	State->Current = State->Entity().Packet();
 	UpdateMountedParts();
 	return Count;
@@ -216,6 +216,7 @@ void ASimEntity::PlaceAt(const FVector& Location, double Heading, double Speed)
 
 void ASimEntity::StartFrom(const simcore::StartState& Start)
 {
+	State->Pilot.reset();
 	State->Entity().Reset(Start, State->World->World->GetEnvironment());
 	PushPacket();
 	PushPacket();  // eski konumdan yenisine ara değer hesaplanmasın
@@ -231,7 +232,81 @@ FString ASimEntity::GetDisplayName() const
 	return State ? ToUnreal(State->Entity().GetDefinition().At("display_name").get<std::string>()) : FString();
 }
 
+// --- Manevra pilotu ---
+
+bool ASimEntity::IsHelicopter() const
+{
+	return HasControl(TEXT("collective"));
+}
+
+simcore::HelicopterPilot* ASimEntity::Pilot()
+{
+	if (State && !State->Pilot && IsHelicopter()) State->Pilot = std::make_unique<simcore::HelicopterPilot>(State->Entity());
+	return State ? State->Pilot.get() : nullptr;
+}
+
+void ASimEntity::Hover(double Height)
+{
+	if (auto* P = Pilot()) P->Hover(Height);
+}
+
+void ASimEntity::Cruise(double Speed, double Altitude, double Heading)
+{
+	if (auto* P = Pilot()) P->Cruise(Speed, Altitude, Heading);
+}
+
+void ASimEntity::Guide(double Forward, double Right, double Climb, double Turn)
+{
+	if (auto* P = Pilot()) P->Guide(Forward, Right, Climb, Turn);
+}
+
+void ASimEntity::Land()
+{
+	if (auto* P = Pilot()) P->Land();
+}
+
+void ASimEntity::Autorotate()
+{
+	if (auto* P = Pilot()) P->Autorotate();
+}
+
+void ASimEntity::ReleasePilot()
+{
+	if (State && State->Pilot) State->Pilot->Release();
+}
+
+void ASimEntity::HoldTrim()
+{
+	if (auto* P = Pilot()) P->Api().HoldTrim();
+}
+
+FString ASimEntity::GetManoeuvre() const
+{
+	using EKind = simcore::HelicopterPilot::Manoeuvre;
+	switch (State && State->Pilot ? State->Pilot->Current() : EKind::Idle)
+	{
+	case EKind::Hover: return TEXT("askı");
+	case EKind::Cruise: return TEXT("seyir");
+	case EKind::Guide: return TEXT("yönlendirme");
+	case EKind::Land: return TEXT("iniş");
+	case EKind::Autorotate: return TEXT("motorsuz iniş");
+	default: return TEXT("yok");
+	}
+}
+
+void ASimEntity::StepPilot(double Dt)
+{
+	if (State && State->Pilot) State->Pilot->Update(Dt);
+}
+
 // --- Görüntü ---
+
+FTransform ASimEntity::GetDrawnBody() const
+{
+	if (!State || State->RestPose.IsEmpty() || Mesh->BoneSpaceTransforms.IsEmpty()) return GetActorTransform();
+	const FTransform Moved = Mesh->GetRelativeTransform().Inverse() * State->RestPose[0].Inverse() * Mesh->BoneSpaceTransforms[0] * Mesh->GetRelativeTransform();
+	return Moved * GetActorTransform();
+}
 
 void ASimEntity::PushPacket()
 {
@@ -240,7 +315,11 @@ void ASimEntity::PushPacket()
 	for (FSimEntityState::FDriver& Driver : State->Drivers)
 	{
 		Driver.Previous = Driver.Current;
-		if (const simcore::Readout* Found = State->Current.Find(Driver.Readout)) Driver.Current = Found->value * Driver.Scale + Driver.Bias;
+		if (const simcore::Readout* Found = State->Current.Find(Driver.Readout))
+		{
+			const double Value = Driver.From == Driver.To ? Found->value : FMath::Clamp((Found->value - Driver.From) / (Driver.To - Driver.From), 0.0, 1.0);
+			Driver.Current = Value * Driver.Scale + Driver.Bias;
+		}
 	}
 	for (FSimEntityState::FClip& Clip : State->Clips)
 	{
@@ -456,6 +535,8 @@ void ASimEntity::LoadVisual()
 		const FVector Axis = ReadVector(Item, Driver.bRotate ? TEXT("rotate") : TEXT("move")).GetSafeNormal();
 		Item.TryGetNumberField(TEXT("scale"), Driver.Scale);
 		Item.TryGetNumberField(TEXT("bias"), Driver.Bias);
+		Item.TryGetNumberField(TEXT("from"), Driver.From);
+		Item.TryGetNumberField(TEXT("to"), Driver.To);
 		if (Driver.Bone == INDEX_NONE) { Problem(FString::Printf(TEXT("modelde '%s' kemiği yok"), *Driver.BoneName)); continue; }
 		if (!State->Current.Find(Driver.Readout)) { Problem(FString::Printf(TEXT("durum paketinde '%s' yok"), *Driver.ReadoutName)); continue; }
 		if (Axis.IsZero()) { Problem(FString::Printf(TEXT("'%s' için 'rotate' veya 'move' ekseni gerekli"), *Driver.BoneName)); continue; }

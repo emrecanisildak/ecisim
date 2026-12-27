@@ -1,0 +1,10 @@
+{
+  "id": "direk_radari_yer_tutucu",
+  "type": "radar",
+  "display_name": "Direk üstü radar yer tutucusu",
+  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "mass_kg": 100,
+  "cda_m2": 0.1,
+  "starts_on": false,
+  "requests": [{"name": "electrical", "amount": 1500}]
+}

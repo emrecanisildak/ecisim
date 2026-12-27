@@ -9,6 +9,7 @@ THIRD_PARTY_INCLUDES_START
 #pragma push_macro("check")
 #undef check
 #include "simcore/entity.h"
+#include "simcore/helicopter_pilot.h"
 #include "simcore/pilot_api.h"
 #include "simcore/world.h"
 #pragma pop_macro("check")
@@ -44,6 +45,7 @@ struct FSimEntityState
 		bool bRotate = true;
 		FVector Axis = FVector::ZAxisVector;  // dönmede kemiğin kendi ekseni, kaymada üst kemiğin ekseni
 		double Scale = 1, Bias = 0;
+		double From = 0, To = 0;              // farklıysa değer önce bu aralıkta 0-1'e çevrilir
 		double Previous = 0, Current = 0;
 	};
 
@@ -73,6 +75,7 @@ struct FSimEntityState
 	TArray<FAttachment> Attachments;
 	TMap<FString, TArray<int32>> MountBones;      // takma noktası -> yalnızca o doluyken görünen kemikler
 	TMap<FString, TArray<int32>> MountMaterials;  // takma noktası -> yalnızca o doluyken görünen malzemeler
+	std::unique_ptr<simcore::HelicopterPilot> Pilot;  // ilk manevra istenince kurulur
 	FSimWorldState* World = nullptr;
 
 	simcore::Entity& Entity() const { return World->World->Get(Id); }

@@ -35,16 +35,7 @@ SurfaceModel ReadSurface(const Json& item) {
 }  // namespace
 
 FixedWingModel::FixedWingModel(const Definition& definition)
-    : mass(definition.Number("mass_kg")), cg(definition.Vector("cg_m")), file(definition) {
-    const Vec3 inertia = definition.Vector("inertia_kgm2");
-    const double xz = definition.Number("inertia_xz_kgm2");
-    if (inertia.x + inertia.y < inertia.z || inertia.y + inertia.z < inertia.x || inertia.x + inertia.z < inertia.y)
-        throw std::runtime_error("inertia_kgm2: bir eksenin ataleti diğer ikisinin toplamını aşamaz");
-    if (xz * xz >= inertia.x * inertia.z) throw std::runtime_error("inertia_xz_kgm2: yatış ve sapma ataletine göre çok büyük");
-    inertia_origin = Mat3::Diagonal(inertia.x, inertia.y, inertia.z);
-    inertia_origin.m[0][2] = inertia_origin.m[2][0] = -xz;
-    inertia_origin += PointInertia(mass, cg);
-
+    : hull(definition), file(definition) {
     double pitch_power = 0;
     for (const Json& item : definition.At("surfaces")) {
         surfaces.push_back(ReadSurface(item));
@@ -57,15 +48,12 @@ FixedWingModel::FixedWingModel(const Definition& definition)
         const Definition& part = definition.Part("jet_engine", item.at("engine"));
         engines.push_back({item.at("name"), JetEngineModel(part), Definition::ToVec3(item.at("at_m"))});
     }
-    for (const Json& item : definition.At("tanks")) {
-        tanks.push_back({item.at("name"), Definition::ToVec3(item.at("at_m")), Definition::ToVec3(item.at("size_m")), item.at("capacity_kg")});
-        fuel_capacity += tanks.back().capacity;
-    }
 
     const Definition& gear = definition.Part("gear", definition.At("gear"));
     gear_retractable = gear.At("retractable");
     gear_time = gear.Number("extend_s");
     steer_acceleration = gear.Number("steer_max_lateral_g") * kGravity;
+    if (gear.At("wheels").empty()) throw std::runtime_error("gear/" + gear.Id() + ": sabit kanatlı uçakta tekerlek gerekir");
     double front = -1e9, rear = 1e9;
     for (const Json& item : gear.At("wheels")) {
         wheels.push_back({item.at("name"), Definition::ToVec3(item.at("at_m")), item.at("spring_n_per_m"), DegToRad(item.at("steer_max_deg"))});
@@ -79,12 +67,6 @@ FixedWingModel::FixedWingModel(const Definition& definition)
     valid_alpha = Range(aero, "valid_alpha_deg");
     valid_beta = Range(aero, "valid_beta_deg");
     alpha_max = DegToRad(definition.Has("control_law.g_command") ? definition.At("control_law.g_command.alpha_deg").at(1).get<double>() : valid_alpha[1]);
-}
-
-void FixedWingModel::AddHull(double& total, Vec3& mass_moment, Mat3& inertia) const {
-    total += mass;
-    mass_moment += cg * mass;
-    inertia += inertia_origin;
 }
 
 }  // namespace simcore

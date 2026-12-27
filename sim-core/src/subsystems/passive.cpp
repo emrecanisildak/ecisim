@@ -10,6 +10,8 @@ REGISTER_SUBSYSTEM("avionics", Subsystem);
 REGISTER_SUBSYSTEM("pod", Subsystem);
 REGISTER_SUBSYSTEM("tank", Subsystem);
 REGISTER_SUBSYSTEM("store", Subsystem);
+REGISTER_SUBSYSTEM("camera", Subsystem);
+REGISTER_SUBSYSTEM("turret", Subsystem);
 
 void LinkPassiveSubsystems() {}
 

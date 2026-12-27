@@ -33,8 +33,19 @@ struct Environment {
     Vec3 wind;                    // havanın dünya eksenindeki hızı, m/s
     double air_density = kSeaLevelDensity;   // z = 0 düzeyinde, kg/m³
 
+    double temperature_offset = 0;           // standart güne göre sıcaklık farkı, K; sıcak günde hava seyrektir
+
     // Standart atmosferin z yüksekliğindeki hâli; yoğunluk ve basınç air_density ile ölçeklenir.
-    AirSample AirAt(double z) const { return StandardAir(z, air_density / kSeaLevelDensity); }
+    AirSample AirAt(double z) const {
+        AirSample air = StandardAir(z, air_density / kSeaLevelDensity);
+        if (temperature_offset != 0) {
+            const double warmer = 1 + temperature_offset / air.temperature;
+            air.temperature *= warmer;
+            air.density /= warmer;
+            air.sound_speed *= std::sqrt(warmer);
+        }
+        return air;
+    }
 };
 
 }  // namespace simcore

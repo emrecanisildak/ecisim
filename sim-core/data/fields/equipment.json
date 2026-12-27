@@ -5,6 +5,7 @@
     "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0, "max": 10000000, "default": [0, 0, 0], "doc": "Kendi ağırlık merkezine göre; küçük ekipmanda 0 (nokta kütle)" },
     "releasable": { "type": "bool", "default": false, "doc": "Havada bırakılabilen yük mü" },
     "cda_m2": { "type": "number", "unit": "m²", "min": 0, "max": 100, "default": 0, "doc": "Sürükleme katsayısı × alan; gövde içindeki ekipmanda 0" },
+    "plan_area_m2": { "type": "number", "unit": "m²", "min": 0, "max": 100, "default": 0, "doc": "Üstten görünüş alanı; helikopterde rotorun aşağı akımının yükü bundan hesaplanır" },
     "priority": { "type": "number", "min": 0, "max": 100, "default": 50, "doc": "Kaynak yetmeyince küçük olan önce kapanır" },
     "starts_on": { "type": "bool", "default": true, "doc": "Takıldığında çalışır durumda mı" },
     "requests": {

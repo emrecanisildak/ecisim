@@ -1,13 +1,13 @@
-// Pilotun elindeki kumandalar. Entity'nin komut yolunu saran ince bir yüzdür (Design.md 6.4).
+// Uçak pilotunun elindeki kumandalar. Entity'nin komut yolunu saran ince bir yüzdür (Design.md 6.4).
 #pragma once
 
 #include <string>
 
-#include "simcore/entity.h"
+#include "simcore/cockpit_api.h"
 
 namespace simcore {
 
-class PilotApi {
+class PilotApi : public CockpitApi {
 public:
     explicit PilotApi(Entity& aircraft);  // lövye yoksa std::invalid_argument
 
@@ -21,20 +21,6 @@ public:
     CommandResult SetSpeedbrake(bool open) { return Switch("speedbrake", open); }
     CommandResult SetParkingBrake(bool on) { return Switch("parking_brake", on); }
     CommandResult SetNoseWheelSteering(bool on) { return Switch("nose_wheel_steering", on); }
-    CommandResult ReleaseStore(const std::string& mount);  // yalnızca havada, yalnızca bırakılabilen yük
-    int EmergencyJettison();                               // bırakılabilen her şey; bırakılan sayısı
-    CommandResult Send(const ControlCommand& command) { return aircraft_.Send(command); }
-    ControlList AvailableControls() const { return aircraft_.Controls(); }
-    int EngineCount() const { return engine_count_; }
-
-private:
-    CommandResult Switch(const char* name, bool on) { return Send({name, on ? 1.0 : 0.0, ""}); }
-    std::string EngineControl(const std::string& name, int engine) const {
-        return engine_count_ == 1 && engine == 1 ? name : name + "_" + std::to_string(engine);
-    }
-
-    Entity& aircraft_;
-    int engine_count_ = 0;
 };
 
 }  // namespace simcore

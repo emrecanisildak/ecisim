@@ -48,6 +48,7 @@ struct AirData {
 
 class JsbsimAircraft {
 public:
+    // wheel_count: tekerlek ve kızak noktalarının sayısı
     JsbsimAircraft(const JsbsimFile& file, const std::vector<std::string>& surfaces, std::size_t wheel_count);
     ~JsbsimAircraft();
 

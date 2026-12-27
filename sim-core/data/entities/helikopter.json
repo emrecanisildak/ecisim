@@ -1,0 +1,10 @@
+{
+  "id": "helikopter",
+  "abstract": true,
+  "motion": "helicopter",
+  "note": "Tek ana rotorlu, kuyruk rotorlu bütün helikopterlerin şablonu. Ölçü taşımaz.",
+  "mass_includes_crew": false,
+  "seats": [
+    { "name": "pilot", "crew": true, "controls": ["collective", "cyclic_pitch", "cyclic_roll", "pedal", "engine_lever", "sas", "cyclic_pitch_trim", "cyclic_roll_trim", "pedal_trim"] }
+  ]
+}

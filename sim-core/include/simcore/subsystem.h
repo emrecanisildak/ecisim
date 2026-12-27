@@ -79,7 +79,7 @@ protected:
     SubsystemState state_ = SubsystemState::Off;
 
 private:
-    double mass_ = 0, cda_ = 0;
+    double mass_ = 0, cda_ = 0, plan_area_ = 0;
     Vec3 inertia_;
     bool releasable_ = false;
     int priority_ = 0;

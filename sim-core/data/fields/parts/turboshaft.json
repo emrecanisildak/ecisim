@@ -1,0 +1,13 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "max_power_w": { "type": "number", "unit": "W", "min": 100, "max": 20000000, "required": true, "doc": "Deniz seviyesinde, 15 °C'de en yüksek güç" },
+    "pressure_exponent": { "type": "number", "min": 0, "max": 3, "required": true, "doc": "Güç = en yüksek × (basınç/p0)^bu × (sıcaklık/T0)^sıcaklık üssü" },
+    "temperature_exponent": { "type": "number", "min": -10, "max": 3, "required": true },
+    "idle_fuel_kg_s": { "type": "number", "unit": "kg/s", "min": 0, "max": 10, "required": true, "doc": "Yakıt doğrusunun sıfır güçteki değeri, deniz seviyesi" },
+    "fuel_kg_per_j": { "type": "number", "unit": "kg/J", "min": 0, "max": 0.000001, "required": true, "doc": "Güç başına ek yakıt" },
+    "lag_s": { "type": "number", "unit": "s", "min": 0.01, "max": 10, "required": true, "doc": "Gücün isteği izleme gecikmesi" },
+    "start_s": { "type": "number", "unit": "s", "min": 0.1, "max": 300, "required": true, "doc": "Durağandan rölantiye geçen süre" },
+    "idle_speed": { "type": "number", "min": 0.1, "max": 1, "required": true, "doc": "Rölantide tutulan rotor devri, anma devrinin oranı" }
+  }
+}

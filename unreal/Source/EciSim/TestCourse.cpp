@@ -77,6 +77,12 @@ void ATestCourse::OnConstruction(const FTransform& Transform)
 	for (int32 I = 1; I < 10; ++I)  // 300 metrede bir levha
 		AddShape(TEXT("Cube"), {South + 300 * I, Runway + 32, 0.8}, {0.3, 2.4, 1.6}, Orange, 0, true);
 
+	const FVector2D Pad(PadX / 100, PadY / 100);
+	AddShape(TEXT("Cylinder"), {Pad.X, Pad.Y, -0.07}, {30, 30, 0.1}, White);
+	AddShape(TEXT("Cylinder"), {Pad.X, Pad.Y, -0.065}, {28.5, 28.5, 0.1}, Asphalt);
+	for (const double Side : {-3.0, 3.0}) Strip(Pad.X, Pad.Y + Side, 10, 1.2, White, 0);
+	Strip(Pad.X, Pad.Y, 1.2, 6, White, 0);
+
 	Strip(450, 0, 1100, 11, Asphalt, -0.02);
 	for (int32 I = 0; I < 90; ++I) Strip(-90 + 12 * I, 0, 4, 0.15, White, 0);
 	for (const double X : {0.0, 100.0, 200.0, 300.0, 402.336}) Strip(X, 0, 0.4, 11, White, -0.005);  // 402,3 m = çeyrek mil

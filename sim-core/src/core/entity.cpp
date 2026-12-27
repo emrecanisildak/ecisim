@@ -79,6 +79,7 @@ CommandResult Entity::Send(const ControlCommand& command) {
         const ControlInfo& control = motion_controls_[continuous_[i]];
         if (control.name != command.name) continue;
         commands_[i] = std::clamp(command.value, control.min, control.max);
+        motion_->OnCommand(i);
         return CommandResult::Accept();
     }
     return motion_->Handle(command);
@@ -238,7 +239,7 @@ SubsystemContext Entity::ContextFor(const Attached& item, const Environment& env
     context.environment = &environment;
     context.air_density = environment.AirAt(state.position.z).density;
     context.air_velocity = state.orientation.ToMatrix().Transposed() * (environment.wind - state.velocity) -
-                           Cross(state.angular_velocity, item.subsystem->Mount().position);
+                           Cross(state.angular_velocity, item.subsystem->Mount().position) + motion_->AirflowAt(item.subsystem->Mount().position);
     context.resource_share = item.resource_share;
     return context;
 }

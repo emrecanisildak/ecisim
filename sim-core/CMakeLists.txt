@@ -32,6 +32,7 @@ endif()
 # Unreal'den bağımsız kitaplık. Unreal eklentisi (unreal/Plugins/SimCore) bunu bağlar.
 add_library(simcore STATIC
   src/builtins.cpp
+  src/core/cockpit_api.cpp
   src/core/definition.cpp
   src/core/definition_builder.cpp
   src/core/driver_api.cpp
@@ -39,18 +40,28 @@ add_library(simcore STATIC
   src/core/entity_library.cpp
   src/core/field_spec.cpp
   src/core/fit.cpp
+  src/core/helicopter_api.cpp
+  src/core/helicopter_pilot.cpp
   src/core/motion_model.cpp
   src/core/pilot_api.cpp
   src/core/subsystem.cpp
   src/core/world.cpp
+  src/motion/airfoil.cpp
+  src/motion/airframe.cpp
   src/motion/control_law.cpp
   src/motion/fixed_wing_model.cpp
   src/motion/fixed_wing_motion.cpp
   src/motion/ground_model.cpp
   src/motion/ground_motion.cpp
+  src/motion/helicopter_forces.cpp
+  src/motion/helicopter_model.cpp
+  src/motion/helicopter_motion.cpp
   src/motion/jet_engine.cpp
   src/motion/jsbsim_aircraft.cpp
   src/motion/jsbsim_file.cpp
+  src/motion/rotor.cpp
+  src/motion/stability_augmentation.cpp
+  src/motion/turboshaft.cpp
   src/subsystems/passive.cpp
 )
 target_include_directories(simcore PUBLIC include)
@@ -71,7 +82,7 @@ target_link_libraries(tanim PRIVATE simcore simcore_warnings)
 
 if(SIMCORE_BUILD_TESTS)
   enable_testing()
-  foreach(name loader entity car aircraft)
+  foreach(name loader entity car aircraft helicopter)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE simcore simcore_warnings)
     target_compile_definitions(test_${name} PRIVATE SIMCORE_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
@@ -79,6 +90,8 @@ if(SIMCORE_BUILD_TESTS)
   endforeach()
   # Kalabalık uçak ölçümü öbür uçak testleriyle aynı anda çalışabilsin diye ayrıdır.
   add_test(NAME aircraft_crowd COMMAND test_aircraft "--test-case=500*")
-  # Uçak testi JSBSim bağdaştırıcısını ve motor modelini tek başına da sınar.
+  add_test(NAME helicopter_crowd COMMAND test_helicopter "--test-case=500*")
+  # Uçak ve helikopter testleri JSBSim bağdaştırıcısını, motor ve rotor modelini tek başına da sınar.
   target_include_directories(test_aircraft PRIVATE src)
+  target_include_directories(test_helicopter PRIVATE src)
 endif()

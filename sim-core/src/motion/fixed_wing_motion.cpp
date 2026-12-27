@@ -34,7 +34,7 @@ public:
 
     void Reset(const StartState& start, const Environment& environment) override {
         start_ = start;
-        fuel_ = model_->fuel_capacity * Clamp01(start.fuel_fraction);
+        fuel_ = model_->hull.fuel_capacity * Clamp01(start.fuel_fraction);
         parking_brake_ = speedbrake_ = false;
         steering_on_ = true;
         trim_[0] = trim_[1] = trim_[2] = 0;
@@ -183,7 +183,7 @@ public:
         for (std::size_t i = 0; i < surfaces_.size(); ++i) add("surface." + model_->surfaces[i].name, surfaces_[i], "deg", Visual);
         add("wheel_distance", rolled_, "m", Visual);
         for (std::size_t i = 0; i < model_->wheels.size(); ++i) {
-            const WheelModel& wheel = model_->wheels[i];
+            const ContactModel& wheel = model_->wheels[i];
             add("wheel." + wheel.name + ".travel", jsbsim_->WheelCompression(i), "m", Visual);  // yüksüz duruştan yukarı
             if (wheel.steer_max > 0) add("wheel." + wheel.name + ".steer", steering_ * wheel.steer_max, "rad", Visual);  // sağa artı
         }
@@ -217,7 +217,7 @@ private:
     // Hız arttıkça burun tekerleğinin açısı küçülür: istenen yanal ivme sınırı geçmez.
     double SteeringShare() const {
         double largest = 0;
-        for (const WheelModel& wheel : model_->wheels) largest = std::max(largest, wheel.steer_max);
+        for (const ContactModel& wheel : model_->wheels) largest = std::max(largest, wheel.steer_max);
         if (largest <= 0) return 0;
         const double speed = std::max(std::abs(ForwardSpeed()), 1.0);
         return std::min(1.0, std::atan(model_->steer_acceleration * model_->wheelbase / (speed * speed)) / largest);
@@ -299,20 +299,7 @@ private:
     }
 
     void SetMass(const Contributions& extra) {
-        double mass = extra.mass;
-        Vec3 moment = extra.mass_moment;
-        Mat3 inertia = extra.inertia;
-        model_->AddHull(mass, moment, inertia);
-        for (const TankModel& tank : model_->tanks) {
-            const double fuel = fuel_ * tank.capacity / model_->fuel_capacity;
-            mass += fuel;
-            moment += tank.position * fuel;
-            const Vec3 s{tank.size.x * tank.size.x, tank.size.y * tank.size.y, tank.size.z * tank.size.z};
-            inertia += PointInertia(fuel, tank.position) + Mat3::Diagonal(s.y + s.z, s.x + s.z, s.x + s.y) * (fuel / 12);
-        }
-        mass_.mass = mass;
-        mass_.cg = moment * (1 / mass);
-        mass_.inertia = inertia + PointInertia(mass, mass_.cg) * -1.0;
+        mass_ = model_->hull.With(extra, fuel_);
         jsbsim_->SetMass(mass_);
     }
 
@@ -325,7 +312,7 @@ private:
         state_.on_ground = jsbsim_->OnGround();
         air_ = jsbsim_->Air();
         double lowest = 0;
-        for (const WheelModel& wheel : model_->wheels) lowest = std::min(lowest, wheel.contact.z);
+        for (const ContactModel& wheel : model_->wheels) lowest = std::min(lowest, wheel.contact.z);
         height_ = state_.position.z + lowest - environment.terrain->Sample(state_.position.x, state_.position.y).height;
     }
 
@@ -344,58 +331,23 @@ private:
         jsbsim_->SetBrakes(0, 0);
 
         const GroundSample ground = environment.terrain->Sample(start_.position.x, start_.position.y);
-        double rest_height = 0;
-        double rest_pitch = 0;
-        RestOnWheels(rest_height, rest_pitch);
+        const GroundRest rest = RestOn(model_->wheels, mass_);
         AxisCommands trim;
-        const bool on_wheels = start_.position.z - ground.height < rest_height + kGroundClearance;
+        const bool on_wheels = start_.position.z - ground.height < rest.height + kGroundClearance;
         gear_down_ = on_wheels || !model_->gear_retractable || start_.speed <= 0;
         gear_ = gear_down_ ? 1 : 0;
         jsbsim_->SetGear(gear_);
         if (on_wheels) {
             const Mat3 slope = OrientationFrom(start_.heading_deg, ground.normal).ToMatrix();
             const Vec3 forward{slope.m[0][0], slope.m[1][0], slope.m[2][0]};
-            Place(Vec3{start_.position.x, start_.position.y, ground.height} + ground.normal * rest_height,
-                  Pitched(slope, rest_pitch), forward * start_.speed, trim, extra, environment);
+            Place(Vec3{start_.position.x, start_.position.y, ground.height} + ground.normal * rest.height,
+                  Pitched(slope, rest.pitch), forward * start_.speed, trim, extra, environment);
             trimmed_ = true;
         } else {
             trim = Trim(extra, environment);
         }
         law_->Reset(trim);
         ReadState(environment);
-    }
-
-    static Quat Pitched(const Mat3& level, double angle) {
-        const double c = std::cos(angle), s = std::sin(angle);
-        Mat3 r;
-        for (int i = 0; i < 3; ++i) {
-            r.m[i][0] = c * level.m[i][0] + s * level.m[i][2];
-            r.m[i][1] = level.m[i][1];
-            r.m[i][2] = c * level.m[i][2] - s * level.m[i][0];
-        }
-        return Quat::FromMatrix(r);
-    }
-
-    // Yaylar ağırlığı ağırlık merkezinde dengeler: kuvvet ve moment için iki doğrusal denklem.
-    void RestOnWheels(double& height, double& pitch) const {
-        double k = 0, kx = 0, kxx = 0, kz = 0, kxz = 0;
-        for (const WheelModel& w : model_->wheels) {
-            k += w.stiffness;
-            kx += w.stiffness * w.contact.x;
-            kxx += w.stiffness * w.contact.x * w.contact.x;
-            kz += w.stiffness * w.contact.z;
-            kxz += w.stiffness * w.contact.x * w.contact.z;
-        }
-        // Çökme = -(h + z + θ·x). Σk·çökme = W, Σk·x·çökme = W·x_cg.
-        const double weight = mass_.mass * kGravity;
-        const double a = -weight - kz, b = -weight * mass_.cg.x - kxz, det = k * kxx - kx * kx;
-        if (det <= 1e-6 * k * kxx) {
-            height = a / k;
-            pitch = 0;
-            return;
-        }
-        height = (a * kxx - b * kx) / det;
-        pitch = (k * b - kx * a) / det;
     }
 
     // Verilen duruşta yüzeyler denge konumundayken kuvvetleri hesaplatır.

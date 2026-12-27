@@ -71,7 +71,11 @@ public:
     virtual const State& GetState() const = 0;
     virtual ControlList Controls() const = 0;
     virtual CommandResult Handle(const ControlCommand& command);  // sürekli olmayan kumandalar
+    // Sürekli bir kumandaya ilk değer verildiğinde; başlangıç konumunu tutan model bunu kullanır. index: commands sırası.
+    virtual void OnCommand(std::size_t) {}
     virtual void WriteReadouts(ReadoutList& out) const = 0;
+    // Aracın kendisinin havaya verdiği hız (rotorun aşağı akımı), gövde ekseni, m/s. Oraya takılı ekipmana etki eder.
+    virtual Vec3 AirflowAt(const Vec3&) const { return {}; }
 };
 
 }  // namespace simcore

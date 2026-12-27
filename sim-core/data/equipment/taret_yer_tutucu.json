@@ -1,0 +1,10 @@
+{
+  "id": "taret_yer_tutucu",
+  "type": "turret",
+  "display_name": "Burun altı taret yer tutucusu",
+  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "mass_kg": 180,
+  "cda_m2": 0.05,
+  "starts_on": false,
+  "requests": [{"name": "electrical", "amount": 1200}]
+}

@@ -9,7 +9,7 @@ class FJsonObject;
 class UPoseableMeshComponent;
 struct FSimEntityState;
 struct FSimWorldState;
-namespace simcore { struct StartState; }
+namespace simcore { struct StartState; class HelicopterPilot; }
 
 USTRUCT(BlueprintType)
 struct FSimEquipment
@@ -60,7 +60,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Sim") TArray<FString> GetFits() const;
 	/** Takılı olanı söküp paketi takar. Yalnızca yerde. */
 	UFUNCTION(BlueprintCallable, Category = "Sim") FString AttachFit(const FString& Fit);
-	/** Havada bırakılabilen bütün yükleri bırakır; bırakılan sayısı. Uçak değilse 0. */
+	/** Havada bırakılabilen bütün yükleri bırakır; bırakılan sayısı. Hava aracı değilse 0. */
 	UFUNCTION(BlueprintCallable, Category = "Sim") int32 Jettison();
 
 	UFUNCTION(BlueprintCallable, Category = "Sim") FString Seat(const FString& SeatName, double MassKg);
@@ -72,14 +72,35 @@ public:
 	/** Verilen yerden, dengede ve motoru çalışır durumda başlatır. Hız m/s. */
 	UFUNCTION(BlueprintCallable, Category = "Sim") void PlaceAt(const FVector& Location, double Heading, double Speed);
 
+	// --- Helikopterin manevra pilotu. Kumandaları pilot gibi oynatır; helikopter değilse bir şey yapmaz. ---
+	UFUNCTION(BlueprintPure, Category = "Sim|Pilot") bool IsHelicopter() const;
+	/** Yavaşlar, verilen yükseklikte (m, yerden) askıda kalır. */
+	UFUNCTION(BlueprintCallable, Category = "Sim|Pilot") void Hover(double Height);
+	/** Hız m/s, irtifa m, yön derece. */
+	UFUNCTION(BlueprintCallable, Category = "Sim|Pilot") void Cruise(double Speed, double Altitude, double Heading);
+	/** Klavye ve kol için; her kare çağrılır. Forward m/s, Climb m/s; Right ve Turn -1…+1. */
+	UFUNCTION(BlueprintCallable, Category = "Sim|Pilot") void Guide(double Forward, double Right, double Climb, double Turn);
+	UFUNCTION(BlueprintCallable, Category = "Sim|Pilot") void Land();
+	/** Motorsuz alçalma ve iniş. */
+	UFUNCTION(BlueprintCallable, Category = "Sim|Pilot") void Autorotate();
+	/** Kumandaları bulunduğu yerde bırakır; bundan sonra Send ile uçulur. */
+	UFUNCTION(BlueprintCallable, Category = "Sim|Pilot") void ReleasePilot();
+	/** Kuvvet trimi: çubuğun ve pedalın şimdiki yeri yeni sıfır olur. */
+	UFUNCTION(BlueprintCallable, Category = "Sim|Pilot") void HoldTrim();
+	/** Etkin manevra: yok, askı, seyir, yönlendirme, iniş, motorsuz iniş. */
+	UFUNCTION(BlueprintPure, Category = "Sim|Pilot") FString GetManoeuvre() const;
+
 	UFUNCTION(BlueprintPure, Category = "Sim") FString GetTypeId() const;
 	UFUNCTION(BlueprintPure, Category = "Sim") FString GetDisplayName() const;
 	UPoseableMeshComponent* GetMesh() const { return Mesh; }
 	const FSimCamera& GetCamera() const { return Camera; }
+	/** Çizilen gövdenin yeri. Model gövdeye göre oynatılıyorsa (yerde burnu kalkık helikopter) aktörünkinden farklıdır. */
+	FTransform GetDrawnBody() const;
 	/** visuals.json ile model veya paket arasındaki uyumsuzluklar; boş olmalıdır. */
 	const TArray<FString>& GetVisualProblems() const { return VisualProblems; }
 
 	void Bind(FSimWorldState& World, TPimplPtr<FSimEntityState>&& InState);
+	void StepPilot(double Dt);         // adımdan önce
 	void PushPacket();                 // adımdan sonra
 	void ApplyVisual(double Alpha);    // çizimden önce; 0 = önceki adım, 1 = son adım
 
@@ -90,6 +111,7 @@ protected:
 private:
 	void Unbind();
 	void StartFrom(const simcore::StartState& Start);
+	simcore::HelicopterPilot* Pilot();
 	void LoadVisual();
 	void UpdateMountedParts();
 	void LoadClips(const FJsonObject& Visual, const FJsonObject& Rig);

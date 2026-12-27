@@ -6,11 +6,13 @@ namespace simcore {
 
 void LinkFixedWingMotion();
 void LinkGroundMotion();
+void LinkHelicopterMotion();
 void LinkPassiveSubsystems();
 
 void LinkBuiltIns() {
     LinkFixedWingMotion();
     LinkGroundMotion();
+    LinkHelicopterMotion();
     LinkPassiveSubsystems();
 }
 
