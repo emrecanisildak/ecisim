@@ -1,0 +1,10 @@
+{
+  "id": "kara_araci",
+  "abstract": true,
+  "motion": "ground",
+  "note": "Bütün kara araçlarının şablonu. Ölçü taşımaz: pikap, kamyon ve otomobilde aynı kalan bir ölçü yoktur.",
+  "mass_includes_crew": false,
+  "seats": [
+    { "name": "surucu", "crew": true, "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake"] }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": 5,
+  "configurePresets": [
+    { "name": "varsayilan", "displayName": "Çekirdek ve testler", "binaryDir": "${sourceDir}/build" }
+  ],
+  "buildPresets": [
+    { "name": "varsayilan", "configurePreset": "varsayilan", "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "varsayilan", "configurePreset": "varsayilan", "configuration": "Release",
+      "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } }
+  ]
+}

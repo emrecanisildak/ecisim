@@ -1,0 +1,9 @@
+{
+  "id": "tank_yer_tutucu",
+  "type": "tank",
+  "display_name": "Harici tank yer tutucusu",
+  "note": "Kütlesi sabittir, yakıtı motora akmaz. Değerler Design.md 6.3'teki deneme değerleridir, gerçek ürün verisi değildir.",
+  "mass_kg": 1270,
+  "cda_m2": 0.139,
+  "releasable": true
+}

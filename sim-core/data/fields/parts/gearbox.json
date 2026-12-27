@@ -1,0 +1,24 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "forward_ratios": { "type": "numbers", "min": 0.2, "max": 30, "required": true, "doc": "1. vitesten başlayarak" },
+    "reverse_ratio": { "type": "number", "min": 0.2, "max": 30, "required": true, "doc": "Büyüklüğü; yönü kod verir" },
+    "efficiency": { "type": "number", "min": 0.5, "max": 1, "required": true, "doc": "Türbinden tekerleğe, diferansiyel dahil" },
+    "inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.001, "max": 20, "required": true, "doc": "Türbin ve dişliler, girişe indirgenmiş" },
+    "shift_time_s": { "type": "number", "unit": "s", "min": 0, "max": 3, "required": true, "doc": "Oranın eskiden yeniye geçme süresi" },
+    "shift_hold_s": { "type": "number", "unit": "s", "min": 0, "max": 5, "required": true, "doc": "Geçişten sonra yeni geçişe kadar en az süre" },
+    "upshift_rpm": { "type": "numbers", "size": 2, "unit": "rpm", "min": 300, "max": 20000, "required": true, "depends_on": ["forward_ratios"], "doc": "Vites büyütme devri: gaz kesik, tam gaz" },
+    "downshift_rpm": { "type": "numbers", "size": 2, "unit": "rpm", "min": 300, "max": 20000, "required": true, "depends_on": ["forward_ratios"], "doc": "Vites küçültme devri: gaz kesik, tam gaz" },
+    "converter_table": { "type": "table", "columns": 3, "required": true, "doc": "[türbin/motor hız oranı, tork oranı, kapasite N·m/(rad/s)²]; son satırda kapasite 0" },
+    "lockup": {
+      "type": "object", "required": true, "doc": "Konvertör kilidi",
+      "fields": {
+        "min_gear": { "type": "number", "min": 1, "max": 20, "required": true },
+        "speed_ratio": { "type": "number", "min": 0.5, "max": 1, "required": true, "doc": "Bu orandan sonra kilitlenir" },
+        "time_s": { "type": "number", "unit": "s", "min": 0.02, "max": 2, "required": true },
+        "min_rpm": { "type": "number", "unit": "rpm", "min": 300, "max": 5000, "required": true, "doc": "Türbin bunun altındayken kilit açılır" }
+      }
+    },
+    "park_torque_nm": { "type": "number", "unit": "N·m", "min": 0, "max": 1000000, "required": true, "doc": "P konumunda mandalın çeken tekerlek başına tuttuğu tork" }
+  }
+}

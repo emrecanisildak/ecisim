@@ -1,0 +1,10 @@
+{
+  "id": "rwr_yer_tutucu",
+  "type": "avionics",
+  "display_name": "RWR yer tutucusu",
+  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "mass_kg": 20,
+  "cda_m2": 0,
+  "starts_on": false,
+  "requests": [ { "name": "electrical", "amount": 200 } ]
+}

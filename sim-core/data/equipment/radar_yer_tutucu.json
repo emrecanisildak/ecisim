@@ -1,0 +1,10 @@
+{
+  "id": "radar_yer_tutucu",
+  "type": "radar",
+  "display_name": "Radar yer tutucusu",
+  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "mass_kg": 150,
+  "cda_m2": 0,
+  "starts_on": false,
+  "requests": [ { "name": "electrical", "amount": 3000 } ]
+}

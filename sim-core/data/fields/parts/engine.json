@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "torque_table": { "type": "table", "columns": 2, "required": true, "doc": "Tam gazda [devir/dk, N·m]" },
+    "friction_table": { "type": "table", "columns": 2, "required": true, "doc": "Gaz kesikken karşı tork [devir/dk, N·m]" },
+    "inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.001, "max": 20, "required": true, "doc": "Krank, volan ve konvertör pompası" },
+    "idle_rpm": { "type": "number", "unit": "rpm", "min": 100, "max": 3000, "required": true },
+    "max_rpm": { "type": "number", "unit": "rpm", "min": 500, "max": 20000, "required": true, "doc": "Devir kesici" },
+    "response_s": { "type": "number", "unit": "s", "min": 0.005, "max": 3, "required": true, "doc": "Gaz komutundan torka gecikme" }
+  }
+}

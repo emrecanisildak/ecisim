@@ -1,0 +1,12 @@
+{
+  "fields": {
+    "empty_mounts": { "type": "names", "doc": "Türün varsayılan donanımından sökülecek takma noktaları" },
+    "fit": {
+      "type": "list", "key": "mount", "doc": "Eklenen veya değişen donanım",
+      "fields": {
+        "mount": { "type": "text", "required": true },
+        "equipment": { "type": "part", "part": "equipment", "required": true }
+      }
+    }
+  }
+}

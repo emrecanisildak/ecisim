@@ -1,0 +1,8 @@
+{
+  "id": "f16_iki_tank",
+  "note": "İki iç kanat noktasında harici tank yer tutucusu.",
+  "fit": [
+    { "mount": "kanat_ic_sol", "equipment": "tank_yer_tutucu" },
+    { "mount": "kanat_ic_sag", "equipment": "tank_yer_tutucu" }
+  ]
+}

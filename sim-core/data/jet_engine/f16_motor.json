@@ -1,0 +1,58 @@
+{
+  "id": "f16_motor",
+  "display_name": "F-16 benzetim motoru, art yakıcılı turbofan (NASA TP-1538)",
+  "note": "Rapor motoru adıyla vermez. Tablo Mach 0,2-1,0 arasıdır; dışında uç değer kullanılır.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3048, 6096, 9144, 12192, 15240], [0.2, 0.4, 0.6, 0.8, 1.0]],
+    "values": [
+      [2825, 267, -4537, -12010, -16014],
+      [1890, 111, -3158, -8452, -6228],
+      [3069, 1535, -1334, -5783, -2647],
+      [4493, 3358, 1557, -1099, -1521],
+      [5916, 5026, 4048, 2669, -890],
+      [7562, 6784, 6050, 4893, 3114]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3048, 6096, 9144, 12192, 15240], [0.2, 0.4, 0.6, 0.8, 1.0]],
+    "values": [
+      [56403, 56092, 56226, 55113, 51955],
+      [40701, 41422, 43766, 45265, 43806],
+      [28082, 29403, 31538, 34474, 35808],
+      [17971, 19083, 20729, 23665, 27134],
+      [10987, 11565, 12633, 14457, 16903],
+      [6228, 6939, 7384, 8585, 10275]
+    ]
+  },
+  "thrust_max_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3048, 6096, 9144, 12192, 15240], [0.2, 0.4, 0.6, 0.8, 1.0]],
+    "values": [
+      [95281, 100975, 107825, 115965, 128491],
+      [69837, 74997, 84116, 93746, 103728],
+      [49931, 54491, 61208, 71060, 81402],
+      [32574, 36271, 41302, 49442, 59980],
+      [19728, 22241, 25355, 30515, 38442],
+      [11565, 12611, 14301, 17570, 22495]
+    ]
+  },
+  "response_table": [[25, 1.0], [50, 0.1]],
+  "afterburner": {"rate_per_s": 5, "entry_power": 60, "exit_power": 40},
+  "angular_momentum_kgm2_s": 216.9,
+  "start_s": 30,
+  "idle_fuel_kg_s": 0.13,
+  "dry_fuel_kg_per_ns": 2.07e-05,
+  "max_fuel_kg_per_ns": 5.5e-05,
+  "sources": {
+    "thrust_idle_n": {"status": "published", "source": "NASA TP-1538, Table VI (lb ve ft'ten çevrildi)"},
+    "thrust_dry_n": {"status": "published", "source": "NASA TP-1538, Table VI (lb ve ft'ten çevrildi)"},
+    "thrust_max_n": {"status": "published", "source": "NASA TP-1538, Table VI (lb ve ft'ten çevrildi)"},
+    "response_table": {"status": "published", "source": "NASA TP-1538, Figure 66(c)"},
+    "afterburner": {"status": "published", "source": "NASA TP-1538, Figure 66(a)"},
+    "angular_momentum_kgm2_s": {"status": "published", "source": "NASA TP-1538, basılı sayfa 40"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "F100-PW-220 kuru güçte 0,73 lb/(lbf·h) (Wikipedia, Pratt & Whitney F100); motor sürümü farklı"},
+    "max_fuel_kg_per_ns": {"status": "estimated", "source": "Yaklaşık 1,94 lb/(lbf·h); kaynakla doğrulanmadı"}
+  }
+}

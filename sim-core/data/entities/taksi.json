@@ -1,0 +1,9 @@
+{
+  "id": "taksi",
+  "extends": "otomobil",
+  "display_name": "Taksi",
+  "mounts": [
+    { "name": "tavan", "at_m": [-1.6, 0, 1.5], "max_mass_kg": 75, "accepts": ["sign", "cargo"] }
+  ],
+  "fit": [ { "mount": "tavan", "equipment": "taksi_tabelasi" } ]
+}

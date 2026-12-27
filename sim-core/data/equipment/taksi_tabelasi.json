@@ -1,0 +1,9 @@
+{
+  "id": "taksi_tabelasi",
+  "type": "sign",
+  "display_name": "Taksi tabelası",
+  "mass_kg": 3,
+  "cda_m2": 0.03,
+  "requests": [ { "name": "electrical", "amount": 10 } ],
+  "priority": 20
+}

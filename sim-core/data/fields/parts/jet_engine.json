@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "thrust_idle_n": { "type": "grid", "unit": "N", "options": ["altitude_m", "mach"], "required": true, "doc": "Rölanti itkisi" },
+    "thrust_dry_n": { "type": "grid", "unit": "N", "options": ["altitude_m", "mach"], "required": true, "doc": "Art yakıcısız en yüksek itki" },
+    "thrust_max_n": { "type": "grid", "unit": "N", "options": ["altitude_m", "mach"], "doc": "Tam art yakıcı; yazılmazsa art yakıcı yoktur" },
+    "response_table": { "type": "table", "columns": 2, "required": true, "doc": "[güç farkı (0-100 ölçeğinde), tepki hızı 1/s]" },
+    "afterburner": {
+      "type": "object", "doc": "Art yakıcıya giriş ve çıkış",
+      "fields": {
+        "rate_per_s": { "type": "number", "unit": "1/s", "min": 0.1, "max": 50, "required": true, "doc": "Yanma bölgesindeki tepki hızı" },
+        "entry_power": { "type": "number", "min": 50, "max": 100, "required": true, "doc": "Kuru güçten girerken izlenen hedef" },
+        "exit_power": { "type": "number", "min": 0, "max": 50, "required": true, "doc": "Çıkarken izlenen hedef" }
+      }
+    },
+    "angular_momentum_kgm2_s": { "type": "number", "unit": "kg·m²/s", "min": -10000, "max": 10000, "default": 0, "doc": "Dönen parçaların açısal momentumu, ileri artı" },
+    "start_s": { "type": "number", "unit": "s", "min": 0.1, "max": 300, "required": true, "doc": "Durağandan rölantiye geçen süre" },
+    "idle_fuel_kg_s": { "type": "number", "unit": "kg/s", "min": 0, "max": 20, "required": true },
+    "dry_fuel_kg_per_ns": { "type": "number", "unit": "kg/(N·s)", "min": 0, "max": 0.001, "required": true, "doc": "Tam kuru güçte özgül yakıt tüketimi" },
+    "max_fuel_kg_per_ns": { "type": "number", "unit": "kg/(N·s)", "min": 0, "max": 0.001, "doc": "Tam art yakıcıda özgül yakıt tüketimi" }
+  }
+}

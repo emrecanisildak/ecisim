@@ -1,0 +1,63 @@
+{
+  "fields": {
+    "mass_kg": { "type": "number", "unit": "kg", "min": 5, "max": 200000, "required": true, "doc": "Boş kütle: sürücü, yolcu ve yük hariç" },
+    "cg_m": { "type": "numbers", "size": 3, "unit": "m", "min": -30, "max": 30, "required": true, "depends_on": ["mass_kg", "axles.*.x_m"], "doc": "Boş aracın ağırlık merkezi; ön aksın altındaki yer düzleminden ileri, sol, yukarı" },
+    "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0.1, "max": 10000000, "required": true, "depends_on": ["mass_kg", "axles.*.x_m"], "doc": "Ağırlık merkezine göre yatış, yunuslama, sapma ataleti" },
+    "aero": {
+      "type": "object", "required": true,
+      "fields": {
+        "cda_m2": { "type": "number", "unit": "m²", "min": 0.05, "max": 20, "required": true, "doc": "Sürükleme katsayısı × ön alan" },
+        "height_m": { "type": "number", "unit": "m", "min": 0, "max": 5, "required": true, "doc": "Sürükleme kuvvetinin yerden yüksekliği" }
+      }
+    },
+    "axles": {
+      "type": "list", "required": true, "doc": "Önden arkaya akslar; tekerlek başına değerler",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "x_m": { "type": "number", "unit": "m", "min": -30, "max": 5, "required": true, "doc": "Ön akstan uzaklık, geride eksi" },
+        "half_track_m": { "type": "number", "unit": "m", "min": 0.2, "max": 2, "required": true, "doc": "Orta çizgiden tekerlek ortasına" },
+        "tire": { "type": "part", "part": "tire", "required": true },
+        "wheel_inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.02, "max": 100, "required": true, "depends_on": ["axles.*.tire"], "doc": "Lastik, jant ve disk" },
+        "driven": { "type": "bool", "default": false },
+        "steer_max_deg": { "type": "number", "unit": "°", "min": 0, "max": 60, "default": 0, "depends_on": ["axles.*.x_m"], "doc": "Aks ortasında en büyük direksiyon açısı; dönmeyen aksta 0" },
+        "ride_frequency_hz": { "type": "number", "unit": "Hz", "min": 0.5, "max": 8, "required": true, "doc": "Boş araçta süspansiyonun doğal frekansı; yay sertliği bundan hesaplanır" },
+        "damping_ratio": { "type": "number", "min": 0.05, "max": 1.5, "required": true },
+        "anti_roll_n_per_m": { "type": "number", "unit": "N/m", "min": 0, "max": 2000000, "default": 0, "doc": "Viraj demiri: iki tekerlek arasındaki çökme farkına göre" },
+        "bump_travel_m": { "type": "number", "unit": "m", "min": 0.01, "max": 0.6, "required": true, "doc": "Boş duruştan takoza kadar çökme" },
+        "bump_stiffness_ratio": { "type": "number", "min": 0, "max": 50, "default": 10, "doc": "Takozun yaya göre sertliği" },
+        "brake_torque_nm": { "type": "number", "unit": "N·m", "min": 0, "max": 100000, "required": true, "doc": "Tam pedalda, tekerlek başına" },
+        "parking_brake_torque_nm": { "type": "number", "unit": "N·m", "min": 0, "max": 100000, "default": 0 }
+      }
+    },
+    "steering": {
+      "type": "object", "required": true,
+      "fields": {
+        "rate_deg_s": { "type": "number", "unit": "°/s", "min": 1, "max": 200, "required": true, "doc": "Tekerleğin en yüksek dönme hızı" }
+      }
+    },
+    "engine": { "type": "part", "part": "engine", "required": true },
+    "gearbox": { "type": "part", "part": "gearbox", "required": true },
+    "driveline": {
+      "type": "object", "required": true,
+      "fields": {
+        "final_drive": { "type": "number", "min": 0.5, "max": 30, "required": true, "doc": "Diferansiyel oranı" }
+      }
+    },
+    "abs": {
+      "type": "object", "doc": "Yazılmazsa ABS yoktur",
+      "fields": {
+        "slip_target": { "type": "number", "min": 0.01, "max": 0.5, "required": true, "doc": "Tuttuğu kayma oranı" },
+        "rate_per_s": { "type": "number", "unit": "1/s", "min": 0.5, "max": 100, "required": true, "doc": "Basıncın değişme hızı, tam basıncın katı" },
+        "min_speed_mps": { "type": "number", "unit": "m/s", "min": 0, "max": 10, "required": true, "doc": "Bunun altında devrede değildir" }
+      }
+    },
+    "traction_control": {
+      "type": "object", "doc": "Yazılmazsa çekiş kontrolü yoktur",
+      "fields": {
+        "slip_target": { "type": "number", "min": 0.01, "max": 0.5, "required": true },
+        "rate_per_s": { "type": "number", "unit": "1/s", "min": 0.5, "max": 100, "required": true },
+        "min_speed_mps": { "type": "number", "unit": "m/s", "min": 0, "max": 10, "default": 0 }
+      }
+    }
+  }
+}

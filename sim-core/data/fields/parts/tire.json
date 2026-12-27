@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "radius_m": { "type": "number", "unit": "m", "min": 0.05, "max": 2, "required": true, "doc": "Yük altında yuvarlanma yarıçapı" },
+    "longitudinal_stiffness": { "type": "number", "min": 1, "max": 100, "required": true, "doc": "Boyuna sertlik ÷ yük, birim kayma başına" },
+    "cornering_stiffness": { "type": "number", "unit": "1/rad", "min": 1, "max": 100, "required": true, "doc": "Yanal sertlik ÷ yük" },
+    "friction_longitudinal": { "type": "number", "min": 0.05, "max": 2.5, "required": true, "doc": "rated_load_n yükünde boyuna tutunma" },
+    "friction_lateral": { "type": "number", "min": 0.05, "max": 2.5, "required": true, "doc": "rated_load_n yükünde yanal tutunma" },
+    "rated_load_n": { "type": "number", "unit": "N", "min": 50, "max": 100000, "required": true },
+    "load_sensitivity": { "type": "number", "min": 0, "max": 0.5, "required": true, "doc": "Yük iki katına çıkınca tutunmanın azalan oranı" },
+    "slide_ratio": { "type": "number", "min": 0.3, "max": 1, "required": true, "doc": "Tam kayan lastiğin tutunması ÷ en yüksek tutunma" },
+    "slide_speed_mps": { "type": "number", "unit": "m/s", "min": 0.5, "max": 50, "required": true, "doc": "Tutunmanın slide_ratio'ya indiği kayma hızı" },
+    "relaxation_m": { "type": "number", "unit": "m", "min": 0.02, "max": 2, "required": true, "doc": "Kuvvetin oluşması için yuvarlanan yol" },
+    "rolling_resistance": { "type": "number", "min": 0, "max": 0.2, "required": true, "doc": "Yuvarlanma direnci ÷ yük" }
+  }
+}

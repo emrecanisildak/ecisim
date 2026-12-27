@@ -1,0 +1,83 @@
+{
+  "fields": {
+    "mass_kg": { "type": "number", "unit": "kg", "min": 0.1, "max": 700000, "required": true, "doc": "Boş kütle: yakıt, mürettebat ve yük hariç" },
+    "cg_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "depends_on": ["mass_kg"], "doc": "Boş uçağın ağırlık merkezi; aerodinamik verinin moment noktasından ileri, sol, yukarı" },
+    "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0.001, "max": 1000000000, "required": true, "depends_on": ["mass_kg"], "doc": "Ağırlık merkezine göre yatış, yunuslama, sapma ataleti" },
+    "inertia_xz_kgm2": { "type": "number", "unit": "kg·m²", "min": -100000000, "max": 100000000, "default": 0, "depends_on": ["mass_kg"], "doc": "Çarpım ataleti Σ m·x·z (z yukarı)" },
+    "aero": { "type": "part", "part": "aero", "required": true },
+    "gear": { "type": "part", "part": "gear", "required": true },
+    "engines": {
+      "type": "list", "default": [], "doc": "Boş liste motorsuz uçaktır",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "engine": { "type": "part", "part": "jet_engine", "required": true },
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -100, "max": 100, "required": true, "doc": "İtkinin uygulandığı nokta; itki gövde eksenine koşuttur" }
+      }
+    },
+    "tanks": {
+      "type": "list", "default": [], "doc": "Sabit yakıt tankları; hepsinden aynı oranda çekilir",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -100, "max": 100, "required": true },
+        "size_m": { "type": "numbers", "size": 3, "unit": "m", "min": 0, "max": 50, "default": [0, 0, 0], "doc": "Yakıtın yayıldığı kutu: uzunluk, genişlik, yükseklik. Ataleti kütleyle orantılı azalır" },
+        "capacity_kg": { "type": "number", "unit": "kg", "min": 0.01, "max": 300000, "required": true }
+      }
+    },
+    "surfaces": {
+      "type": "list", "required": true, "doc": "Kumanda yüzeyleri. Adları aerodinamik tabloda geçer",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "limit_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -120, "max": 120, "required": true },
+        "rate_deg_s": { "type": "number", "unit": "°/s", "min": 0.1, "max": 1000, "required": true },
+        "lag_s": { "type": "number", "unit": "s", "min": 0, "max": 5, "default": 0, "doc": "Eyleyicinin zaman sabiti" },
+        "pitch_deg": { "type": "number", "unit": "°", "min": -120, "max": 120, "default": 0, "doc": "Tam burun yukarı komutunda açı, işareti tablonunki" },
+        "roll_deg": { "type": "number", "unit": "°", "min": -120, "max": 120, "default": 0, "doc": "Tam sağa yatış komutunda açı" },
+        "yaw_deg": { "type": "number", "unit": "°", "min": -120, "max": 120, "default": 0, "doc": "Tam burun sağa komutunda açı" },
+        "speedbrake_deg": { "type": "number", "unit": "°", "min": 0, "max": 120, "default": 0, "doc": "Hava freni açıkken açı" },
+        "speedbrake_gear_deg": { "type": "number", "unit": "°", "min": 0, "max": 120, "doc": "İniş takımı açıkken hava freni açısı; yazılmazsa aynı kalır" },
+        "schedule": {
+          "type": "object", "doc": "Pilottan bağımsız açı: gain × (lead·s + pole)/(s + pole) × α + pressure_gain × q/p + bias",
+          "fields": {
+            "alpha_gain": { "type": "number", "min": -10, "max": 10, "required": true },
+            "lead": { "type": "number", "min": 0, "max": 10, "default": 1 },
+            "pole_per_s": { "type": "number", "unit": "1/s", "min": 0.1, "max": 100, "default": 10 },
+            "pressure_gain_deg": { "type": "number", "unit": "°", "min": -100, "max": 100, "default": 0 },
+            "bias_deg": { "type": "number", "unit": "°", "min": -90, "max": 90, "default": 0 }
+          }
+        }
+      }
+    },
+    "control_law": {
+      "type": "object", "required": true,
+      "fields": {
+        "type": { "type": "text", "options": ["direct", "g_command"], "required": true, "doc": "direct: lövye yüzeye bağlı. g_command: uçuş bilgisayarı" },
+        "g_command": {
+          "type": "object", "doc": "type g_command ise zorunlu",
+          "fields": {
+            "g": { "type": "numbers", "size": 2, "min": -20, "max": 20, "required": true, "doc": "En düşük ve en yüksek yük katsayısı isteği" },
+            "alpha_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -90, "max": 90, "required": true, "doc": "Hücum açısı sınırları" },
+            "g_lag_s": { "type": "number", "unit": "s", "min": 0.01, "max": 5, "required": true, "doc": "Lövyedeki G isteğinin süzülmesi" },
+            "roll_rate_max_deg_s": { "type": "number", "unit": "°/s", "min": 1, "max": 720, "required": true },
+            "roll_helix_max": { "type": "number", "min": 0.001, "max": 1, "required": true, "doc": "En büyük pb/2V; yavaş uçakta yatış hızını sınırlar" },
+            "roll_alpha_table": { "type": "table", "columns": 2, "required": true, "doc": "[hücum açısı °, izin verilen yatış hızı oranı]" },
+            "roll_pull_table": { "type": "table", "columns": 2, "required": true, "doc": "[yatış hızı °/s, izin verilen G ve hücum açısı oranı]; hızlı yatarken burnun ataletle kalkmasını önler" },
+            "sideslip_max_deg": { "type": "number", "unit": "°", "min": 0, "max": 45, "required": true, "doc": "Tam pedalın istediği yana kayma" },
+            "yaw_alpha_table": { "type": "table", "columns": 2, "required": true, "doc": "[hücum açısı °, pedalın etkisi]" },
+            "reference_q_pa": { "type": "number", "unit": "Pa", "min": 10, "max": 200000, "required": true, "doc": "Kazançların ayarlandığı dinamik basınç; kazanç bununla ters ölçeklenir" },
+            "min_q_pa": { "type": "number", "unit": "Pa", "min": 1, "max": 100000, "required": true, "doc": "Ölçeklemede kullanılan en küçük dinamik basınç" },
+            "g_gain": { "type": "number", "min": 0, "max": 5, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "G hatası başına istenen hücum açısı hızı, rad/s" },
+            "alpha_limit_gain": { "type": "number", "unit": "1/s", "min": 0.1, "max": 20, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "Sınıra kalan açı başına izin verilen hücum açısı hızı" },
+            "pitch_rate_gain": { "type": "number", "min": 0, "max": 10, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "rad/s başına burun komutu" },
+            "pitch_integral_gain": { "type": "number", "min": 0, "max": 50, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "rad başına burun komutu" },
+            "roll_gain": { "type": "number", "min": 0, "max": 10, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "rad/s başına yatış komutu" },
+            "roll_integral_gain": { "type": "number", "min": 0, "max": 50, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "rad başına yatış komutu" },
+            "sideslip_gain": { "type": "number", "min": 0, "max": 20, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "rad başına dümen komutu" },
+            "sideslip_integral_gain": { "type": "number", "min": 0, "max": 50, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "rad·s başına dümen komutu" },
+            "yaw_rate_gain": { "type": "number", "min": 0, "max": 20, "required": true, "depends_on": ["aero", "mass_kg"], "doc": "rad/s başına dümen komutu" },
+            "roll_to_yaw_per_deg": { "type": "number", "min": 0, "max": 1, "default": 0, "doc": "Yatış komutunun dümene karışan oranı, hücum açısının derecesi başına" }
+          }
+        }
+      }
+    }
+  }
+}

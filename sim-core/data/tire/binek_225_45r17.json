@@ -1,0 +1,26 @@
+{
+  "id": "binek_225_45r17",
+  "display_name": "225/45 R17 yaz lastiği",
+  "note": "Sertlik ve tutunma, Project Chrono'nun BMW E90 TMeasy lastiğinin 3089 N ve 6178 N değerlerinden alındı.",
+  "radius_m": 0.312,
+  "longitudinal_stiffness": 37,
+  "cornering_stiffness": 27,
+  "friction_longitudinal": 1.232,
+  "friction_lateral": 1.108,
+  "rated_load_n": 3089,
+  "load_sensitivity": 0.11,
+  "slide_ratio": 0.75,
+  "slide_speed_mps": 10,
+  "relaxation_m": 0.3,
+  "rolling_resistance": 0.01,
+  "sources": {
+    "longitudinal_stiffness": { "status": "published", "source": "Project Chrono BMW_E90_TMeasyTireFront.cpp: dfx0 / pn (ikincil kaynak)" },
+    "cornering_stiffness": { "status": "published", "source": "Project Chrono BMW_E90_TMeasyTireFront.cpp: dfy0 / pn (ikincil kaynak)" },
+    "friction_longitudinal": { "status": "published", "source": "Project Chrono BMW_E90_TMeasyTireFront.cpp: fxm_pn / pn (ikincil kaynak)" },
+    "friction_lateral": { "status": "published", "source": "Project Chrono BMW_E90_TMeasyTireFront.cpp: fym_pn / pn (ikincil kaynak)" },
+    "rated_load_n": { "status": "published", "source": "Project Chrono BMW_E90_TMeasyTireFront.cpp: pn (ikincil kaynak)" },
+    "rolling_resistance": { "status": "published", "source": "Project Chrono BMW_E90_TMeasyTireFront.cpp (ikincil kaynak)" },
+    "load_sensitivity": { "status": "estimated", "source": "Project Chrono: fym_pn 3423 N, fym_p2n 6094 N oranından" },
+    "slide_ratio": { "status": "estimated", "source": "Project Chrono: fxs/fxm 0,76 ve fys/fym 0,70 arasında" }
+  }
+}

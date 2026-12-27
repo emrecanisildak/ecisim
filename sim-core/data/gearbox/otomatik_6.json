@@ -1,0 +1,19 @@
+{
+  "id": "otomatik_6",
+  "display_name": "6 ileri otomatik (ZF 6HP19)",
+  "forward_ratios": [4.171, 2.34, 1.521, 1.143, 0.867, 0.691],
+  "reverse_ratio": 3.403,
+  "efficiency": 0.93,
+  "inertia_kgm2": 0.05,
+  "shift_time_s": 0.15,
+  "shift_hold_s": 0.4,
+  "upshift_rpm": [1900, 6700],
+  "downshift_rpm": [1100, 3600],
+  "converter_table": [[0, 2.0, 0.0048], [0.3, 1.65, 0.0049], [0.6, 1.3, 0.0047], [0.8, 1.08, 0.0038], [0.87, 1.0, 0.003], [0.95, 1.0, 0.0015], [1.0, 1.0, 0]],
+  "lockup": { "min_gear": 2, "speed_ratio": 0.88, "time_s": 0.15, "min_rpm": 1100 },
+  "park_torque_nm": 5000,
+  "sources": {
+    "forward_ratios": { "status": "published", "source": "Wikipedia, ZF 6HP transmission: 6HP 19/26/32 satırı (ikincil kaynak)" },
+    "reverse_ratio": { "status": "published", "source": "Wikipedia, ZF 6HP transmission: 6HP 19/26/32 satırı (ikincil kaynak)" }
+  }
+}

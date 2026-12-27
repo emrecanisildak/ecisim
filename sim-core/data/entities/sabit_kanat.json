@@ -1,0 +1,10 @@
+{
+  "id": "sabit_kanat",
+  "abstract": true,
+  "motion": "fixed_wing",
+  "note": "Bütün sabit kanatlı uçakların şablonu. Ölçü taşımaz.",
+  "mass_includes_crew": false,
+  "seats": [
+    { "name": "pilot", "crew": true, "controls": ["pitch", "roll", "yaw", "throttle", "brake_left", "brake_right", "engine", "gear", "speedbrake", "parking_brake", "nose_wheel_steering", "pitch_trim", "roll_trim", "yaw_trim"] }
+  ]
+}

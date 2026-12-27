@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "area_m2": { "type": "number", "unit": "m²", "min": 0.1, "max": 1000, "required": true, "doc": "Referans kanat alanı" },
+    "span_m": { "type": "number", "unit": "m", "min": 0.1, "max": 100, "required": true, "doc": "Referans açıklık" },
+    "chord_m": { "type": "number", "unit": "m", "min": 0.05, "max": 20, "required": true, "doc": "Ortalama aerodinamik veter" },
+    "valid_mach": { "type": "numbers", "size": 2, "min": 0, "max": 5, "required": true, "doc": "Verinin dayandığı aralık; dışında data_valid 0 olur" },
+    "valid_alpha_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -180, "max": 180, "required": true },
+    "valid_beta_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -180, "max": 180, "required": true },
+    "terms": {
+      "type": "list", "required": true,
+      "doc": "Katsayı terimleri: scale × table × factors. Aynı eksendekiler toplanır. Moment noktası gövde başlangıcıdır",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "axis": { "type": "text", "options": ["x", "y", "z", "l", "m", "n"], "required": true, "doc": "Aerodinamik gövde ekseni: x ileri, y sağ, z aşağı; l sağa yatış, m burun yukarı, n burun sağa artı" },
+        "scale": { "type": "number", "default": 1 },
+        "factors": { "type": "names", "default": [], "doc": "alpha_deg, beta_deg, mach, p_hat, q_hat, r_hat (pb/2V, qc/2V, rb/2V), cz, gear (0-1), <yüzey>_deg, <yüzey>_rest (1 - açı/en büyük açı)" },
+        "table": { "type": "grid", "doc": "Girdileri factors ile aynı adlardır; aralık dışında uç değer" }
+      }
+    },
+    "axis_factors": {
+      "type": "list", "doc": "Bir eksenin toplamını çarpan tablolar; name eksen adıdır",
+      "fields": {
+        "name": { "type": "text", "options": ["x", "y", "z", "l", "m", "n"], "required": true },
+        "table": { "type": "grid", "required": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "f16",
+  "display_name": "F-16 iniş takımı",
+  "note": "Dingil mesafesi ve iz yayımlanmış ölçüdür. Ağırlık merkezine göre yer, amortisör, sürtünme ve temas noktaları tahmindir.",
+  "extend_s": 5,
+  "wheels": [
+    { "name": "burun", "at_m": [3.55, 0, -1.99], "spring_n_per_m": 120000, "damping_ns_per_m": 12000, "static_friction": 0.8, "rolling_friction": 0.02, "steer_max_deg": 32 },
+    { "name": "ana_sol", "at_m": [-0.45, 1.185, -2.005], "spring_n_per_m": 400000, "damping_ns_per_m": 40000, "static_friction": 0.8, "rolling_friction": 0.02, "brake": "left" },
+    { "name": "ana_sag", "at_m": [-0.45, -1.185, -2.005], "spring_n_per_m": 400000, "damping_ns_per_m": 40000, "static_friction": 0.8, "rolling_friction": 0.02, "brake": "right" }
+  ],
+  "structure": [
+    { "name": "burun_ucu", "at_m": [7.5, 0, -0.3] },
+    { "name": "hava_aligi", "at_m": [2.5, 0, -1.25] },
+    { "name": "karin", "at_m": [-3.0, 0, -0.95] },
+    { "name": "kuyruk", "at_m": [-5.3, 0, -0.6] },
+    { "name": "kanat_ucu_sol", "at_m": [-0.6, 4.7, 0] },
+    { "name": "kanat_ucu_sag", "at_m": [-0.6, -4.7, 0] }
+  ],
+  "sources": {
+    "wheels": { "status": "estimated", "source": "Dingil mesafesi 4,0 m ve iz 2,37 m: aerospaceweb.org/aircraft/fighter/f16. Ağırlık merkezinin ana takıma uzaklığı ve yükseklik tahmin" }
+  }
+}

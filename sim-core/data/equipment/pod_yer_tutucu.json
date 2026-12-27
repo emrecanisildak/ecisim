@@ -1,0 +1,10 @@
+{
+  "id": "pod_yer_tutucu",
+  "type": "pod",
+  "display_name": "Pod yer tutucusu",
+  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "mass_kg": 204,
+  "cda_m2": 0.093,
+  "starts_on": false,
+  "requests": [ { "name": "electrical", "amount": 500 } ]
+}

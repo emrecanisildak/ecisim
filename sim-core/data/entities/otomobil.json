@@ -1,0 +1,49 @@
+{
+  "id": "otomobil",
+  "extends": "kara_araci",
+  "display_name": "Otomobil (BMW 330i E90, 2006, otomatik)",
+  "mass_kg": 1565,
+  "cg_m": [-1.37, 0, 0.5],
+  "inertia_kgm2": [708, 2921, 3319],
+  "aero": { "cda_m2": 0.65, "height_m": 0.6 },
+  "axles": [
+    {
+      "name": "on", "x_m": 0, "half_track_m": 0.75, "tire": "binek_225_45r17", "wheel_inertia_kgm2": 1.5,
+      "steer_max_deg": 35, "ride_frequency_hz": 1.3, "damping_ratio": 0.35, "anti_roll_n_per_m": 29000,
+      "bump_travel_m": 0.09, "brake_torque_nm": 3000
+    },
+    {
+      "name": "arka", "x_m": -2.76, "half_track_m": 0.7565, "tire": "binek_225_45r17", "wheel_inertia_kgm2": 1.5,
+      "driven": true, "ride_frequency_hz": 1.45, "damping_ratio": 0.35, "anti_roll_n_per_m": 13000,
+      "bump_travel_m": 0.1, "brake_torque_nm": 1600, "parking_brake_torque_nm": 1200
+    }
+  ],
+  "steering": { "rate_deg_s": 45 },
+  "engine": "benzinli_3l_190kw",
+  "gearbox": "otomatik_6",
+  "driveline": { "final_drive": 3.64 },
+  "abs": { "slip_target": 0.08, "rate_per_s": 12, "min_speed_mps": 1.5 },
+  "traction_control": { "slip_target": 0.09, "rate_per_s": 8 },
+  "resources": [ { "name": "electrical", "supply": 1500, "policy": "kapat" } ],
+  "seats": [
+    { "name": "surucu", "at_m": [-1.45, 0.37, 0.55] },
+    { "name": "on_yolcu", "at_m": [-1.45, -0.37, 0.55] },
+    { "name": "arka_sol", "at_m": [-2.3, 0.37, 0.6] },
+    { "name": "arka_sag", "at_m": [-2.3, -0.37, 0.6] }
+  ],
+  "mounts": [
+    { "name": "bagaj", "at_m": [-3.2, 0, 0.6], "max_mass_kg": 100, "accepts": ["cargo"] }
+  ],
+  "sources": {
+    "mass_kg": { "status": "published", "source": "Design.md 2.3, boş kütle" },
+    "axles.on.x_m": { "status": "published", "source": "auto-data.net, BMW 330i E90 258 hp Steptronic: dingil mesafesi 2760 mm" },
+    "axles.arka.x_m": { "status": "published", "source": "auto-data.net, BMW 330i E90 258 hp Steptronic: dingil mesafesi 2760 mm" },
+    "axles.on.half_track_m": { "status": "published", "source": "auto-data.net: ön iz 1500 mm" },
+    "axles.arka.half_track_m": { "status": "published", "source": "auto-data.net: arka iz 1513 mm" },
+    "driveline.final_drive": { "status": "published", "source": "Project Chrono BMW_E90_Driveline.cpp (ikincil kaynak, fabrika belgesiyle doğrulanmalı)" },
+    "cg_m": { "status": "estimated", "source": "Project Chrono BMW_E90_Chassis.cpp (SAE 2007-01-0818) yaylı gövdesi x -1,371 m, z 0,525 m; tekerlek kütleleri eklenerek hesaplandı" },
+    "inertia_kgm2": { "status": "estimated", "source": "Aynı kaynağın yaylı gövdesi 572; 2487; 2768 (1442 kg, sürücü dahil) + köşe başına 55,7 kg yaysız kütle, paralel eksen" },
+    "axles.on.anti_roll_n_per_m": { "status": "estimated", "source": "0,6 g'de 2,0° yatışa göre ayarlandı (SAE 2007-01-0817, Project Chrono BMW_E90_Vehicle.cpp); ön/arka 69/31" },
+    "axles.arka.anti_roll_n_per_m": { "status": "estimated", "source": "0,6 g'de 2,0° yatışa göre ayarlandı (SAE 2007-01-0817, Project Chrono BMW_E90_Vehicle.cpp); ön/arka 69/31" }
+  }
+}

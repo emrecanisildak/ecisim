@@ -1,0 +1,15 @@
+{
+  "id": "benzinli_3l_190kw",
+  "display_name": "3,0 L sıralı 6 benzinli, 190 kW (BMW N52B30)",
+  "note": "Kaynaklı iki nokta: 2500 devir/dk'da 300 N·m ve 6600 devir/dk'da 190 kW (275 N·m). Aradaki eğri tahmindir.",
+  "torque_table": [[600, 190], [1000, 230], [1500, 265], [2000, 288], [2500, 300], [4000, 300], [5000, 296], [6000, 286], [6600, 275], [7000, 255], [7200, 235]],
+  "friction_table": [[0, 10], [1000, 10], [2000, 15], [3500, 20], [4500, 30], [5000, 50], [6000, 70], [7200, 100]],
+  "inertia_kgm2": 0.2,
+  "idle_rpm": 700,
+  "max_rpm": 7000,
+  "response_s": 0.1,
+  "sources": {
+    "torque_table": { "status": "estimated", "source": "Tepe noktaları auto-data.net (300 N·m @ 2500, 258 hp @ 6600), eğrinin biçimi tahmin" },
+    "friction_table": { "status": "published", "source": "Project Chrono BMW_E90_EngineSimpleMap.cpp, gaz kesik eğrisi (ikincil kaynak)" }
+  }
+}

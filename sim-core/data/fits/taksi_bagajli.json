@@ -1,0 +1,5 @@
+{
+  "id": "taksi_bagajli",
+  "note": "Tabelası takılı, bagajı dolu taksi.",
+  "fit": [ { "mount": "bagaj", "equipment": "bavul_60kg" } ]
+}
