@@ -13,14 +13,37 @@ Unreal 5.8 projesi. Fizik burada değil, `sim-core` kitaplığındadır; Unreal 
 
 | Klasör | İçerik |
 | --- | --- |
-| `Plugins/SimCore` | Kitaplığı bağlar. 120 Hz sabit adım, eksen çevrimi, kemiklerin oynatılması. Çekirdeğin başlıkları yalnızca burada kullanılır |
+| `Plugins/SimCore` | Kitaplığı bağlar. 120 Hz sabit adım, eksen çevrimi, kemikler, ışıklar, göstergeler, efektler, kişiler. Çekirdeğin başlıkları yalnızca burada kullanılır |
 | `Source/EciSim` | Sade deneme sahası, pist ve helikopter alanı, sürüş, uçuş, kamera, gösterge, testler |
-| `Data/visuals.json` | Hangi tür hangi modeli kullanır; paketteki hangi değer hangi kemiği, klibi veya alevi oynatır; kamera ölçüleri |
+| `Data/visuals.json` | Hangi tür hangi modeli kullanır; paketteki hangi değer neyi oynatır, yakar veya çıkarır; kamera ölçüleri |
+| `Data/materials.json` | Blender'dan okunan malzemelere düzeltmeler ve lambaların ışıma gücü |
+| `Araclar` | `aktar` komutunun betikleri: malzemeler, duman ve leke dokuları, far ışık dağılımı, otobüs modeli |
 | `Content/AssetStore` | İçe aktarılan modeller, git'e girmez |
 
-`otobus`, `tir`, `anka`, `odtu_iha`, `kaan`, `phantom3_adv` ve kişilerin fiziği hazırdır, modeli henüz bağlanmadı. `visuals.json` içindeki `waiting_for_model` listesinde dururlar ve sahneye konmazlar.
+Bütün türlerin modeli bağlıdır. Yeni bir türün görüntüsü için `Data/visuals.json` dosyasına kayıt eklenir ve `aktar` çalıştırılır; kod değişmez. Modeli hazır olmayan tür `waiting_for_model` listesine yazılır ve sahneye konmaz.
 
-Yeni bir türün görüntüsü için `Data/visuals.json` dosyasına kayıt eklenir ve `aktar` çalıştırılır; kod değişmez.
+## Görüntü
+
+Animasyon, ışık ve efektlerin hepsi durum paketinden sürülür; çekirdeğe geri bir şey yazmaz. Her bölüm `visuals.json` içinde bir listedir, anlamları dosyanın başındaki notlardadır:
+
+| Liste | Dosya | Ne yapar |
+| --- | --- | --- |
+| `bones`, `bodies`, `clips` | `SimEntityVisual.cpp` | Tekerlek, takım, kumanda yüzeyi, rotor, kapı, dorse |
+| `lamps`, `beams` | `SimLamps.cpp` | Far, sinyal, fren, seyir, çarpışma, iniş ışığı, kabin lambası |
+| `displays`, `mirrors`, `parts` | `SimDisplays.cpp`, `SimMirrors.cpp`, `SimParts.cpp` | Canlı göstergeler (`SimPages.cpp`), aynalar, eklenen kumanda kolları |
+| `burners` | `SimBurners.cpp` | Art yakıcı alevi, şok halkaları, ışığı ve sıcak hava titremesi |
+| `effects`, `blurs` | `SimEffects.cpp`, `SimBlurs.cpp` | Lastik ve egzoz dumanı, konma dumanı, kanat buharı, uç ve egzoz izi, rotor tozu; dönen palin bulanıklığı |
+| `person`, `crew` | `SimPeople.cpp`, `SimCrew.cpp` | Yürüyüş, duruş ve işaretler; koltukta oturan, elleri kumandada kişi |
+
+Efektlerin süresi, boyu ve koyuluğu ile lambaların gücü görsel tahmindir, ölçüm değildir.
+
+**Yerine kullanılan modeller:** ANKA `TB2`, ODTÜ İHA'sı `IHA_01`, AH-1P `Helikopter_03` modeliyle çizilir. Kütüphanede otobüs yoktur; `Araclar/otobus_uret.py` genel bir 12 metrelik otobüs üretir. Uçak modellerinin kokpiti gerçeğinden küçük olduğu için pilotlar 0,8-0,95 ölçekle çizilir. F-16 ve KAAN modelinde yan kumanda kolunun yanında orta lövye de durur.
+
+Kişiler Microsoft Rocketbox karakterlerinden türetilmiştir (MIT); dağıtımda `AssetStore/07_Karakterler` içindeki `LISANS_Rocketbox.txt` de verilmelidir. `Turk_*` ve havayolu boyalı modeller marka içerir.
+
+## Kullanım
+
+Karada **WASD** sürer, **L** far, **Z / X** sinyal, **V** dörtlü, **K** iç lamba, **O** otobüsün kapıları. **C** kamera (sürücü veya pilot gözü dahil), **U** gündüz, akşam, gece, **Tab** sonraki araç. Kişide **Shift** koşar, **1-5** duruş, **G** el işareti. Öbür tuşlar ekranın altında yazar.
 
 Uçakta **aşağı ok / S** lövyeyi çeker, **R / F** gazı artırıp azaltır (%50'nin üstü art yakıcı), **H** 1500 m'de havada başlatır. Kalkış: tam gaz, 145 knotta çek, 10° burunla tırman, **G** ile takımı topla. Öbür tuşlar ekranın altında yazar.
 

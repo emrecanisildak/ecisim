@@ -1,0 +1,582 @@
+# Unreal malzemeleri. Modelin her malzemesi, birkaç ana malzemeden birinin kopyasıdır; değerleri Blender dosyasından
+# okunur (malzeme_oku.py), Data/materials.json düzeltir. Unreal içinde çalışır, `modelleri_aktar.py` kullanır.
+import fnmatch
+import hashlib
+import inspect
+import json
+import os
+
+import unreal
+
+edit = unreal.MaterialEditingLibrary
+library = unreal.EditorAssetLibrary
+tools = unreal.AssetToolsHelpers.get_asset_tools()
+ROOT = "/Game/AssetStore"
+MASTERS = ROOT + "/Ana"
+P = unreal.MaterialProperty
+
+project = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
+with open(os.path.join(project, "Data", "materials.json"), encoding="utf-8") as f:
+    RULES = json.load(f)
+
+
+def signature(*parts):
+    return hashlib.md5(repr(parts).encode()).hexdigest()
+
+
+def unchanged(path, digest):
+    """Aynı girdiyle kurulmuş varlık yeniden kurulmaz; gölgelendirici derlemesi en yavaş adımdır."""
+    return library.does_asset_exist(path) and library.get_metadata_tag(unreal.load_asset(path), "Ozet") == digest
+
+
+def stamp(asset, digest):
+    library.set_metadata_tag(asset, "Ozet", digest)
+    library.save_asset(asset.get_path_name().split(".")[0])
+
+
+def make(asset, folder, kind, factory):
+    path = f"{folder}/{asset}"
+    if library.does_asset_exist(path):
+        library.delete_asset(path)
+    return tools.create_asset(asset, folder, kind, factory)
+
+
+# --- Dokular ---
+
+def texture_name(path, purpose):
+    with open(path, "rb") as f:
+        digest = hashlib.md5(f.read()).hexdigest()[:6]
+    return f"{os.path.splitext(os.path.basename(path))[0]}_{digest}" + ("" if purpose == "renk" else "_" + purpose)
+
+
+def import_textures(wanted):
+    """wanted: {(dosya, amaç)}; amaç renk, normal veya veri. Aynı dosya bir kez alınır. Dönen: {(dosya, amaç): doku}"""
+    folder, tasks, names = ROOT + "/Doku", [], {}
+    for path, purpose in sorted(wanted):
+        source = path
+        if purpose == "normal" and "_DX" not in path:
+            stem, extension = os.path.splitext(path)
+            source = stem + "_DX" + extension if os.path.isfile(stem + "_DX" + extension) else path
+        name = texture_name(source, purpose)
+        names[path, purpose] = (f"{folder}/{name}", source)
+        if library.does_asset_exist(f"{folder}/{name}"):
+            continue
+        task = unreal.AssetImportTask()
+        task.filename, task.destination_path, task.destination_name = source, folder, name
+        task.automated, task.save, task.replace_existing = True, False, True
+        tasks.append(task)
+    tools.import_asset_tasks(tasks)
+    new = {t.destination_name for t in tasks}
+    found = {}
+    for (path, purpose), (asset, source) in names.items():
+        texture = unreal.load_asset(asset)
+        if texture is None:
+            raise RuntimeError(f"doku alınamadı: {path}")
+        if asset.rsplit("/", 1)[1] in new:
+            texture.set_editor_property("srgb", purpose == "renk")
+            if purpose == "normal":
+                texture.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+                # Blender'ın haritalarında yeşil yukarı, Unreal'ınkilerde aşağıdır.
+                texture.set_editor_property("flip_green_channel", "_DX" not in source and not os.path.basename(source) in ("T_Tane.png", "T_Kumas.png"))
+            elif purpose == "veri":
+                texture.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
+            library.save_asset(asset)
+        found[path, purpose] = texture
+    return found
+
+
+# --- Ana malzemeler ---
+
+SURFACE = """
+// P: boyanmamış iskelet konumu, cm. Üç eksenden örneklenir; modelin doku koordinatı gerekmez.
+float3 p = P * 0.01, w = pow(abs(N), 4.0);
+w /= max(dot(w, 1.0), 1e-4);
+float3 q = p * Sik;
+float2 g = w.x * UnpackNormalMap(Texture2DSample(Tane, TaneSampler, q.yz)).xy
+         + w.y * UnpackNormalMap(Texture2DSample(Tane, TaneSampler, q.xz)).xy
+         + w.z * UnpackNormalMap(Texture2DSample(Tane, TaneSampler, q.xy)).xy;
+return float3(g * Guc, 1);
+"""
+STAIN = """
+float3 p = P * 0.01, w = pow(abs(N), 4.0);
+w /= max(dot(w, 1.0), 1e-4);
+float a = w.x * Texture2DSample(Leke, LekeSampler, p.yz * 0.7).r + w.y * Texture2DSample(Leke, LekeSampler, p.xz * 0.7).r + w.z * Texture2DSample(Leke, LekeSampler, p.xy * 0.7).r;
+float b = w.x * Texture2DSample(Leke, LekeSampler, p.zy * 4.3).r + w.y * Texture2DSample(Leke, LekeSampler, p.zx * 4.3).r + w.z * Texture2DSample(Leke, LekeSampler, p.yx * 4.3).r;
+return float2(a, b);
+"""
+# Kir: pürüzü ve rengi hafifçe dalgalandırır. Toz: gövdenin altından yukarı doğru azalır.
+DIRT = """
+float stain = L.x * 0.65 + L.y * 0.35;
+float low = saturate(1 - P.z * 0.01 / max(Yukseklik, 0.01));
+float dust = saturate(Toz * (0.25 + low * low * 1.5) * smoothstep(0.25, 0.75, stain));
+{body}
+"""
+
+
+# Cilanın girişleri Python'a yalnızca MakeMaterialAttributes düğümünde açıktır; o düğümde özellikler bu adlarla geçer.
+ATTRIBUTES = {P.MP_BASE_COLOR: "BaseColor", P.MP_METALLIC: "Metallic", P.MP_SPECULAR: "Specular", P.MP_ROUGHNESS: "Roughness",
+              P.MP_EMISSIVE_COLOR: "EmissiveColor", P.MP_NORMAL: "Normal", P.MP_OPACITY: "Opacity", P.MP_OPACITY_MASK: "OpacityMask"}
+
+
+class Graph:
+    def __init__(self, material):
+        self.material, self.y = material, 0
+        self.attributes = None  # sözlükse çıkışlar burada toplanır, finish() bağlar
+
+    def node(self, kind, inputs=None, **properties):
+        self.y += 120
+        node = edit.create_material_expression(self.material, getattr(unreal, "MaterialExpression" + kind), -900, self.y)
+        for name, value in properties.items():
+            node.set_editor_property(name, value)
+        for name, source in (inputs or {}).items():
+            source, output = source if isinstance(source, tuple) else (source, "")
+            if not edit.connect_material_expressions(source, output, node, name):
+                raise RuntimeError(f"{self.material.get_name()}: {kind}.{name} bağlanamadı")
+        return node
+
+    def scalar(self, name, value):
+        return self.node("ScalarParameter", parameter_name=name, default_value=value)
+
+    def vector(self, name, value):
+        return self.node("VectorParameter", parameter_name=name, default_value=unreal.LinearColor(*value))
+
+    def texture(self, name, default, kind):
+        sampler = {"renk": unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, "normal": unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL,
+                   "veri": unreal.MaterialSamplerType.SAMPLERTYPE_MASKS}[kind]
+        return self.node("TextureSampleParameter2D", parameter_name=name, texture=default, sampler_type=sampler)
+
+    def texture_object(self, name, default, kind):
+        sampler = unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL if kind == "normal" else unreal.MaterialSamplerType.SAMPLERTYPE_MASKS
+        return self.node("TextureObjectParameter", parameter_name=name, texture=default, sampler_type=sampler)
+
+    def code(self, text, outputs, **inputs):
+        node = self.node("Custom")
+        node.set_editor_property("output_type", getattr(unreal.CustomMaterialOutputType, f"CMOT_FLOAT{outputs}"))
+        node.set_editor_property("code", text)
+        pins = []
+        for name in inputs:
+            pin = unreal.CustomInput()
+            pin.set_editor_property("input_name", name)
+            pins.append(pin)
+        node.set_editor_property("inputs", pins)
+        for name, source in inputs.items():
+            source, output = source if isinstance(source, tuple) else (source, "")
+            if not edit.connect_material_expressions(source, output, node, name):
+                raise RuntimeError(f"{self.material.get_name()}: {name} girişi bağlanamadı")
+        return node
+
+    def out(self, node, prop, output=""):
+        if self.attributes is not None:
+            self.attributes[ATTRIBUTES.get(prop, prop)] = (node, output)
+        elif not edit.connect_material_property(node, output, prop):
+            raise RuntimeError(f"{self.material.get_name()}: {prop} bağlanamadı")
+
+    def finish(self):
+        if self.attributes is not None:
+            inputs, self.attributes = self.attributes, None
+            self.material.set_editor_property("use_material_attributes", True)
+            self.out(self.node("MakeMaterialAttributes", inputs), P.MP_MATERIAL_ATTRIBUTES)
+
+
+class Masters:
+    """Gereken ana malzemeyi ilk istendiğinde kurar. features: malzemenin kullandığı ekler, adı da bunlardan oluşur."""
+
+    def __init__(self, shared):
+        self.shared, self.made = shared, {}
+
+    def get(self, kind, features=()):
+        name = "M_" + ("ArtYakici" if kind == "Alev" else kind) + "".join("_" + f for f in sorted(features))
+        if name not in self.made:
+            self.made[name] = self.build_effect(name, kind) if kind in ("Duman", "Pervane") else self.build(name, kind, set(features))
+        return self.made[name]
+
+    def build(self, name, kind, features):
+        builder = {"Cam": self.glass, "Ekran": self.screen, "Alev": self.flame, "Ayna": self.mirror, "Hud": self.head_up}.get(kind, self.solid)
+        digest = signature(SURFACE, STAIN, DIRT, [inspect.getsource(part) for part in (Graph, Masters.build, Masters.position, Masters.glow, builder)])
+        if unchanged(f"{MASTERS}/{name}", digest):
+            return unreal.load_asset(f"{MASTERS}/{name}")
+        material = make(name, MASTERS, unreal.Material, unreal.MaterialFactoryNew())
+        g = Graph(material)
+        # Aynı ana malzeme iskeletli gövdede de sabit parçada da kullanılır.
+        edit.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH, True)
+        builder(material, g, kind, features)
+        for error in edit.recompile_material(material) or []:
+            raise RuntimeError(f"{name}: {error}")
+        stamp(material, digest)
+        unreal.log(f"AKTARILDI ana malzeme: {name}")
+        return material
+
+    def build_effect(self, name, kind):
+        """Saydam, ışık alan ve modelin yüzeyiyle ilgisi olmayan efekt malzemeleri."""
+        builder = {"Duman": self.smoke, "Pervane": self.propeller}[kind]
+        digest = signature([inspect.getsource(part) for part in (Graph, Masters.build_effect, builder)])
+        if unchanged(f"{MASTERS}/{name}", digest):
+            return unreal.load_asset(f"{MASTERS}/{name}")
+        material = make(name, MASTERS, unreal.Material, unreal.MaterialFactoryNew())
+        material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+        material.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL)
+        material.set_editor_property("two_sided", True)
+        g = Graph(material)
+        g.out(g.scalar("Purluluk", 1), P.MP_ROUGHNESS)
+        g.out(g.scalar("Yansima", 0), P.MP_SPECULAR)
+        builder(material, g)
+        for error in edit.recompile_material(material) or []:
+            raise RuntimeError(f"{name}: {error}")
+        stamp(material, digest)
+        unreal.log(f"AKTARILDI ana malzeme: {name}")
+        return material
+
+    def smoke(self, material, g):
+        """Duman ve toz tanesi. Rengi, yoğunluğu ve karesi parça başına gelir (SimEffects.cpp); kare eksiyse iz şerididir."""
+        edit.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
+        r, green, b, opacity, frame = (g.node("VertexInterpolator", {"": g.node("PerInstanceCustomData", data_index=i)}) for i in range(5))
+        g.out(g.code("return float3(R, G, B);", 3, R=r, G=green, B=b), P.MP_BASE_COLOR)
+        shape = g.code("""
+float a;
+if (K < -0.5) { float v = UV.y * 2 - 1; a = saturate(1 - v * v); a *= a; if (K < -1.5) a *= 1 - UV.x; }
+else { float k = floor(K + 0.5); a = Texture2DSample(Duman, DumanSampler, (float2(fmod(k, 4), floor(k / 4)) + UV) * 0.25).r; }
+// Kameranın içinden geçen duman görüntüyü birden örtmesin.
+return a * O * saturate((D - 15) / 120);""", 1, UV=g.node("TextureCoordinate"), K=frame, O=opacity, D=g.node("PixelDepth"),
+                       Duman=g.texture_object("Duman", self.shared["T_Duman"], "veri"))
+        # Yere ve gövdeye değdiği yerde keskin çizgi kalmasın.
+        g.out(g.node("DepthFade", {"Opacity": shape}, fade_distance_default=35), P.MP_OPACITY)
+
+    def propeller(self, material, g):
+        """Dönen pallerin bir karede bıraktığı iz. Yay: karede süpürülen açının iki pal arasına oranı; Veter, Gobek ve Uc yarıçapa oran."""
+        shared = {"UV": g.node("TextureCoordinate"), "Uc": g.scalar("Uc", 0.95)}
+        g.out(g.code("return length(UV * 2 - 1) > Uc ? U.rgb : C.rgb;", 3, C=g.vector("Renk", (0.02, 0.02, 0.02, 1)), U=g.vector("UcRengi", (0.6, 0.4, 0.02, 1)), **shared), P.MP_BASE_COLOR)
+        g.out(g.code("""
+float2 p = UV * 2 - 1;
+float r = length(p), pixel = fwidth(r);
+if (r > 1 || r < Gobek) return 0;
+float chord = min(Veter * Pal / (6.2832 * r), 1), turn = atan2(p.y, p.x) / 6.2832 * Pal, d = abs(frac(turn + 0.5) - 0.5);
+// Palin izi: ortasında palin kapladığı süre kadar koyu, iki ucunda azalan bir yamuk. Komşu palin izi de üst üste biner.
+float outer = (chord + Yay) / 2, inner = abs(Yay - chord) / 2, top = min(1, chord / max(Yay, 1e-3)), a = 0;
+for (int i = -2; i <= 2; ++i) a += top * saturate((outer - abs(d + i)) / max(outer - inner, 1e-3));
+if (Yay > 2) a = chord;
+return saturate(a * Koyuluk) * saturate((1 - r) / max(pixel, 0.01)) * saturate((r - Gobek) / 0.05);""", 1, Pal=g.scalar("Pal", 2), Veter=g.scalar("Veter", 0.1), Gobek=g.scalar("Gobek", 0.1),
+                     Yay=g.scalar("Yay", 1), Koyuluk=g.scalar("Koyuluk", 1), **shared), P.MP_OPACITY)
+
+    def position(self, g):
+        place = g.node("VertexInterpolator", {"": g.node("PreSkinnedPosition")})
+        facing = g.node("VertexInterpolator", {"": g.node("PreSkinnedNormal")})
+        return place, facing
+
+    def glow(self, g, place):
+        """Yanma: lambanın o anki parlaklığı, 0-1; r sol, g orta, b sağ taraftaki lambalar. Oyun sırasında ışık sistemi yazar.
+        Modelde sağ ve sol sinyal aynı malzemedir, bu yüzden taraf konumdan bulunur."""
+        # Uyum: pozlamanın çarpanı. Gece göz karanlığa alışınca lamba kareyi bembeyaz yapmasın diye beyazın 25 katıyla sınırlanır.
+        code = "return C.rgb * min(G * (abs(P.y) < 15 ? Y.g : P.y < 0 ? Y.r : Y.b), 25 / max(Uyum, 1e-6));"
+        g.out(g.code(code, 3, C=g.vector("IsikRengi", (1, 1, 1, 1)), G=g.scalar("IsikGucu", 1), Y=g.vector("Yanma", (1, 1, 1, 1)), P=place,
+                     Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
+
+    def solid(self, material, g, kind, features):
+        shading = {"Cila": "MSM_CLEAR_COAT", "Ten": "MSM_SUBSURFACE_PROFILE", "Kumas": "MSM_CLOTH"}.get(kind, "MSM_DEFAULT_LIT")
+        material.set_editor_property("shading_model", getattr(unreal.MaterialShadingModel, shading))
+        if "Maske" in features:
+            material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+            material.set_editor_property("two_sided", True)
+        if kind == "Cila":
+            g.attributes = {}
+        place, facing = self.position(g)
+        stain = g.code(STAIN, 2, P=place, N=facing, Leke=g.texture_object("Leke", self.shared["T_Leke"], "veri"))
+        dust, height, dirt = g.scalar("Toz", 0), g.scalar("TozYuksekligi", 0.6), g.scalar("Kir", 0.3)
+
+        color = g.vector("Renk", (0.5, 0.5, 0.5, 1))
+        if "R" in features:
+            sample = g.texture("RenkDoku", self.shared["T_Leke_renk"], "renk")
+            color = g.code("return T * C.rgb;", 3, T=(sample, "RGB"), C=color)
+            if "Maske" in features:
+                g.out(sample, P.MP_OPACITY_MASK, "A")
+        body = "float3 c = C.rgb * lerp(1, 0.72 + 0.4 * stain, Kir);\nreturn lerp(c, TozRengi.rgb * (0.7 + 0.5 * L.y), dust);"
+        g.out(g.code(DIRT.format(body=body), 3, C=color, L=stain, P=place, Toz=dust, Yukseklik=height, Kir=dirt,
+                     TozRengi=g.vector("TozRengi", (0.16, 0.13, 0.095, 1))), P.MP_BASE_COLOR)
+
+        rough = g.scalar("Puruz", 0.5)
+        if "P" in features:
+            rough = (g.texture("PuruzDoku", self.shared["T_Leke"], "veri"), "R")
+        body = "return saturate(lerp(R + Kir * (stain - 0.5) * 0.45, 0.9, dust * 0.85));"
+        g.out(g.code(DIRT.format(body=body), 1, R=rough, L=stain, P=place, Toz=dust, Yukseklik=height, Kir=dirt), P.MP_ROUGHNESS)
+        g.out(g.code(DIRT.format(body="return M * (1 - dust);"), 1, M=g.scalar("Metal", 0), L=stain, P=place, Toz=dust, Yukseklik=height), P.MP_METALLIC)
+        g.out(g.scalar("Yansima", 0.5), P.MP_SPECULAR)
+
+        normal = None
+        if "N" in features:
+            normal = g.code("return normalize(float3(T.xy * G, T.z));", 3, T=(g.texture("NormalDoku", self.shared["T_Tane"], "normal"), "RGB"), G=g.scalar("NormalGuc", 1))
+        elif "T" in features:
+            normal = g.code(SURFACE, 3, P=place, N=facing, Tane=g.texture_object("Tane", self.shared["T_Tane"], "normal"), Sik=g.scalar("TaneSiklik", 10), Guc=g.scalar("TaneGuc", 0.3))
+        if kind == "Cila":
+            g.out(g.code(DIRT.format(body="return K * (1 - dust);"), 1, K=g.scalar("Cila", 1), L=stain, P=place, Toz=dust, Yukseklik=height), "ClearCoat")
+            g.out(g.code(DIRT.format(body="return saturate(K + Kir * stain * 0.06 + dust * 0.5);"), 1, K=g.scalar("CilaPuruz", 0.03), L=stain, P=place, Toz=dust, Yukseklik=height, Kir=dirt), "ClearCoatRoughness")
+            if normal is not None:  # doku cilanın altındadır, üstü düz kalır
+                g.node("ClearCoatNormalCustomOutput", {"": normal})
+                normal = None
+        if kind == "Ten":
+            material.set_editor_property("subsurface_profile", self.shared["ten"])
+            g.out(g.scalar("Yumusaklik", 0.8), P.MP_OPACITY)
+        if normal is not None:
+            g.out(normal, P.MP_NORMAL)
+
+        if "I" in features:
+            self.glow(g, place)
+        g.finish()
+
+    def glass(self, material, g, kind, features):
+        material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+        material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_THIN_TRANSLUCENT)
+        material.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
+        material.set_editor_property("two_sided", "Cift" in features)
+        place, facing = self.position(g)
+        stain = g.code(STAIN, 2, P=place, N=facing, Leke=g.texture_object("Leke", self.shared["T_Leke"], "veri"))
+        dirt = g.scalar("Kir", 0.3)
+        g.out(g.vector("Renk", (0.02, 0.02, 0.02, 1)), P.MP_BASE_COLOR)
+        g.out(g.code("return saturate(R + Kir * L.y * 0.08);", 1, R=g.scalar("Puruz", 0.03), L=stain, Kir=dirt), P.MP_ROUGHNESS)
+        g.out(g.scalar("Yansima", 0.5), P.MP_SPECULAR)
+        # Camın üstündeki toz: ince, düzensiz bir örtü.
+        g.out(g.code("return saturate(O + Kir * 0.10 * smoothstep(0.35, 0.9, L.x) * (0.4 + L.y));", 1, O=g.scalar("Ortme", 0), L=stain, Kir=dirt), P.MP_OPACITY)
+        g.node("ThinTranslucentMaterialOutput", {"TransmittanceColor": g.code("return C.rgb;", 3, C=g.vector("Gecirgenlik", (0.8, 0.8, 0.8, 1)))})
+        if "I" in features:
+            self.glow(g, place)
+
+    def screen(self, material, g, kind, features):
+        """Gösterge camı: resim ışır, camın kendi yansıması vardır. Resmi oyun sırasında gösterge çizici değiştirir."""
+        sample = g.texture("Resim", self.shared["T_Leke_renk"], "renk")
+        g.out(g.code("return float3(0.004, 0.004, 0.005);", 3), P.MP_BASE_COLOR)
+        g.out(g.scalar("Puruz", 0.14), P.MP_ROUGHNESS)
+        # Uyum: pozlamanın çarpanı. Göz ekrana bakınca ona uyar; bu yüzden ekran gündüz büsbütün kararmaz, gece kamaştırmaz.
+        g.out(g.code("return T * Y * clamp(G, 0.45 / Uyum, 1.3 / Uyum);", 3, T=(sample, "RGB"), G=g.scalar("IsikGucu", 600), Y=g.scalar("Yanma", 1), Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
+
+    def mirror(self, material, g, kind, features):
+        """Geriyi gösteren ayna. Camın yönü, gözden gelen ışını geriye yollayacak biçimde hesaplanır; yan aynalar hafif dışbükeydir."""
+        material.set_editor_property("tangent_space_normal", False)
+        place, facing = self.position(g)
+        # Olcek sıfır değilse cam ayrı bir parçadır: P kendi içindeki yerdir, gövdedeki yeri ortasından bulunur.
+        code = """
+float3 side = P.y < -20 ? Sol.xyz : P.y > 20 ? Sag.xyz : Orta.xyz;
+float outer = abs(side.y) > 20 ? 1 : 0;
+float3 bend = Olcek.y > 0 ? P * Olcek.xyz : P - side;
+float3 back = normalize(float3(-1, 0.10 * outer * sign(side.y), -0.02));
+float3 n = normalize(normalize(Goz.xyz - side) + back);
+n = normalize(n + (bend - n * dot(bend, n)) / lerp(700, 140, outer));
+return normalize(n.x * X.xyz + n.y * Y.xyz + n.z * Z.xyz);"""
+        zero = (0, 0, 0, 0)
+        g.out(g.code(code, 3, P=place, Sol=g.vector("Sol", (100, -90, 100, 0)), Orta=g.vector("Orta", (50, 0, 120, 0)), Sag=g.vector("Sag", (100, 90, 100, 0)), Goz=g.vector("Goz", (0, 0, 120, 0)),
+                     Olcek=g.vector("Olcek", zero), X=g.vector("Ileri", (1, 0, 0, 0)), Y=g.vector("Yana", (0, 1, 0, 0)), Z=g.vector("Yukari", (0, 0, 1, 0))), P.MP_NORMAL)
+        g.out(g.vector("Renk", (0.86, 0.87, 0.88, 1)), P.MP_BASE_COLOR)
+        g.out(g.scalar("Metal", 1), P.MP_METALLIC)
+        g.out(g.scalar("Puruz", 0), P.MP_ROUGHNESS)
+
+    def head_up(self, material, g, kind, features):
+        """Baş üstü gösterge camı. Resim camın üstünde değil sonsuzdadır: yeri, bakış yönünün gövdeye göre açısından bulunur."""
+        material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ADDITIVE)
+        material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        material.set_editor_property("two_sided", True)
+        view = g.node("Transform", {"": g.node("CameraVectorWS")})
+        view.set_editor_property("transform_source_type", unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD)
+        view.set_editor_property("transform_type", unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
+        where = g.code("float3 d = -V;\nreturn float2(0.5 + degrees(atan2(d.y, d.x)) / Aci, 0.5 - degrees(atan2(d.z, length(d.xy))) / Aci);", 2, V=view, Aci=g.scalar("Aci", 20))
+        sample = g.texture("Resim", self.shared["T_Leke_renk"], "renk")
+        if not edit.connect_material_expressions(where, "", sample, "UVs"):
+            raise RuntimeError("bas ustu gosterge: doku yeri baglanamadi")
+        g.out(g.code("return (T * 1.6 + float3(0.004, 0.010, 0.006)) * Y / max(Uyum, 1e-6);", 3, T=(sample, "RGB"), Y=g.scalar("Yanma", 1), Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
+
+    def flame(self, material, g, kind, features):
+        """Art yakıcı alevi ve arkasındaki sıcak hava. Bir kutunun içinde hacim olarak hesaplanır: bakış ışını kutunun içinden adım adım
+        geçer, her adımda alevin oradaki parlaklığı toplanır. Kutunun arka yüzleri çizilir; böylece kamera kutunun içindeyken de görünür.
+        Uzunluklar cm. Alevin biçimi görsel tahmindir, ölçüm değildir."""
+        material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ADDITIVE)
+        material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        material.set_editor_property("two_sided", True)
+        material.set_editor_property("disable_depth_test", True)  # derinlik aşağıda, ışının üstünde karşılaştırılır
+        material.set_editor_property("refraction_method", unreal.RefractionMode.RM_2D_OFFSET)
+        eye = g.node("TransformPosition", {"": g.node("CameraPositionWS")})
+        eye.set_editor_property("transform_source_type", unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)
+        eye.set_editor_property("transform_type", unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL)
+        shared = {"P": g.node("LocalPosition"), "C": eye, "Olcek": g.vector("Olcek", (10, 2, 2, 0)), "Taraf": g.node("TwoSidedSign"), "SD": g.node("SceneDepth"), "PD": g.node("PixelDepth"),
+                  "Icerisi": g.scalar("Icerisi", 100), "Yari": g.scalar("Yari", 45), "Boy": g.scalar("Boy", 600), "Zaman": g.node("Time")}
+        # Işının kutuya girdiği ve çıktığı (veya bir cisme çarptığı) yer.
+        ray = """
+if (Taraf > 0) return 0;
+float3 a = C * Olcek.xyz, b = P * Olcek.xyz, h = 50 * Olcek.xyz, d = b - a;
+float whole = length(d);
+d /= whole;
+float3 t1 = (-h - a) / d, t2 = (h - a) / d, lo = min(t1, t2);
+float from = max(0, max(lo.x, max(lo.y, lo.z))), to = min(whole, whole * SD / max(PD, 1));
+if (to <= from) return 0;
+float mouth = h.x - Icerisi;
+"""
+        fire = """
+// Alevin bittiği yerden sonrası boş yere hesaplanmaz.
+float end = (mouth - Boy - a.x) / d.x;
+if (d.x < 0) to = min(to, max(end, from)); else from = max(from, min(end, to));
+if (Ac <= 0 || to <= from) return 0;
+const int N = 40;
+float dt = (to - from) / N, shake = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy + 5.588238 * View.StateFrameIndexMod8, float2(0.06711056, 0.00583715))));
+float3 sum = 0;
+for (int i = 0; i < N; ++i)
+{
+    float3 p = a + d * (from + (i + shake) * dt);
+    float s = mouth - p.x, r = length(p.yz), u = saturate(s / Boy), x = max(s, 0) / Yari;
+    // Çalkantı: akışla geriye kayan, uzaklaştıkça büyüyen dalgalar.
+    float turn = atan2(p.z, p.y);
+    float churn = sin(x * 2.3 - Zaman * 63 + 2 * turn) * 0.45 + sin(x * 4.1 - Zaman * 97 - 3 * turn + 1.7) * 0.3 + sin(x * 7.9 - Zaman * 151 + 5 * turn) * 0.25;
+    float cell = x * Yari / Aralik, bulge = 1 - 0.13 * cos(cell * 6.2832) * exp(-x * 0.18);
+    float q = r / (Yari * (s < 0 ? 1.05 : bulge * (1 - 0.45 * u * u)) * (1 + (0.03 + 0.30 * u) * churn));
+    float fade = pow(1 - u, 1.6) * smoothstep(-Icerisi, -Icerisi * 0.6, s);
+    float core = exp(-q * q * 2.6), skin = exp(-pow((q - 0.86) / 0.24, 2));
+    // Şok halkaları: her gözün ortasında ince parlak disk, önünde ve arkasında sivrilen koni.
+    float c = abs(frac(cell) - 0.5) * 2;
+    float shock = s < 0 ? 0 : (exp(-pow(c / 0.16, 2)) * exp(-pow(q / 0.42, 2)) * 2.4 + saturate(1 - c - q * 1.5) * 0.9) * exp(-cell * 0.42) * saturate(cell * 4);
+    float hot = s < 0 ? 1 : exp(-x * 0.55);
+    float3 glow = core * lerp(float3(0.30, 0.16, 0.42), float3(1.0, 0.60, 0.30), hot) * (0.35 + 1.3 * hot)
+                + skin * lerp(float3(1.0, 0.24, 0.04), float3(1.0, 0.40, 0.14), hot) * 0.75
+                + shock * float3(1.0, 0.72, 0.52) * 1.6;
+    sum += glow * fade * (0.9 + 0.2 * churn);
+}
+return sum * dt / (2 * Yari) * Ac * min(Guc, 7 / max(Uyum, 1e-6));"""
+        g.out(g.code(ray + fire, 3, **shared, Aralik=g.scalar("Aralik", 115), Ac=g.scalar("Ac", 1), Guc=g.scalar("Guc", 60000), Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
+        # Sıcak hava: ışının eksene en yakın geçtiği yerdeki akış, arkasındaki görüntüyü titretir.
+        haze = """
+float2 flat = d.yz;
+float t = clamp(-dot(a.yz, flat) / max(dot(flat, flat), 1e-4), from, to);
+float3 p = a + d * t;
+float s = mouth - p.x, u = saturate(s / (2 * h.x - Icerisi)), wide = Yari * (1.1 + 1.0 * u), q = length(p.yz) / wide;
+float mask = exp(-q * q * 1.6) * saturate(s / Yari) * pow(1 - u, 1.2) * saturate((to - from) / Yari - 0.3) * Sicaklik;
+float2 w = float2(s / Yari, dot(p.yz, float2(0.7, 0.7)) / Yari);
+float2 wave = float2(sin(w.x * 5.1 - Zaman * 57 + w.y * 6.3) + 0.6 * sin(w.x * 11.7 - Zaman * 83 - w.y * 9.1), sin(w.x * 6.7 - Zaman * 49 - w.y * 7.7 + 2) + 0.6 * sin(w.x * 13.3 - Zaman * 91 + w.y * 5.9));
+return wave * mask * 2.2 / max(t, 100);"""
+        g.out(g.code(ray + haze, 2, **shared, Sicaklik=g.scalar("Sicaklik", 0)), P.MP_REFRACTION)
+        g.out(g.scalar("Saydamlik", 1), P.MP_OPACITY)
+
+
+# --- Modelin malzemeleri ---
+
+def rules_for(slot):
+    """materials.json'daki desenlerden uyanların birleşimi; aşağıdaki yukarıdakini ezer."""
+    merged = {}
+    for pattern, values in RULES["rules"].items():
+        if any(fnmatch.fnmatchcase(slot, part) for part in pattern.split("|")):
+            merged.update(values)
+    return merged
+
+
+def wanted_textures(table):
+    wanted = set()
+    for data in table.values():
+        for key, purpose in (("color_texture", "renk"), ("roughness_texture", "veri"), ("normal_texture", "normal"), ("emission_texture", "renk")):
+            if data.get(key):
+                wanted.add((data[key], purpose))
+    return wanted
+
+
+def transmittance(color, alpha):
+    peak, low = max(color), min(color)
+    saturation = (peak - low) / peak if peak > 0 else 0
+    return [(1 - alpha) * (1 - saturation + saturation * c / peak if peak > 0 else 1) for c in color]
+
+
+def build_instance(folder, slot, data, textures, masters, dirt):
+    data = {**data, **rules_for(slot)}
+    scalars, vectors, images = {"Kir": dirt * data.get("dirt", 1)}, {}, {}
+    glows = data["emission_strength"] > 0 or data.get("lamp", False)
+    if data.get("mirror"):
+        kind, features, scalars = "Ayna", (), {}
+    elif data["emission_texture"]:
+        kind, features = "Ekran", ()
+        images["Resim"] = textures[data["emission_texture"], "renk"]
+        scalars |= {"IsikGucu": data.get("glow", 600), "Puruz": data["roughness"]}
+        scalars.pop("Kir")
+    elif data["alpha"] < 1 and not data["alpha_texture"]:
+        kind, features = "Cam", [f for f, on in (("I", glows), ("Cift", data.get("two_sided", True))) if on]
+        vectors |= {"Gecirgenlik": transmittance(data["color"], data["alpha"]), "Renk": [c * 0.3 for c in data["color"]]}
+        scalars |= {"Puruz": data["roughness"], "Yansima": data["specular"], "Ortme": data.get("cover", 0)}
+    else:
+        kind = "Ten" if data["skin"] else "Cila" if data["coat"] >= 0.2 else "Yuzey"
+        grain = data.get("grain_per_m") and not data.get("normal_texture")
+        features = [f for f, on in (("R", data["color_texture"]), ("P", data["roughness_texture"]), ("N", data.get("normal_texture")),
+                                    ("T", grain or data["flakes"]), ("I", glows), ("Maske", data["alpha_texture"])) if on]
+        vectors["Renk"] = [1, 1, 1] if data["color_texture"] else data["color"]
+        if "tint" in data:
+            vectors["Renk"] = data["tint"]
+        scalars |= {"Metal": data["metallic"], "Yansima": data["specular"], "Toz": data.get("dust", 0), "TozYuksekligi": data.get("dust_height_m", 0.6)}
+        if data["roughness_texture"]:
+            images["PuruzDoku"] = textures[data["roughness_texture"], "veri"]
+        else:
+            scalars["Puruz"] = data["roughness"]
+        if data["color_texture"]:
+            images["RenkDoku"] = textures[data["color_texture"], "renk"]
+        if data.get("normal_texture"):
+            images["NormalDoku"] = textures[data["normal_texture"], "normal"]
+            scalars["NormalGuc"] = data.get("normal_strength", 1)
+        elif "T" in features:
+            woven = data["sheen"] > 0 or data.get("woven", False)
+            images["Tane"] = masters.shared["T_Kumas" if woven else "T_Tane"]
+            # Bir doku karesinde 32 iplik ya da yaklaşık 50 pütür vardır.
+            per_m = data.get("grain_per_m", 900)
+            scalars |= {"TaneSiklik": per_m / (32 if woven else 50), "TaneGuc": min(1.2, data.get("grain_strength", 0.12) * 1.1)}
+        if kind == "Cila":
+            scalars |= {"Cila": data["coat"], "CilaPuruz": data["coat_roughness"]}
+    if glows and kind not in ("Ekran", "Ayna"):
+        vectors["IsikRengi"] = data.get("glow_color", data["emission"])
+        vectors["Yanma"] = [0, 0, 0] if data.get("lamp") else [1, 1, 1]
+        scalars["IsikGucu"] = data.get("glow", data["emission_strength"])
+
+    name = "MI_" + slot[2:] if slot.startswith("M_") else "MI_" + slot
+    parent = masters.get(kind, features)
+    digest = signature(library.get_metadata_tag(parent, "Ozet"), parent.get_name(), sorted(scalars.items()), sorted((k, tuple(v)) for k, v in vectors.items()), sorted((k, v.get_name()) for k, v in images.items()))
+    if unchanged(f"{folder}/{name}", digest):
+        return unreal.load_asset(f"{folder}/{name}")
+    instance = make(name, folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    edit.set_material_instance_parent(instance, parent)
+    for name, value in scalars.items():
+        edit.set_material_instance_scalar_parameter_value(instance, name, float(value))
+    for name, value in vectors.items():
+        edit.set_material_instance_vector_parameter_value(instance, name, unreal.LinearColor(*value[:3], 1))
+    for name, value in images.items():
+        edit.set_material_instance_texture_parameter_value(instance, name, value)
+    stamp(instance, digest)
+    return instance
+
+
+def panel(masters):
+    """Modelde yeri olmayan ekranların çerçevesi."""
+    data = {"color": [0.012, 0.012, 0.013], "metallic": 0, "roughness": 0.3, "specular": 0.5, "coat": 0, "alpha": 1, "skin": False, "flakes": False, "sheen": 0,
+            "emission_strength": 0, "color_texture": "", "roughness_texture": "", "emission_texture": "", "alpha_texture": ""}
+    return build_instance(MASTERS, "M_Pano", data, {}, masters, 0.1)
+
+
+def dress(mesh, table, masters, textures, dirt):
+    """İskeletli modelin malzeme yuvalarını doldurur, bir yuva değiştiyse True döner."""
+    before = [slot.material_interface for slot in mesh.materials]
+    folder = mesh.get_path_name().rsplit("/", 1)[0]
+    slots, missing = [], []
+    for slot in mesh.materials:
+        name = str(slot.material_slot_name)
+        if name in table:
+            slot.set_editor_property("material_interface", build_instance(folder, name, table[name], textures, masters, dirt))
+        else:
+            missing.append(name)
+        slots.append(slot)
+    if missing:
+        raise RuntimeError(f"{mesh.get_name()}: Blender dosyasında bulunmayan malzemeler: {', '.join(missing)}")
+    if [slot.material_interface for slot in slots] == before:
+        return False
+    mesh.set_editor_property("materials", slots)
+    return True
+
+
+def shared_assets(folder):
+    """Ana malzemelerin varsayılan dokuları ve ten profili."""
+    files = {name: f"{folder}/{name}.png" for name in ("T_Tane", "T_Kumas", "T_Leke", "T_Duman")}
+    found = import_textures({(files["T_Tane"], "normal"), (files["T_Kumas"], "normal"), (files["T_Leke"], "veri"), (files["T_Leke"], "renk"), (files["T_Duman"], "veri")})
+    shared = {os.path.splitext(os.path.basename(path))[0] + ("_renk" if purpose == "renk" else ""): asset for (path, purpose), asset in found.items()}
+    path = MASTERS + "/SSP_Ten"
+    shared["ten"] = unreal.load_asset(path) if library.does_asset_exist(path) else tools.create_asset("SSP_Ten", MASTERS, unreal.SubsurfaceProfile, unreal.SubsurfaceProfileFactory())
+    # Hazır profil güneşte burnu ve boynu kıpkırmızı gösterir; ışığın ten içinde aldığı yol kısaltılır.
+    settings = shared["ten"].get_editor_property("settings")
+    if abs(settings.get_editor_property("mean_free_path_distance") - 0.8) > 0.001:
+        settings.set_editor_property("mean_free_path_distance", 0.8)
+        settings.set_editor_property("mean_free_path_color", unreal.LinearColor(1.0, 0.32, 0.16, 1))
+        shared["ten"].set_editor_property("settings", settings)
+    library.save_asset(path)  # değişmediyse yazılmaz
+    return shared

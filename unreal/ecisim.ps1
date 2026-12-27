@@ -6,7 +6,8 @@ param(
     [double]$An = 3,           # resim: simülasyon saniyesi
     [int]$Kamera = 0,          # resim: 0 arkadan, 1 sürücü veya pilot gözü, 2 yandan
     [switch]$Hava,             # sur, resim: uçak havada başlar
-    [string]$Donanim = ''      # sur, resim: sim-core\data\fits içindeki paket, örneğin f16_iki_tank
+    [string]$Donanim = '',     # sur, resim: sim-core\data\fits içindeki paket, örneğin f16_iki_tank
+    [string]$Liste = ''        # resim: tek açılışta çekilecek kareler, JSON; alanları Source\EciSim\SimShots.cpp okur
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -30,9 +31,23 @@ switch ($Komut) {
         Assert-Success 'Unreal derlemesi'
     }
     'aktar' {
-        $betik = Join-Path $PSScriptRoot 'Araclar\modelleri_aktar.py'
+        # Blender önce malzeme değerlerini ve ortak dokuları yazar, Unreal sonra modelleri alır.
+        $araclar = Join-Path $PSScriptRoot 'Araclar'
+        $malzeme = Join-Path $PSScriptRoot 'Saved\Malzeme'
+        $depo = Join-Path $PSScriptRoot '..\AssetStore'
+        $blender = Get-ChildItem 'C:\Program Files\Blender Foundation\Blender *\blender.exe' | Sort-Object { [version]($_.Directory.Name -replace '[^\d.]') } | Select-Object -Last 1
+        if (-not $blender) { throw 'Blender bulunamadı; malzemeler .blend dosyalarından okunur (5.3 veya yenisi)' }
+        $turler = (Get-Content (Join-Path $PSScriptRoot 'Data\visuals.json') -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $secilen = "$env:ECISIM_TUR".Split(' ', [StringSplitOptions]::RemoveEmptyEntries)  # boşsa hepsi
+        $bloklar = @($turler.types.PSObject.Properties + $turler.people.PSObject.Properties | Where-Object { -not $secilen -or $secilen -contains $_.Name } | ForEach-Object Value | Where-Object source | ForEach-Object { $_.source -replace '(.*)/FBX/SK_(.*)\.fbx$', '$1/$2.blend' -replace '(.*)/SK_(.*)\.fbx$', '$1/$2.blend' } | Sort-Object -Unique | ForEach-Object { Join-Path $(if ($_ -like 'Uretilen/*') { Join-Path $PSScriptRoot 'Saved' } else { $depo }) $_ })
+        if ($bloklar -like '*Otobus_01.blend') {  # kütüphanede otobüs yok, betik üretir
+            & $blender.FullName -b --factory-startup --python "$araclar\otobus_uret.py" -- (Join-Path $PSScriptRoot 'Saved\Uretilen\Otobus_01') $depo (Join-Path $cekirdek 'data\entities\otobus.json') | Select-String 'URETILDI|Error'
+        }
+        & $blender.FullName -b --factory-startup --python "$araclar\doku_uret.py" -- $malzeme | Select-String 'DOKU|Error'
+        & $blender.FullName -b --factory-startup --python "$araclar\malzeme_oku.py" -- $malzeme @bloklar | Select-String 'MALZEME|Error'
+        $betik = Join-Path $araclar 'modelleri_aktar.py'
         & $konsol $proje -run=pythonscript "-script=$betik" -unattended -nosplash -stdout -FullStdOutLogOutput -UTF8Output |
-            Select-String 'AKTARILDI|atlandı|Error:' | ForEach-Object { $_.Line -replace '^\[.*?\]\[.*?\]', '' }
+            Select-String 'AKTARILDI|Error:|Traceback|RuntimeError|line \d+' | ForEach-Object { $_.Line -replace '^\[.*?\]\[.*?\]', '' }
         Assert-Success 'Model aktarımı'
     }
     'test' {
@@ -46,10 +61,21 @@ switch ($Komut) {
         Start-Process $editor -ArgumentList "`"$proje`" -game -windowed -ResX=1600 -ResY=900 $(if ($Arac) { "-SimArac=$Arac" }) $(if ($Hava) { '-SimHava' }) $(if ($Donanim) { "-SimDonanim=$Donanim" })"
     }
     'resim' {
+        $ortak = "`"$proje`" -game -RenderOffscreen -unattended -nosplash -nosound -windowed -ResX=1280 -ResY=720 -benchmark -fps=60 -ExecCmds=DisableAllScreenMessages"
+        if ($Liste) {
+            $Liste = (Resolve-Path $Liste).Path
+            $kareler = (Get-Content $Liste -Raw -Encoding UTF8 | ConvertFrom-Json).dosya
+            $kareler | Where-Object { Test-Path $_ } | Remove-Item
+            $p = Start-Process $editor -ArgumentList "$ortak -SimCekimler=`"$Liste`"" -PassThru -Wait
+            $eksik = @($kareler | Where-Object { -not (Test-Path $_) })
+            if ($p.ExitCode -ne 0 -or $eksik) { throw "Ekran görüntüleri alınamadı ($($p.ExitCode)): $eksik" }
+            Write-Output $kareler
+            return
+        }
         if (-not $Dosya) { $Dosya = Join-Path $PSScriptRoot 'Saved\resim.png' }
         $Dosya = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Dosya)
-        $arg = "`"$proje`" -game -RenderOffscreen -unattended -nosplash -nosound -windowed -ResX=1280 -ResY=720 -benchmark -fps=60 -SimDeneme " +
-            "-SimResim=`"$Dosya`" -SimResimAn=$($An.ToString([cultureinfo]::InvariantCulture)) -SimKamera=$Kamera $(if ($Arac) { "-SimArac=$Arac" }) $(if ($Hava) { '-SimHava' }) $(if ($Donanim) { "-SimDonanim=$Donanim" }) -ExecCmds=DisableAllScreenMessages"
+        $arg = "$ortak " +
+            "-SimResim=`"$Dosya`" -SimResimAn=$($An.ToString([cultureinfo]::InvariantCulture)) -SimKamera=$Kamera $(if ($Arac) { "-SimArac=$Arac" }) $(if ($Hava) { '-SimHava' }) $(if ($Donanim) { "-SimDonanim=$Donanim" })"
         $p = Start-Process $editor -ArgumentList $arg -PassThru -Wait
         if ($p.ExitCode -ne 0 -or -not (Test-Path $Dosya)) { throw "Ekran görüntüsü alınamadı ($($p.ExitCode))" }
         Write-Output $Dosya

@@ -4,6 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "TestCourse.generated.h"
 
+class UDirectionalLightComponent;
+
 /**
  * Sade deneme sahası: düz zemin, yol, 200 ft daire, koniler, pist, helikopter alanı, birkaç kutu bina ve ışık.
  * Yalnızca görüntüdür; zemini çekirdek düz kabul eder, koni ve binalara çarpılmaz.
@@ -16,6 +18,9 @@ class ATestCourse : public AActor
 public:
 	ATestCourse();
 
+	/** Güneşin ufuktan yüksekliği, derece; eksiyse gecedir, ay ışığı kalır. */
+	void SetSun(double HeightDeg);
+
 	/** Pistin güney ucu, cm. Pist kuzeye uzanır: 3000 m x 45 m. */
 	static constexpr double RunwayX = -20000, RunwayY = 40000;
 	/** Helikopter alanı, cm. */
@@ -27,6 +32,9 @@ protected:
 private:
 	void AddShape(const TCHAR* Shape, const FVector& Center, const FVector& Size, const FLinearColor& Color, double Yaw = 0, bool bShadow = false);
 
+	FTimerHandle Relight;
+	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Sun;
+	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Moon;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Shapes;
 	UPROPERTY() TMap<FLinearColor, TObjectPtr<UMaterialInstanceDynamic>> Materials;
 };

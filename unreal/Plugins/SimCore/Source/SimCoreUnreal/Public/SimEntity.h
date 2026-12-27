@@ -27,7 +27,7 @@ struct FSimCamera
 	double Distance = 620, Height = 170, Side = 520;
 	FVector Focus = FVector(-140, 0, 100);  // gövdeye göre bakılan nokta
 	FVector Eye = FVector::ZeroVector;      // gövdeye göre sürücünün veya pilotun gözü
-	double EyePitch = 0;                    // derece
+	double EyePitch = 0, EyeFov = 75;       // derece
 };
 
 /**
@@ -51,6 +51,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Sim") FString GetReadoutText(const FString& Name) const;
 	UFUNCTION(BlueprintPure, Category = "Sim") bool HasReadout(const FString& Name) const;
 
+	/** Her motorun kendi komutu varsa (throttle_1, throttle_2) hepsine, yoksa tek komuta gönderir. */
+	UFUNCTION(BlueprintCallable, Category = "Sim") FString SendEngines(const FString& Control, double Value);
+	/** Motorların ortalaması; tek motorlu türde değerin kendisi. */
+	UFUNCTION(BlueprintPure, Category = "Sim") double GetEngines(const FString& Name) const;
+
 	UFUNCTION(BlueprintCallable, Category = "Sim") FString Attach(const FString& Mount, const FString& Equipment);
 	UFUNCTION(BlueprintCallable, Category = "Sim") FString Detach(const FString& Mount);
 	/** Türün varsayılan donanımından eksik olanları takar. */
@@ -64,13 +69,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Sim") int32 Jettison();
 
 	UFUNCTION(BlueprintCallable, Category = "Sim") FString Seat(const FString& SeatName, double MassKg);
-	/** Mürettebat koltuğuna oturtur. */
+	/** Mürettebat koltuklarının boş olanlarına oturtur. */
 	UFUNCTION(BlueprintCallable, Category = "Sim") FString SeatCrew(double MassKg);
 
 	/** Başlangıç konumuna döner. Takılı ekipman ve oturanlar kalır. */
 	UFUNCTION(BlueprintCallable, Category = "Sim") void ResetToStart();
 	/** Verilen yerden, dengede ve motoru çalışır durumda başlatır. Hız m/s. */
 	UFUNCTION(BlueprintCallable, Category = "Sim") void PlaceAt(const FVector& Location, double Heading, double Speed);
+	/** Başlangıç konumunun HeightM kadar üstünden, bu hızla başlatır. */
+	UFUNCTION(BlueprintCallable, Category = "Sim") void LaunchFromStart(double HeightM, double Speed);
 
 	// --- Helikopterin manevra pilotu. Kumandaları pilot gibi oynatır; helikopter değilse bir şey yapmaz. ---
 	UFUNCTION(BlueprintPure, Category = "Sim|Pilot") bool IsHelicopter() const;
@@ -92,6 +99,7 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Sim") FString GetTypeId() const;
 	UFUNCTION(BlueprintPure, Category = "Sim") FString GetDisplayName() const;
+	virtual FVector GetVelocity() const override;  // cm/s
 	UPoseableMeshComponent* GetMesh() const { return Mesh; }
 	const FSimCamera& GetCamera() const { return Camera; }
 	/** Çizilen gövdenin yeri. Model gövdeye göre oynatılıyorsa (yerde burnu kalkık helikopter) aktörünkinden farklıdır. */
@@ -105,6 +113,7 @@ public:
 	void StepPilot(double Dt);         // adımdan önce
 	void PushPacket();                 // adımdan sonra
 	void ApplyVisual(double Alpha);    // çizimden önce; 0 = önceki adım, 1 = son adım
+	void Keep(UObject* Object);        // görüntü bölümlerinin çalışırken ürettiği nesneler
 
 protected:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -115,13 +124,14 @@ private:
 	void StartFrom(const simcore::StartState& Start);
 	simcore::HelicopterPilot* Pilot();
 	void LoadVisual();
+	void ApplyPose(double Alpha);
 	void UpdateMountedParts();
 	void LoadClips(const FJsonObject& Visual, const FJsonObject& Rig);
-	void LoadAttachments(const FJsonObject& Visual);
 	void VisualProblem(const FString& Text);
 
 	UPROPERTY(VisibleAnywhere, Category = "Sim") TObjectPtr<USceneComponent> Body;
 	UPROPERTY(VisibleAnywhere, Category = "Sim") TObjectPtr<UPoseableMeshComponent> Mesh;
+	UPROPERTY() TArray<TObjectPtr<UObject>> Kept;
 	TPimplPtr<FSimEntityState> State;
 	TArray<FString> VisualProblems;
 	FSimCamera Camera;

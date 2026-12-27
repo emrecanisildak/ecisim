@@ -1,0 +1,36 @@
+{
+  "note": "Malzeme değerleri Blender dosyalarından okunur; burada yalnızca düzeltmeler ve lambalar yazılır. Desen malzeme adına uyar, | ile birden çok yazılır, alttaki üsttekini ezer. dirt: aşınma lekesi (1 = modelin dirt değeri kadar). dust: yerden sıçrayan toz, dust_height_m yüksekliğine kadar. lamp: ışık sisteminin yakıp söndürdüğü lamba; glow ışıma gücü (nit, tam yanarken), glow_color doğrusal renk. cover: camın üstündeki örtü. woven: dokuma yüzey. mirror: yönü sürücünün gözüne göre hesaplanan ayna. Hepsi görsel seçimdir, ölçüm değildir.",
+  "rules": {
+    "M_Boya*|M_Kasa*|M_Branda*": { "dust": 0.22, "dust_height_m": 0.7 },
+    "M_Lastik*": { "dust": 0.3, "dust_height_m": 0.9, "dirt": 1.5, "roughness": 0.86 },
+    "M_AltKaplama|M_Sasi*|M_Celik": { "dust": 0.45, "dust_height_m": 1.0, "dirt": 1.5 },
+    "M_PlastikSiyah": { "color": [0.022, 0.022, 0.023], "dust": 0.12, "dust_height_m": 0.6 },
+    "M_Torpido|M_Deri": { "color": [0.032, 0.032, 0.034], "dirt": 0.7 },
+    "M_KokpitSiyah": { "color": [0.03, 0.031, 0.033] },
+    "M_KokpitGri": { "coat": 0, "grain_per_m": 420, "grain_strength": 0.12 },
+    "M_Kemer": { "woven": true, "grain_per_m": 900, "grain_strength": 0.7 },
+    "M_Cam|M_CamKoyu|M_KanopiCam": { "color": [0.05, 0.06, 0.055], "dirt": 0.6 },
+    "M_Cam": { "alpha": 0.22 },
+    "M_KanopiCam": { "alpha": 0.1 },
+    "M_Ayna": { "mirror": true },
+    "M_FarCami|M_FarCam": { "alpha": 0.08, "dirt": 0.3 },
+
+    "M_AlevTutucu": { "lamp": true, "glow": 26000, "glow_color": [1.0, 0.42, 0.12] },
+    "M_Mercek": { "lamp": true, "alpha": 1, "roughness": 0.05, "glow": 150000, "glow_color": [1.0, 0.95, 0.86] },
+    "M_GunduzFari": { "lamp": true, "glow": 16000, "glow_color": [0.92, 0.96, 1.0] },
+    "M_StopIsik": { "lamp": true, "glow": 12000, "glow_color": [1.0, 0.03, 0.015] },
+    "M_UcuncuStop": { "lamp": true, "glow": 12000, "glow_color": [1.0, 0.03, 0.015] },
+    "M_GeriVites": { "lamp": true, "glow": 10000, "glow_color": [1.0, 0.98, 0.92] },
+    "M_Sinyal": { "lamp": true, "glow": 14000, "glow_color": [1.0, 0.32, 0.02] },
+    "M_KabinLambasi": { "lamp": true, "glow": 2500, "glow_color": [1.0, 0.97, 0.9] },
+    "M_KapiIsik": { "lamp": true, "glow": 6000, "glow_color": [1.0, 0.95, 0.85] },
+    "M_Tabela": { "lamp": true, "glow": 1200, "glow_color": [1.0, 0.42, 0.03] },
+    "M_YolcuKumas": { "woven": true, "grain_per_m": 700, "grain_strength": 0.6, "coat": 0 },
+    "M_OtobusIc|M_OtobusIcKoyu|M_OtobusZemin": { "coat": 0, "grain_per_m": 500, "grain_strength": 0.15 },
+    "M_BeyazLamba": { "lamp": true, "glow": 1500, "glow_color": [1.0, 0.95, 0.85] },
+    "M_InisFari": { "lamp": true, "glow": 300000, "glow_color": [1.0, 0.95, 0.86] },
+    "M_KirmiziIsik": { "lamp": true, "glow": 8000, "glow_color": [1.0, 0.02, 0.015] },
+    "M_YesilIsik": { "lamp": true, "glow": 8000, "glow_color": [0.02, 1.0, 0.25] },
+    "M_BeyazIsik": { "lamp": true, "glow": 10000, "glow_color": [1.0, 0.98, 0.95] }
+  }
+}

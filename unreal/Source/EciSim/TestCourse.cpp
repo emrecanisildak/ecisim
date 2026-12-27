@@ -1,22 +1,56 @@
 #include "TestCourse.h"
 
 #include "Components/DirectionalLightComponent.h"
+#include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "TimerManager.h"
 
 ATestCourse::ATestCourse()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
-	auto* Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
+	// Işık birimleri gerçektir (lüks, kandela, nit): far, gösterge ve güneş birbirine göre doğru parlaklıkta kalır.
+	Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
 	Sun->SetupAttachment(RootComponent);
-	Sun->SetRelativeRotation(FRotator(-48, 35, 0));
-	Sun->SetIntensity(6);
 	Sun->DynamicShadowDistanceMovableLight = 12000;
 	Sun->bAtmosphereSunLight = true;
+
+	Moon = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
+	Moon->SetupAttachment(RootComponent);
+	Moon->SetRelativeRotation(FRotator(-40, -60, 0));
+	Moon->SetLightColor(FLinearColor(0.7f, 0.8f, 1));
+	Moon->SetForwardShadingPriority(-1);
+	Moon->bAtmosphereSunLight = true;  // gece göğü ay ışığıyla lacivert kalır
+	Moon->AtmosphereSunLightIndex = 1;
+
+	// Göz uyumu: gündüz dışarısı ile kokpit içi birlikte seçilsin, gece karanlık kalsın.
+	auto* Lens = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Lens"));
+	Lens->SetupAttachment(RootComponent);
+	Lens->bUnbound = true;
+	FPostProcessSettings& Look = Lens->Settings;
+	Look.bOverride_AutoExposureMethod = Look.bOverride_AutoExposureMinBrightness = Look.bOverride_AutoExposureMaxBrightness = true;
+	Look.bOverride_AutoExposureSpeedUp = Look.bOverride_AutoExposureSpeedDown = Look.bOverride_AutoExposureBias = true;
+	Look.AutoExposureMethod = AEM_Histogram;
+	Look.AutoExposureMinBrightness = 1;   // EV100
+	Look.AutoExposureMaxBrightness = 15.5f;
+	Look.AutoExposureSpeedUp = 5;
+	Look.AutoExposureSpeedDown = 3;
+	Look.AutoExposureBias = 0.2f;
+	Look.bOverride_LocalExposureHighlightContrastScale = Look.bOverride_LocalExposureShadowContrastScale = true;
+	Look.LocalExposureHighlightContrastScale = 0.75f;
+	Look.LocalExposureShadowContrastScale = 0.7f;
+	// Camların ve aynaların yansıması ışın izlemeyle, çarpılan yüzeyin kendi malzemesi hesaplanarak bulunur.
+	Look.bOverride_LumenFrontLayerTranslucencyReflections = Look.bOverride_LumenRayLightingMode = true;
+	Look.LumenFrontLayerTranslucencyReflections = true;
+	Look.LumenRayLightingMode = ELumenRayLightingModeOverride::HitLightingForReflections;
+	Look.bOverride_BloomIntensity = true;
+	Look.BloomIntensity = 0.5f;
+	SetSun(48);
 
 	auto* Atmosphere = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosphere"));
 	Atmosphere->SetupAttachment(RootComponent);
@@ -25,6 +59,20 @@ ATestCourse::ATestCourse()
 	Sky->SetupAttachment(RootComponent);
 	Sky->SetMobility(EComponentMobility::Movable);
 	Sky->bRealTimeCapture = true;
+}
+
+void ATestCourse::SetSun(double HeightDeg)
+{
+	// Güneş birden yer değiştirince Lumen'in sakladığı ışık uzakta saniyelerce eski saatte kalır; bir süre tümü yenilenir.
+	if (UWorld* World = GetWorld(); World && World->IsGameWorld() && FMath::Abs(FRotator::NormalizeAxis(Sun->GetRelativeRotation().Pitch) + HeightDeg) > 2)
+	{
+		GEngine->Exec(World, TEXT("r.Lumen.RadianceCache.ForceFullUpdate 1"));
+		World->GetTimerManager().SetTimer(Relight, [World] { GEngine->Exec(World, TEXT("r.Lumen.RadianceCache.ForceFullUpdate 0")); }, 4, false);
+	}
+	Sun->SetRelativeRotation(FRotator(-HeightDeg, 35, 0));
+	// Atmosferin dışında, lüks; yerdeki değeri gökyüzü hesaplar. Alacakaranlık bitince söner, yoksa göz uyumu ufku parlatır.
+	Sun->SetIntensity(120000 * FMath::SmoothStep(-11.0, -5.0, HeightDeg));
+	Moon->SetIntensity(HeightDeg < -4 ? 0.4f : 0);
 }
 
 void ATestCourse::AddShape(const TCHAR* Shape, const FVector& Center, const FVector& Size, const FLinearColor& Color, double Yaw, bool bShadow)
@@ -84,6 +132,7 @@ void ATestCourse::OnConstruction(const FTransform& Transform)
 	Strip(Pad.X, Pad.Y, 1.2, 6, White, 0);
 
 	Strip(450, 0, 1100, 11, Asphalt, -0.02);
+	Strip(20, 14, 60, 16, FLinearColor(0.16f, 0.155f, 0.145f), -0.01);  // kişilerin durduğu beton alan
 	for (int32 I = 0; I < 90; ++I) Strip(-90 + 12 * I, 0, 4, 0.15, White, 0);
 	for (const double X : {0.0, 100.0, 200.0, 300.0, 402.336}) Strip(X, 0, 0.4, 11, White, -0.005);  // 402,3 m = çeyrek mil
 

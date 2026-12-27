@@ -1,9 +1,13 @@
 #include "EciSimPlayerController.h"
 
+#include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "RHI.h"
 #include "SimEntity.h"
 #include "SimWorldSubsystem.h"
 #include "TestCourse.h"
@@ -24,11 +28,23 @@ bool AEciSimPlayerController::IsAircraft(const ASimEntity& Vehicle)
 	return Vehicle.HasControl(TEXT("pitch"));
 }
 
+bool AEciSimPlayerController::IsPerson(const ASimEntity& Vehicle)
+{
+	return Vehicle.HasControl(TEXT("move_forward"));
+}
+
+bool AEciSimPlayerController::IsDrone(const ASimEntity& Vehicle)
+{
+	return Vehicle.HasControl(TEXT("stick_throttle"));
+}
+
 void AEciSimPlayerController::Park(ASimEntity& Vehicle)
 {
 	// Havadaki helikopter olduğu yerde askıda bekler, yerdekinin kolektifi iner.
 	if (Vehicle.IsHelicopter()) return Vehicle.Guide(0, 0, 0, 0);
-	Vehicle.Send(TEXT("throttle"), 0);
+	for (const TCHAR* Control : {TEXT("move_forward"), TEXT("move_right"), TEXT("turn"), TEXT("stick_forward"), TEXT("stick_right"), TEXT("stick_yaw"), TEXT("stick_throttle")})
+		if (Vehicle.HasControl(Control)) Vehicle.Send(Control, 0);
+	Vehicle.SendEngines(TEXT("throttle"), 0);
 	for (const TCHAR* Brake : {TEXT("brake"), TEXT("brake_left"), TEXT("brake_right")})
 		if (Vehicle.HasControl(Brake)) Vehicle.Send(Brake, 1);
 }
@@ -38,19 +54,114 @@ void AEciSimPlayerController::BeginPlay()
 	Super::BeginPlay();
 	const TCHAR* Args = FCommandLine::Get();
 	bDemo = FParse::Param(Args, TEXT("SimDeneme"));
-	FParse::Value(Args, TEXT("SimResim="), ShotPath);
-	FParse::Value(Args, TEXT("SimResimAn="), ShotTime);
 	FParse::Value(Args, TEXT("SimKamera="), CameraMode);
+	Shots = FSimShot::FromCommandLine(Args);
 	bAirStart = FParse::Param(Args, TEXT("SimHava"));
 	SetInputMode(FInputModeGameOnly());
 	NextVehicle();
 
 	FString Type;
-	if (FParse::Value(Args, TEXT("SimArac="), Type))
-		for (int32 I = 0; I < 100 && GetVehicle() && GetVehicle()->GetTypeId() != Type; ++I) NextVehicle();
+	if (FParse::Value(Args, TEXT("SimArac="), Type)) Choose(Type);
 	FString Fit;
 	if (FParse::Value(Args, TEXT("SimDonanim="), Fit) && GetVehicle()) Message = GetVehicle()->AttachFit(Fit);
 	if (bAirStart && GetVehicle() && (IsAircraft(*GetVehicle()) || GetVehicle()->IsHelicopter())) StartInAir(*GetVehicle());
+}
+
+void AEciSimPlayerController::Choose(const FString& Type)
+{
+	for (int32 I = 0; I < 100 && GetVehicle() && GetVehicle()->GetTypeId() != Type; ++I) NextVehicle();
+}
+
+void AEciSimPlayerController::SetSun(double HeightDeg)
+{
+	for (TActorIterator<ATestCourse> It(GetWorld()); It; ++It) It->SetSun(HeightDeg);
+}
+
+void AEciSimPlayerController::Turn(ASimEntity& Vehicle, const TCHAR* Switch)
+{
+	if (!Vehicle.Send(Switch, Vehicle.GetReadout(Switch) + 1).IsEmpty()) Message = Vehicle.Send(Switch, 0);
+}
+
+void AEciSimPlayerController::SwitchLights(ASimEntity& Vehicle)
+{
+	const auto Toggle = [&](const FKey& Key, const TCHAR* Position)
+	{
+		if (WasInputKeyJustPressed(Key)) Message = Vehicle.Send(TEXT("indicator"), 0, Vehicle.GetReadoutText(TEXT("indicator")) == Position ? TEXT("kapali") : Position);
+	};
+	if (Vehicle.HasControl(TEXT("headlights")))
+	{
+		if (WasInputKeyJustPressed(EKeys::L)) Turn(Vehicle, TEXT("headlights"));
+		if (WasInputKeyJustPressed(EKeys::K)) Turn(Vehicle, TEXT("cabin_light"));
+		Toggle(EKeys::Z, TEXT("sol"));
+		Toggle(EKeys::X, TEXT("sag"));
+		Toggle(EKeys::V, TEXT("dortlu"));
+		return;
+	}
+	const TPair<FKey, const TCHAR*> Switches[] = {{EKeys::One, TEXT("landing_light")}, {EKeys::Two, TEXT("nav_lights")}, {EKeys::Three, TEXT("strobe")}, {EKeys::Four, TEXT("cockpit_light")}};
+	for (const auto& [Key, Name] : Switches)
+		if (WasInputKeyJustPressed(Key) && Vehicle.HasControl(Name)) Turn(Vehicle, Name);
+}
+
+void AEciSimPlayerController::StartShot()
+{
+	const FSimShot& Shot = Shots[ShotIndex];
+	ShotStart = GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime();
+	FramesAfterShot = -1;
+	FlushPressedKeys();
+	if (!Shot.Type.IsEmpty()) Choose(Shot.Type);
+	ASimEntity* Vehicle = GetVehicle();
+	if (!Vehicle) return;
+	CameraMode = Shot.Camera;
+	SetSun(Shot.Sun);
+	Vehicle->ResetToStart();
+	ResetInput();
+	if (!Shot.Fit.IsEmpty()) Message = Vehicle->AttachFit(Shot.Fit);
+	bDemo = Shot.Keys.IsEmpty();
+	bAirStart = Shot.bAir;
+	if (Shot.bAir) StartInAir(*Vehicle);
+	else if (Shot.Speed >= 0)
+	{
+		Vehicle->LaunchFromStart(Shot.Height, Shot.Speed);
+		ResetInput();
+		Throttle = Vehicle->GetReadout(TEXT("trim_throttle"));
+	}
+	for (const auto& [Name, Value] : Shot.Commands)
+	{
+		const FString Reason = Value.IsNumeric() ? Vehicle->Send(Name, FCString::Atod(*Value)) : Vehicle->Send(Name, 0, Value);
+		if (!Reason.IsEmpty()) UE_LOG(LogTemp, Warning, TEXT("çekim %s: %s: %s"), *Shot.File, *Name, *Reason);
+	}
+}
+
+void AEciSimPlayerController::StepShots()
+{
+	if (Shots.IsEmpty()) return;
+	if (ShotIndex < 0)
+	{
+		ShotIndex = 0;
+		StartShot();
+	}
+	const FSimShot* Shot = GetShot();
+	if (Shot)
+	{
+		for (const FKey& Key : Shot->Keys) Hold(Key, true);
+		// Beklenen süre çizilmez; ışığın ve pozlamanın oturması için son saniye yeter.
+		const double Left = Shot->Time - (GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime() - ShotStart);
+		if (GetWorld()->GetGameViewport()) GetWorld()->GetGameViewport()->bDisableWorldRendering = Left > 1;
+		if (Left > 0.5) ShotClock = FPlatformTime::Seconds();
+		if (FramesAfterShot < 0 && Left <= 0)
+		{
+			const double Real = FPlatformTime::Seconds() - ShotClock;
+			UE_LOG(LogTemp, Display, TEXT("çekim %s: kare %.1f ms, ekran kartı %.1f ms"), *FPaths::GetBaseFilename(Shot->File), 1000 * Real / FMath::Max(1.0, FMath::Min(Shot->Time, 0.5) * 60), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
+			FScreenshotRequest::RequestScreenshot(Shot->File, Shot->bHud, false);
+			FramesAfterShot = 0;
+		}
+		else if (FramesAfterShot >= 0 && ++FramesAfterShot > 2)
+		{
+			if (Shots.IsValidIndex(++ShotIndex)) StartShot();
+			else FramesAfterShot = 0;
+		}
+	}
+	else if (++FramesAfterShot > 10) FPlatformMisc::RequestExit(false);  // son dosyanın yazılması beklenir
 }
 
 void AEciSimPlayerController::NextVehicle()
@@ -69,7 +180,8 @@ void AEciSimPlayerController::ResetInput()
 	const ASimEntity& Vehicle = *GetVehicle();
 	Steer = 0;
 	Stick = FVector::ZeroVector;
-	Throttle = Vehicle.GetReadout(Vehicle.IsHelicopter() ? TEXT("collective_position") : TEXT("throttle_position"));
+	Gaze = FVector2D::ZeroVector;
+	Throttle = Vehicle.IsHelicopter() ? Vehicle.GetReadout(TEXT("collective_position")) : Vehicle.GetEngines(TEXT("throttle_position"));
 	GuideSpeed = Vehicle.GetReadout(TEXT("indicated_airspeed"));
 	if (GuideSpeed < 5) GuideSpeed = 0;
 	Message.Empty();
@@ -78,7 +190,9 @@ void AEciSimPlayerController::ResetInput()
 void AEciSimPlayerController::StartInAir(ASimEntity& Aircraft)
 {
 	const bool bHelicopter = Aircraft.IsHelicopter();
-	Aircraft.PlaceAt(FVector(ATestCourse::RunwayX, ATestCourse::RunwayY, bHelicopter ? 30000 : 150000), 0, bHelicopter ? 45 : 180);
+	// İnsansız uçak kendi seyir hızının biraz üstünde, savaş uçağı 180 m/s ile başlar.
+	const double Speed = bHelicopter ? 45 : Aircraft.HasReadout(TEXT("target_airspeed")) ? 1.3 * Aircraft.GetReadout(TEXT("target_airspeed")) : 180;
+	Aircraft.PlaceAt(FVector(ATestCourse::RunwayX, ATestCourse::RunwayY, bHelicopter ? 30000 : 150000), 0, Speed);
 	ResetInput();
 	if (!bHelicopter) Throttle = Aircraft.GetReadout(TEXT("trim_throttle"));
 }
@@ -121,23 +235,22 @@ void AEciSimPlayerController::PlayerTick(float DeltaTime)
 		if (!Vehicle->IsHelicopter()) Throttle = 0;
 	}
 	if (WasInputKeyJustPressed(EKeys::T)) NextFit(*Vehicle);
+	if (WasInputKeyJustPressed(EKeys::U))
+	{
+		constexpr double Heights[] = {48, 6, -12};  // öğle, akşamüstü, gece
+		SunStep = (SunStep + 1) % 3;
+		SetSun(Heights[SunStep]);
+	}
+	SwitchLights(*Vehicle);
 
+	StepShots();
+	Vehicle = GetVehicle();
 	if (bDemo) PressDemoKeys(*Vehicle);
 	if (IsAircraft(*Vehicle)) Fly(*Vehicle, DeltaTime);
 	else if (Vehicle->IsHelicopter()) FlyHelicopter(*Vehicle, DeltaTime);
+	else if (IsPerson(*Vehicle)) Walk(*Vehicle, DeltaTime);
+	else if (IsDrone(*Vehicle)) FlyDrone(*Vehicle);
 	else Drive(*Vehicle, DeltaTime);
-
-	if (ShotPath.IsEmpty()) return;
-	const double Now = GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime();
-	if (FramesAfterShot < 0 && Now >= ShotTime)
-	{
-		FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
-		FramesAfterShot = 0;
-	}
-	else if (FramesAfterShot >= 0 && ++FramesAfterShot > 10)
-	{
-		FPlatformMisc::RequestExit(false);
-	}
 }
 
 void AEciSimPlayerController::Drive(ASimEntity& Vehicle, float DeltaTime)
@@ -162,6 +275,12 @@ void AEciSimPlayerController::Drive(ASimEntity& Vehicle, float DeltaTime)
 	if (WasInputKeyJustPressed(EKeys::E)) Message = Vehicle.Send(TEXT("engine"), Vehicle.GetReadout(TEXT("engine_running")) != 0 ? 0 : 1);
 	if (WasInputKeyJustPressed(EKeys::SpaceBar)) Message = Vehicle.Send(TEXT("parking_brake"), 1);
 	if (WasInputKeyJustReleased(EKeys::SpaceBar)) Message = Vehicle.Send(TEXT("parking_brake"), 0);
+	if (WasInputKeyJustPressed(EKeys::O))
+	{
+		const double Open = Vehicle.GetReadout(TEXT("door_open")) > 0 ? 0 : 1;
+		for (const TCHAR* Door : {TEXT("door_on"), TEXT("door_orta"), TEXT("door_arka")})
+			if (Vehicle.HasControl(Door)) Message = Vehicle.Send(Door, Open);
+	}
 }
 
 void AEciSimPlayerController::Fly(ASimEntity& Aircraft, float DeltaTime)
@@ -182,13 +301,20 @@ void AEciSimPlayerController::Fly(ASimEntity& Aircraft, float DeltaTime)
 		const double Rate = (FMath::Abs(Wanted[I]) < FMath::Abs(Stick[I]) ? 5.0 : 1.6) * DeltaTime;  // bırakınca çabuk ortalanır
 		Stick[I] += FMath::Clamp(Wanted[I] - Stick[I], -Rate, Rate);
 	}
+	// İnsansız uçak uçuş bilgisayarıyla uçar; lövyeye dokunulunca kumanda kullanıcıya geçer, M geri verir.
+	if (Aircraft.HasControl(TEXT("flight_mode")))
+	{
+		const bool bManual = Aircraft.GetReadoutText(TEXT("flight_mode")) == TEXT("el");
+		if (WasInputKeyJustPressed(EKeys::M)) Message = Aircraft.Send(TEXT("flight_mode"), 0, bManual ? TEXT("tutma") : TEXT("el"));
+		else if (!bManual && !Wanted.IsZero()) Message = Aircraft.Send(TEXT("flight_mode"), 0, TEXT("el"));
+	}
 	Aircraft.Send(TEXT("pitch"), Stick.X);
 	Aircraft.Send(TEXT("roll"), Stick.Y);
 	Aircraft.Send(TEXT("yaw"), Stick.Z);
 
 	const double Lever = Held(EKeys::PageUp, EKeys::R) - Held(EKeys::PageDown, EKeys::F) + Analog(EKeys::Gamepad_RightTriggerAxis) - Analog(EKeys::Gamepad_LeftTriggerAxis);
 	Throttle = FMath::Clamp(Throttle + 0.5 * Lever * DeltaTime, 0.0, 1.0);
-	Aircraft.Send(TEXT("throttle"), Throttle);
+	Aircraft.SendEngines(TEXT("throttle"), Throttle);
 	const double Brake = Held(EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom);
 	Aircraft.Send(TEXT("brake_left"), Brake);
 	Aircraft.Send(TEXT("brake_right"), Brake);
@@ -201,7 +327,7 @@ void AEciSimPlayerController::Fly(ASimEntity& Aircraft, float DeltaTime)
 	Toggle(EKeys::B, TEXT("speedbrake"), TEXT("speedbrake"));
 	Toggle(EKeys::P, TEXT("parking_brake"), TEXT("parking_brake"));
 	Toggle(EKeys::N, TEXT("nose_wheel_steering"), TEXT("nose_wheel_steering"));
-	Toggle(EKeys::I, TEXT("engine"), TEXT("engine_running"));
+	if (WasInputKeyJustPressed(EKeys::I)) Message = Aircraft.SendEngines(TEXT("engine"), Aircraft.GetEngines(TEXT("engine_running")) != 0 ? 0 : 1);
 	if (WasInputKeyJustPressed(EKeys::J)) Message = FString::Printf(TEXT("%d yük bırakıldı"), Aircraft.Jettison());
 	if (WasInputKeyJustPressed(EKeys::H)) StartInAir(Aircraft);
 }
@@ -268,6 +394,56 @@ void AEciSimPlayerController::FlyHelicopter(ASimEntity& Helicopter, float DeltaT
 	if (WasInputKeyJustPressed(EKeys::H)) StartInAir(Helicopter);
 }
 
+void AEciSimPlayerController::FlyDrone(ASimEntity& Drone)
+{
+	const auto Held = [this](const FKey& A, const FKey& B) { return IsInputKeyDown(A) || IsInputKeyDown(B) ? 1.0 : 0.0; };
+	const auto Analog = [this](const FKey& Key) { const double V = GetInputAnalogKeyState(Key); return FMath::Abs(V) > 0.1 ? V : 0.0; };
+	const auto Send = [&](const TCHAR* Control, double Value) { Drone.Send(Control, FMath::Clamp(Value, -1.0, 1.0)); };
+	const double Up = Held(EKeys::PageUp, EKeys::R) - Held(EKeys::PageDown, EKeys::F) + Analog(EKeys::Gamepad_LeftY);
+	Send(TEXT("stick_forward"), Held(EKeys::Up, EKeys::W) - Held(EKeys::Down, EKeys::S) + Analog(EKeys::Gamepad_RightY));
+	Send(TEXT("stick_right"), Held(EKeys::Right, EKeys::D) - Held(EKeys::Left, EKeys::A) + Analog(EKeys::Gamepad_RightX));
+	Send(TEXT("stick_yaw"), 0.6 * (Held(EKeys::E, EKeys::Gamepad_RightShoulder) - Held(EKeys::Q, EKeys::Gamepad_LeftShoulder)) + Analog(EKeys::Gamepad_LeftX));
+	Send(TEXT("stick_throttle"), Up);
+	if (WasInputKeyJustPressed(EKeys::I)) Message = Drone.Send(TEXT("motors"), Drone.GetReadoutText(TEXT("flight_phase")) == TEXT("kapali") ? 1 : 0);
+	if (WasInputKeyJustPressed(EKeys::G)) Message = Drone.Send(Drone.GetReadout(TEXT("height")) > 0.3 ? TEXT("auto_land") : TEXT("auto_takeoff"), 1);
+	if (WasInputKeyJustPressed(EKeys::H)) Message = Drone.Send(TEXT("return_home"), 1);
+	// Kamera 1-3: ufka, 45° aşağı, tam aşağı.
+	const TPair<FKey, double> Angles[] = {{EKeys::One, 0}, {EKeys::Two, -45}, {EKeys::Three, -90}};
+	for (const auto& [Key, Angle] : Angles)
+		if (WasInputKeyJustPressed(Key)) Message = Drone.Send(TEXT("karin.pitch"), Angle);
+}
+
+void AEciSimPlayerController::Walk(ASimEntity& Person, float DeltaTime)
+{
+	const auto Held = [this](const FKey& A, const FKey& B) { return IsInputKeyDown(A) || IsInputKeyDown(B) ? 1.0 : 0.0; };
+	const auto Analog = [this](const FKey& Key) { const double V = GetInputAnalogKeyState(Key); return FMath::Abs(V) > 0.1 ? V : 0.0; };
+	const auto Send = [&](const TCHAR* Control, double Value) { Person.Send(Control, FMath::Clamp(Value, -1.0, 1.0)); };
+	Send(TEXT("move_forward"), Held(EKeys::Up, EKeys::W) - Held(EKeys::Down, EKeys::S) + Analog(EKeys::Gamepad_LeftY));
+	Send(TEXT("move_right"), Held(EKeys::E, EKeys::E) - Held(EKeys::Q, EKeys::Q) + Analog(EKeys::Gamepad_LeftX));
+	Send(TEXT("turn"), 0.5 * (Held(EKeys::Right, EKeys::D) - Held(EKeys::Left, EKeys::A)) + Analog(EKeys::Gamepad_RightX));
+
+	// Shift koşar, Ctrl ile birlikte sürat koşusu. Reddedilen tempo (yorgun, eğik) sessizce geçilir.
+	const TCHAR* Gait = !IsInputKeyDown(EKeys::LeftShift) ? TEXT("yuruyus") : IsInputKeyDown(EKeys::LeftControl) ? TEXT("surat") : TEXT("kosu");
+	if (Person.GetReadoutText(TEXT("gait")) != Gait) Person.Send(TEXT("gait"), 0, Gait);
+
+	const TPair<FKey, const TCHAR*> Postures[] = {{EKeys::One, TEXT("ayakta")}, {EKeys::Two, TEXT("egik")}, {EKeys::Three, TEXT("comelme")}, {EKeys::Four, TEXT("dort_ayak")}, {EKeys::Five, TEXT("yuzustu")}};
+	for (const auto& [Key, Name] : Postures)
+		if (WasInputKeyJustPressed(Key)) Message = Person.Send(TEXT("posture"), 0, Name);
+	if (WasInputKeyJustPressed(EKeys::SpaceBar)) Message = Person.Send(TEXT("jump"), 1);
+	if (WasInputKeyJustPressed(EKeys::V)) Message = Person.Send(TEXT("vault"), 1);
+	if (WasInputKeyJustPressed(EKeys::L)) Message = Person.Send(TEXT("ladder"), Person.GetReadout(TEXT("ladder"), -1) >= 0 ? 0 : 1);
+	if (WasInputKeyJustPressed(EKeys::G))
+	{
+		constexpr const TCHAR* Gestures[] = {TEXT("selam"), TEXT("dur"), TEXT("gec"), TEXT("yaklas")};
+		Message = Person.Send(TEXT("gesture"), 0, Gestures[GestureIndex++ % 4]);
+	}
+	// Baş: tuş bırakılınca öne döner.
+	const FVector2D Wanted(Held(EKeys::X, EKeys::X) - Held(EKeys::Z, EKeys::Z), Held(EKeys::R, EKeys::PageUp) - Held(EKeys::F, EKeys::PageDown));
+	Gaze += (Wanted - Gaze) * (1 - FMath::Exp(-6.0 * DeltaTime));
+	Send(TEXT("look_yaw"), Gaze.X);
+	Send(TEXT("look_pitch"), Gaze.Y);
+}
+
 void AEciSimPlayerController::Hold(const FKey& Key, bool bDown)
 {
 	if (IsInputKeyDown(Key) != bDown) InputKey(FInputKeyEventArgs::CreateSimulated(Key, bDown ? IE_Pressed : IE_Released, bDown ? 1.0f : 0.0f));
@@ -275,7 +451,7 @@ void AEciSimPlayerController::Hold(const FKey& Key, bool bDown)
 
 void AEciSimPlayerController::PressDemoKeys(const ASimEntity& Vehicle)
 {
-	const double Now = GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime();
+	const double Now = GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime() - ShotStart;
 	if (Vehicle.IsHelicopter())
 	{
 		// Kalkar, ileri hızlanır, sağa döner.
@@ -283,6 +459,15 @@ void AEciSimPlayerController::PressDemoKeys(const ASimEntity& Vehicle)
 		Hold(EKeys::R, !bAirStart && bUp && Now < 15);
 		Hold(EKeys::W, !bAirStart && !bUp && GuideSpeed < 30);
 		Hold(EKeys::D, bAirStart ? Now > 1 : Now > 22);
+		return;
+	}
+	if (IsDrone(Vehicle))
+	{
+		// Kalkar, sonra ileri gider ve döner.
+		if (Now < 0.1 && Vehicle.GetReadout(TEXT("height")) < 0.3) Hold(EKeys::G, true);
+		else Hold(EKeys::G, false);
+		Hold(EKeys::W, Now > 5);
+		Hold(EKeys::E, Now > 7);
 		return;
 	}
 	if (!IsAircraft(Vehicle))
@@ -316,9 +501,19 @@ void ASimCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 	const FVector Focus = Body.TransformPosition(Shape.Focus);
 
 	OutVT.POV.FOV = 75;
-	if (Player->CameraMode == 1)
+	const FSimShot* Shot = Player->GetShot();
+	if (Shot && Shot->HasView())
 	{
 		const FTransform Drawn = Vehicle->GetDrawnBody();
+		const FVector Eye = Drawn.TransformPosition(Shot->Eye * 100);
+		OutVT.POV.FOV = Shot->Fov;
+		OutVT.POV.Location = Eye;
+		OutVT.POV.Rotation = FRotationMatrix::MakeFromXZ(Drawn.TransformPosition(Shot->Target * 100) - Eye, Drawn.GetUnitAxis(EAxis::Z)).Rotator();
+	}
+	else if (Player->CameraMode == 1)
+	{
+		const FTransform Drawn = Vehicle->GetDrawnBody();
+		OutVT.POV.FOV = Shape.EyeFov;
 		OutVT.POV.Location = Drawn.TransformPosition(Shape.Eye);
 		OutVT.POV.Rotation = (Drawn.GetRotation() * FRotator(Shape.EyePitch, 0, 0).Quaternion()).Rotator();
 	}

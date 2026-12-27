@@ -34,8 +34,13 @@ struct FSimWorldState
 	std::unique_ptr<simcore::World> World;
 };
 
+class FSimVisualPart;
+
 struct FSimEntityState
 {
+	FSimEntityState();
+	~FSimEntityState();
+
 	// Bir kemiği durum paketindeki bir değere bağlar.
 	struct FDriver
 	{
@@ -46,6 +51,9 @@ struct FSimEntityState
 		FVector Axis = FVector::ZAxisVector;  // dönmede kemiğin kendi ekseni, kaymada üst kemiğin ekseni
 		double Scale = 1, Bias = 0;
 		double From = 0, To = 0;              // farklıysa değer önce bu aralıkta 0-1'e çevrilir
+		bool bIntegrate = false;              // değer konum değil hızdır (rad/s veya m/s): fan, pervane
+		double Rate = 0;                      // o anki hız
+		std::string While;                    // boş değilse parça yalnızca bu değer 0 değilken döner
 		double Previous = 0, Current = 0;
 	};
 
@@ -58,13 +66,6 @@ struct FSimEntityState
 		TArray<TArray<FTransform>> Samples;  // [kemik][an], üst kemiğe göre
 		double Previous = 0, Current = 0;    // 0-1
 	};
-	// Yalnızca değer From'u geçince görünen parça; To'ya doğru uzar (art yakıcı alevi).
-	struct FAttachment
-	{
-		std::string Readout;
-		double From = 0, To = 1;
-		UStaticMeshComponent* Mesh = nullptr;  // sahibi aktör
-	};
 
 	simcore::EntityId Id = 0;
 	simcore::StartState Start;
@@ -72,9 +73,16 @@ struct FSimEntityState
 	TArray<FDriver> Drivers;
 	TArray<FTransform> RestPose;                 // üst kemiğe göre
 	TArray<FClip> Clips;
-	TArray<FAttachment> Attachments;
+	// Paketteki ek gövdelerin (römork) modeldeki kemiği. FromBody: gövdenin ekseninden kemiğe, model çizildiği duruştayken.
+	struct FExtraBody
+	{
+		int32 Bone = INDEX_NONE;
+		FTransform FromBody;
+	};
+	TArray<FExtraBody> ExtraBodies;
 	TMap<FString, TArray<int32>> MountBones;      // takma noktası -> yalnızca o doluyken görünen kemikler
 	TMap<FString, TArray<int32>> MountMaterials;  // takma noktası -> yalnızca o doluyken görünen malzemeler
+	TArray<TUniquePtr<FSimVisualPart>> Parts;     // lambalar, göstergeler, efektler (SimVisual.h)
 	std::unique_ptr<simcore::HelicopterPilot> Pilot;  // ilk manevra istenince kurulur
 	FSimWorldState* World = nullptr;
 

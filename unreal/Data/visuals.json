@@ -1,37 +1,102 @@
 {
+  "display_note": "displays: göstergeler. pages sayfaların adıdır (SimPages.cpp), malzemenin dokusunda soldan sağa eşit paylara çizilir; material yazılmazsa at_m konumuna yeni bir pano konur. mirrors: material modelin ayna camıdır, at_m yazılırsa iki yana cam eklenir. parts: modelde olmayan küçük parçalar, drives ile kumandayı izler. Kumandaların oynama açıları tahmindir, yalnızca görüntüdür.",
+  "burner_note": "burners: jet motorunun arkası. at_m lülenin çıkış ağzının ortası, inside_m alevin lülenin içinde başladığı derinlik, radius_m ağzın art yakıcıdaki, radius_dry_m kapalı hâlindeki yarıçapı, length_m tam güçte alev boyu, cell_m şok halkalarının aralığı. Alevin boyu, halka aralığı ve candela görsel tahmindir, ölçüm değildir; fiziği etkilemez.",
+  "lamp_note": "lamps: ışıyan malzemeyi (materials) ışık sistemine bağlar; side sol, orta veya sag yazılırsa yalnızca o taraftaki parça yanar; level 0-1 parlaklık payı. beams: çevreyi aydınlatan ışık; at_m modelin ekseninde (x ileri, y sağ, z yukarı), mirror öbür tarafa da koyar, outer_deg yazılmazsa her yöne yayılır; profile ışığın yönlere dağılımıdır (Araclar/isik_profili.py), candela o zaman en parlak yöndeki değerdir. candela değerleri o tür lambalar için alışılmış büyüklüklerdir, bu modellerin ölçümü değildir; fiziği etkilemez.",
   "note": "Türün 3B modeli ve paketteki hangi değerin hangi kemiği oynattığı. Eksenler Unreal'ın (x ileri, y sağ, z yukarı), kayma metre, dönme radyan. offset_m modeli gövdenin başlangıç noktasına (ön aks altı) taşır. mount_materials: takma noktası boşken gizlenen malzemeler. hidden_materials: hiç çizilmeyen malzemeler (saydam HUD camı FBX'ten opak gelir, yazıları da sabittir). mount_bones: takma noktası boşken gizlenen kemikler. clips: modelin hazır klibi, okunan değer from iken başında, to iken sonundadır; rest_at modelin çizildiği konuma denk gelen klip anıdır (0-1). Savas_01 modelinin ana tekerleği kanada göre F-16'dakinden yaklaşık 1,3 m geridedir; offset_m tekerleği fizikteki yerine getirir, kanat bu kadar önde çizilir. Her model kendi klasörüne alınır: aynı adlı malzemeler (M_Boya) modelden modele farklıdır. Kemikte from ve to yazılırsa değer önce bu aralıkta 0-1 arasına çevrilir, sonra scale ile çarpılır. AH-1P için kütüphanede Cobra yoktur: dört palli, tekerlekli başka bir taarruz helikopteri (Helikopter_03) kullanılır; fizik iki palli, kızaklı Cobra'nındır. Modelin rotoru gerçeğinden 0,59 m yukarıda çizilir; yerde kuyruk tekerine oturması için burnu 7,3° kaldırılır (Root kemiği, ana tekerleğin değdiği noktanın çevresinde), yerden 1,5 m yükselince düzelir. Direksiyon simidinin 8,4 radyanı (tam kırışta 480°) tahmindir, yalnızca görüntüyü etkiler.",
-  "waiting_for_model": ["otobus", "tir", "anka", "odtu_iha", "kaan", "phantom3_adv", "asker", "polis", "itfaiyeci", "savas_pilotu", "sivil_pilot", "sivil"],
+  "crew_note": "Koltuk çekirdekte doluysa kişi görünür; at_m kalça kemiğinin yeri, reach el ve ayakların tuttuğu yerdir. Yerler modelden okundu, scale ve recline_deg göz kararıdır (tahmin): AssetStore uçaklarının koltukları gerçeğinden küçüktür, 0,8 ölçekli pilot kanopiye sığar.",
+  "bone_note": "bones: scale değeri çarpar, bias ekler; integrate okunan hızı açıya toplar; while yazılırsa yalnızca o değer sıfırdan farklıyken oynar. bodies: çekirdekteki ek gövdenin (dorse) kemiği, origin_m o gövdenin başlangıç noktası. Türde scale modeli büyütür, yaw_deg çevirir, hidden_bones hiç çizilmeyen kemiklerdir.",
+  "effect_note": "effects: when değerlerinin payları çarpılır, tane sayısını ve koyuluğu belirler. burst değer above sınırını geçince bir kez püskürtür, drop çıkış yerini okunan kadar aşağı indirir, carry aracın hızından alınan pay, ring_m ve outward_mps halka biçimli çıkış, trail kesintisiz şerit. blurs: palin bir görüntülük sürede (exposure_s) süpürdüğü yay; bone palin kemiği, hide bulanıkken gizlenen malzemeler, hide_bone kemiğin kendisi. Süre, boy, koyuluk ve renkler görsel tahmindir; fiziği etkilemez.",
+  "person_note": "person: yürüyüş klipleri zamana değil gidilen yola bağlıdır; stride_m iki adımın boyu, speed_mps klibin kendi hızıdır, aradaki hızlarda iki klip karıştırılır. lean_deg_per_kg taşınan yükün gövdeyi eğmesi (tahmin). crew içinde head_gear: kamera kişinin gözündeyken başla birlikte gizlenen malzemeler.",
+  "people": {
+    "surucu_otomobil": { "source": "07_Karakterler/Siviller/FBX/SK_Sivil_22.fbx", "mesh": "/Game/AssetStore/Sivil_22/SK_Sivil_22", "animated": true, "dirt": 0 },
+    "surucu_taksi": { "source": "07_Karakterler/Siviller/FBX/SK_Sivil_13.fbx", "mesh": "/Game/AssetStore/Sivil_13/SK_Sivil_13", "animated": true, "dirt": 0 },
+    "surucu_tir": { "source": "07_Karakterler/Siviller/FBX/SK_Sivil_09.fbx", "mesh": "/Game/AssetStore/Sivil_09/SK_Sivil_09", "animated": true, "dirt": 0 }
+  },
+  "waiting_for_model": [],
   "types": {
     "otomobil": {
+      "effects": [
+        {"when": [{"readout": "wheel.on_sol.slide", "from": 2.5, "to": 9}], "at_m": [1.33, -0.785, 0.03], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.3, 1.7], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.on_sag.slide", "from": 2.5, "to": 9}], "at_m": [1.33, 0.785, 0.03], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.3, 1.7], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.arka_sol.slide", "from": 2.5, "to": 9}], "at_m": [-1.33, -0.785, 0.03], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.3, 1.7], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.arka_sag.slide", "from": 2.5, "to": 9}], "at_m": [-1.33, 0.785, 0.03], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.3, 1.7], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "engine_running"}], "at_m": [-2.22, -0.57, 0.23], "rate_per_s": 22, "opacity": 0.05, "velocity_mps": [-2.2, 0, 0.15], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.4, 0.9], "size_m": [0.06, 0.5], "color": [0.7, 0.7, 0.74]},
+        {"when": [{"readout": "engine_running"}, {"readout": "control.throttle", "from": 0.25, "to": 1}], "at_m": [-2.22, -0.57, 0.23], "rate_per_s": 44, "opacity": 0.125, "velocity_mps": [-2.2, 0, 0.15], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.4, 0.9], "size_m": [0.06, 0.5], "color": [0.7, 0.7, 0.74]}
+      ],
+      "crew_mesh": { "surucu": "/Game/AssetStore/Sivil_22/SK_Sivil_22" },
       "source": "01_Kara_Araclari/Otomobil/Sedan/FBX/SK_Otomobil_bozkir_01_Beyaz.fbx",
       "mesh": "/Game/AssetStore/Otomobil_bozkir_01_Beyaz/SK_Otomobil_bozkir_01_Beyaz",
       "rig": "dort_teker",
       "offset_m": [-1.38, 0, 0],
-      "camera": { "distance_m": 6.2, "height_m": 1.7, "side_m": 5.2, "focus_m": [-1.4, 0, 1.0], "eye_m": [-1.67, -0.37, 1.15], "eye_pitch_deg": -7 }
+      "camera": { "distance_m": 6.2, "height_m": 1.7, "side_m": 5.2, "focus_m": [-1.4, 0, 1.0], "eye_m": [-1.58, -0.385, 1.2], "eye_pitch_deg": -9, "eye_fov_deg": 72 }
     },
     "taksi": {
+      "effects": [
+        {"when": [{"readout": "wheel.on_sol.slide", "from": 2.5, "to": 9}], "at_m": [1.33, -0.785, 0.03], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.3, 1.7], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.on_sag.slide", "from": 2.5, "to": 9}], "at_m": [1.33, 0.785, 0.03], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.3, 1.7], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.arka_sol.slide", "from": 2.5, "to": 9}], "at_m": [-1.33, -0.785, 0.03], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.3, 1.7], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.arka_sag.slide", "from": 2.5, "to": 9}], "at_m": [-1.33, 0.785, 0.03], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.3, 1.7], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "engine_running"}], "at_m": [-2.22, -0.57, 0.23], "rate_per_s": 22, "opacity": 0.05, "velocity_mps": [-2.2, 0, 0.15], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.4, 0.9], "size_m": [0.06, 0.5], "color": [0.7, 0.7, 0.74]},
+        {"when": [{"readout": "engine_running"}, {"readout": "control.throttle", "from": 0.25, "to": 1}], "at_m": [-2.22, -0.57, 0.23], "rate_per_s": 44, "opacity": 0.125, "velocity_mps": [-2.2, 0, 0.15], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.4, 0.9], "size_m": [0.06, 0.5], "color": [0.7, 0.7, 0.74]}
+      ],
+      "crew_mesh": { "surucu": "/Game/AssetStore/Sivil_13/SK_Sivil_13" },
       "source": "01_Kara_Araclari/Otomobil/Sedan/FBX/SK_Otomobil_bozkir_08_Taksi.fbx",
       "mesh": "/Game/AssetStore/Otomobil_bozkir_08_Taksi/SK_Otomobil_bozkir_08_Taksi",
       "rig": "dort_teker",
       "offset_m": [-1.38, 0, 0],
-      "camera": { "distance_m": 6.2, "height_m": 1.7, "side_m": 5.2, "focus_m": [-1.4, 0, 1.0], "eye_m": [-1.67, -0.37, 1.15], "eye_pitch_deg": -7 },
+      "camera": { "distance_m": 6.2, "height_m": 1.7, "side_m": 5.2, "focus_m": [-1.4, 0, 1.0], "eye_m": [-1.58, -0.385, 1.2], "eye_pitch_deg": -9, "eye_fov_deg": 72 },
       "mount_materials": { "tavan": ["M_TabelaKutu", "M_Tabela_TAKSI"] }
     },
     "f16": {
+      "effects": [
+        {"when": [{"readout": "airspeed", "from": 12, "to": 45}], "burst": {"readout": "wheel.ana_sol.travel", "above": 0.015, "count": 16}, "at_m": [-2.05, -1.16, 0.05], "velocity_mps": [0, 0, 0.9], "spread_mps": 1.6, "carry": 0.22, "drag_per_s": 1.8, "life_s": [0.8, 2.0], "size_m": [0.35, 2.4], "opacity": 0.34, "color": [0.72, 0.72, 0.75]},
+        {"when": [{"readout": "airspeed", "from": 12, "to": 45}], "burst": {"readout": "wheel.ana_sag.travel", "above": 0.015, "count": 16}, "at_m": [-2.05, 1.16, 0.05], "velocity_mps": [0, 0, 0.9], "spread_mps": 1.6, "carry": 0.22, "drag_per_s": 1.8, "life_s": [0.8, 2.0], "size_m": [0.35, 2.4], "opacity": 0.34, "color": [0.72, 0.72, 0.75]},
+        {"when": [{"readout": "load_factor", "from": 4.5, "to": 7.5}, {"readout": "airspeed", "from": 110, "to": 190}], "places_m": [[-1.2, -1.7, 2.25], [-1.2, 1.7, 2.25]], "box_m": [1.3, 0.8, 0.08], "rate_per_s": 330, "velocity_mps": [-45, 0, 2], "spread_mps": 3, "carry": 1, "drag_per_s": 0, "life_s": [0.05, 0.13], "size_m": [0.7, 2.1], "opacity": 0.95, "color": [0.95, 0.96, 1]},
+        {"trail": true, "when": [{"readout": "load_factor", "from": 3.5, "to": 6.5}, {"readout": "airspeed", "from": 100, "to": 170}], "places_m": [[-3.1, -5.05, 1.98], [-3.1, 5.05, 1.98]], "life_s": [0, 0.45], "size_m": [0.07, 0.3], "opacity": 0.5, "color": [0.95, 0.96, 1]},
+        {"trail": true, "when": [{"readout": "altitude", "from": 8200, "to": 9600}, {"readout": "airspeed", "from": 120, "to": 170}], "places_m": [[-22, 0, 2]], "life_s": [0, 14], "size_m": [1, 8], "opacity": 0.95, "color": [0.95, 0.96, 1]}
+      ],
+      "parts": [
+        {"pivot_m": [3.11, 0.31, 2.09], "drives": [{"readout": "control.pitch", "rotate": [0, -1, 0], "scale": 0.06}, {"readout": "control.roll", "rotate": [-1, 0, 0], "scale": 0.06}], "shapes": [{"shape": "Cylinder", "at_m": [3.11, 0.31, 2.1], "size_m": [0.07, 0.07, 0.03]}, {"shape": "Cylinder", "at_m": [3.11, 0.31, 2.14], "size_m": [0.022, 0.022, 0.08]}, {"shape": "Sphere", "at_m": [3.114, 0.31, 2.205], "size_m": [0.046, 0.036, 0.12], "turn_deg": [0, -8, 0]}, {"shape": "Cube", "at_m": [3.122, 0.31, 2.258], "size_m": [0.045, 0.042, 0.028], "turn_deg": [0, -8, 0]}]}
+      ],
+      "crew": [
+        {"seat": "pilot", "mesh": "/Game/AssetStore/SavasPilotu_01/SK_SavasPilotu_01", "at_m": [2.88, 0, 2.1], "scale": 0.8, "recline_deg": 14, "clip": "Kokpit_Ucus", "look": {"readout": "control.roll", "scale": 0.5}, "head_gear": ["M_kaucuk"], "reach": [
+            {"limb": "sag_el", "at_m": [3.04, 0.33, 2.2], "fingers": [1, -0.1, 0.05], "palm": [0, -1, 0], "moves": [{"readout": "control.pitch", "move": [-1, 0, 0], "scale": 0.025}, {"readout": "control.roll", "move": [0, 1, 0], "scale": 0.025}]},
+            {"limb": "sol_el", "at_m": [3.01, -0.32, 2.28], "fingers": [1, 0.1, -0.25], "palm": [0.2, 0.2, -1], "moves": [{"readout": "control.throttle", "move": [1, 0, 0.2], "scale": 0.06}]},
+            {"limb": "sag_ayak", "at_m": [3.74, 0.13, 1.88]},
+            {"limb": "sol_ayak", "at_m": [3.74, -0.13, 1.88]}
+        ] }
+      ],
       "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/SK_Savas_01.fbx",
       "mesh": "/Game/AssetStore/Savas_01/SK_Savas_01",
       "rig": "tek_motorlu_jet",
       "offset_m": [1.6, 0, -1.905],
-      "camera": { "distance_m": 21, "height_m": 4.5, "side_m": 19, "focus_m": [0, 0, 0.6], "eye_m": [4.5, 0, 0.85], "eye_pitch_deg": -4 },
+      "camera": { "distance_m": 21, "height_m": 4.5, "side_m": 19, "focus_m": [0, 0, 0.6], "eye_m": [4.6, 0, 0.75], "eye_pitch_deg": -13, "eye_fov_deg": 70 },
       "clips": {
         "takim": { "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/A_Savas_01_InisTakimi_Kapa.fbx", "anim": "/Game/AssetStore/Savas_01/A_Savas_01_InisTakimi_Kapa" },
         "amortisor": { "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/A_Savas_01_Amortisor.fbx", "anim": "/Game/AssetStore/Savas_01/A_Savas_01_Amortisor" },
         "egzoz": { "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/A_Savas_01_Nozul_Ac.fbx", "anim": "/Game/AssetStore/Savas_01/A_Savas_01_Nozul_Ac" }
       },
-      "attachments": [
-        { "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/SM_Savas_01_Alev.fbx", "mesh": "/Game/AssetStore/Savas_01/SM_Savas_01_Alev", "material": "/Game/AssetStore/M_ArtYakici", "bone": "Flame", "offset_m": [-1.0, 0, 0], "readout": "engine_power", "from": 50, "to": 100 }
+      "lamps": [
+        { "readout": "engine_power", "from": 50, "to": 60, "materials": ["M_AlevTutucu"], "fade_s": 0.1 }
       ],
-      "hidden_materials": ["M_HUD", "M_HudYazi"],
+      "burners": [
+        { "readout": "engine_power", "from": 50, "to": 100, "heat": [{ "readout": "engine_power", "from": 0, "to": 50 }], "at_m": [-7.0, 0, 1.99], "inside_m": 1.75, "radius_m": 0.45, "radius_dry_m": 0.36, "length_m": 7.5, "cell_m": 1.1, "candela": 14000, "range_m": 45 }
+      ],
+      "beams": [
+        { "light": "taksi_fari", "bone": "NoseStrut", "at_m": [1.12, 0, 0.84], "pitch_deg": -3, "candela": 60000, "inner_deg": 45, "outer_deg": 55, "range_m": 120, "color": [1, 0.94, 0.84], "shadow": true, "profile": "/Game/AssetStore/Ana/P_TaksiFari" },
+        { "light": "inis_fari", "bone": "NoseStrut", "at_m": [1.12, 0, 0.84], "pitch_deg": -3, "candela": 300000, "inner_deg": 30, "outer_deg": 40, "range_m": 500, "color": [1, 0.94, 0.84], "profile": "/Game/AssetStore/Ana/P_InisFari" },
+        { "light": "seyir", "at_m": [1.35, -1.08, 1.98], "candela": 25, "range_m": 6, "color": [1, 0.03, 0.02] },
+        { "light": "seyir", "at_m": [1.35, 1.08, 1.98], "candela": 25, "range_m": 6, "color": [0.03, 1, 0.3] },
+        { "light": "carpisma", "at_m": [-1.6, 0, 2.7], "candela": 800, "range_m": 40, "color": [1, 0.04, 0.02], "fade_s": 0 },
+        { "light": "kokpit", "at_m": [3.3, 0, 2.62], "candela": 0.7, "range_m": 2, "radius_m": 0.03, "specular": 0, "color": [0.55, 0.9, 0.75] }
+      ],
+      "hidden_materials": ["M_HudYazi"],
+      "displays": [
+        {"pages": ["yedek"], "at_m": [3.862, -0.165, 2.075], "width_m": 0.26, "height_m": 0.0884, "width_px": 1024, "height_px": 348},
+        {"pages": ["uyari"], "at_m": [3.862, 0.185, 2.06], "width_m": 0.22, "height_m": 0.1188, "width_px": 768, "height_px": 415},
+        { "pages": ["ucus", "yon", "motor", ""], "material": "M_Gosterge", "width_px": 2560, "height_px": 640, "readout": "engine_running" },
+        { "pages": ["bas_ustu"], "material": "M_HUD", "look": "/Game/AssetStore/Ana/M_Hud", "width_px": 1024, "height_px": 1024, "readout": "engine_running" }
+      ],
       "mount_bones": {
         "kanat_ic_sol": ["StoreTank_L"], "kanat_ic_sag": ["StoreTank_R"],
         "kanat_orta_sol": ["StoreIn_L"], "kanat_orta_sag": ["StoreIn_R"],
@@ -39,20 +104,276 @@
       }
     },
     "ah1p": {
+      "blurs": [
+        {"bone": "Rotor", "readout": "rotor.main.speed", "scale": 0.017453, "axis": [0, 0, 1], "offset_m": -0.05, "radius_m": 6.62, "hub_m": 0.8, "blades": 4, "chord_m": 0.466, "tip_m": 0.3, "color": [0.02, 0.021, 0.02], "tip_color": [0.55, 0.4, 0.03]},
+        {"bone": "TailRotor", "readout": "rotor.tail.speed", "scale": 0.017453, "axis": [0, 1, 0], "hide_bone": true, "density": 1.5, "radius_m": 1.25, "hub_m": 0.14, "blades": 4, "chord_m": 0.197, "tip_m": 0.1, "color": [0.02, 0.021, 0.02], "tip_color": [0.55, 0.4, 0.03]}
+      ],
+      "effects": [
+        {"when": [{"readout": "radar_altitude", "from": 13, "to": 3}, {"readout": "rotor_thrust", "from": 12000, "to": 40000}], "drop": {"readout": "radar_altitude"}, "at_m": [0, 0, 0.25], "ring_m": 5.5, "outward_mps": 11, "rate_per_s": 95, "velocity_mps": [0, 0, 0.7], "spread_mps": 1.2, "drag_per_s": 0.9, "life_s": [1.0, 2.4], "size_m": [0.8, 4.2], "opacity": 0.22, "color": [0.5, 0.44, 0.34]},
+        {"when": [{"readout": "engine_running"}], "at_m": [-2.75, -0.7, 2.37], "rate_per_s": 14, "opacity": 0.03, "velocity_mps": [-14, -1.4, 0.4], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.4, 0.9], "size_m": [0.3, 1.4], "color": [0.3, 0.3, 0.3]},
+        {"when": [{"readout": "engine_running"}, {"readout": "control.collective", "from": 0.25, "to": 1}], "at_m": [-2.75, -0.7, 2.37], "rate_per_s": 28, "opacity": 0.075, "velocity_mps": [-14, -1.4, 0.4], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.4, 0.9], "size_m": [0.3, 1.4], "color": [0.3, 0.3, 0.3]},
+        {"when": [{"readout": "engine_running"}], "at_m": [-2.75, 0.7, 2.37], "rate_per_s": 14, "opacity": 0.03, "velocity_mps": [-14, 1.4, 0.4], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.4, 0.9], "size_m": [0.3, 1.4], "color": [0.3, 0.3, 0.3]},
+        {"when": [{"readout": "engine_running"}, {"readout": "control.collective", "from": 0.25, "to": 1}], "at_m": [-2.75, 0.7, 2.37], "rate_per_s": 28, "opacity": 0.075, "velocity_mps": [-14, 1.4, 0.4], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.4, 0.9], "size_m": [0.3, 1.4], "color": [0.3, 0.3, 0.3]}
+      ],
+      "crew": [
+        {"seat": "pilot", "mesh": "/Game/AssetStore/SavasPilotu_01/SK_SavasPilotu_01", "at_m": [1.76, 0, 2.46], "scale": 0.84, "recline_deg": 6, "clip": "Kokpit_Ucus", "look": {"readout": "control.cyclic_roll", "scale": 0.5}, "head_gear": ["M_kaucuk"], "reach": [
+            {"limb": "sag_el", "at_m": [2.11, 0.02, 2.47], "fingers": [1, -0.1, 0.05], "palm": [0, -1, 0], "moves": [{"readout": "control.cyclic_pitch", "move": [-1, 0, 0], "scale": 0.025}, {"readout": "control.cyclic_roll", "move": [0, 1, 0], "scale": 0.025}]},
+            {"limb": "sol_el", "at_m": [1.8, -0.3, 2.43], "fingers": [1, 0.1, -0.25], "palm": [0.2, 0.2, -1], "moves": [{"readout": "control.collective", "move": [1, 0, 0.2], "scale": 0.06}]},
+            {"limb": "sag_ayak", "at_m": [2.42, 0.14, 1.95]},
+            {"limb": "sol_ayak", "at_m": [2.42, -0.14, 1.95]}
+        ] },
+        {"seat": "nisanci", "mesh": "/Game/AssetStore/SavasPilotu_01/SK_SavasPilotu_01", "at_m": [3.24, 0, 2.33], "scale": 0.84, "recline_deg": 6, "clip": "Kokpit_Ucus", "head_gear": ["M_kaucuk"], "reach": [
+            {"limb": "sag_el", "at_m": [3.58, 0.02, 2.35], "fingers": [1, -0.1, 0.05], "palm": [0, -1, 0]},
+            {"limb": "sol_el", "at_m": [3.3, -0.28, 2.33], "fingers": [1, 0.1, -0.25], "palm": [0.2, 0.2, -1]},
+            {"limb": "sag_ayak", "at_m": [3.92, 0.14, 1.93]},
+            {"limb": "sol_ayak", "at_m": [3.92, -0.14, 1.93]}
+        ] }
+      ],
       "source": "02_Hava_Araclari/Helikopterler/Helikopter_03/SK_Helikopter_03.fbx",
       "mesh": "/Game/AssetStore/Helikopter_03/SK_Helikopter_03",
       "rig": "taarruz_helikopteri",
       "offset_m": [0.1, 0, -1.454],
-      "camera": { "distance_m": 19, "height_m": 3.8, "side_m": 17, "focus_m": [-1.5, 0, 0.6], "eye_m": [2.35, 0, 1.6], "eye_pitch_deg": -5 },
+      "camera": { "distance_m": 19, "height_m": 3.8, "side_m": 17, "focus_m": [-1.5, 0, 0.6], "eye_m": [2.0, 0, 1.62], "eye_pitch_deg": -13, "eye_fov_deg": 70 },
+      "beams": [
+        { "light": "taksi_fari", "at_m": [2.9, 0, 0.75], "pitch_deg": -12, "candela": 60000, "inner_deg": 45, "outer_deg": 55, "range_m": 120, "color": [1, 0.94, 0.84], "shadow": true, "profile": "/Game/AssetStore/Ana/P_TaksiFari" },
+        { "light": "inis_fari", "at_m": [2.9, 0, 0.75], "pitch_deg": -10, "candela": 250000, "inner_deg": 30, "outer_deg": 40, "range_m": 400, "color": [1, 0.94, 0.84], "profile": "/Game/AssetStore/Ana/P_InisFari" },
+        { "light": "seyir", "at_m": [-0.12, -2.4, 1.6], "candela": 25, "range_m": 6, "color": [1, 0.03, 0.02] },
+        { "light": "seyir", "at_m": [-0.12, 2.4, 1.6], "candela": 25, "range_m": 6, "color": [0.03, 1, 0.3] },
+        { "light": "carpisma", "at_m": [-1.2, 0, 3.05], "candela": 800, "range_m": 40, "color": [1, 0.04, 0.02], "fade_s": 0 },
+        { "light": "kokpit", "at_m": [2.05, 0, 2.75], "candela": 0.7, "range_m": 1.6, "radius_m": 0.03, "specular": 0, "color": [0.55, 0.9, 0.75] },
+        { "light": "kokpit", "at_m": [3.5, 0, 2.6], "candela": 0.7, "range_m": 1.6, "radius_m": 0.03, "specular": 0, "color": [0.55, 0.9, 0.75] }
+      ],
+      "displays": [
+        {"pages": ["uyari"], "at_m": [2.505, 0, 2.635], "width_m": 0.102, "height_m": 0.0551, "width_px": 768, "height_px": 415},
+        { "pages": ["ucus", "motor", "", ""], "material": "M_Gosterge", "width_px": 2560, "height_px": 640, "readout": "engine_running" }
+      ],
       "mount_bones": {
         "burun": ["Camera"], "burun_alti": ["Turret"],
         "kanat_dis_sol": ["StoreAT11_L", "StoreAT12_L", "StoreAT21_L", "StoreAT22_L"], "kanat_dis_sag": ["StoreAT11_R", "StoreAT12_R", "StoreAT21_R", "StoreAT22_R"],
         "kanat_ic_sol": ["StoreIn_L"], "kanat_ic_sag": ["StoreIn_R"]
       }
+    },
+    "kaan": {
+      "effects": [
+        {"when": [{"readout": "airspeed", "from": 12, "to": 45}], "burst": {"readout": "wheel.ana_sol.travel", "above": 0.015, "count": 16}, "at_m": [-2.95, -1.42, 0.05], "velocity_mps": [0, 0, 0.9], "spread_mps": 1.6, "carry": 0.22, "drag_per_s": 1.8, "life_s": [0.8, 2.0], "size_m": [0.35, 2.4], "opacity": 0.34, "color": [0.72, 0.72, 0.75]},
+        {"when": [{"readout": "airspeed", "from": 12, "to": 45}], "burst": {"readout": "wheel.ana_sag.travel", "above": 0.015, "count": 16}, "at_m": [-2.95, 1.42, 0.05], "velocity_mps": [0, 0, 0.9], "spread_mps": 1.6, "carry": 0.22, "drag_per_s": 1.8, "life_s": [0.8, 2.0], "size_m": [0.35, 2.4], "opacity": 0.34, "color": [0.72, 0.72, 0.75]},
+        {"when": [{"readout": "load_factor", "from": 4.5, "to": 7.5}, {"readout": "airspeed", "from": 110, "to": 190}], "places_m": [[-1.5, -2.2, 2.8], [-1.5, 2.2, 2.8]], "box_m": [1.8, 1.1, 0.1], "rate_per_s": 330, "velocity_mps": [-45, 0, 2], "spread_mps": 3, "carry": 1, "drag_per_s": 0, "life_s": [0.05, 0.13], "size_m": [0.7, 2.1], "opacity": 0.95, "color": [0.95, 0.96, 1]},
+        {"trail": true, "when": [{"readout": "load_factor", "from": 3.5, "to": 6.5}, {"readout": "airspeed", "from": 100, "to": 170}], "places_m": [[-5, -6.7, 2.47], [-5, 6.7, 2.47]], "life_s": [0, 0.45], "size_m": [0.07, 0.3], "opacity": 0.5, "color": [0.95, 0.96, 1]},
+        {"trail": true, "when": [{"readout": "altitude", "from": 8200, "to": 9600}, {"readout": "airspeed", "from": 120, "to": 170}], "places_m": [[-26, -0.9, 2.4], [-26, 0.9, 2.4]], "life_s": [0, 14], "size_m": [0.8, 7], "opacity": 0.95, "color": [0.95, 0.96, 1]}
+      ],
+      "parts": [
+        {"pivot_m": [5.26, 0.64, 2.9], "drives": [{"readout": "control.pitch", "rotate": [0, -1, 0], "scale": 0.06}, {"readout": "control.roll", "rotate": [-1, 0, 0], "scale": 0.06}], "shapes": [{"shape": "Cylinder", "at_m": [5.26, 0.64, 2.91], "size_m": [0.07, 0.07, 0.03]}, {"shape": "Cylinder", "at_m": [5.26, 0.64, 2.95], "size_m": [0.022, 0.022, 0.08]}, {"shape": "Sphere", "at_m": [5.264, 0.64, 3.015], "size_m": [0.046, 0.036, 0.12], "turn_deg": [0, -8, 0]}, {"shape": "Cube", "at_m": [5.272, 0.64, 3.068], "size_m": [0.045, 0.042, 0.028], "turn_deg": [0, -8, 0]}]}
+      ],
+      "crew": [
+        {"seat": "pilot", "mesh": "/Game/AssetStore/SavasPilotu_01/SK_SavasPilotu_01", "at_m": [5.05, 0, 2.96], "scale": 0.92, "recline_deg": 8, "clip": "Kokpit_Ucus", "look": {"readout": "control.roll", "scale": 0.5}, "head_gear": ["M_kaucuk"], "reach": [
+            {"limb": "sag_el", "at_m": [5.19, 0.64, 3.02], "fingers": [1, -0.1, 0.05], "palm": [0, -1, 0], "moves": [{"readout": "control.pitch", "move": [-1, 0, 0], "scale": 0.025}, {"readout": "control.roll", "move": [0, 1, 0], "scale": 0.025}]},
+            {"limb": "sol_el", "at_m": [5.18, -0.66, 3.08], "fingers": [1, 0.1, -0.25], "palm": [0.2, 0.2, -1], "moves": [{"readout": "control.throttle_1", "move": [1, 0, 0.2], "scale": 0.06}]},
+            {"limb": "sag_ayak", "at_m": [5.92, 0.14, 2.72]},
+            {"limb": "sol_ayak", "at_m": [5.92, -0.14, 2.72]}
+        ] }
+      ],
+      "source": "02_Hava_Araclari/Savas_Ucaklari/Turk_KAAN/SK_Turk_KAAN.fbx",
+      "mesh": "/Game/AssetStore/Turk_KAAN/SK_Turk_KAAN",
+      "rig": "cift_motorlu_jet",
+      "offset_m": [2.2, 0, -2.3],
+      "camera": { "distance_m": 27, "height_m": 5.5, "side_m": 24, "focus_m": [0.5, 0, 0.6], "eye_m": [7.35, 0, 1.27], "eye_pitch_deg": -13, "eye_fov_deg": 70 },
+      "clips": {
+        "takim": { "source": "02_Hava_Araclari/Savas_Ucaklari/Turk_KAAN/A_Turk_KAAN_InisTakimi_Kapa.fbx", "anim": "/Game/AssetStore/Turk_KAAN/A_Turk_KAAN_InisTakimi_Kapa" },
+        "amortisor": { "source": "02_Hava_Araclari/Savas_Ucaklari/Turk_KAAN/A_Turk_KAAN_Amortisor.fbx", "anim": "/Game/AssetStore/Turk_KAAN/A_Turk_KAAN_Amortisor" },
+        "egzoz": { "source": "02_Hava_Araclari/Savas_Ucaklari/Turk_KAAN/A_Turk_KAAN_Nozul_Ac.fbx", "anim": "/Game/AssetStore/Turk_KAAN/A_Turk_KAAN_Nozul_Ac" }
+      },
+      "burners": [
+        { "readout": "engine_power_1", "from": 50, "to": 100, "heat": [{ "readout": "engine_power_1", "from": 0, "to": 50 }], "at_m": [-8.8, -0.8, 2.4], "inside_m": 1.9, "radius_m": 0.44, "radius_dry_m": 0.35, "length_m": 7.5, "cell_m": 1.1, "candela": 14000, "range_m": 45 },
+        { "readout": "engine_power_2", "from": 50, "to": 100, "heat": [{ "readout": "engine_power_2", "from": 0, "to": 50 }], "at_m": [-8.8, 0.8, 2.4], "inside_m": 1.9, "radius_m": 0.44, "radius_dry_m": 0.35, "length_m": 7.5, "cell_m": 1.1, "candela": 14000, "range_m": 45 }
+      ],
+      "beams": [
+        { "light": "taksi_fari", "bone": "NoseStrut", "at_m": [3.78, 0, 1.22], "pitch_deg": -3, "candela": 60000, "inner_deg": 45, "outer_deg": 55, "range_m": 120, "color": [1, 0.94, 0.84], "shadow": true, "profile": "/Game/AssetStore/Ana/P_TaksiFari" },
+        { "light": "inis_fari", "bone": "NoseStrut", "at_m": [3.78, 0, 1.22], "pitch_deg": -3, "candela": 300000, "inner_deg": 30, "outer_deg": 40, "range_m": 500, "color": [1, 0.94, 0.84], "profile": "/Game/AssetStore/Ana/P_InisFari" },
+        { "light": "seyir", "at_m": [-4.18, -6.55, 2.47], "candela": 25, "range_m": 6, "color": [1, 0.03, 0.02] },
+        { "light": "seyir", "at_m": [-4.18, 6.55, 2.47], "candela": 25, "range_m": 6, "color": [0.03, 1, 0.3] },
+        { "light": "carpisma", "at_m": [-1, 0, 3.4], "candela": 800, "range_m": 40, "color": [1, 0.04, 0.02], "fade_s": 0 },
+        { "light": "kokpit", "at_m": [5.4, 0, 3.55], "candela": 0.7, "range_m": 2, "radius_m": 0.03, "specular": 0, "color": [0.55, 0.9, 0.75] }
+      ],
+      "hidden_materials": ["M_HudYazi"],
+      "displays": [
+        {"pages": ["yedek"], "at_m": [6.022, -0.24, 2.95], "width_m": 0.3, "height_m": 0.102, "width_px": 1024, "height_px": 348},
+        {"pages": ["uyari"], "at_m": [6.022, 0.24, 2.93], "width_m": 0.27, "height_m": 0.1458, "width_px": 768, "height_px": 415},
+        { "pages": ["ucus", "yon", "motor", ""], "material": "M_Gosterge", "width_px": 2560, "height_px": 640, "readout": "engine_running_1" },
+        { "pages": ["bas_ustu"], "material": "M_HUD", "look": "/Game/AssetStore/Ana/M_Hud", "width_px": 1024, "height_px": 1024, "readout": "engine_running_1" }
+      ]
+    },
+    "anka": {
+      "blurs": [
+        {"bone": "Prop", "readout": "propeller.motor.spin", "axis": [1, 0, 0], "radius_m": 0.84, "hub_m": 0.15, "blades": 2, "chord_m": 0.182, "tip_m": 0.05, "color": [0.02, 0.02, 0.021], "tip_color": [0.5, 0.5, 0.5], "density": 1.6, "hide": ["M_PervaneSiyah"]}
+      ],
+      "effects": [
+        {"when": [{"readout": "airspeed", "from": 7.199999999999999, "to": 27.0}], "burst": {"readout": "wheel.ana_sol.travel", "above": 0.015, "count": 16}, "at_m": [-0.12, -0.78, 0.03], "velocity_mps": [0, 0, 0.9], "spread_mps": 1.6, "carry": 0.22, "drag_per_s": 1.8, "life_s": [0.8, 2.0], "size_m": [0.21, 1.44], "opacity": 0.34, "color": [0.72, 0.72, 0.75]},
+        {"when": [{"readout": "airspeed", "from": 7.199999999999999, "to": 27.0}], "burst": {"readout": "wheel.ana_sag.travel", "above": 0.015, "count": 16}, "at_m": [-0.12, 0.78, 0.03], "velocity_mps": [0, 0, 0.9], "spread_mps": 1.6, "carry": 0.22, "drag_per_s": 1.8, "life_s": [0.8, 2.0], "size_m": [0.21, 1.44], "opacity": 0.34, "color": [0.72, 0.72, 0.75]}
+      ],
+      "source": "02_Hava_Araclari/IHA_SIHA/Turk_TB2/SK_Turk_TB2.fbx",
+      "mesh": "/Game/AssetStore/Turk_TB2/SK_Turk_TB2",
+      "rig": "itici_pervaneli_iha",
+      "offset_m": [-0.22, 0, -1.41],
+      "scale": 1.5,
+      "camera": { "distance_m": 17, "height_m": 3.6, "side_m": 15, "focus_m": [-1, 0, 0.3], "eye_m": [1.5, 0, -0.85], "eye_pitch_deg": -8 },
+      "clips": {
+        "takim": { "source": "02_Hava_Araclari/IHA_SIHA/Turk_TB2/A_Turk_TB2_InisTakimi_Kapa.fbx", "anim": "/Game/AssetStore/Turk_TB2/A_Turk_TB2_InisTakimi_Kapa" }
+      },
+      "beams": [
+        { "light": "inis_fari", "at_m": [2.0, 0, 0.6], "pitch_deg": -3, "candela": 60000, "inner_deg": 30, "outer_deg": 40, "range_m": 250, "color": [1, 0.94, 0.84], "profile": "/Game/AssetStore/Ana/P_InisFari" },
+        { "light": "taksi_fari", "at_m": [2.0, 0, 0.6], "pitch_deg": -3, "candela": 15000, "inner_deg": 45, "outer_deg": 55, "range_m": 80, "color": [1, 0.94, 0.84], "shadow": true, "profile": "/Game/AssetStore/Ana/P_TaksiFari" },
+        { "light": "seyir", "at_m": [-0.02, -5.78, 1.36], "candela": 25, "range_m": 6, "color": [1, 0.03, 0.02] },
+        { "light": "seyir", "at_m": [-0.02, 5.78, 1.36], "candela": 25, "range_m": 6, "color": [0.03, 1, 0.3] },
+        { "light": "carpisma", "at_m": [-3, 0, 2.24], "candela": 400, "range_m": 40, "color": [1, 0.04, 0.02], "fade_s": 0 }
+      ],
+      "lamps": [
+        { "light": "seyir", "materials": ["M_KirmiziIsik"], "side": "sol" },
+        { "light": "seyir", "materials": ["M_YesilIsik"] },
+        { "light": "carpisma", "materials": ["M_KirmiziIsik"], "side": "orta", "level": 4, "fade_s": 0 }
+      ],
+      "mount_bones": {
+        "kanat_ic_sol": ["StoreIn_L"], "kanat_ic_sag": ["StoreIn_R"], "kanat_dis_sol": ["StoreOut_L"], "kanat_dis_sag": ["StoreOut_R"]
+      }
+    },
+    "odtu_iha": {
+      "blurs": [
+        {"bone": "Prop", "readout": "propeller.motor.spin", "axis": [1, 0, 0], "radius_m": 0.95, "hub_m": 0.14, "blades": 2, "chord_m": 0.136, "tip_m": 0.06, "color": [0.02, 0.02, 0.021], "tip_color": [0.55, 0.4, 0.03], "density": 1.6, "hide": ["M_PervaneSiyah", "M_PervaneUc"]}
+      ],
+      "source": "02_Hava_Araclari/IHA_SIHA/IHA_01/SK_IHA_01.fbx",
+      "mesh": "/Game/AssetStore/IHA_01/SK_IHA_01",
+      "rig": "kucuk_iha",
+      "offset_m": [0.054, 0, -0.45],
+      "scale": 0.358,
+      "camera": { "distance_m": 6.5, "height_m": 1.5, "side_m": 5.5, "focus_m": [-0.3, 0, 0.1], "eye_m": [0.68, 0, -0.2], "eye_pitch_deg": -8 },
+      "hidden_bones": ["StoreIn_L", "StoreIn_R", "StoreOut_L", "StoreOut_R"],
+      "beams": [
+        { "light": "seyir", "at_m": [-0.1, -5.95, 1.5], "candela": 10, "range_m": 3, "color": [1, 0.03, 0.02] },
+        { "light": "seyir", "at_m": [-0.1, 5.95, 1.5], "candela": 10, "range_m": 3, "color": [0.03, 1, 0.3] },
+        { "light": "carpisma", "at_m": [-0.5, 0, 1.9], "candela": 60, "range_m": 15, "color": [1, 0.04, 0.02], "fade_s": 0 }
+      ]
+    },
+    "phantom3_adv": {
+      "blurs": [
+        {"bone": "Prop1", "readout": "rotor.on_sol.speed", "scale": 0.017453, "axis": [0, 0, 1], "radius_m": 0.077, "hub_m": 0.012, "blades": 2, "chord_m": 0.012, "tip_m": 0.006, "color": [0.02, 0.02, 0.021], "tip_color": [0.7, 0.2, 0.02], "density": 2.5, "hide": ["M_PervaneSiyah", "M_Turuncu"]},
+        {"bone": "Prop2", "readout": "rotor.on_sag.speed", "scale": 0.017453, "axis": [0, 0, 1], "radius_m": 0.077, "hub_m": 0.012, "blades": 2, "chord_m": 0.012, "tip_m": 0.006, "color": [0.02, 0.02, 0.021], "tip_color": [0.7, 0.2, 0.02], "density": 2.5, "hide": ["M_PervaneSiyah", "M_Turuncu"]},
+        {"bone": "Prop3", "readout": "rotor.arka_sol.speed", "scale": 0.017453, "axis": [0, 0, 1], "radius_m": 0.077, "hub_m": 0.012, "blades": 2, "chord_m": 0.012, "tip_m": 0.006, "color": [0.02, 0.02, 0.021], "tip_color": [0.7, 0.2, 0.02], "density": 2.5, "hide": ["M_PervaneSiyah", "M_Turuncu"]},
+        {"bone": "Prop4", "readout": "rotor.arka_sag.speed", "scale": 0.017453, "axis": [0, 0, 1], "radius_m": 0.077, "hub_m": 0.012, "blades": 2, "chord_m": 0.012, "tip_m": 0.006, "color": [0.02, 0.02, 0.021], "tip_color": [0.7, 0.2, 0.02], "density": 2.5, "hide": ["M_PervaneSiyah", "M_Turuncu"]}
+      ],
+      "source": "02_Hava_Araclari/Dronelar/Drone_01/SK_Drone_01.fbx",
+      "mesh": "/Game/AssetStore/Drone_01/SK_Drone_01",
+      "rig": "dort_pervaneli_drone",
+      "offset_m": [-0.007, 0, -0.145],
+      "camera": { "distance_m": 1.5, "height_m": 0.45, "side_m": 1.1, "focus_m": [0, 0, -0.03], "eye_m": [0.13, 0, -0.115], "eye_pitch_deg": 0 }
+    },
+    "tir": {
+      "effects": [
+        {"when": [{"readout": "wheel.on_sol.slide", "from": 2.5, "to": 9}], "at_m": [0, -1.08, 0.05], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.on_sag.slide", "from": 2.5, "to": 9}], "at_m": [0, 1.08, 0.05], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.arka_sol.slide", "from": 2.5, "to": 9}], "at_m": [-3.7, -1.0, 0.05], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.arka_sag.slide", "from": 2.5, "to": 9}], "at_m": [-3.7, 1.0, 0.05], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.romork_1_sol.slide", "from": 2.5, "to": 9}], "at_m": [-9.72, -1.045, 0.05], "bone": "Dorse", "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.romork_1_sag.slide", "from": 2.5, "to": 9}], "at_m": [-9.72, 1.045, 0.05], "bone": "Dorse", "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.romork_2_sol.slide", "from": 2.5, "to": 9}], "at_m": [-11.03, -1.045, 0.05], "bone": "Dorse", "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.romork_2_sag.slide", "from": 2.5, "to": 9}], "at_m": [-11.03, 1.045, 0.05], "bone": "Dorse", "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.romork_3_sol.slide", "from": 2.5, "to": 9}], "at_m": [-12.34, -1.045, 0.05], "bone": "Dorse", "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.romork_3_sag.slide", "from": 2.5, "to": 9}], "at_m": [-12.34, 1.045, 0.05], "bone": "Dorse", "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "engine_running"}], "at_m": [-1.13, 1.0, 2.36], "rate_per_s": 26, "opacity": 0.13, "velocity_mps": [-0.6, 0.4, 5.5], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.8, 1.7], "size_m": [0.18, 2.4], "color": [0.17, 0.165, 0.16]},
+        {"when": [{"readout": "engine_running"}, {"readout": "control.throttle", "from": 0.25, "to": 1}], "at_m": [-1.13, 1.0, 2.36], "rate_per_s": 52, "opacity": 0.325, "velocity_mps": [-0.6, 0.4, 5.5], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.8, 1.7], "size_m": [0.18, 2.4], "color": [0.17, 0.165, 0.16]}
+      ],
+      "crew_mesh": { "surucu": "/Game/AssetStore/Sivil_09/SK_Sivil_09" },
+      "source": "01_Kara_Araclari/TIR/FBX/SK_TIR_Hisar_Tenteli_01_Beyaz.fbx",
+      "mesh": "/Game/AssetStore/TIR_Hisar_Tenteli_01_Beyaz/SK_TIR_Hisar_Tenteli_01_Beyaz",
+      "rig": "cekici_yari_romork",
+      "offset_m": [0, 0, 0],
+      "camera": { "distance_m": 15, "height_m": 4.6, "side_m": 15, "focus_m": [-5, 0, 1.6], "eye_m": [0.1, -0.62, 2.42], "eye_pitch_deg": -19, "eye_fov_deg": 78 }
+    },
+    "otobus": {
+      "crew_mesh": {"surucu": "/Game/AssetStore/Sivil_09/SK_Sivil_09"},
+      "source": "Uretilen/Otobus_01/FBX/SK_Otobus_01.fbx",
+      "mesh": "/Game/AssetStore/Otobus_01/SK_Otobus_01",
+      "rig": "sehir_otobusu",
+      "offset_m": [0, 0, 0],
+      "camera": {"distance_m": 13, "height_m": 3.8, "side_m": 13, "focus_m": [-3.2, 0, 1.5], "eye_m": [1.75, -0.75, 1.89], "eye_pitch_deg": -19, "eye_fov_deg": 82},
+      "effects": [
+        {"when": [{"readout": "wheel.on_sol.slide", "from": 2.5, "to": 9}], "at_m": [0, -1.05, 0.05], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.on_sag.slide", "from": 2.5, "to": 9}], "at_m": [0, 1.05, 0.05], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.arka_sol.slide", "from": 2.5, "to": 9}], "at_m": [-5.9, -0.93, 0.05], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "wheel.arka_sag.slide", "from": 2.5, "to": 9}], "at_m": [-5.9, 0.93, 0.05], "rate_per_s": 70, "velocity_mps": [0, 0, 0.5], "spread_mps": 0.6, "carry": 0.3, "drag_per_s": 1.6, "life_s": [0.7, 1.7], "size_m": [0.39, 2.21], "opacity": 0.45, "color": [0.78, 0.78, 0.8]},
+        {"when": [{"readout": "engine_running"}], "at_m": [-9.32, -0.7, 0.24], "rate_per_s": 26, "opacity": 0.06, "velocity_mps": [-3.5, 0, 0.2], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.6, 1.3], "size_m": [0.12, 1.2], "color": [0.3, 0.3, 0.31]},
+        {"when": [{"readout": "engine_running"}, {"readout": "control.throttle", "from": 0.25, "to": 1}], "at_m": [-9.32, -0.7, 0.24], "rate_per_s": 52, "opacity": 0.15, "velocity_mps": [-3.5, 0, 0.2], "spread_mps": 0.25, "carry": 0.6, "drag_per_s": 2.2, "life_s": [0.6, 1.3], "size_m": [0.12, 1.2], "color": [0.3, 0.3, 0.31]}
+      ]
+    },
+    "asker": {
+      "source": "07_Karakterler/Askerler/FBX/SK_Asker_01.fbx",
+      "mesh": "/Game/AssetStore/Asker_01/SK_Asker_01",
+      "rig": "insan",
+      "offset_m": [0, 0, 0],
+      "yaw_deg": -90,
+      "animated": true,
+      "dirt": 0,
+      "camera": { "distance_m": 3.6, "height_m": 0.9, "side_m": 3, "focus_m": [0, 0, 1.15], "eye_m": [0.1, 0, 1.68], "eye_pitch_deg": 0 }
+    },
+    "polis": {
+      "source": "07_Karakterler/Polisler/FBX/SK_Polis_01.fbx",
+      "mesh": "/Game/AssetStore/Polis_01/SK_Polis_01",
+      "rig": "insan",
+      "offset_m": [0, 0, 0],
+      "yaw_deg": -90,
+      "animated": true,
+      "dirt": 0,
+      "camera": { "distance_m": 3.6, "height_m": 0.9, "side_m": 3, "focus_m": [0, 0, 1.15], "eye_m": [0.1, 0, 1.68], "eye_pitch_deg": 0 }
+    },
+    "itfaiyeci": {
+      "source": "07_Karakterler/Itfaiyeciler/FBX/SK_Itfaiyeci_01.fbx",
+      "mesh": "/Game/AssetStore/Itfaiyeci_01/SK_Itfaiyeci_01",
+      "rig": "insan",
+      "offset_m": [0, 0, 0],
+      "yaw_deg": -90,
+      "animated": true,
+      "dirt": 0,
+      "camera": { "distance_m": 3.6, "height_m": 0.9, "side_m": 3, "focus_m": [0, 0, 1.15], "eye_m": [0.1, 0, 1.68], "eye_pitch_deg": 0 }
+    },
+    "savas_pilotu": {
+      "source": "07_Karakterler/Savas_Pilotlari/FBX/SK_SavasPilotu_01.fbx",
+      "mesh": "/Game/AssetStore/SavasPilotu_01/SK_SavasPilotu_01",
+      "rig": "insan",
+      "offset_m": [0, 0, 0],
+      "yaw_deg": -90,
+      "animated": true,
+      "dirt": 0,
+      "camera": { "distance_m": 3.6, "height_m": 0.9, "side_m": 3, "focus_m": [0, 0, 1.15], "eye_m": [0.1, 0, 1.68], "eye_pitch_deg": 0 }
+    },
+    "sivil_pilot": {
+      "source": "07_Karakterler/Sivil_Pilotlar/FBX/SK_SivilPilot_01.fbx",
+      "mesh": "/Game/AssetStore/SivilPilot_01/SK_SivilPilot_01",
+      "rig": "insan",
+      "offset_m": [0, 0, 0],
+      "yaw_deg": -90,
+      "animated": true,
+      "dirt": 0,
+      "camera": { "distance_m": 3.6, "height_m": 0.9, "side_m": 3, "focus_m": [0, 0, 1.15], "eye_m": [0.1, 0, 1.68], "eye_pitch_deg": 0 }
+    },
+    "sivil": {
+      "source": "07_Karakterler/Siviller/FBX/SK_Sivil_01.fbx",
+      "mesh": "/Game/AssetStore/Sivil_01/SK_Sivil_01",
+      "rig": "insan",
+      "offset_m": [0, 0, 0],
+      "yaw_deg": -90,
+      "animated": true,
+      "dirt": 0,
+      "camera": { "distance_m": 3.6, "height_m": 0.9, "side_m": 3, "focus_m": [0, 0, 1.15], "eye_m": [0.1, 0, 1.68], "eye_pitch_deg": 0 }
     }
   },
   "rigs": {
     "dort_teker": {
+      "crew": [
+        {"seat": "surucu", "at_m": [-0.21, -0.37, 0.6], "scale": 0.95, "recline_deg": 6, "clip": "Oturma_Bekleme", "grip_clip": "/Game/AssetStore/SavasPilotu_01/SK_SavasPilotu_01Armature_Kokpit_Ucus", "look": {"readout": "control.steer", "scale": 0.6}, "reach": [
+            {"limb": "sol_el", "at_m": [0.16, -0.58, 0.82], "fingers": [1, 0.15, 0.35], "palm": [0, 1, -0.2], "pivot_m": [0.23, -0.37, 0.82], "moves": [{"readout": "steering", "rotate": [-0.919, 0, 0.394], "scale": 8.4, "limit": 1.1}]},
+            {"limb": "sag_el", "at_m": [0.16, -0.16, 0.82], "fingers": [1, -0.15, 0.35], "palm": [0, -1, -0.2], "pivot_m": [0.23, -0.37, 0.82], "moves": [{"readout": "steering", "rotate": [-0.919, 0, 0.394], "scale": 8.4, "limit": 1.1}]},
+            {"limb": "sag_ayak", "at_m": [0.42, -0.3, 0.36], "moves": [{"readout": "control.throttle", "move": [1, 0, -0.3], "scale": 0.03}]},
+            {"limb": "sol_ayak", "at_m": [0.38, -0.5, 0.36]}
+        ] }
+      ],
       "bones": [
         { "bone": "Steer_FL", "readout": "wheel.on_sol.travel", "move": [0, 0, 1] },
         { "bone": "Steer_FR", "readout": "wheel.on_sag.travel", "move": [0, 0, 1] },
@@ -65,9 +386,49 @@
         { "bone": "Wheel_FR", "readout": "wheel.on_sag.spin", "rotate": [0, 1, 0] },
         { "bone": "Wheel_RL", "readout": "wheel.arka_sol.spin", "rotate": [0, 1, 0] },
         { "bone": "Wheel_RR", "readout": "wheel.arka_sag.spin", "rotate": [0, 1, 0] }
+      ],
+      "displays": [
+        { "pages": ["arac_gosterge"], "at_m": [0.415, -0.37, 1.035], "width_m": 0.27, "height_m": 0.097, "pitch_deg": 14, "width_px": 1400, "height_px": 504, "max_rpm": 8000, "red_rpm": 6500, "max_kmh": 260, "readout": "engine_running" },
+        { "pages": ["arac_harita"], "material": "M_Ekran2", "width_px": 1000, "height_px": 580, "readout": "engine_running" }
+      ],
+      "mirrors": [
+        { "material": "M_Ayna", "left_m": [0.75, -0.94, 1.0], "center_m": [0.21, 0, 1.26], "right_m": [0.75, 0.94, 1.0], "eye_m": [-0.25, -0.37, 1.17] },
+        { "at_m": [0.738, 0.935, 0.995], "width_m": 0.2, "height_m": 0.112, "eye_m": [-0.25, -0.37, 1.17] }
+      ],
+      "lamps": [
+        { "light": "gunduz_fari", "materials": ["M_GunduzFari"] },
+        { "light": "park", "materials": ["M_GunduzFari"], "level": 0.12 },
+        { "light": "park", "materials": ["M_StopIsik"], "level": 0.1 },
+        { "light": "park", "materials": ["M_BeyazLamba"] },
+        { "light": "park", "materials": ["M_Mercek"], "level": 0.004 },
+        { "light": "kisa_far", "materials": ["M_Mercek"], "level": 0.35 },
+        { "light": "uzun_far", "materials": ["M_Mercek"], "level": 1 },
+        { "light": "fren", "materials": ["M_StopIsik", "M_UcuncuStop"] },
+        { "light": "geri", "materials": ["M_GeriVites"] },
+        { "light": "sinyal_sol", "materials": ["M_Sinyal"], "side": "sol" },
+        { "light": "sinyal_sag", "materials": ["M_Sinyal"], "side": "sag" }
+      ],
+      "beams": [
+        { "light": "kisa_far", "at_m": [1.98, 0.7, 0.72], "mirror": true, "pitch_deg": 0, "yaw_deg": 1.5, "candela": 22000, "inner_deg": 50, "outer_deg": 60, "range_m": 120, "color": [1, 0.93, 0.82], "shadow": true, "profile": "/Game/AssetStore/Ana/P_KisaFar" },
+        { "light": "uzun_far", "at_m": [1.98, 0.62, 0.72], "mirror": true, "pitch_deg": 0.3, "candela": 45000, "inner_deg": 35, "outer_deg": 45, "range_m": 220, "color": [1, 0.95, 0.88], "profile": "/Game/AssetStore/Ana/P_UzunFar" },
+        { "light": "park", "at_m": [-2.35, 0.66, 0.85], "mirror": true, "yaw_deg": 180, "pitch_deg": -10, "inner_deg": 30, "outer_deg": 75, "candela": 6, "range_m": 5, "color": [1, 0.03, 0.015] },
+        { "light": "fren", "at_m": [-2.35, 0.66, 0.85], "mirror": true, "yaw_deg": 180, "pitch_deg": -10, "inner_deg": 30, "outer_deg": 75, "candela": 40, "range_m": 12, "color": [1, 0.03, 0.015] },
+        { "light": "geri", "at_m": [-2.2, 0.6, 0.85], "mirror": true, "pitch_deg": -8, "yaw_deg": 180, "candela": 220, "inner_deg": 20, "outer_deg": 65, "range_m": 15 },
+        { "light": "sinyal_sol", "at_m": [2.0, -0.9, 0.75], "yaw_deg": -30, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03] },
+        { "light": "sinyal_sag", "at_m": [2.0, 0.9, 0.75], "yaw_deg": 30, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03] },
+        { "light": "sinyal_sol", "at_m": [-2.3, -0.86, 0.85], "yaw_deg": 200, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03] },
+        { "light": "sinyal_sag", "at_m": [-2.3, 0.86, 0.85], "yaw_deg": 160, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03] },
+        { "light": "tavan", "at_m": [0.3, 0, 1.28], "candela": 1.5, "range_m": 3, "radius_m": 0.05, "specular": 0, "color": [1, 0.86, 0.68] }
       ]
     },
     "tek_motorlu_jet": {
+      "lamps": [
+        { "light": "seyir", "materials": ["M_KirmiziIsik"], "side": "sol" },
+        { "light": "seyir", "materials": ["M_YesilIsik"] },
+        { "light": "carpisma", "materials": ["M_KirmiziIsik"], "side": "orta", "level": 4, "fade_s": 0 },
+        { "light": "taksi_fari", "materials": ["M_InisFari"], "level": 0.3 },
+        { "light": "inis_fari", "materials": ["M_InisFari"] }
+      ],
       "clips": [
         { "clip": "takim", "readout": "gear_position", "from": 1, "to": 0 },
         { "clip": "amortisor", "bones": ["MainOleo_L", "MainTorqU_L", "MainTorqD_L"], "readout": "wheel.ana_sol.travel", "from": 0.2, "to": 0, "rest_at": 0.5 },
@@ -89,6 +450,9 @@
       ]
     },
     "taarruz_helikopteri": {
+      "lamps": [
+        { "light": "seyir", "materials": ["M_KirmiziIsik", "M_YesilIsik"] }
+      ],
       "bones": [
         { "bone": "Root", "readout": "radar_altitude", "from": 1.5, "to": 0, "rotate": [0, -1, 0], "scale": 0.127 },
         { "bone": "Root", "readout": "radar_altitude", "from": 1.5, "to": 0, "move": [0, 0, 1], "scale": -0.248 },
@@ -99,6 +463,246 @@
         { "bone": "Stab_L", "readout": "surface.elevator", "rotate": [0, -1, 0], "scale": 0.017453 },
         { "bone": "Stab_R", "readout": "surface.elevator", "rotate": [0, -1, 0], "scale": 0.017453 }
       ]
+    },
+    "cift_motorlu_jet": {
+      "lamps": [
+        { "light": "seyir", "materials": ["M_KirmiziIsik"], "side": "sol" },
+        { "light": "seyir", "materials": ["M_YesilIsik"] },
+        { "light": "carpisma", "materials": ["M_KirmiziIsik"], "side": "orta", "level": 4, "fade_s": 0 },
+        { "light": "taksi_fari", "materials": ["M_InisFari"], "level": 0.3 },
+        { "light": "inis_fari", "materials": ["M_InisFari"] },
+        { "readout": "engine_power_1", "from": 50, "to": 60, "materials": ["M_AlevTutucu"], "side": "sol", "fade_s": 0.1 },
+        { "readout": "engine_power_2", "from": 50, "to": 60, "materials": ["M_AlevTutucu"], "side": "sag", "fade_s": 0.1 }
+      ],
+      "clips": [
+        { "clip": "takim", "readout": "gear_position", "from": 1, "to": 0 },
+        { "clip": "amortisor", "bones": ["MainOleo_L", "MainTorqU_L", "MainTorqD_L"], "readout": "wheel.ana_sol.travel", "from": 0.2, "to": 0, "rest_at": 0.5 },
+        { "clip": "amortisor", "bones": ["MainOleo_R", "MainTorqU_R", "MainTorqD_R"], "readout": "wheel.ana_sag.travel", "from": 0.2, "to": 0, "rest_at": 0.5 },
+        { "clip": "amortisor", "bones": ["NoseOleo", "NoseTorqU", "NoseTorqD"], "readout": "wheel.burun.travel", "from": 0.17, "to": 0, "rest_at": 0.5 },
+        { "clip": "egzoz", "bones": ["Petal01_L", "Petal02_L", "Petal03_L", "Petal04_L", "Petal05_L", "Petal06_L", "Petal07_L", "Petal08_L", "Petal09_L", "Petal10_L", "Petal11_L", "Petal12_L", "Petal13_L", "Petal14_L", "Petal15_L"], "readout": "engine_power_1", "from": 50, "to": 100 },
+        { "clip": "egzoz", "bones": ["Petal01_R", "Petal02_R", "Petal03_R", "Petal04_R", "Petal05_R", "Petal06_R", "Petal07_R", "Petal08_R", "Petal09_R", "Petal10_R", "Petal11_R", "Petal12_R", "Petal13_R", "Petal14_R", "Petal15_R"], "readout": "engine_power_2", "from": 50, "to": 100 }
+      ],
+      "bones": [
+        { "bone": "Stab_L", "readout": "surface.stabilator", "rotate": [0, -1, 0], "scale": 0.017453 },
+        { "bone": "Stab_R", "readout": "surface.stabilator", "rotate": [0, -1, 0], "scale": 0.017453 },
+        { "bone": "Aileron_L", "readout": "surface.aileron", "rotate": [0.05, 1, 0], "scale": 0.017453 },
+        { "bone": "Aileron_R", "readout": "surface.aileron", "rotate": [0.05, -1, 0], "scale": 0.017453 },
+        { "bone": "Flap_L", "readout": "surface.aileron", "rotate": [-0.03, 1, 0], "scale": 0.008726 },
+        { "bone": "Flap_R", "readout": "surface.aileron", "rotate": [-0.03, -1, 0], "scale": 0.008726 },
+        { "bone": "Slat_L", "readout": "surface.leading_edge_flap", "rotate": [0.66, 0.75, 0], "scale": 0.017453 },
+        { "bone": "Slat_R", "readout": "surface.leading_edge_flap", "rotate": [-0.66, 0.75, 0], "scale": 0.017453 },
+        { "bone": "Rudder_L", "readout": "surface.rudder", "rotate": [-0.3, -0.45, 0.84], "scale": 0.017453 },
+        { "bone": "Rudder_R", "readout": "surface.rudder", "rotate": [-0.3, 0.45, 0.84], "scale": 0.017453 },
+        { "bone": "NoseOleo", "readout": "wheel.burun.steer", "rotate": [-0.08, 0, 1] },
+        { "bone": "NoseWheel", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 3.34 },
+        { "bone": "MainWheel_L", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 1.89 },
+        { "bone": "MainWheel_R", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 1.89 },
+        { "bone": "Fan_L", "readout": "engine_power_1", "from": 0, "to": 50, "rotate": [1, 0, 0], "integrate": true, "bias": 25, "scale": 60, "while": "engine_running_1" },
+        { "bone": "Fan_R", "readout": "engine_power_2", "from": 0, "to": 50, "rotate": [1, 0, 0], "integrate": true, "bias": 25, "scale": 60, "while": "engine_running_2" },
+        { "bone": "Turbine_L", "readout": "engine_power_1", "from": 0, "to": 50, "rotate": [1, 0, 0], "integrate": true, "bias": 25, "scale": 60, "while": "engine_running_1" },
+        { "bone": "Turbine_R", "readout": "engine_power_2", "from": 0, "to": 50, "rotate": [1, 0, 0], "integrate": true, "bias": 25, "scale": 60, "while": "engine_running_2" }
+      ]
+    },
+    "itici_pervaneli_iha": {
+      "clips": [
+        { "clip": "takim", "readout": "gear_position", "from": 1, "to": 0 }
+      ],
+      "bones": [
+        { "bone": "Prop", "readout": "propeller.motor.spin", "rotate": [-1, 0, 0], "integrate": true },
+        { "bone": "Aileron_L", "readout": "surface.aileron_left", "rotate": [-0.01, -1, 0.09], "scale": 0.017453 },
+        { "bone": "Aileron_R", "readout": "surface.aileron_right", "rotate": [0.01, -1, -0.09], "scale": 0.017453 },
+        { "bone": "Ruddervator_L", "readout": "surface.ruddervator_left", "rotate": [-0.05, -0.74, -0.67], "scale": 0.017453 },
+        { "bone": "Ruddervator_R", "readout": "surface.ruddervator_right", "rotate": [0.05, -0.74, 0.67], "scale": 0.017453 },
+        { "bone": "NoseOleo", "readout": "wheel.burun.steer", "rotate": [0.04, 0, 1] },
+        { "bone": "NoseWheel", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 5.8 },
+        { "bone": "MainWheel_L", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 4.94 },
+        { "bone": "MainWheel_R", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 4.94 }
+      ]
+    },
+    "kucuk_iha": {
+      "bones": [
+        { "bone": "Prop", "readout": "propeller.motor.spin", "rotate": [-1, 0, 0], "integrate": true },
+        { "bone": "Aileron_L", "readout": "surface.aileron", "rotate": [0.03, -1, 0.02], "scale": 0.017453 },
+        { "bone": "Aileron_R", "readout": "surface.aileron", "rotate": [0.03, 1, 0.02], "scale": 0.017453 },
+        { "bone": "Ruddervator_L", "readout": "surface.elevator", "rotate": [0.05, -0.87, -0.48], "scale": 0.017453 },
+        { "bone": "Ruddervator_R", "readout": "surface.elevator", "rotate": [-0.05, -0.87, 0.48], "scale": 0.017453 },
+        { "bone": "Ruddervator_L", "readout": "surface.rudder", "rotate": [-0.05, 0.87, 0.48], "scale": 0.017453 },
+        { "bone": "Ruddervator_R", "readout": "surface.rudder", "rotate": [-0.05, -0.87, 0.48], "scale": 0.017453 },
+        { "bone": "Oleo_Nose", "readout": "wheel.burun.steer", "rotate": [0, 0, 1] },
+        { "bone": "NoseWheel", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 19.95 },
+        { "bone": "MainWheel_L", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 16.5 },
+        { "bone": "MainWheel_R", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 16.5 }
+      ]
+    },
+    "dort_pervaneli_drone": {
+      "lamps": [
+        { "light": "on_kirmizi", "materials": ["M_KirmiziIsik"] },
+        { "light": "durum_yesil", "materials": ["M_YesilIsik", "M_KuyrukIsik"], "color": [0.05, 1, 0.25], "fade_s": 0 },
+        { "light": "durum_sari", "materials": ["M_YesilIsik", "M_KuyrukIsik"], "color": [1, 0.55, 0.03], "fade_s": 0 },
+        { "light": "durum_sari_hizli", "materials": ["M_YesilIsik", "M_KuyrukIsik"], "color": [1, 0.55, 0.03], "fade_s": 0 },
+        { "light": "durum_kirmizi", "materials": ["M_YesilIsik", "M_KuyrukIsik"], "color": [1, 0.03, 0.02], "fade_s": 0 },
+        { "light": "durum_kirmizi_hizli", "materials": ["M_YesilIsik", "M_KuyrukIsik"], "color": [1, 0.03, 0.02], "fade_s": 0 }
+      ],
+      "bones": [
+        { "bone": "Prop1", "readout": "rotor.on_sol.angle", "rotate": [0, 0, -1], "scale": 0.017453 },
+        { "bone": "Prop2", "readout": "rotor.on_sag.angle", "rotate": [0, 0, -1], "scale": 0.017453 },
+        { "bone": "Prop3", "readout": "rotor.arka_sol.angle", "rotate": [0, 0, -1], "scale": 0.017453 },
+        { "bone": "Prop4", "readout": "rotor.arka_sag.angle", "rotate": [0, 0, -1], "scale": 0.017453 },
+        { "bone": "GimbalCam", "readout": "karin.joint.pitch", "rotate": [0, -1, 0], "scale": 0.017453 },
+        { "bone": "GimbalRoll", "readout": "karin.joint.roll", "rotate": [1, 0, 0], "scale": 0.017453 }
+      ]
+    },
+    "cekici_yari_romork": {
+      "crew": [
+        {"seat": "surucu", "at_m": [0.05, -0.62, 1.7], "scale": 1, "recline_deg": -8, "clip": "Oturma_Bekleme", "grip_clip": "/Game/AssetStore/SavasPilotu_01/SK_SavasPilotu_01Armature_Kokpit_Ucus", "look": {"readout": "control.steer", "scale": 0.6}, "reach": [
+            {"limb": "sol_el", "at_m": [0.37, -0.82, 1.7], "fingers": [1, 0.25, 0.1], "palm": [0.2, 0.6, -0.9], "pivot_m": [0.52, -0.62, 1.72], "moves": [{"readout": "steering", "rotate": [-0.64, 0, 0.77], "scale": 18, "limit": 0.9}]},
+            {"limb": "sag_el", "at_m": [0.37, -0.42, 1.7], "fingers": [1, -0.25, 0.1], "palm": [0.2, -0.6, -0.9], "pivot_m": [0.52, -0.62, 1.72], "moves": [{"readout": "steering", "rotate": [-0.64, 0, 0.77], "scale": 18, "limit": 0.9}]},
+            {"limb": "sag_ayak", "at_m": [0.62, -0.54, 1.3], "moves": [{"readout": "control.throttle", "move": [1, 0, -0.3], "scale": 0.03}]},
+            {"limb": "sol_ayak", "at_m": [0.58, -0.76, 1.3]}
+        ] }
+      ],
+      "bodies": [ { "bone": "Dorse", "origin_m": [-3.28, 0, 0] } ],
+      "bones": [
+        { "bone": "Steer_FL", "readout": "wheel.on_sol.travel", "move": [0, 0, 1] },
+        { "bone": "Steer_FR", "readout": "wheel.on_sag.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_RL", "readout": "wheel.arka_sol.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_RR", "readout": "wheel.arka_sag.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_T1L", "readout": "wheel.romork_1_sol.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_T1R", "readout": "wheel.romork_1_sag.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_T2L", "readout": "wheel.romork_2_sol.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_T2R", "readout": "wheel.romork_2_sag.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_T3L", "readout": "wheel.romork_3_sol.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_T3R", "readout": "wheel.romork_3_sag.travel", "move": [0, 0, 1] },
+        { "bone": "Steer_FL", "readout": "wheel.on_sol.steer", "rotate": [0, 0, 1] },
+        { "bone": "Steer_FR", "readout": "wheel.on_sag.steer", "rotate": [0, 0, 1] },
+        { "bone": "SteeringWheel", "readout": "steering", "rotate": [-0.64, 0, 0.77], "scale": 18 },
+        { "bone": "Wheel_FL", "readout": "wheel.on_sol.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_FR", "readout": "wheel.on_sag.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_RL", "readout": "wheel.arka_sol.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_RR", "readout": "wheel.arka_sag.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_T1L", "readout": "wheel.romork_1_sol.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_T1R", "readout": "wheel.romork_1_sag.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_T2L", "readout": "wheel.romork_2_sol.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_T2R", "readout": "wheel.romork_2_sag.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_T3L", "readout": "wheel.romork_3_sol.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_T3R", "readout": "wheel.romork_3_sag.spin", "rotate": [0, 1, 0] }
+      ],
+      "displays": [
+        { "pages": ["arac_gosterge"], "material": "M_Ekran1", "width_px": 1400, "height_px": 504, "max_rpm": 2500, "red_rpm": 2000, "max_kmh": 120, "readout": "engine_running" },
+        { "pages": ["arac_harita"], "material": "M_Ekran2", "width_px": 1000, "height_px": 580, "readout": "engine_running" }
+      ],
+      "mirrors": [
+        { "material": "M_Ayna", "left_m": [0.97, -1.43, 2.16], "center_m": [1.35, 0.86, 2.6], "right_m": [0.97, 1.43, 2.16], "eye_m": [-0.02, -0.62, 2.42] }
+      ],
+      "lamps": [
+        { "light": "gunduz_fari", "materials": ["M_GunduzFari"] },
+        { "light": "park", "materials": ["M_GunduzFari"], "level": 0.12 },
+        { "light": "park", "materials": ["M_StopIsik"], "level": 0.1 },
+        { "light": "park", "materials": ["M_BeyazLamba"] },
+        { "light": "kisa_far", "materials": ["M_Mercek"], "level": 0.35 },
+        { "light": "uzun_far", "materials": ["M_Mercek"], "level": 1 },
+        { "light": "fren", "materials": ["M_StopIsik"] },
+        { "light": "geri", "materials": ["M_GeriVites"] },
+        { "light": "sinyal_sol", "materials": ["M_Sinyal"], "side": "sol" },
+        { "light": "sinyal_sag", "materials": ["M_Sinyal"], "side": "sag" }
+      ],
+      "beams": [
+        { "light": "kisa_far", "at_m": [1.42, 0.9, 0.84], "mirror": true, "pitch_deg": 0, "yaw_deg": 1.5, "candela": 22000, "inner_deg": 50, "outer_deg": 60, "range_m": 120, "color": [1, 0.93, 0.82], "shadow": true, "profile": "/Game/AssetStore/Ana/P_KisaFar" },
+        { "light": "uzun_far", "at_m": [1.42, 0.9, 0.84], "mirror": true, "pitch_deg": 0.3, "candela": 50000, "inner_deg": 35, "outer_deg": 45, "range_m": 220, "color": [1, 0.95, 0.88], "profile": "/Game/AssetStore/Ana/P_UzunFar" },
+        { "light": "park", "bone": "Dorse", "at_m": [-15.45, 1.04, 1.0], "mirror": true, "yaw_deg": 180, "pitch_deg": -10, "inner_deg": 30, "outer_deg": 75, "candela": 6, "range_m": 5, "color": [1, 0.03, 0.015] },
+        { "light": "fren", "bone": "Dorse", "at_m": [-15.45, 1.04, 1.0], "mirror": true, "yaw_deg": 180, "pitch_deg": -10, "inner_deg": 30, "outer_deg": 75, "candela": 40, "range_m": 12, "color": [1, 0.03, 0.015] },
+        { "light": "geri", "bone": "Dorse", "at_m": [-15.45, 0.79, 1.0], "mirror": true, "yaw_deg": 180, "pitch_deg": -8, "candela": 220, "inner_deg": 20, "outer_deg": 65, "range_m": 15 },
+        { "light": "sinyal_sol", "at_m": [1.35, -1.2, 0.84], "yaw_deg": -40, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03] },
+        { "light": "sinyal_sag", "at_m": [1.35, 1.2, 0.84], "yaw_deg": 40, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03] },
+        { "light": "sinyal_sol", "at_m": [-15.45, -0.9, 1.0], "yaw_deg": 200, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03], "bone": "Dorse" },
+        { "light": "sinyal_sag", "at_m": [-15.45, 0.9, 1.0], "yaw_deg": 160, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03], "bone": "Dorse" },
+        { "light": "tavan", "at_m": [0.3, 0, 2.85], "candela": 1.5, "range_m": 3, "radius_m": 0.05, "specular": 0, "color": [1, 0.86, 0.68] }
+      ]
+    },
+    "sehir_otobusu": {
+      "crew": [
+        {"seat": "surucu", "at_m": [1.7, -0.75, 1.17], "scale": 1, "recline_deg": -8, "clip": "Oturma_Bekleme", "grip_clip": "/Game/AssetStore/SavasPilotu_01/SK_SavasPilotu_01Armature_Kokpit_Ucus", "look": {"readout": "control.steer", "scale": 0.6}, "reach": [{"limb": "sol_el", "at_m": [2.02, -0.95, 1.17], "fingers": [1, 0.25, 0.1], "palm": [0.2, 0.6, -0.9], "pivot_m": [2.17, -0.75, 1.19], "moves": [{"readout": "steering", "rotate": [-0.64, 0, 0.77], "scale": 18, "limit": 0.9}]}, {"limb": "sag_el", "at_m": [2.02, -0.55, 1.17], "fingers": [1, -0.25, 0.1], "palm": [0.2, -0.6, -0.9], "pivot_m": [2.17, -0.75, 1.19], "moves": [{"readout": "steering", "rotate": [-0.64, 0, 0.77], "scale": 18, "limit": 0.9}]}, {"limb": "sag_ayak", "at_m": [2.27, -0.67, 0.77], "moves": [{"readout": "control.throttle", "move": [1, 0, -0.3], "scale": 0.03}]}, {"limb": "sol_ayak", "at_m": [2.23, -0.87, 0.77]}]}
+      ],
+      "bones": [
+        {"bone": "Steer_FL", "readout": "wheel.on_sol.travel", "move": [0, 0, 1]},
+        {"bone": "Steer_FR", "readout": "wheel.on_sag.travel", "move": [0, 0, 1]},
+        {"bone": "Wheel_RL", "readout": "wheel.arka_sol.travel", "move": [0, 0, 1]},
+        {"bone": "Wheel_RR", "readout": "wheel.arka_sag.travel", "move": [0, 0, 1]},
+        {"bone": "Steer_FL", "readout": "wheel.on_sol.steer", "rotate": [0, 0, 1]},
+        {"bone": "Steer_FR", "readout": "wheel.on_sag.steer", "rotate": [0, 0, 1]},
+        {"bone": "SteeringWheel", "readout": "steering", "rotate": [-0.64, 0, 0.77], "scale": 18},
+        {"bone": "Wheel_FL", "readout": "wheel.on_sol.spin", "rotate": [0, 1, 0]},
+        {"bone": "Wheel_FR", "readout": "wheel.on_sag.spin", "rotate": [0, 1, 0]},
+        {"bone": "Wheel_RL", "readout": "wheel.arka_sol.spin", "rotate": [0, 1, 0]},
+        {"bone": "Wheel_RR", "readout": "wheel.arka_sag.spin", "rotate": [0, 1, 0]},
+        {"bone": "Door_on_1", "readout": "door.on", "rotate": [0, 0, 1], "scale": 1.5},
+        {"bone": "Door_on_2", "readout": "door.on", "rotate": [0, 0, 1], "scale": -1.5},
+        {"bone": "Door_orta_1", "readout": "door.orta", "rotate": [0, 0, 1], "scale": 1.5},
+        {"bone": "Door_orta_2", "readout": "door.orta", "rotate": [0, 0, 1], "scale": -1.5},
+        {"bone": "Door_arka_1", "readout": "door.arka", "rotate": [0, 0, 1], "scale": 1.5},
+        {"bone": "Door_arka_2", "readout": "door.arka", "rotate": [0, 0, 1], "scale": -1.5}
+      ],
+      "displays": [
+        {"pages": ["arac_gosterge"], "at_m": [2.436, -0.75, 1.263], "width_m": 0.42, "height_m": 0.151, "pitch_deg": 22, "width_px": 1400, "height_px": 504, "max_rpm": 2500, "red_rpm": 2100, "max_kmh": 120, "readout": "engine_running"},
+        {"pages": ["arac_harita"], "at_m": [2.36, -0.33, 1.27], "width_m": 0.24, "height_m": 0.139, "pitch_deg": 12, "yaw_deg": -28, "width_px": 1000, "height_px": 580, "readout": "engine_running"}
+      ],
+      "mirrors": [
+        {"material": "M_Ayna", "left_m": [2.49, -1.43, 2.06], "center_m": [2.87, 0.86, 2.5], "right_m": [2.49, 1.43, 2.06], "eye_m": [1.63, -0.75, 1.89]}
+      ],
+      "lamps": [
+        {"light": "gunduz_fari", "materials": ["M_GunduzFari"]},
+        {"light": "park", "materials": ["M_GunduzFari"], "level": 0.12},
+        {"light": "park", "materials": ["M_StopIsik"], "level": 0.1},
+        {"light": "park", "materials": ["M_BeyazLamba"]},
+        {"light": "kisa_far", "materials": ["M_Mercek"], "level": 0.35},
+        {"light": "uzun_far", "materials": ["M_Mercek"], "level": 1},
+        {"light": "fren", "materials": ["M_StopIsik"]},
+        {"light": "geri", "materials": ["M_GeriVites"]},
+        {"light": "sinyal_sol", "materials": ["M_Sinyal"], "side": "sol"},
+        {"light": "sinyal_sag", "materials": ["M_Sinyal"], "side": "sag"},
+        {"light": "tavan", "materials": ["M_KabinLambasi"]},
+        {"light": "kapi", "materials": ["M_KapiIsik"]},
+        {"readout": "engine_running", "materials": ["M_Tabela"]}
+      ],
+      "beams": [
+        { "light": "kisa_far", "at_m": [2.8, 0.8, 0.71], "mirror": true, "yaw_deg": 1.5, "candela": 22000, "range_m": 120, "color": [1, 0.93, 0.82], "shadow": true, "profile": "/Game/AssetStore/Ana/P_KisaFar", "inner_deg": 50, "outer_deg": 60, "pitch_deg": 0 },
+        { "light": "uzun_far", "at_m": [2.8, 0.8, 0.71], "mirror": true, "candela": 50000, "range_m": 220, "color": [1, 0.95, 0.88], "profile": "/Game/AssetStore/Ana/P_UzunFar", "inner_deg": 35, "outer_deg": 45, "pitch_deg": 0.3 },
+        {"light": "park", "at_m": [-9.4, 1.07, 1.3], "mirror": true, "yaw_deg": 180, "pitch_deg": -10, "inner_deg": 30, "outer_deg": 75, "candela": 6, "range_m": 5, "color": [1, 0.03, 0.015]},
+        {"light": "fren", "at_m": [-9.4, 1.07, 1.3], "mirror": true, "yaw_deg": 180, "pitch_deg": -10, "inner_deg": 30, "outer_deg": 75, "candela": 40, "range_m": 12, "color": [1, 0.03, 0.015]},
+        {"light": "geri", "at_m": [-9.4, 1.07, 0.84], "mirror": true, "yaw_deg": 180, "pitch_deg": -8, "candela": 220, "inner_deg": 20, "outer_deg": 65, "range_m": 15},
+        {"light": "sinyal_sol", "at_m": [2.75, -1.1, 0.71], "yaw_deg": -40, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03]},
+        {"light": "sinyal_sol", "at_m": [-9.4, -1.1, 1.0], "yaw_deg": -160, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03]},
+        {"light": "sinyal_sag", "at_m": [2.75, 1.1, 0.71], "yaw_deg": 40, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03]},
+        {"light": "sinyal_sag", "at_m": [-9.4, 1.1, 1.0], "yaw_deg": 160, "inner_deg": 30, "outer_deg": 75, "candela": 90, "range_m": 8, "color": [1, 0.35, 0.03]},
+        { "light": "tavan", "at_m": [-0.3, 0, 2.7], "candela": 1.5, "range_m": 6, "radius_m": 0.2, "specular": 0, "color": [1, 0.97, 0.9] },
+        { "light": "tavan", "at_m": [-3.4, 0, 2.7], "candela": 1.5, "range_m": 6, "radius_m": 0.2, "specular": 0, "color": [1, 0.97, 0.9] },
+        { "light": "tavan", "at_m": [-6.6, 0, 2.7], "candela": 1.5, "range_m": 6, "radius_m": 0.2, "specular": 0, "color": [1, 0.97, 0.9] },
+        {"light": "kapi", "at_m": [1.9, 1.0, 2.38], "pitch_deg": -90, "inner_deg": 30, "outer_deg": 65, "candela": 25, "range_m": 4, "color": [1, 0.95, 0.85]},
+        {"light": "kapi", "at_m": [-2.95, 1.0, 2.38], "pitch_deg": -90, "inner_deg": 30, "outer_deg": 65, "candela": 25, "range_m": 4, "color": [1, 0.95, 0.85]},
+        {"light": "kapi", "at_m": [-7.95, 1.0, 2.38], "pitch_deg": -90, "inner_deg": 30, "outer_deg": 65, "candela": 25, "range_m": 4, "color": [1, 0.95, 0.85]}
+      ]
+    },
+    "insan": {
+      "bones": [],
+      "person": {
+        "note": "speed_mps ve stride_m kliplerden ölçüldü (Yurume, Hafif_Kosu, Kosma, Egilerek_Yurume); emekleme, sürünme ve merdiven adımı tahmin. lean_deg_per_kg tahmin.",
+        "lean_deg_per_kg": 0.2,
+        "postures": {
+          "ayakta": { "idle": "Bekleme", "upright": true, "gaits": [
+            { "clip": "Yurume", "speed_mps": 1.45, "stride_m": 1.55 },
+            { "clip": "Hafif_Kosu", "speed_mps": 2.61, "stride_m": 2.0 },
+            { "clip": "Kosma", "speed_mps": 5.71, "stride_m": 3.43 } ] },
+          "egik": { "idle": "Egilerek_Yurume", "idle_at": 0.2, "gaits": [ { "clip": "Egilerek_Yurume", "speed_mps": 0.66, "stride_m": 0.97 } ] },
+          "comelme": { "idle": "Comelme_Bekleme", "gaits": [ { "clip": "Egilerek_Yurume", "speed_mps": 0.66, "stride_m": 0.97 } ] },
+          "dort_ayak": { "idle": "Emekleme", "idle_at": 0, "gaits": [ { "clip": "Emekleme", "speed_mps": 0.29, "stride_m": 0.6 } ] },
+          "yuzustu": { "idle": "Surunme", "idle_at": 0, "gaits": [ { "clip": "Surunme", "speed_mps": 0.4, "stride_m": 0.7 } ] }
+        },
+        "gestures": { "dur": "/Game/AssetStore/Polis_01/SK_Polis_01Armature_Dur_Isareti", "gec": "/Game/AssetStore/Polis_01/SK_Polis_01Armature_Trafik_Yonlendirme", "yaklas": "El_Sallama", "selam": "/Game/AssetStore/Polis_01/SK_Polis_01Armature_Selam" },
+        "seated": { "clip": "Oturma_Bekleme" },
+        "ladder": { "clip": "/Game/AssetStore/Itfaiyeci_01/SK_Itfaiyeci_01Armature_Merdiven_Tirmanma", "rise_m": 0.6 },
+        "airborne": { "clip": "Kosma", "at": 0.3 },
+        "vault": { "clip": "Comelme_Bekleme" }
+      }
     }
   }
 }

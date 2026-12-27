@@ -1,32 +1,51 @@
-# Data/visuals.json içindeki modelleri, klipleri ve ek parçaları AssetStore'dan Unreal'a alır. `ecisim.ps1 aktar` çalıştırır.
+# Data/visuals.json içindeki modelleri, klipleri ve ek parçaları AssetStore'dan Unreal'a alır, malzemelerini kurar.
+# `ecisim.ps1 aktar` çalıştırır. Önce Blender, Saved/Malzeme klasörüne malzeme değerlerini ve ortak dokuları yazmış olmalıdır.
 import json
 import os
+import sys
 
 import unreal
 
-project = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import isik_profili
+import malzemeler
+
+library, tools, project = malzemeler.library, malzemeler.tools, malzemeler.project
 store = os.path.normpath(os.path.join(project, "..", "AssetStore"))
+scratch = os.path.join(project, "Saved", "Malzeme").replace("\\", "/")
 with open(os.path.join(project, "Data", "visuals.json"), encoding="utf-8") as f:
-    types = json.load(f)["types"]
+    visuals = json.load(f)
+types = {**visuals["types"], **visuals["people"]}  # people: yalnızca araçların içinde görünen kişiler
 
 
-def task_for(name, source, path, options=None):
-    file = os.path.join(store, source)
+def source_file(name, source):
+    # Uretilen/: kütüphanede olmayan, bu projenin betiklerinin ürettiği modeller
+    file = os.path.join(project, "Saved", source) if source.startswith("Uretilen/") else os.path.join(store, source)
     if not os.path.isfile(file):
         raise RuntimeError(f"{name}: {file} yok")
+    return file.replace("\\", "/")
+
+
+def import_task(file, path, options=None):
     folder, asset = path.rsplit("/", 1)
-    if unreal.EditorAssetLibrary.does_asset_exist(path):
-        unreal.log(f"{asset}: zaten var, atlandı")
-        return []
     task = unreal.AssetImportTask()
-    task.filename = file
-    task.destination_path = folder
-    task.destination_name = asset
-    task.automated = True
-    task.save = True
-    task.replace_existing = True
+    task.filename, task.destination_path, task.destination_name = file, folder, asset
+    task.automated, task.save, task.replace_existing = True, True, True
     task.options = options
-    return [task]
+    return task
+
+
+def mesh_options(animations):
+    """Unreal'ın kendi FBX yolu; yalnızca malzeme ve doku almaz, onları malzemeler.py kurar."""
+    base = unreal.load_asset("/Interchange/Pipelines/DefaultFBXOBJAssetsPipeline")
+    pipeline = tools.duplicate_asset("Gecici_Aktarim", malzemeler.MASTERS, base)
+    pipeline.material_pipeline.set_editor_property("import_materials", False)
+    pipeline.material_pipeline.texture_pipeline.set_editor_property("import_textures", False)
+    pipeline.animation_pipeline.set_editor_property("import_animations", animations)
+    pipeline.mesh_pipeline.set_editor_property("create_physics_asset", False)
+    stack = unreal.InterchangePipelineStackOverride()
+    stack.add_pipeline(pipeline)
+    return stack
 
 
 def animation_options(mesh):
@@ -41,59 +60,71 @@ def animation_options(mesh):
     return options
 
 
-def make_flame_material(path):
-    """Blender'daki ışıyan alev malzemesi FBX'e geçmez; yerine toplamalı, ışıksız bir malzeme kurulur."""
-    if unreal.EditorAssetLibrary.does_asset_exist(path):
-        return
-    folder, asset = path.rsplit("/", 1)
-    edit = unreal.MaterialEditingLibrary
-    material = tools.create_asset(asset, folder, unreal.Material, unreal.MaterialFactoryNew())
-    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ADDITIVE)
-    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-    color = edit.create_material_expression(material, unreal.MaterialExpressionCustom, -300, 0)
-    color.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-    color.set_editor_property("code", "float t = saturate(-P.x / 586); float facing = saturate(abs(dot(N, V)));\n"
-                              "float3 tint = lerp(float3(1.0, 0.62, 0.30), float3(1.0, 0.22, 0.05), saturate(t * 1.6));\n"
-                              "return tint * 5 * pow(1 - t, 1.6) * facing * (0.8 + 0.2 * cos(t * 38));")
-    inputs = []
-    for name, node in (("P", unreal.MaterialExpressionLocalPosition), ("N", unreal.MaterialExpressionPixelNormalWS), ("V", unreal.MaterialExpressionCameraVectorWS)):
-        pin = unreal.CustomInput()
-        pin.set_editor_property("input_name", name)
-        inputs.append((name, pin, edit.create_material_expression(material, node, -600, 150 * len(inputs))))
-    color.set_editor_property("inputs", [pin for _, pin, _ in inputs])
-    for name, _, node in inputs:
-        if not edit.connect_material_expressions(node, "", color, name):
-            raise RuntimeError(f"alev malzemesi: {name} girişi bağlanamadı")
-    edit.connect_material_property(color, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-    edit.recompile_material(material)
-    unreal.EditorAssetLibrary.save_asset(path)
-    unreal.log(f"AKTARILDI malzeme: {path}")
+def main():
+    only = os.environ.get("ECISIM_TUR", "").split()  # yalnızca bu türlerin malzemesi yenilenir; boşsa hepsi
+    chosen = {name: v for name, v in types.items() if not only or name in only}
+    if library.does_asset_exist(malzemeler.MASTERS + "/Gecici_Aktarim"):
+        library.delete_asset(malzemeler.MASTERS + "/Gecici_Aktarim")
+
+    # Betiğin ürettiği model değiştiyse eskisi iskeletiyle birlikte silinir, yeniden alınır.
+    made = {}
+    for name, visual in chosen.items():
+        if visual["source"].startswith("Uretilen/"):
+            with open(os.path.join(os.path.dirname(source_file(name, visual["source"])), "..", "ozet.txt"), encoding="ascii") as f:
+                made[visual["mesh"]] = f.read()
+            if library.does_asset_exist(visual["mesh"]) and not malzemeler.unchanged(visual["mesh"], made[visual["mesh"]]):
+                library.delete_directory(visual["mesh"].rsplit("/", 1)[0])
+
+    for animated in (False, True):  # kişilerin klipleri modelin dosyasındadır
+        tasks = {}
+        for name, visual in chosen.items():
+            if visual.get("animated", False) == animated and not library.does_asset_exist(visual["mesh"]):
+                tasks[visual["mesh"]] = import_task(source_file(name, visual["source"]), visual["mesh"])
+        if tasks:
+            options = mesh_options(animated)
+            for task in tasks.values():
+                task.options = options
+            tools.import_asset_tasks(list(tasks.values()))
+            library.delete_asset(malzemeler.MASTERS + "/Gecici_Aktarim")
+            for path in tasks.keys() & made.keys():
+                malzemeler.stamp(unreal.load_asset(path), made[path])
+
+    clips = {}
+    for name, visual in chosen.items():
+        for clip in visual.get("clips", {}).values():
+            if not library.does_asset_exist(clip["anim"]):
+                clips[clip["anim"]] = import_task(source_file(name, clip["source"]), clip["anim"], animation_options(visual["mesh"]))
+    tools.import_asset_tasks(list(clips.values()))
+
+    tables = {}
+    for name, visual in chosen.items():
+        model = visual["mesh"].rsplit("/", 1)[1][3:]
+        with open(f"{scratch}/{model}.json", encoding="utf-8") as f:
+            tables[name] = json.load(f)
+    shared = malzemeler.shared_assets(scratch)
+    masters = malzemeler.Masters(shared)
+    wanted = set().union(*(malzemeler.wanted_textures(t) for t in tables.values()))
+    textures = malzemeler.import_textures(wanted)
+
+    dressed = set()
+    for name, visual in chosen.items():
+        mesh = unreal.load_asset(visual["mesh"])
+        if not isinstance(mesh, unreal.SkeletalMesh):
+            raise RuntimeError(f"{name}: {visual['mesh']} iskeletli model olarak alınamadı ({mesh})")
+        if visual["mesh"] not in dressed:
+            if malzemeler.dress(mesh, tables[name], masters, textures, visual.get("dirt", 0.35)):
+                library.save_loaded_asset(mesh, False)
+            dressed.add(visual["mesh"])
+        unreal.log(f"AKTARILDI {name}: {len(mesh.materials)} malzeme")
+        for clip in visual.get("clips", {}).values():
+            anim = unreal.load_asset(clip["anim"])
+            if not isinstance(anim, unreal.AnimSequence):
+                raise RuntimeError(f"{name}: {clip['anim']} klip olarak alınamadı ({anim})")
+    for kind in ("Alev", "Hud", "Ekran", "Ayna", "Duman", "Pervane"):
+        masters.get(kind)
+    malzemeler.panel(masters)
+    isik_profili.build(scratch)
+    unreal.log("AKTARILDI hepsi")
 
 
-tools = unreal.AssetToolsHelpers.get_asset_tools()
-meshes, others = [], []
-for name, visual in types.items():
-    meshes += task_for(name, visual["source"], visual["mesh"])
-    for item in visual.get("attachments", []):
-        meshes += task_for(name, item["source"], item["mesh"])
-        make_flame_material(item["material"])
-tools.import_asset_tasks(meshes)
-for name, visual in types.items():
-    for clip in visual.get("clips", {}).values():
-        others += task_for(name, clip["source"], clip["anim"], animation_options(visual["mesh"]))
-tools.import_asset_tasks(others)
-
-for name, visual in types.items():
-    mesh = unreal.load_asset(visual["mesh"])
-    if not isinstance(mesh, unreal.SkeletalMesh):
-        raise RuntimeError(f"{name}: {visual['mesh']} iskeletli model olarak alınamadı ({mesh})")
-    slots = [str(m.material_slot_name) for m in mesh.materials]
-    unreal.log(f"AKTARILDI {name}: {len(slots)} malzeme: {', '.join(slots)}")
-    for clip in visual.get("clips", {}).values():
-        anim = unreal.load_asset(clip["anim"])
-        if not isinstance(anim, unreal.AnimSequence):
-            raise RuntimeError(f"{name}: {clip['anim']} klip olarak alınamadı ({anim})")
-        unreal.log(f"AKTARILDI {name}: {clip['anim']} {anim.get_play_length():.2f} s")
-    for item in visual.get("attachments", []):
-        if not isinstance(unreal.load_asset(item["mesh"]), unreal.StaticMesh):
-            raise RuntimeError(f"{name}: {item['mesh']} parça olarak alınamadı")
+main()

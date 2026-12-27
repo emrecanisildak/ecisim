@@ -18,7 +18,7 @@ void AEciSimGameMode::StartPlay()
 {
 	GetWorld()->SpawnActor<ATestCourse>();
 	auto* Sim = GetWorld()->GetSubsystem<USimWorldSubsystem>();
-	int32 Cars = 0, Aircraft = 0, Helicopters = 0;
+	int32 Cars = 0, Aircraft = 0, Helicopters = 0, People = 0, Drones = 0;
 	for (const FString& Type : Sim->GetEntityTypes())
 	{
 		FSimSpawn Spawn;
@@ -45,7 +45,16 @@ void AEciSimGameMode::StartPlay()
 			Entity->Seat(TEXT("pilot"), 90);
 		}
 		else if (Entity->HasControl(TEXT("steer"))) ++Cars;
-		else { Entity->Destroy(); continue; }
+		else
+		{
+			// Kişiler araçların yanında yan yana durur, drone onların önündedir.
+			const bool bPerson = AEciSimPlayerController::IsPerson(*Entity), bDrone = AEciSimPlayerController::IsDrone(*Entity);
+			Entity->Destroy();
+			if (!bPerson && !bDrone) continue;
+			Spawn.Location = bPerson ? FVector(1000, 700 + 130.0 * People++, 0) : FVector(1400 + 200.0 * Drones++, 900, 0);
+			Entity = Sim->SpawnEntity(Spawn);
+			if (!Entity) continue;
+		}
 		Entity->SeatCrew(80);
 		AEciSimPlayerController::Park(*Entity);
 	}
