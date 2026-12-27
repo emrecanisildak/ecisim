@@ -64,6 +64,8 @@ struct FSimVisualLoader
 	UMaterialInstanceDynamic* DynamicMaterial(int32 Slot) const;     // yuvada zaten varsa o
 	UMaterialInterface* Material(const FString& Path) const;         // yoksa bildirilir, nullptr
 	void Keep(UObject* Object) const;                                // aktör yaşadıkça silinmez
+	/** Kemiğin modelin çizildiği duruştaki yeri, model ekseninde. */
+	FTransform RestOf(int32 Bone) const;
 	/** Model eksenindeki yere (m) bağlar; "bone" yazılmışsa parça o kemikle birlikte hareket eder. */
 	void Place(USceneComponent& Part, const FString& Bone, const FTransform& InModel) const;
 };
@@ -74,6 +76,8 @@ TUniquePtr<FSimVisualPart> MakeSimMirrors(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimParts(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimBurners(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimEffects(const FSimVisualLoader& Loader);
+TUniquePtr<FSimVisualPart> MakeSimVapors(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimBlurs(const FSimVisualLoader& Loader);
+TUniquePtr<FSimVisualPart> MakeSimTracks(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimPerson(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimCrew(const FSimVisualLoader& Loader);

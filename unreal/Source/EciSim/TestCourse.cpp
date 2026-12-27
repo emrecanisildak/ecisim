@@ -5,9 +5,12 @@
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/VolumetricCloudComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "SimWorldSubsystem.h"
 #include "TimerManager.h"
 
 ATestCourse::ATestCourse()
@@ -19,6 +22,9 @@ ATestCourse::ATestCourse()
 	Sun->SetupAttachment(RootComponent);
 	Sun->DynamicShadowDistanceMovableLight = 12000;
 	Sun->bAtmosphereSunLight = true;
+	Sun->bCastCloudShadows = true;
+	Sun->CloudShadowStrength = 0.75f;
+	Sun->CloudShadowExtent = 40;
 
 	Moon = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
 	Moon->SetupAttachment(RootComponent);
@@ -29,7 +35,7 @@ ATestCourse::ATestCourse()
 	Moon->AtmosphereSunLightIndex = 1;
 
 	// Göz uyumu: gündüz dışarısı ile kokpit içi birlikte seçilsin, gece karanlık kalsın.
-	auto* Lens = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Lens"));
+	Lens = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Lens"));
 	Lens->SetupAttachment(RootComponent);
 	Lens->bUnbound = true;
 	FPostProcessSettings& Look = Lens->Settings;
@@ -40,10 +46,10 @@ ATestCourse::ATestCourse()
 	Look.AutoExposureMaxBrightness = 15.5f;
 	Look.AutoExposureSpeedUp = 5;
 	Look.AutoExposureSpeedDown = 3;
-	Look.AutoExposureBias = 0.2f;
+	Look.bOverride_AutoExposureLowPercent = Look.bOverride_AutoExposureHighPercent = true;
 	Look.bOverride_LocalExposureHighlightContrastScale = Look.bOverride_LocalExposureShadowContrastScale = true;
 	Look.LocalExposureHighlightContrastScale = 0.75f;
-	Look.LocalExposureShadowContrastScale = 0.7f;
+	Look.LocalExposureShadowContrastScale = 0.8f;
 	// Camların ve aynaların yansıması ışın izlemeyle, çarpılan yüzeyin kendi malzemesi hesaplanarak bulunur.
 	Look.bOverride_LumenFrontLayerTranslucencyReflections = Look.bOverride_LumenRayLightingMode = true;
 	Look.LumenFrontLayerTranslucencyReflections = true;
@@ -54,11 +60,30 @@ ATestCourse::ATestCourse()
 
 	auto* Atmosphere = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosphere"));
 	Atmosphere->SetupAttachment(RootComponent);
+	Atmosphere->MieScatteringScale = 0.009f;  // denizin üstünde puslu ufuk
 
 	auto* Sky = CreateDefaultSubobject<USkyLightComponent>(TEXT("Sky"));
 	Sky->SetupAttachment(RootComponent);
 	Sky->SetMobility(EComponentMobility::Movable);
 	Sky->bRealTimeCapture = true;
+
+	Clouds = CreateDefaultSubobject<UVolumetricCloudComponent>(TEXT("Clouds"));
+	Clouds->SetupAttachment(RootComponent);
+	Clouds->LayerBottomAltitude = 1.6f;  // km
+	Clouds->LayerHeight = 5;
+	Clouds->ViewSampleCountScale = 1.5f;
+	Clouds->ShadowViewSampleCountScale = 1;
+	Clouds->SetMaterial(LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst.m_SimpleVolumetricCloud_Inst")));
+}
+
+void ATestCourse::BeginPlay()
+{
+	Super::BeginPlay();
+	// Kokpit haritasının arka resmi yeryüzüyle aynı hesaptan çizilir (Araclar/doku_uret.py, T_Harita).
+	FSimMap Map;
+	Map.Image = LoadObject<UTexture2D>(nullptr, TEXT("/Game/AssetStore/Ana/T_Harita"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	Map.Half = 25000;
+	if (USimWorldSubsystem* Sim = GetWorld()->GetSubsystem<USimWorldSubsystem>()) Sim->SetMap(Map);
 }
 
 void ATestCourse::SetSun(double HeightDeg)
@@ -73,6 +98,12 @@ void ATestCourse::SetSun(double HeightDeg)
 	// Atmosferin dışında, lüks; yerdeki değeri gökyüzü hesaplar. Alacakaranlık bitince söner, yoksa göz uyumu ufku parlatır.
 	Sun->SetIntensity(120000 * FMath::SmoothStep(-11.0, -5.0, HeightDeg));
 	Moon->SetIntensity(HeightDeg < -4 ? 0.4f : 0);
+	// Gündüz kokpitin karanlık içi ortalamaya katılmaz: göz dışarıya uyar, gökyüzü ve yer yanmaz.
+	// Gece tersine, birkaç parlak lamba gözü kısmasın diye karanlığın büyük bölümü de sayılır.
+	const float Day = FMath::SmoothStep(-6.0, 4.0, HeightDeg);
+	Lens->Settings.AutoExposureLowPercent = FMath::Lerp(10.f, 50.f, Day);
+	Lens->Settings.AutoExposureHighPercent = FMath::Lerp(90.f, 95.f, Day);
+	Lens->Settings.AutoExposureBias = FMath::Lerp(0.2f, 0.3f, Day);
 }
 
 void ATestCourse::AddShape(const TCHAR* Shape, const FVector& Center, const FVector& Size, const FLinearColor& Color, double Yaw, bool bShadow)
@@ -105,16 +136,24 @@ void ATestCourse::OnConstruction(const FTransform& Transform)
 	const auto Strip = [&](double X, double Y, double Length, double Width, const FLinearColor& Color, double Top, double Yaw = 0)
 	{ AddShape(TEXT("Plane"), {X, Y, Top}, {Length, Width, 1}, Color, Yaw); };
 
-	Strip(0, 0, 60000, 60000, Grass, -0.10);
-	// Tarlalar yalnızca yukarıdan bakınca hızın ve yönün seçilmesi içindir.
-	for (int32 I = 0; I < 14; ++I)
-		for (int32 J = 0; J < 14; ++J)
-		{
-			const int32 Pick = (I * 7 + J * 11 + I * J) % 5;
-			if (Pick == 0) continue;
-			const FLinearColor Field = Pick < 3 ? FLinearColor(0.065f, 0.08f, 0.028f) : Pick == 3 ? FLinearColor(0.11f, 0.09f, 0.045f) : FLinearColor(0.03f, 0.055f, 0.02f);
-			Strip(-11000 + 1800 * I, -11500 + 1800 * J, 1500 - 90 * Pick, 1100 + 120 * Pick, Field, -0.06);
-		}
+	// Kıyı, deniz ve tarlalar tek malzemededir (Araclar/malzemeler.py, terrain); malzeme aktarılmadıysa düz çimen kalır.
+	// Yüzey, meydandan dışa büyüyen karolardır: 200 km'lik tek düzlemde yakındaki noktanın konumu yeterince ince
+	// çıkmaz, ışınlar yüzeyin altından başlar ve yer kararır. Renk dünya konumundan hesaplandığı için ek yeri görünmez.
+	auto* Land = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/AssetStore/Ana/M_Zemin"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	const auto Tile = [&](double X, double Y, double Size)
+	{
+		Strip(X, Y, Size + 0.5, Size + 0.5, Grass, -0.10);
+		if (Land) Shapes.Last()->SetMaterial(0, Land);
+	};
+	const FVector2D Field(1250, 230);
+	Tile(Field.X, Field.Y, 4000);
+	for (double Size = 4000; Size < 40000; Size *= 3)
+		for (int32 I = 0; I < 9; ++I)
+			if (I != 4) Tile(Field.X + (I / 3 - 1) * Size, Field.Y + (I % 3 - 1) * Size, Size);
+	// Ufka kadar karolar daha fazla büyümez.
+	for (int32 X = -4; X <= 4; ++X)
+		for (int32 Y = -4; Y <= 4; ++Y)
+			if (FMath::Max(FMath::Abs(X), FMath::Abs(Y)) > 1) Tile(Field.X + X * 36000.0, Field.Y + Y * 36000.0, 36000);
 
 	const double South = RunwayX / 100, Runway = RunwayY / 100;
 	Strip(South + 1500, Runway, 3000, 45, Asphalt, -0.02);

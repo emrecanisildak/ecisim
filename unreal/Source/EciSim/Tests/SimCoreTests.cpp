@@ -125,12 +125,77 @@ bool FSimEveryTypeTest::RunTest(const FString&)
 	const FSimTestWorld Test;
 	const TArray<FString> Types = Test.Sim->GetEntityTypes();
 	TestTrue(TEXT("en az bir tür var"), Types.Num() > 0);
+	int32 Seen = 0;
 	for (const FString& Type : Types)
 	{
-		const ASimEntity* Entity = Test.Spawn(Type);
+		ASimEntity* Entity = Test.Spawn(Type);
 		if (!TestNotNull(*Type, Entity)) continue;
+		TestTrue(*(Type + TEXT(" modeli var")), Entity->HasModel());
 		for (const FString& Problem : Entity->GetVisualProblems()) AddError(Type + TEXT(": ") + Problem);
+		Entity->Destroy();
+		if (++Seen % 8 == 0) CollectGarbage(RF_NoFlags);  // modellerin hepsi birden belleğe sığmaz
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimTracksTest, "EciSim.PaletYolKadarAkar", Flags)
+bool FSimTracksTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Tank = Test.Spawn(TEXT("m1a2"), 5);
+	if (!TestNotNull(TEXT("m1a2"), Tank)) return false;
+	Test.Run(1.0 / 60);
+	UPoseableMeshComponent& Mesh = *Tank->GetMesh();
+	if (!TestEqual(TEXT("iki palet"), Mesh.ActiveMorphTargets.Num(), 2)) return false;
+	const auto Wheel = [&] { return Mesh.GetBoneTransformByName(TEXT("Wheel3_L"), EBoneSpaces::ComponentSpace).GetRotation(); };
+	const FQuat Before = Wheel();
+	double Flow = 0, Last = Mesh.MorphTargetWeights[0];
+	const double From = Tank->GetReadout(TEXT("track.sol.travel"));
+	for (int32 I = 0; I < 30; ++I)
+	{
+		Test.Run(1.0 / 60);
+		const double Now = Mesh.MorphTargetWeights[0];
+		TestTrue(TEXT("ağırlık 0 ile 1 arasında"), Now >= 0 && Now <= 1);
+		Flow += Now - Last + (Now < Last - 0.3 ? 1 : 0);  // bir bakla dolunca başa döner
+		Last = Now;
+	}
+	const double Way = Tank->GetReadout(TEXT("track.sol.travel")) - From;
+	TestTrue(TEXT("tank ilerledi"), Way > 1);
+	TestTrue(TEXT("geçen bakla sayısı alınan yola uyar"), Flow > 0 && Way / Flow > 0.12 && Way / Flow < 0.25);
+	const FVector Top = (Wheel() * Before.Inverse()).RotateVector(FVector::RightVector);
+	TestTrue(TEXT("tekerlek kendi ekseninde döner"), Top.Y > 0.99);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimShiftedBonesTest, "EciSim.KaydirilanPervaneYerindeDoner", Flags)
+bool FSimShiftedBonesTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Plane = Test.Spawn(TEXT("c130j"));
+	if (!TestNotNull(TEXT("c130j"), Plane)) return false;
+	Test.Run(0.5);
+	const auto At = [&](const TCHAR* Name) { return Plane->GetMesh()->GetBoneTransformByName(Name, EBoneSpaces::ComponentSpace).GetLocation(); };
+	for (const auto& [Left, Right] : {TPair<const TCHAR*, const TCHAR*>(TEXT("Prop1_L"), TEXT("Prop1_R")), TPair<const TCHAR*, const TCHAR*>(TEXT("Prop2_L"), TEXT("Prop2_R"))})
+	{
+		const FVector L = At(Left), R = At(Right);
+		TestTrue(TEXT("sol pervane solda"), L.Y < -300);
+		TestTrue(TEXT("sağdakiyle bakışımlı"), FVector::Dist(L * FVector(1, -1, 1), R) < 5);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimCatalogueTest, "EciSim.TurListesiSahneyeKonmadanBilinir", Flags)
+bool FSimCatalogueTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	const TArray<FSimTypeInfo> All = Test.Sim->GetCatalogue();
+	TestEqual(TEXT("bütün türler listede"), All.Num(), Test.Sim->GetEntityTypes().Num());
+	for (const FSimTypeInfo& Type : All)
+	{
+		TestTrue(*(Type.Id + TEXT(" için ad var")), !Type.Name.IsEmpty() && !Type.Name.Equals(Type.Id, ESearchCase::CaseSensitive));
+		TestFalse(*(Type.Id + TEXT(" için hareket modeli var")), Type.Motion.IsEmpty());
+	}
+	TestEqual(TEXT("liste sahneye bir şey koymaz"), Test.Sim->GetEntities().Num(), 0);
 	return true;
 }
 
@@ -406,6 +471,40 @@ bool FSimTwinEngineTest::RunTest(const FString&)
 	Jet->Send(TEXT("throttle_1"), 0.5);
 	Test.Run(4);
 	TestEqual(TEXT("gazı kesilen motorun alevi söner, öbürü yanar"), Flames(*Jet), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimVaporTest, "EciSim.BuharYukAltindaKaskGostergesiGozdeCikar", Flags)
+bool FSimVaporTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	FSimSpawn Start;
+	Start.Type = TEXT("kaan");
+	Start.Location = FVector(0, 0, 300000);
+	Start.Speed = 230;
+	Start.Fuel = 0.5;
+	Start.bEngineOn = true;
+	ASimEntity* Jet = Test.Sim->SpawnEntity(Start);
+	if (!TestNotNull(TEXT("kaan"), Jet)) return false;
+	Jet->SeatCrew(100);
+	Test.Run(1);
+	TestEqual(TEXT("düz uçarken buhar yok"), Shown(*Jet, TEXT("M_Buhar")).Num(), 0);
+	Jet->Send(TEXT("pitch"), 1);
+	double Load = 0;
+	int32 Clouds = 0;
+	for (int32 I = 0; I < 30; ++I)
+	{
+		Test.Run(0.1);
+		Load = FMath::Max(Load, Jet->GetReadout(TEXT("load_factor")));
+		Clouds = FMath::Max(Clouds, Shown(*Jet, TEXT("M_Buhar")).Num());
+	}
+	AddInfo(FString::Printf(TEXT("en çok %.1f g, %d buhar hacmi"), Load, Clouds));
+	TestEqual(TEXT("çekişte iki kökün ve iki kanadın buharı çıkar"), Clouds, 4);
+
+	TestEqual(TEXT("dışarıdan bakarken kask göstergesi yok"), Shown(*Jet, TEXT("M_Vizor")).Num(), 0);
+	Jet->SetEyeView(true);
+	Test.Run(0.1);
+	TestEqual(TEXT("pilotun gözünde kask göstergesi var"), Shown(*Jet, TEXT("M_Vizor")).Num(), 1);
 	return true;
 }
 

@@ -4,6 +4,7 @@
 #include "SimCoreBridge.h"
 
 class FSimInk;
+struct FSimMap;
 
 struct FSimPageData
 {
@@ -12,6 +13,7 @@ struct FSimPageData
 	const TArray<FVector2D>& Trail;  // geçilen yerler, m (kuzey, doğu)
 	double MaxRpm = 8000, RedRpm = 6500, MaxSpeed = 240;  // göstergenin sonu; hız km/sa
 	double Time = 0;                 // s
+	const FSimMap* Map = nullptr;    // yoksa haritada yalnızca kareler çizilir
 
 	double Value(const char* Name, double Default = 0) const;
 	FString Text(const char* Name) const;

@@ -37,11 +37,20 @@ switch ($Komut) {
         $depo = Join-Path $PSScriptRoot '..\AssetStore'
         $blender = Get-ChildItem 'C:\Program Files\Blender Foundation\Blender *\blender.exe' | Sort-Object { [version]($_.Directory.Name -replace '[^\d.]') } | Select-Object -Last 1
         if (-not $blender) { throw 'Blender bulunamadı; malzemeler .blend dosyalarından okunur (5.3 veya yenisi)' }
-        $turler = (Get-Content (Join-Path $PSScriptRoot 'Data\visuals.json') -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $dosyalar = 'visuals.json', 'visuals_kutuphane.json' | ForEach-Object { Get-Content (Join-Path $PSScriptRoot "Data\$_") -Raw -Encoding UTF8 | ConvertFrom-Json }
+        $turler = @($dosyalar | ForEach-Object { $_.types.PSObject.Properties; $_.people.PSObject.Properties })
         $secilen = "$env:ECISIM_TUR".Split(' ', [StringSplitOptions]::RemoveEmptyEntries)  # boşsa hepsi
-        $bloklar = @($turler.types.PSObject.Properties + $turler.people.PSObject.Properties | Where-Object { -not $secilen -or $secilen -contains $_.Name } | ForEach-Object Value | Where-Object source | ForEach-Object { $_.source -replace '(.*)/FBX/SK_(.*)\.fbx$', '$1/$2.blend' -replace '(.*)/SK_(.*)\.fbx$', '$1/$2.blend' } | Sort-Object -Unique | ForEach-Object { Join-Path $(if ($_ -like 'Uretilen/*') { Join-Path $PSScriptRoot 'Saved' } else { $depo }) $_ })
+        $bloklar = @($turler | Where-Object { -not $secilen -or $secilen -contains $_.Name } | ForEach-Object Value | Where-Object source | ForEach-Object { $_.source; $_.extras | Where-Object { $_ } | ForEach-Object source } | ForEach-Object { $_ -replace '(.*)/FBX/SK_(.*)\.fbx$', '$1/$2.blend' -replace '(.*)/S[KM]_(.*)\.fbx$', '$1/$2.blend' } | Sort-Object -Unique | ForEach-Object { Join-Path $(if ($_ -like 'Uretilen/*') { Join-Path $PSScriptRoot 'Saved' } else { $depo }) $_ })
         if ($bloklar -like '*Otobus_01.blend') {  # kütüphanede otobüs yok, betik üretir
             & $blender.FullName -b --factory-startup --python "$araclar\otobus_uret.py" -- (Join-Path $PSScriptRoot 'Saved\Uretilen\Otobus_01') $depo (Join-Path $cekirdek 'data\entities\otobus.json') | Select-String 'URETILDI|Error'
+        }
+        $zirhli = @($turler | Where-Object { (-not $secilen -or $secilen -contains $_.Name) -and $_.Value.source -like 'Uretilen/*' -and $_.Name -ne 'otobus' } | ForEach-Object Name)
+        if ($zirhli) {  # zırhlı ve askerî araçları da betik üretir; değişmeyen atlanır
+            & $blender.FullName -b --factory-startup --python "$araclar\zirhli_uret.py" -- (Join-Path $PSScriptRoot 'Saved\Uretilen') @zirhli | Select-String 'URETILDI|Error|Traceback'
+        }
+        $kokpit = @($turler | Where-Object { (-not $secilen -or $secilen -contains $_.Name) -and $_.Value.trimmed } | ForEach-Object { $_.Value.trimmed -replace '.*/SK_(.*)\.fbx$', '$1' } | Sort-Object -Unique)
+        if ($kokpit) {  # eski paneli sökülüp yeni kokpit takılan uçaklar
+            & $blender.FullName -b --factory-startup --python "$araclar\kokpit_uret.py" -- (Join-Path $PSScriptRoot 'Saved\Uretilen') $depo @kokpit | Select-String 'URETILDI|Error|Traceback'
         }
         & $blender.FullName -b --factory-startup --python "$araclar\doku_uret.py" -- $malzeme | Select-String 'DOKU|Error'
         & $blender.FullName -b --factory-startup --python "$araclar\malzeme_oku.py" -- $malzeme @bloklar | Select-String 'MALZEME|Error'

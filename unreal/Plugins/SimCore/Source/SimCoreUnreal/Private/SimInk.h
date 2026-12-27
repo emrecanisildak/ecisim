@@ -31,6 +31,8 @@ public:
 	void Disc(const FVector2D& Center, double Radius, const FLinearColor& Color);
 	/** Align 0 sola, 0.5 ortaya, 1 sağa dayar; Y yazının ortasıdır. Size büyük harf yüksekliğine yakındır. */
 	void Text(const FVector2D& At, const FString& Line, double Size, const FLinearColor& Color, double Align = 0.5, bool bBold = false);
+	/** Dikdörtgeni resimle doldurur; Uv sayfadaki yeri resimdeki yere (0-1) çevirir ve düzgün (doğrusal) olmalıdır. */
+	void Picture(const UTexture& Image, const FVector2D& Min, const FVector2D& Size, TFunctionRef<FVector2D(const FVector2D&)> Uv, const FLinearColor& Tint);
 	/** Yuvarlak gösterge: çizgiler, sayılar, ibre. Alan -130°...+130°. */
 	void Dial(const FVector2D& Center, double Radius, double Value, double Max, double Major, double Label, const FLinearColor& Color, double RedFrom = -1);
 	/** Dikey şerit: Value ortadadır, Step aralıkla çizgi, Label aralıkla sayı. */

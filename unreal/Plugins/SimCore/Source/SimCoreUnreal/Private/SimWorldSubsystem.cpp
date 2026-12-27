@@ -122,6 +122,18 @@ TArray<FString> USimWorldSubsystem::GetEntityTypes() const
 	return Types;
 }
 
+TArray<FSimTypeInfo> USimWorldSubsystem::GetCatalogue() const
+{
+	TArray<FSimTypeInfo> All;
+	for (const FString& Type : GetEntityTypes())
+	{
+		const simcore::DefinitionPtr Definition = State->Library->Entity(ToCore(Type));
+		const std::string* const Name = Definition->Has("display_name") ? Definition->At("display_name").get_ptr<const std::string*>() : nullptr;
+		All.Add({Type, Name ? ToUnreal(*Name) : Type, ToUnreal(Definition->Family()), Definition->Has("autopilot")});
+	}
+	return All;
+}
+
 double USimWorldSubsystem::GetSimTime() const
 {
 	return State ? State->World->Time() : 0;

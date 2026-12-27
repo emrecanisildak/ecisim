@@ -29,15 +29,17 @@ namespace
 					Glasses.Add(Glass);
 					return;
 				}
-				// Camı modelde olmayan ayna: gövdenin iki yanına yassı bir elips konur.
+				// Camı modelde olmayan ayna: gövdenin iki yanına yassı bir elips veya levha konur.
 				const FVector At = SimJson::Vector(Item, TEXT("at_m")) * 100;
 				const FVector Size(0.004, SimJson::Number(Item, TEXT("width_m"), 0.18), SimJson::Number(Item, TEXT("height_m"), 0.11));
+				const FString Shape = SimJson::Text(Item, TEXT("shape"), TEXT("Sphere"));
+				const double Yaw = SimJson::Number(Item, TEXT("yaw_deg"));  // sağdaki camın gövdeye göre açısı
 				UMaterialInterface* Look = Loader.Material(TEXT("/Game/AssetStore/Ana/M_Ayna"));
 				for (const double Side : {-1.0, 1.0})
 				{
 					const FVector Center(At.X, At.Y * Side, At.Z);
 					auto* Part = NewObject<UStaticMeshComponent>(&Loader.Owner);
-					Part->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")));
+					Part->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Engine/BasicShapes/%s.%s"), *Shape, *Shape)));
 					UMaterialInstanceDynamic* Glass = UMaterialInstanceDynamic::Create(Look, &Loader.Owner);
 					for (const TCHAR* Name : {TEXT("Sol"), TEXT("Orta"), TEXT("Sag")}) Glass->SetVectorParameterValue(Name, FLinearColor(Center));
 					Glass->SetVectorParameterValue(TEXT("Goz"), FLinearColor(Eye));
@@ -45,7 +47,7 @@ namespace
 					Part->SetMaterial(0, Glass);
 					Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					Part->SetCastShadow(false);
-					Loader.Place(*Part, FString(), FTransform(FQuat::Identity, Center, Size));
+					Loader.Place(*Part, FString(), FTransform(FRotator(0, Yaw * Side, 0), Center, Size));
 					Loader.Keep(Glass);
 					Glasses.Add(Glass);
 				}

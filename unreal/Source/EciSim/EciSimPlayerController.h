@@ -4,6 +4,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
 #include "SimShots.h"
+#include "SimWorldSubsystem.h"
 #include "EciSimPlayerController.generated.h"
 
 class ASimEntity;
@@ -31,11 +32,22 @@ public:
 	double GetWantedSpeed() const { return GuideSpeed; }  // m/s
 	int32 CameraMode = 0;  // 0 arkadan, 1 sürücü veya pilot gözü, 2 yandan
 	FString Message;       // son reddedilen komutun nedeni
+	/** Tür listesi: sınıflara ayrılmış, Enter ile açılır. */
+	struct FGroup
+	{
+		FString Title;
+		TArray<FSimTypeInfo> Types;
+	};
+	const TArray<FGroup>& GetGroups() const { return Groups; }
+	bool IsChoosing() const { return bChoosing; }
+	FIntPoint GetMark() const { return Mark; }  // listedeki imleç: sütun, satır
 	/** Çekimdeki kare; oynanıyorsa nullptr. */
 	const FSimShot* GetShot() const { return Shots.IsValidIndex(ShotIndex) ? &Shots[ShotIndex] : nullptr; }
 
 private:
-	void NextVehicle();
+	void NextVehicle(int32 Step);
+	void Take(const FSimTypeInfo& Type);
+	void StepList();
 	void StartInAir(ASimEntity& Aircraft);
 	void Drive(ASimEntity& Vehicle, float DeltaTime);
 	void Fly(ASimEntity& Aircraft, float DeltaTime);
@@ -54,6 +66,9 @@ private:
 	void StartShot();
 	void StepShots();
 
+	TArray<FGroup> Groups;
+	bool bChoosing = false;
+	FIntPoint Mark = FIntPoint::ZeroValue;
 	double Steer = 0;
 	FVector Stick = FVector::ZeroVector;  // yunuslama, yatış, sapma
 	double Throttle = 0;

@@ -104,6 +104,14 @@ UMaterialInterface* FSimVisualLoader::Material(const FString& Path) const
 
 void FSimVisualLoader::Keep(UObject* Object) const { Owner.Keep(Object); }
 
+FTransform FSimVisualLoader::RestOf(int32 Bone) const
+{
+	const FReferenceSkeleton& Skeleton = Mesh.GetSkinnedAsset()->GetRefSkeleton();
+	FTransform Rest = FTransform::Identity;
+	for (; Bone != INDEX_NONE; Bone = Skeleton.GetParentIndex(Bone)) Rest = Rest * State.RestPose[Bone];
+	return Rest;
+}
+
 void FSimVisualLoader::Place(USceneComponent& Part, const FString& Bone, const FTransform& InModel) const
 {
 	FTransform Local = InModel;
@@ -113,10 +121,7 @@ void FSimVisualLoader::Place(USceneComponent& Part, const FString& Bone, const F
 		else
 		{
 			// Modelin çizildiği duruştaki yer korunur, sonra kemikle birlikte oynar.
-			const FReferenceSkeleton& Skeleton = Mesh.GetSkinnedAsset()->GetRefSkeleton();
-			FTransform Rest = FTransform::Identity;
-			for (int32 I = Mesh.GetBoneIndex(*Bone); I != INDEX_NONE; I = Skeleton.GetParentIndex(I)) Rest = Rest * Skeleton.GetRefBonePose()[I];
-			Local = InModel * Rest.Inverse();
+			Local = InModel * RestOf(Mesh.GetBoneIndex(*Bone)).Inverse();
 		}
 	}
 	Part.SetupAttachment(&Mesh, Bone.IsEmpty() ? NAME_None : FName(*Bone));

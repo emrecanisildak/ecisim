@@ -29,6 +29,23 @@ void FSimInk::Layer()
 	Words.Reset();
 }
 
+void FSimInk::Picture(const UTexture& Image, const FVector2D& Min, const FVector2D& Size, TFunctionRef<FVector2D(const FVector2D&)> Uv, const FLinearColor& Tint)
+{
+	if (!Image.GetResource()) return;
+	Layer();
+	const FVector2D Corner[] = {Min, Min + FVector2D(Size.X, 0), Min + Size, Min + FVector2D(0, Size.Y)};
+	TArray<FCanvasUVTri> Faces;
+	for (const TStaticArray<int32, 3>& Use : {TStaticArray<int32, 3>{0, 1, 2}, TStaticArray<int32, 3>{0, 2, 3}})
+	{
+		FCanvasUVTri& T = Faces.AddDefaulted_GetRef();
+		T.V0_Pos = ToTexture(Corner[Use[0]]), T.V1_Pos = ToTexture(Corner[Use[1]]), T.V2_Pos = ToTexture(Corner[Use[2]]);
+		T.V0_UV = Uv(Corner[Use[0]]), T.V1_UV = Uv(Corner[Use[1]]), T.V2_UV = Uv(Corner[Use[2]]);
+		T.V0_Color = T.V1_Color = T.V2_Color = Tint;
+	}
+	FCanvasTriangleItem Item(Faces, Image.GetResource());
+	Canvas.DrawItem(Item);
+}
+
 void FSimInk::Triangle(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FLinearColor& Color)
 {
 	FCanvasUVTri& T = Shapes.AddDefaulted_GetRef();

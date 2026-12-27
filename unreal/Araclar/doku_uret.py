@@ -68,4 +68,56 @@ for row in range(cells):
         fade = np.clip((1 - radius) * 4, 0, 1)
         sheet[row * cell:(row + 1) * cell, column * cell:(column + 1) * cell] = edge ** 1.4 * np.clip(puff, 0, 1) * 1.5 * fade * fade * (3 - 2 * fade)
 save("T_Duman", sheet)
-print("DOKU 4")
+
+
+# --- Kokpitteki harita: M_Zemin'in (malzemeler.py, terrain) kıyısı, tarlaları ve ormanı, kuşbakışı. Gürültü oradakiyle aynı hesaptır.
+def hashed(px, py):
+    f = np.float32
+    a, b = px * f(0.1031), py * f(0.1030)
+    a, b = a - np.floor(a), b - np.floor(b)
+    d = a * (b + f(33.33)) + b * (a + f(33.33))
+    a, b = a + d, b + d
+    r = (a + b) * a * f(57.31)
+    return r - np.floor(r)
+
+
+def value(px, py):
+    ix, iy = np.floor(px), np.floor(py)
+    fx, fy = px - ix, py - iy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    low = hashed(ix, iy) * (1 - fx) + hashed(ix + 1, iy) * fx
+    high = hashed(ix, iy + 1) * (1 - fx) + hashed(ix + 1, iy + 1) * fx
+    return low * (1 - fy) + high * fy
+
+
+def fbm(px, py, octaves):
+    total, k = 0, np.float32(0.5)
+    for _ in range(octaves):
+        total = total + k * value(px, py)
+        px, py = (np.float32(0.8) * px - np.float32(0.6) * py) * np.float32(2.03) + np.float32(17.1), (np.float32(0.6) * px + np.float32(0.8) * py) * np.float32(2.03) + np.float32(17.1)
+        k *= np.float32(0.5)
+    return total
+
+
+SIZE, HALF = 2048, 25000  # kenar piksel; ortadan kenara metre (TestCourse.cpp aynı değeri kullanır)
+north, east = (((np.mgrid[0:SIZE, 0:SIZE] + 0.5) / SIZE * 2 - 1) * HALF).astype(np.float32)
+bays = (fbm(north / 3100 + np.float32(3.7), east / 3100 + np.float32(3.7), 5) - 0.5) * 5200
+coast = np.minimum(5600 + bays - north, 8200 + bays * 1.3 - np.abs(east - 400))
+rx = 0.94 * north + 0.34 * east + (value(north / 900, east / 900) - 0.5) * 160
+ry = -0.34 * north + 0.94 * east + (value(north / 900 + 40, east / 900 + 40) - 0.5) * 160
+row = np.floor(ry / 260)
+wide, slide = 240 + 380 * hashed(row, np.full_like(row, 7)), hashed(row, np.full_like(row, 3)) * 900
+column = np.floor((rx + slide) / wide)
+pick, tone = hashed(column + 0.5, row + 0.5), hashed(column + np.float32(9.3), row + np.float32(9.3))
+crops = np.array([(0.060, 0.080, 0.026), (0.040, 0.066, 0.020), (0.150, 0.118, 0.058), (0.105, 0.074, 0.044), (0.024, 0.040, 0.014)])
+land = crops[np.searchsorted([0.30, 0.52, 0.70, 0.84], pick, side="right")] * (0.8 + 0.4 * tone)[..., None]
+land[fbm(north / 1300 + 21, east / 1300 + 21, 4) > 0.58] = (0.014, 0.026, 0.009)
+field = np.hypot(np.maximum(np.abs(north - 1250) - 1900, 0), np.maximum(np.abs(east - 230) - 420, 0))
+land[field < 140] = (0.088, 0.116, 0.042)
+land[coast < 45] = (0.32, 0.27, 0.19)
+deep = np.sqrt(np.clip(-coast / 420, 0, 1))[..., None]
+picture = np.where((coast < 0)[..., None], np.array((0.030, 0.105, 0.115)) * (1 - deep) + np.array((0.0035, 0.018, 0.034)) * deep, land)
+picture[(north > -200) & (north < 2800) & (np.abs(east - 400) < 30)] = (0.5, 0.5, 0.52)  # pist; haritada seçilsin diye geniş
+picture = np.clip(picture * 1.6, 0, 1)
+save("T_Harita", np.where(picture < 0.0031308, picture * 12.92, 1.055 * np.maximum(picture, 1e-6) ** (1 / 2.4) - 0.055))
+print("DOKU 5")

@@ -14,6 +14,7 @@
 #include "SimInk.h"
 #include "SimPages.h"
 #include "SimVisual.h"
+#include "SimWorldSubsystem.h"
 #include "TextureResource.h"
 
 namespace
@@ -57,8 +58,10 @@ namespace
 					Screen.Glass = UMaterialInstanceDynamic::Create(Base, &Loader.Owner);
 					Loader.Mesh.SetMaterial(Index, Screen.Glass);
 				}
+				else if (const TSharedPtr<FJsonObject>* Visor = nullptr; Item.TryGetObjectField(TEXT("visor"), Visor)) AddVisor(Loader, **Visor, Base, Screen);
 				else Screen.Glass = AddPanel(Loader, Item, Base);
 				Loader.Keep(Screen.Glass);
+				if (Item.HasField(TEXT("roughness"))) Screen.Glass->SetScalarParameterValue(TEXT("Puruz"), SimJson::Number(Item, TEXT("roughness")));
 				Screen.Glass->SetTextureParameterValue(TEXT("Resim"), Screen.Target);
 				Screens.Add(MoveTemp(Screen));
 			});
@@ -77,14 +80,20 @@ namespace
 				if (Trail.Num() > 400) Trail.RemoveAt(0, 100);
 			}
 
+			// Kaskın camı yalnızca kamera pilotun gözündeyken vardır.
+			for (FScreen& Screen : Screens)
+				if (Screen.Visor && Screen.Visor->IsVisible() != Context.Owner.IsEyeView()) Screen.Visor->SetVisibility(Context.Owner.IsEyeView());
+
 			// Ekranlar saniyede 30 kez, yalnızca kullanıcının aracında yenilenir; öbürleri ilk hâlinde kalır.
 			Age += Context.Dt;
 			if (!FApp::CanEverRender() || (Age < 1.0 / 30 && bDrawn) || (bDrawn && !Context.Owner.IsPlayerControlled())) return;
 			Age = 0;
 			bDrawn = true;
-			const FSimPageData Data{Context.Owner, Context.State, Trail, MaxRpm, RedRpm, MaxSpeed, Context.Owner.GetWorld()->GetTimeSeconds()};
+			const USimWorldSubsystem* World = Context.Owner.GetWorld()->GetSubsystem<USimWorldSubsystem>();
+			const FSimPageData Data{Context.Owner, Context.State, Trail, MaxRpm, RedRpm, MaxSpeed, Context.Owner.GetWorld()->GetTimeSeconds(), World && World->GetMap().Image ? &World->GetMap() : nullptr};
 			for (FScreen& Screen : Screens)
 			{
+				if (Screen.Visor && !Screen.Visor->IsVisible()) continue;
 				Screen.Glass->SetScalarParameterValue(TEXT("Yanma"), !Screen.Power.IsSet() || Screen.Power.Share(Context.State) > 0.5 ? 1 : 0);
 				UCanvas* Canvas = nullptr;
 				FVector2D Size;
@@ -124,7 +133,25 @@ namespace
 			FSimSignal Power;
 			UTextureRenderTarget2D* Target = nullptr;
 			UMaterialInstanceDynamic* Glass = nullptr;
+			UStaticMeshComponent* Visor = nullptr;  // yalnızca kaska yansıyan göstergede
 		};
+
+		/** Kaska yansıyan gösterge: gözün önünde, verilen açıları kaplayan düzlem. Gövdeye bağlıdır; bu yüzden dışarıyla üst üste gelir. */
+		static void AddVisor(const FSimVisualLoader& Loader, const FJsonObject& Item, UMaterialInterface* Base, FScreen& Screen)
+		{
+			constexpr double Away = 60;  // cm
+			const auto Span = [&](const TCHAR* Name) { return 2 * Away * FMath::Tan(FMath::DegreesToRadians(SimJson::Number(Item, Name, 40) / 2)) / 100; };
+			const FVector Eye = SimJson::Vector(Item, TEXT("eye_m")) * 100;
+			Screen.Glass = UMaterialInstanceDynamic::Create(Base, &Loader.Owner);
+			Screen.Visor = NewObject<UStaticMeshComponent>(&Loader.Owner);
+			Screen.Visor->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")));
+			Screen.Visor->SetMaterial(0, Screen.Glass);
+			Screen.Visor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Screen.Visor->SetCastShadow(false);
+			Screen.Visor->SetVisibility(false);
+			const FQuat Face = FRotationMatrix::MakeFromZX(-FVector::XAxisVector, -FVector::ZAxisVector).ToQuat() * FQuat(FVector::ZAxisVector, -UE_HALF_PI);
+			Loader.Place(*Screen.Visor, FString(), FTransform(Face, Eye + FVector(Away, 0, 0), FVector(Span(TEXT("wide_deg")), Span(TEXT("high_deg")), 1)));
+		}
 
 		/** Modelde yeri olmayan ekran: ince bir pano ve önünde çizilen yüz. */
 		static UMaterialInstanceDynamic* AddPanel(const FSimVisualLoader& Loader, const FJsonObject& Item, UMaterialInterface* Base)

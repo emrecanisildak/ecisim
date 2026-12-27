@@ -5,9 +5,11 @@
 #include "TestCourse.generated.h"
 
 class UDirectionalLightComponent;
+class UPostProcessComponent;
+class UVolumetricCloudComponent;
 
 /**
- * Sade deneme sahası: düz zemin, yol, 200 ft daire, koniler, pist, helikopter alanı, birkaç kutu bina ve ışık.
+ * Sade deneme sahası: kıyı, deniz ve bulutlar, yol, 200 ft daire, koniler, pist, helikopter alanı, birkaç kutu bina ve ışık.
  * Yalnızca görüntüdür; zemini çekirdek düz kabul eder, koni ve binalara çarpılmaz.
  */
 UCLASS()
@@ -27,6 +29,7 @@ public:
 	static constexpr double PadX = -10000, PadY = 30000;
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 
 private:
@@ -35,6 +38,8 @@ private:
 	FTimerHandle Relight;
 	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Sun;
 	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Moon;
+	UPROPERTY() TObjectPtr<UVolumetricCloudComponent> Clouds;
+	UPROPERTY() TObjectPtr<UPostProcessComponent> Lens;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Shapes;
 	UPROPERTY() TMap<FLinearColor, TObjectPtr<UMaterialInstanceDynamic>> Materials;
 };

@@ -102,6 +102,9 @@ public:
 	virtual FVector GetVelocity() const override;  // cm/s
 	UPoseableMeshComponent* GetMesh() const { return Mesh; }
 	const FSimCamera& GetCamera() const { return Camera; }
+	/** Kamera şu an sürücünün veya pilotun gözünde mi; kamerayı yöneten uygulama bildirir. */
+	void SetEyeView(bool bIn) { bEyeView = bIn; }
+	bool IsEyeView() const { return bEyeView; }
 	/** Çizilen gövdenin yeri. Model gövdeye göre oynatılıyorsa (yerde burnu kalkık helikopter) aktörünkinden farklıdır. */
 	FTransform GetDrawnBody() const;
 	/** Modeli olmayan tür (visuals.json: waiting_for_model) hareket eder ama çizilmez. */
@@ -135,4 +138,5 @@ private:
 	TPimplPtr<FSimEntityState> State;
 	TArray<FString> VisualProblems;
 	FSimCamera Camera;
+	bool bEyeView = false;
 };

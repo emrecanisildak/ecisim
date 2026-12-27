@@ -123,13 +123,20 @@ void ASimEntity::UpdateMountedParts()
 
 namespace
 {
-	TSharedPtr<FJsonObject> ReadVisuals()
+	// Türü iki dosyadan hangisi yazıyorsa onu okur: elle kurulanlar visuals.json'da, üretilenler visuals_kutuphane.json'dadır.
+	TSharedPtr<FJsonObject> ReadVisuals(const FString& Type)
 	{
-		FString Text;
-		TSharedPtr<FJsonObject> Root;
-		if (FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Data/visuals.json"))))
-			FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root);
-		return Root;
+		TSharedPtr<FJsonObject> First;
+		for (const TCHAR* Name : {TEXT("Data/visuals.json"), TEXT("Data/visuals_kutuphane.json")})
+		{
+			FString Text;
+			TSharedPtr<FJsonObject> Root;
+			const TSharedPtr<FJsonObject>* Types = nullptr;
+			if (!FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / Name)) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root)) return nullptr;
+			if (!First) First = Root;
+			if (Root->TryGetObjectField(TEXT("types"), Types) && (*Types)->HasField(Type)) return Root;
+		}
+		return First;
 	}
 }
 
@@ -211,7 +218,7 @@ void ASimEntity::LoadVisual()
 {
 	const auto Problem = [this](const FString& Text) { VisualProblem(Text); };
 
-	const TSharedPtr<FJsonObject> Root = ReadVisuals();
+	const TSharedPtr<FJsonObject> Root = ReadVisuals(GetTypeId());
 	const TSharedPtr<FJsonObject>*Types = nullptr, *Rigs = nullptr, *Visual = nullptr, *Rig = nullptr;
 	if (!Root || !Root->TryGetObjectField(TEXT("types"), Types) || !Root->TryGetObjectField(TEXT("rigs"), Rigs))
 		return Problem(TEXT("dosya okunamadı"));
@@ -233,6 +240,18 @@ void ASimEntity::LoadVisual()
 
 	const FReferenceSkeleton& Skeleton = Asset->GetRefSkeleton();
 	State->RestPose = Skeleton.GetRefBonePose();
+	const TSharedPtr<FJsonObject>* Offsets = nullptr;
+	if ((*Visual)->TryGetObjectField(TEXT("bone_offsets_m"), Offsets))
+		for (const auto& Pair : (*Offsets)->Values)
+		{
+			const FString Name(Pair.Key);
+			const int32 Bone = Skeleton.FindBoneIndex(*Name);
+			if (Bone == INDEX_NONE) { Problem(FString::Printf(TEXT("modelde '%s' kemiği yok"), *Name)); continue; }
+			FQuat Up = FQuat::Identity;  // kayma dosyada model ekseninde yazılır
+			for (int32 I = Skeleton.GetParentIndex(Bone); I != INDEX_NONE; I = Skeleton.GetParentIndex(I)) Up = State->RestPose[I].GetRotation() * Up;
+			State->RestPose[Bone].AddToTranslation(Up.UnrotateVector(SimJson::Vector(**Offsets, *Name) * 100));
+			Mesh->BoneSpaceTransforms[Bone] = State->RestPose[Bone];
+		}
 	if (!(*Rigs)->TryGetObjectField((*Visual)->GetStringField(TEXT("rig")), Rig)) return Problem(TEXT("'rig' bulunamadı"));
 	for (const TSharedPtr<FJsonValue>& Value : (*Rig)->GetArrayField(TEXT("bones")))
 	{
@@ -315,6 +334,6 @@ void ASimEntity::LoadVisual()
 				if (const int32 Index = Loader.MaterialSlot(Name->AsString()); Index != INDEX_NONE) Indices.Add(Index);
 		}
 	UpdateMountedParts();
-	for (const auto Make : {&MakeSimLamps, &MakeSimDisplays, &MakeSimMirrors, &MakeSimParts, &MakeSimBurners, &MakeSimEffects, &MakeSimBlurs, &MakeSimPerson, &MakeSimCrew})
+	for (const auto Make : {&MakeSimLamps, &MakeSimDisplays, &MakeSimMirrors, &MakeSimParts, &MakeSimBurners, &MakeSimEffects, &MakeSimVapors, &MakeSimBlurs, &MakeSimTracks, &MakeSimPerson, &MakeSimCrew})
 		if (TUniquePtr<FSimVisualPart> Part = Make(Loader)) State->Parts.Add(MoveTemp(Part));
 }

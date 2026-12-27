@@ -37,11 +37,11 @@ namespace
 					const FVector Turn = SimJson::Vector(Shape, TEXT("turn_deg"));  // x, y, z eksenleri çevresinde
 					auto* Part = NewObject<UStaticMeshComponent>(&Loader.Owner);
 					Part->SetStaticMesh(Mesh);
-					Part->SetMaterial(0, Loader.Material(SimJson::Text(Shape, TEXT("material"), TEXT("/Game/AssetStore/Ana/MI_Pano"))));
+					if (!Name.StartsWith(TEXT("/")) || Shape.HasField(TEXT("material"))) Part->SetMaterial(0, Loader.Material(SimJson::Text(Shape, TEXT("material"), TEXT("/Game/AssetStore/Ana/MI_Pano"))));
 					Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-					Part->SetCastShadow(false);
+					Part->SetCastShadow(Name.StartsWith(TEXT("/Game/")));  // modelin parçası gölge düşürür, küçük kumanda düşürmez
 					Part->SetupAttachment(Root);
-					Part->SetRelativeTransform(FTransform(FRotator(Turn.Y, Turn.Z, Turn.X), SimJson::Vector(Shape, TEXT("at_m")) * 100 - Group.Pivot, SimJson::Vector(Shape, TEXT("size_m"), FVector(0.05))));
+					Part->SetRelativeTransform(FTransform(FRotator(Turn.Y, Turn.Z, Turn.X), SimJson::Vector(Shape, TEXT("at_m")) * 100 - Group.Pivot, SimJson::Vector(Shape, TEXT("size_m"), FVector(Name.StartsWith(TEXT("/Game/")) ? 1.0 : 0.05))));
 					Part->RegisterComponent();
 					Loader.Keep(Part);
 				});

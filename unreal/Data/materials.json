@@ -3,7 +3,7 @@
   "rules": {
     "M_Boya*|M_Kasa*|M_Branda*": { "dust": 0.22, "dust_height_m": 0.7 },
     "M_Lastik*": { "dust": 0.3, "dust_height_m": 0.9, "dirt": 1.5, "roughness": 0.86 },
-    "M_AltKaplama|M_Sasi*|M_Celik": { "dust": 0.45, "dust_height_m": 1.0, "dirt": 1.5 },
+    "M_AltKaplama|M_Sasi*|M_Celik|M_Palet": { "dust": 0.45, "dust_height_m": 1.0, "dirt": 1.5 },
     "M_PlastikSiyah": { "color": [0.022, 0.022, 0.023], "dust": 0.12, "dust_height_m": 0.6 },
     "M_Torpido|M_Deri": { "color": [0.032, 0.032, 0.034], "dirt": 0.7 },
     "M_KokpitSiyah": { "color": [0.03, 0.031, 0.033] },
@@ -25,6 +25,7 @@
     "M_KabinLambasi": { "lamp": true, "glow": 2500, "glow_color": [1.0, 0.97, 0.9] },
     "M_KapiIsik": { "lamp": true, "glow": 6000, "glow_color": [1.0, 0.95, 0.85] },
     "M_Tabela": { "lamp": true, "glow": 1200, "glow_color": [1.0, 0.42, 0.03] },
+    "M_Kumas": { "woven": true, "grain_per_m": 600, "grain_strength": 0.7, "coat": 0 },
     "M_YolcuKumas": { "woven": true, "grain_per_m": 700, "grain_strength": 0.6, "coat": 0 },
     "M_OtobusIc|M_OtobusIcKoyu|M_OtobusZemin": { "coat": 0, "grain_per_m": 500, "grain_strength": 0.15 },
     "M_BeyazLamba": { "lamp": true, "glow": 1500, "glow_color": [1.0, 0.95, 0.85] },

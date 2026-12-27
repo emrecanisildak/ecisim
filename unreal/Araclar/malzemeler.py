@@ -183,11 +183,19 @@ class Masters:
 
     def __init__(self, shared):
         self.shared, self.made = shared, {}
+        self.morphs = False  # giydirilen modelin biçimi değişiyor (palet)
 
     def get(self, kind, features=()):
-        name = "M_" + ("ArtYakici" if kind == "Alev" else kind) + "".join("_" + f for f in sorted(features))
+        morphs = self.morphs and kind == "Yuzey"
+        name = "M_" + ("ArtYakici" if kind == "Alev" else kind) + "".join("_" + f for f in sorted(features)) + ("_Bicim" if morphs else "")
         if name not in self.made:
-            self.made[name] = self.build_effect(name, kind) if kind in ("Duman", "Pervane") else self.build(name, kind, set(features))
+            how = self.build_effect if kind in ("Duman", "Pervane") else self.build_scene if kind in ("Buhar", "Zemin", "Vizor") else None
+            made = self.made[name] = how(name, kind) if how else self.build(name, kind, set(features))
+            # Biçimi değişen bölümün malzemesi bunu ister, yoksa dama desenli görünür.
+            if morphs and not edit.has_material_usage(made, unreal.MaterialUsage.MATUSAGE_MORPH_TARGETS):
+                edit.set_base_material_usage(made, unreal.MaterialUsage.MATUSAGE_MORPH_TARGETS, True)
+                edit.recompile_material(made)
+                library.save_asset(f"{MASTERS}/{name}", False)
         return self.made[name]
 
     def build(self, name, kind, features):
@@ -205,6 +213,194 @@ class Masters:
         stamp(material, digest)
         unreal.log(f"AKTARILDI ana malzeme: {name}")
         return material
+
+    def build_scene(self, name, kind):
+        """Hacimsel buhar, yeryüzü ve kaskın camı: kendi başına duran, modelin yüzeyiyle ilgisi olmayan malzemeler."""
+        builder = {"Buhar": self.vapor, "Zemin": self.terrain, "Vizor": self.visor}[kind]
+        digest = signature([inspect.getsource(part) for part in (Graph, Masters.build_scene, builder)])
+        if unchanged(f"{MASTERS}/{name}", digest):
+            return unreal.load_asset(f"{MASTERS}/{name}")
+        material = make(name, MASTERS, unreal.Material, unreal.MaterialFactoryNew())
+        builder(material, Graph(material))
+        for error in edit.recompile_material(material) or []:
+            raise RuntimeError(f"{name}: {error}")
+        stamp(material, digest)
+        unreal.log(f"AKTARILDI ana malzeme: {name}")
+        return material
+
+    def vapor(self, material, g):
+        """Kanadın üstünde yoğuşan su buharı. Alev gibi bir kutunun içinde adım adım toplanır; ama ışımaz, güneşi ve göğü saçar.
+        Kok ve Uc hücum kenarının iki ucu (x, y, z), cm, kutunun ortasına göre; akış -x yönündedir. Biçimi görsel tahmindir."""
+        material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ALPHA_COMPOSITE)
+        material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        material.set_editor_property("two_sided", True)
+        material.set_editor_property("disable_depth_test", True)
+
+        def local(position):
+            node = g.node("TransformPosition", {"": position})
+            node.set_editor_property("transform_source_type", unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD)
+            node.set_editor_property("transform_type", unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL)
+            return node
+
+        camera = g.node("CameraPositionWS")
+        toward = g.node("Add", {"A": camera, "B": g.node("Multiply", {"A": g.node("SkyAtmosphereLightDirection"), "B": g.node("Constant", r=1000)})})
+        noise = g.node("TextureObjectParameter", parameter_name="Gurultu", texture=unreal.load_asset("/Engine/EngineSky/VolumetricClouds/T_VolumeNoiseShape128"), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        packed = g.code("""
+if (Taraf > 0 || Yogunluk <= 0.001) return 0;
+float3 a = C * Olcek.xyz, b = P * Olcek.xyz, h = 50 * Olcek.xyz, d = b - a, sun = normalize((S - C) * Olcek.xyz);
+float whole = length(d);
+d /= whole;
+float3 t1 = (-h - a) / d, t2 = (h - a) / d, lo = min(t1, t2);
+float from = max(0, max(lo.x, max(lo.y, lo.z))), to = min(whole, whole * SD / max(PD, 1));
+if (to <= from) return 0;
+struct F
+{
+    float3 root, tip, shape, wake, half_; float slip, amount;
+    Texture3D tex; SamplerState smp;
+    float look(float3 q) { return saturate((tex.SampleLevel(smp, q, 0).r - 0.80) / 0.15); }  // dokunun değerleri 0.76-0.97 arasındadır
+    float at(float3 p, bool fine)
+    {
+        float across = (p.y - root.y) / (tip.y - root.y);
+        float edge = saturate(across), s = lerp(root.x, tip.x, edge) - p.x;           // hücum kenarından geriye uzaklık
+        float up = p.z - lerp(root.z, tip.z, edge) + s * wake.z;
+        if (s < -30 || across < -0.5 || across > 1.12) return 0;
+        // Akışla kayan, akış boyunca uzamış lifler: iri öbekler, ince teller.
+        float big = look(float3((p.x + slip) / 700, p.y / 260, p.z / 260));
+        float small = fine ? look(float3((p.x + slip * 1.15) / 520, p.y / 88, p.z / 100) + 0.37) : big;
+        float thread = fine ? look(float3((p.x + slip * 1.3) / 760, p.y / 36, p.z / 48) + 0.71) : big;
+        float grain = saturate((big * 0.4 + small * 0.3 + thread * 0.3 - 0.28) * 1.7);
+        float length_ = lerp(shape.x, shape.y, saturate(edge * 1.3));                  // kökte uzun, uçta kısa
+        float thick = lerp(shape.z, shape.z * 0.3, sqrt(edge)) * (0.3 + 0.9 * saturate(s / 300)) * (0.5 + big);
+        float gone = saturate(s / length_);
+        float sheet = exp(-pow((up - thick * 0.3) / thick, 2)) * smoothstep(-20, 70, s) * smoothstep(1.12, 0.6, across) * smoothstep(-0.5, 0, across) * pow(1 - gone, 0.8);
+        // Kökteki girdabın çekirdeği: yoğun, dışa ve geriye doğru genişleyen, kıvrılan boru.
+        float along = max(s, 0), wide = wake.x * (0.35 + along / 420), swirl = along / 170 - slip / 900;
+        float2 off = float2(p.y - root.y - sign(tip.y - root.y) * (wake.x * 0.5 + along * wake.y), up - wide * 0.8) + float2(cos(swirl), sin(swirl)) * wide * 0.3;
+        float core = exp(-dot(off, off) / (wide * wide)) * smoothstep(-20, 90, s) * pow(1 - saturate(s / (shape.x * 1.3)), 0.7) * 1.2;
+        float body = saturate((sheet + core) * amount);
+        // Yoğunluğun azaldığı yerde liflerin arası açılır; kenarlar ve arka uç parça parça kopar.
+        float torn = lerp(0.95, 0.16, body);
+        float3 rim = smoothstep(0, 60, half_ - abs(p));                                // kutunun kenarı görünmesin
+        return body * smoothstep(torn - 0.05, torn + 0.45, grain) * rim.x * rim.y * rim.z;
+    }
+} f;
+f.root = Kok.xyz; f.tip = Uc.xyz; f.shape = Bicim.xyz; f.wake = Iz.xyz; f.half_ = h; f.slip = Kayma; f.amount = Yogunluk;
+f.tex = Gurultu; f.smp = GurultuSampler;
+const int N = 44;
+float dt = (to - from) / N, shake = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy + 5.588238 * View.StateFrameIndexMod8, float2(0.06711056, 0.00583715))));
+float through = 1, lit = 0, dim = 0;
+for (int i = 0; i < N && through > 0.02; ++i)
+{
+    float3 p = a + d * (from + (i + shake) * dt);
+    float n = f.at(p, true);
+    if (n <= 0.001) continue;
+    float shade = f.at(p + sun * 28, false) * 0.9 + f.at(p + sun * 75, false) * 1.3;
+    float hold = 1 - exp(-n * dt * Koyuluk);
+    lit += through * hold * (exp(-shade * 1.1) * 0.8 + exp(-shade * 0.25) * 0.2);
+    dim += through * hold * lerp(1, 0.55, saturate(shade * 0.5));
+    through *= 1 - hold;
+}
+// Kameranın önünden geçen buhar görüntüyü birden örtmesin.
+float near = saturate((to - 60) / 300);
+return float4(lit, dim, (1 - through) * near, dot(d, sun)) * float4(near, near, 1, 1);""", 4, P=g.node("LocalPosition"), C=local(camera), S=local(toward), Olcek=g.vector("Olcek", (8, 4, 1.5, 0)), Taraf=g.node("TwoSidedSign"),
+                        SD=g.node("SceneDepth"), PD=g.node("PixelDepth"), Kok=g.vector("Kok", (300, 0, -40, 0)), Uc=g.vector("Uc", (-200, 500, -40, 0)), Bicim=g.vector("Bicim", (900, 300, 45, 0)),
+                        Iz=g.vector("Iz", (28, 0.10, 0, 0)), Kayma=g.scalar("Kayma", 0), Yogunluk=g.scalar("Yogunluk", 1), Koyuluk=g.scalar("Koyuluk", 0.045), Gurultu=noise)
+        light = g.node("SkyAtmosphereLightIlluminance", {"": g.node("WorldPosition")})
+        sky = g.node("SkyAtmosphereDistantLightScatteredLuminance")
+        g.out(g.code("""
+float c = V.w, forward = 0.5 * (1 - 0.36) / pow(1.36 - 1.2 * c, 1.5) / 12.566;  // güneşe doğru bakınca kenarları parlar
+return V.x * E * (0.17 + forward) + V.y * G * 0.9;""", 3, V=packed, E=light, G=sky), P.MP_EMISSIVE_COLOR)
+        g.out(g.code("return V.z;", 1, V=packed), P.MP_OPACITY)
+
+    def visor(self, material, g):
+        """Kaska yansıyan gösterge: gözün önünde duran, her şeyin üstüne çizilen saydam resim."""
+        material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ALPHA_COMPOSITE)
+        material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        material.set_editor_property("two_sided", True)
+        material.set_editor_property("disable_depth_test", True)
+        material.set_editor_property("translucency_pass", unreal.MaterialTranslucencyPass.MTP_AFTER_DOF)
+        sample = g.texture("Resim", self.shared["T_Leke_renk"], "renk")
+        # Işık arkadakine eklenir; parlak gökte de okunsun diye çizginin arkası biraz koyulur.
+        g.out(g.code("return T * 1.7 * Y / max(Uyum, 1e-6);", 3, T=(sample, "RGB"), Y=g.scalar("Yanma", 1), Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
+        g.out(g.code("return saturate(max(T.r, max(T.g, T.b)) * 1.1) * 0.8 * Y;", 1, T=(sample, "RGB"), Y=g.scalar("Yanma", 1)), P.MP_OPACITY)
+
+    def terrain(self, material, g):
+        """Deneme sahasının yeryüzü: kıyı, deniz, tarlalar ve pistin çevresindeki çimen. Tek düzlemde hesaplanır; ölçüler metre."""
+        shared = """
+float2 w = W.xy / 100;
+struct F
+{
+    float h(float2 p) { p = frac(p * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.x * 57.31); }
+    float n(float2 p) { float2 i = floor(p), f = p - i; f = f * f * (3 - 2 * f); return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + 1), f.x), f.y); }
+    float3 grad(float2 p) { float2 i = floor(p), f = p - i, u = f * f * (3 - 2 * f), du = 6 * f * (1 - f);
+        float a = h(i), b = h(i + float2(1, 0)), c = h(i + float2(0, 1)), d = h(i + 1);
+        return float3(du * (float2(b - a, c - a) + (a - b - c + d) * u.yx), a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y); }
+    float fbm(float2 p, int o) { float v = 0, k = 0.5; for (int i = 0; i < o; ++i) { v += k * n(p); p = float2(0.8 * p.x - 0.6 * p.y, 0.6 * p.x + 0.8 * p.y) * 2.03 + 17.1; k *= 0.5; } return v; }
+} f;
+float foot = max(length(ddx(w)), length(ddy(w)));                          // bir pikselin yerdeki boyu
+// Kıyıya uzaklık: artısı kara. Meydan güneydedir; kuzeyi, doğusu ve batısı denizdir.
+float bays = (f.fbm(w / 3100 + 3.7, 5) - 0.5) * 5200;
+float coast = min(5600 + bays - w.x, 8200 + bays * 1.3 - abs(w.y - 400));
+"""
+        where = g.node("WorldPosition")
+        look = g.code(shared + """
+if (coast < 0)
+{
+    float depth = saturate(-coast / 420), patch_ = f.fbm(w / 1700, 3);
+    float3 sea = lerp(float3(0.030, 0.105, 0.115), float3(0.0035, 0.018, 0.034), sqrt(depth)) * (0.75 + 0.5 * patch_);
+    // Kıyıda köpük, açıkta seyrek beyaz dalga başı.
+    float swash = smoothstep(26, 3, abs(-coast - 14 - 9 * sin(Zaman * 0.35 + f.n(w / 90) * 9))) * smoothstep(0.42, 0.62, f.fbm(w / 14 + Zaman * 0.05, 3));
+    float caps = smoothstep(0.70, 0.80, f.fbm(float2(w.x * 0.8 + w.y * 0.3, w.y - w.x * 0.2) / 13 + float2(Zaman * 0.12, 0), 3) * (0.8 + 0.5 * patch_)) * saturate(1.5 - foot / 5) * 0.6;
+    float white = saturate(swash * 0.85 + caps);
+    // Uzaktaki dalgaların eğimi pürüzlülüğe katılır; yoksa ufuk ayna gibi parlar.
+    return float4(lerp(sea, 0.62, white), lerp(lerp(0.10, 0.30, saturate(foot / 3)), 0.8, white));
+}
+// Tarla deseni: döndürülmüş şeritler, her şerit kendi boyunda parçalara bölünür.
+float2 r = float2(0.94 * w.x + 0.34 * w.y, -0.34 * w.x + 0.94 * w.y) + (float2(f.n(w / 900), f.n(w / 900 + 40)) - 0.5) * 160;
+float row = floor(r.y / 260), wide = 240 + 380 * f.h(float2(row, 7)), slide = f.h(float2(row, 3)) * 900, col = floor((r.x + slide) / wide);
+float2 cell = float2(col, row);
+float pick = f.h(cell + 0.5), tone = f.h(cell + 9.3);
+float3 crop = pick < 0.30 ? float3(0.060, 0.080, 0.026) : pick < 0.52 ? float3(0.040, 0.066, 0.020) : pick < 0.70 ? float3(0.150, 0.118, 0.058) : pick < 0.84 ? float3(0.105, 0.074, 0.044) : float3(0.024, 0.040, 0.014);
+crop *= 0.8 + 0.4 * tone;
+float furrow = sin((tone > 0.5 ? r.x : r.y) * 1.4) * saturate(1 - foot / 0.9) * 0.10;
+crop *= 1 + furrow + (f.fbm(w / 60, 3) - 0.45) * 0.7;
+// Tarla sınırındaki çalı ve patika
+float edge = min(min(frac((r.x + slide) / wide), 1 - frac((r.x + slide) / wide)) * wide, min(frac(r.y / 260), 1 - frac(r.y / 260)) * 260);
+float hedge = smoothstep(5 + foot, 2, edge) * smoothstep(0.35, 0.55, f.n(w / 21));
+crop = lerp(crop, float3(0.016, 0.028, 0.010), hedge * 0.9);
+crop = lerp(crop, float3(0.13, 0.11, 0.085), smoothstep(2.2 + foot, 1.0, edge) * (1 - hedge) * 0.6);
+float wood = smoothstep(0.56, 0.60, f.fbm(w / 1300 + 21, 4));
+crop = lerp(crop, float3(0.014, 0.026, 0.009) * (0.7 + 0.9 * f.fbm(w / 9, 2)), wood);
+// Meydanın çimeni: pistin ve yolların çevresi
+float field = length(max(abs(w - float2(1250, 230)) - float2(1900, 420), 0));
+float3 grass = float3(0.088, 0.116, 0.042) * (0.62 + 0.8 * f.fbm(w / 34, 4)) * (1 + 1.1 * (f.fbm(w * 4.3 + f.fbm(w * 1.1, 2) * 2.6, 4) - 0.47) * saturate(1 - foot * 4)) * (1 + 0.5 * (f.fbm(w * 31, 2) - 0.37) * saturate(1 - foot * 26)) * (1 + 0.05 * sign(sin(w.y / 4.2)) * saturate(1.5 - foot));
+crop = lerp(grass, crop, smoothstep(60, 220, field + (f.n(w / 70) - 0.5) * 120));
+float3 sand = float3(0.32, 0.27, 0.19) * (0.8 + 0.4 * f.fbm(w / 12, 3));
+crop = lerp(sand, crop, smoothstep(12, 60, coast + (f.n(w / 45) - 0.5) * 50));
+return float4(crop, lerp(0.92, 0.55, smoothstep(14, 0, coast)));""", 4, W=where, Zaman=g.node("Time"))
+        g.out(g.code("return V.rgb;", 3, V=look), P.MP_BASE_COLOR)
+        g.out(g.code("return V.a;", 1, V=look), P.MP_ROUGHNESS)
+        g.out(g.code("return 0.25;", 1), P.MP_SPECULAR)
+        g.out(g.code(shared + """
+if (coast > 0)
+{
+    float2x2 turn = float2x2(0.8, -0.6, 0.6, 0.8);
+    float2 s = f.grad(w * 27).xy * saturate(1 - foot * 24) * 0.14 + mul(f.grad(mul(turn, w) * 7.3).xy, turn) * saturate(1 - foot * 8) * 0.09 + f.grad(w / 1.7).xy * saturate(1 - foot) * 0.04;
+    return normalize(float3(-s, 1));
+}
+// Dalga: farklı yönlere giden beş boyda gürültü; pikselden küçük olan söner.
+float2 slope = 0;
+float size = 38, high = 0.075, turn = 0.4;
+for (int i = 0; i < 7; ++i)
+{
+    float2 dir = float2(cos(turn), sin(turn)), side = float2(-dir.y, dir.x);
+    float speed = 1.25 * sqrt(size);
+    float2 q = float2(dot(w, dir) - Zaman * speed, dot(w, side) * 0.45) / size;
+    float2 s = f.grad(q).xy * high * saturate(1.4 - foot * 3 / size);
+    slope += dir * s.x + side * s.y * 0.45;
+    size *= 0.52; turn += i % 2 ? 0.9 : -1.3; high *= 1.06;
+}
+return normalize(float3(-slope * 1.5, 1));""", 3, W=where, Zaman=g.node("Time")), P.MP_NORMAL)
 
     def build_effect(self, name, kind):
         """Saydam, ışık alan ve modelin yüzeyiyle ilgisi olmayan efekt malzemeleri."""
@@ -550,6 +746,7 @@ def dress(mesh, table, masters, textures, dirt):
     before = [slot.material_interface for slot in mesh.materials]
     folder = mesh.get_path_name().rsplit("/", 1)[0]
     slots, missing = [], []
+    masters.morphs = bool(mesh.get_all_morph_target_names())
     for slot in mesh.materials:
         name = str(slot.material_slot_name)
         if name in table:
@@ -557,6 +754,7 @@ def dress(mesh, table, masters, textures, dirt):
         else:
             missing.append(name)
         slots.append(slot)
+    masters.morphs = False
     if missing:
         raise RuntimeError(f"{mesh.get_name()}: Blender dosyasında bulunmayan malzemeler: {', '.join(missing)}")
     if [slot.material_interface for slot in slots] == before:
@@ -565,11 +763,40 @@ def dress(mesh, table, masters, textures, dirt):
     return True
 
 
+def dress_static(mesh, table, masters, textures):
+    """Sabit parçanın malzeme yuvalarını doldurur, bir yuva değiştiyse True döner."""
+    folder, changed = mesh.get_path_name().rsplit("/", 1)[0], False
+    for index, slot in enumerate(mesh.static_materials):
+        look = build_instance(folder, str(slot.material_slot_name), table[str(slot.material_slot_name)], textures, masters, 0)
+        if slot.material_interface != look:
+            mesh.set_material(index, look)
+            changed = True
+    return changed
+
+
+def fixed_texture(file):
+    """Kodun adıyla açtığı doku: adı değişmez, içeriği değişince yeniden alınır."""
+    name = os.path.splitext(os.path.basename(file))[0]
+    with open(file, "rb") as f:
+        digest = hashlib.md5(f.read()).hexdigest()
+    if unchanged(f"{MASTERS}/{name}", digest):
+        return
+    task = unreal.AssetImportTask()
+    task.filename, task.destination_path, task.destination_name = file, MASTERS, name
+    task.automated, task.save, task.replace_existing = True, True, True
+    tools.import_asset_tasks([task])
+    texture = unreal.load_asset(f"{MASTERS}/{name}")
+    texture.set_editor_property("address_x", unreal.TextureAddress.TA_CLAMP)
+    texture.set_editor_property("address_y", unreal.TextureAddress.TA_CLAMP)
+    stamp(texture, digest)
+
+
 def shared_assets(folder):
     """Ana malzemelerin varsayılan dokuları ve ten profili."""
     files = {name: f"{folder}/{name}.png" for name in ("T_Tane", "T_Kumas", "T_Leke", "T_Duman")}
     found = import_textures({(files["T_Tane"], "normal"), (files["T_Kumas"], "normal"), (files["T_Leke"], "veri"), (files["T_Leke"], "renk"), (files["T_Duman"], "veri")})
     shared = {os.path.splitext(os.path.basename(path))[0] + ("_renk" if purpose == "renk" else ""): asset for (path, purpose), asset in found.items()}
+    fixed_texture(f"{folder}/T_Harita.png")
     path = MASTERS + "/SSP_Ten"
     shared["ten"] = unreal.load_asset(path) if library.does_asset_exist(path) else tools.create_asset("SSP_Ten", MASTERS, unreal.SubsurfaceProfile, unreal.SubsurfaceProfileFactory())
     # Hazır profil güneşte burnu ve boynu kıpkırmızı gösterir; ışığın ten içinde aldığı yol kısaltılır.

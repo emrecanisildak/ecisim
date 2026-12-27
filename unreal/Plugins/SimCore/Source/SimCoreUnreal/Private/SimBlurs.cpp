@@ -46,9 +46,7 @@ namespace
 				B.Disc->SetVisibility(false);
 				const FVector Axis = SimJson::Vector(Item, TEXT("axis"), FVector::ZAxisVector);
 				// Kemiğin çizildiği duruşta diskin yeri; sonra kemikle birlikte eğilir ve döner.
-				const FReferenceSkeleton& Skeleton = Loader.Mesh.GetSkinnedAsset()->GetRefSkeleton();
-				FTransform Rest = FTransform::Identity;
-				for (int32 I = Loader.Mesh.GetBoneIndex(B.Bone); I != INDEX_NONE; I = Skeleton.GetParentIndex(I)) Rest = Rest * Skeleton.GetRefBonePose()[I];
+				const FTransform Rest = Loader.RestOf(Loader.Mesh.GetBoneIndex(B.Bone));
 				const FTransform InModel(FQuat::FindBetweenVectors(FVector::ZAxisVector, Axis), Rest.GetTranslation() + Axis * SimJson::Number(Item, TEXT("offset_m")) * 100, FVector(Radius * 2, Radius * 2, 1));
 				// Pal kemiğiyle birlikte gizlenecekse disk üst kemiğe bağlanır ve dönmez: böyle bir pervanenin izi zaten tam dairedir.
 				B.bHideBone = SimJson::Flag(Item, TEXT("hide_bone"));

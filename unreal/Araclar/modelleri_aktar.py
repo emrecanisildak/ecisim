@@ -1,4 +1,4 @@
-# Data/visuals.json içindeki modelleri, klipleri ve ek parçaları AssetStore'dan Unreal'a alır, malzemelerini kurar.
+# Data/visuals.json ve visuals_kutuphane.json içindeki modelleri, klipleri ve ek parçaları AssetStore'dan Unreal'a alır, malzemelerini kurar.
 # `ecisim.ps1 aktar` çalıştırır. Önce Blender, Saved/Malzeme klasörüne malzeme değerlerini ve ortak dokuları yazmış olmalıdır.
 import json
 import os
@@ -13,9 +13,15 @@ import malzemeler
 library, tools, project = malzemeler.library, malzemeler.tools, malzemeler.project
 store = os.path.normpath(os.path.join(project, "..", "AssetStore"))
 scratch = os.path.join(project, "Saved", "Malzeme").replace("\\", "/")
-with open(os.path.join(project, "Data", "visuals.json"), encoding="utf-8") as f:
-    visuals = json.load(f)
-types = {**visuals["types"], **visuals["people"]}  # people: yalnızca araçların içinde görünen kişiler
+types = {}
+for name in ("visuals.json", "visuals_kutuphane.json"):  # elle kurulan ve üretilen türler
+    with open(os.path.join(project, "Data", name), encoding="utf-8") as f:
+        visuals = json.load(f)
+    types.update({**visuals["types"], **visuals["people"]})  # people: yalnızca araçların içinde görünen kişiler
+
+
+def model_file(visual):
+    return visual.get("trimmed", visual["source"])  # trimmed: betiğin eski panelini söktüğü kopya (kokpit_uret.py)
 
 
 def source_file(name, source):
@@ -43,6 +49,7 @@ def mesh_options(animations):
     pipeline.material_pipeline.texture_pipeline.set_editor_property("import_textures", False)
     pipeline.animation_pipeline.set_editor_property("import_animations", animations)
     pipeline.mesh_pipeline.set_editor_property("create_physics_asset", False)
+    pipeline.mesh_pipeline.set_editor_property("build_nanite", False)  # küçük düğmeleri sadeleştirip bozuyor
     stack = unreal.InterchangePipelineStackOverride()
     stack.add_pipeline(pipeline)
     return stack
@@ -69,17 +76,21 @@ def main():
     # Betiğin ürettiği model değiştiyse eskisi iskeletiyle birlikte silinir, yeniden alınır.
     made = {}
     for name, visual in chosen.items():
-        if visual["source"].startswith("Uretilen/"):
-            with open(os.path.join(os.path.dirname(source_file(name, visual["source"])), "..", "ozet.txt"), encoding="ascii") as f:
-                made[visual["mesh"]] = f.read()
-            if library.does_asset_exist(visual["mesh"]) and not malzemeler.unchanged(visual["mesh"], made[visual["mesh"]]):
-                library.delete_directory(visual["mesh"].rsplit("/", 1)[0])
+        for file, path, up in [(model_file(visual), visual["mesh"], "..")] + [(e["source"], e["mesh"], ".") for e in visual.get("extras", [])]:
+            if file.startswith("Uretilen/"):
+                with open(os.path.join(os.path.dirname(source_file(name, file)), up, "ozet.txt"), encoding="ascii") as f:
+                    made[path] = f.read()
+                if library.does_asset_exist(path) and not malzemeler.unchanged(path, made[path]):
+                    library.delete_directory(path.rsplit("/", 1)[0])
 
     for animated in (False, True):  # kişilerin klipleri modelin dosyasındadır
         tasks = {}
         for name, visual in chosen.items():
             if visual.get("animated", False) == animated and not library.does_asset_exist(visual["mesh"]):
-                tasks[visual["mesh"]] = import_task(source_file(name, visual["source"]), visual["mesh"])
+                tasks[visual["mesh"]] = import_task(source_file(name, model_file(visual)), visual["mesh"])
+            for extra in visual.get("extras", []):  # modele takılan sabit parçalar
+                if not animated and not library.does_asset_exist(extra["mesh"]):
+                    tasks[extra["mesh"]] = import_task(source_file(name, extra["source"]), extra["mesh"])
         if tasks:
             options = mesh_options(animated)
             for task in tasks.values():
@@ -98,9 +109,11 @@ def main():
 
     tables = {}
     for name, visual in chosen.items():
-        model = visual["mesh"].rsplit("/", 1)[1][3:]
-        with open(f"{scratch}/{model}.json", encoding="utf-8") as f:
-            tables[name] = json.load(f)
+        for key, path in [(name, visual["mesh"])] + [(e["mesh"], e["mesh"]) for e in visual.get("extras", [])]:
+            with open(f"{scratch}/{path.rsplit('/', 1)[1][3:]}.json", encoding="utf-8") as f:
+                tables[key] = json.load(f)
+        for slot, values in visual.get("looks", {}).items():  # bu modele özgü renk
+            tables[name][slot].update(values)
     shared = malzemeler.shared_assets(scratch)
     masters = malzemeler.Masters(shared)
     wanted = set().union(*(malzemeler.wanted_textures(t) for t in tables.values()))
@@ -115,12 +128,18 @@ def main():
             if malzemeler.dress(mesh, tables[name], masters, textures, visual.get("dirt", 0.35)):
                 library.save_loaded_asset(mesh, False)
             dressed.add(visual["mesh"])
+        for extra in visual.get("extras", []):
+            part = unreal.load_asset(extra["mesh"])
+            if not isinstance(part, unreal.StaticMesh):
+                raise RuntimeError(f"{name}: {extra['mesh']} sabit model olarak alınamadı ({part})")
+            if malzemeler.dress_static(part, tables[extra["mesh"]], masters, textures):
+                library.save_loaded_asset(part, False)
         unreal.log(f"AKTARILDI {name}: {len(mesh.materials)} malzeme")
         for clip in visual.get("clips", {}).values():
             anim = unreal.load_asset(clip["anim"])
             if not isinstance(anim, unreal.AnimSequence):
                 raise RuntimeError(f"{name}: {clip['anim']} klip olarak alınamadı ({anim})")
-    for kind in ("Alev", "Hud", "Ekran", "Ayna", "Duman", "Pervane"):
+    for kind in ("Alev", "Hud", "Ekran", "Ayna", "Duman", "Pervane", "Buhar", "Zemin", "Vizor"):
         masters.get(kind)
     malzemeler.panel(masters)
     isik_profili.build(scratch)
