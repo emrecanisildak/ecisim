@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "SimCore",
+	"Description": "sim-core kitaplığını Unreal'a bağlar: adımlar, eksenleri çevirir, durum paketiyle modeli oynatır.",
+	"Category": "Simulation",
+	"CanContainContent": false,
+	"Modules": [
+		{ "Name": "SimCoreUnreal", "Type": "Runtime", "LoadingPhase": "PreDefault" }
+	],
+	"PreBuildSteps": {
+		"Win64": [
+			"cd /d \"$(PluginDir)\\..\\..\\..\\sim-core\"",
+			"if not exist build\\CMakeCache.txt cmake --preset varsayilan",
+			"cmake --build --preset varsayilan --target simcore -- -v:m -nologo"
+		]
+	}
+}

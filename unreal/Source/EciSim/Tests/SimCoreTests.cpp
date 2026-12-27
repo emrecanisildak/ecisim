@@ -1,0 +1,278 @@
+// Unreal içindeki denemeler: çekirdek burada da aynı sonucu veriyor mu, model paketi doğru izliyor mu?
+// Fizik doğruluğu sim-core/tests içinde, Unreal olmadan sınanır.
+#include "Components/PoseableMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "Misc/AutomationTest.h"
+#include "SimEntity.h"
+#include "SimWorldSubsystem.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter;
+
+	// Boş oyun dünyası; harita ve çizim gerektirmez, saniyeler gerçek zamanı beklemez.
+	struct FSimTestWorld
+	{
+		UWorld* World;
+		USimWorldSubsystem* Sim;
+
+		FSimTestWorld()
+		{
+			World = UWorld::CreateWorld(EWorldType::Game, false, TEXT("SimTest"));
+			GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+			World->InitializeActorsForPlay(FURL());
+			World->BeginPlay();
+			Sim = World->GetSubsystem<USimWorldSubsystem>();
+		}
+		~FSimTestWorld()
+		{
+			GEngine->DestroyWorldContext(World);
+			World->DestroyWorld(false);
+		}
+		ASimEntity* Spawn(const FString& Type, double Speed = 0, double Heading = 0) const
+		{
+			FSimSpawn Start;
+			Start.Type = Type;
+			Start.Speed = Speed;
+			Start.Heading = Heading;
+			Start.bEngineOn = true;
+			return Sim->SpawnEntity(Start);
+		}
+		ASimEntity* SpawnAircraft(double Height, double Speed, const FString& Fit = FString()) const
+		{
+			FSimSpawn Start;
+			Start.Type = TEXT("f16");
+			Start.Fit = Fit;
+			Start.Location = FVector(0, 0, Height * 100);
+			Start.Speed = Speed;
+			Start.Fuel = 0.5;
+			Start.bEngineOn = true;
+			ASimEntity* Aircraft = Sim->SpawnEntity(Start);
+			if (!Aircraft) return nullptr;
+			Aircraft->SeatCrew(100);
+			Run(1.0 / 60);
+			if (Height > 0) Aircraft->Send(TEXT("throttle"), Aircraft->GetReadout(TEXT("trim_throttle")));
+			return Aircraft;
+		}
+		void Run(double Seconds, double FrameRate = 60) const
+		{
+			for (int32 I = FMath::RoundToInt32(Seconds * FrameRate); I > 0; --I) World->Tick(LEVELTICK_All, 1.0 / FrameRate);
+		}
+	};
+
+	// Kemiğin modelin çizildiği konumdan bu yana dönüşü, gövde eksenindeki bir kola uygulanır.
+	FVector TurnedBone(const ASimEntity& Entity, const TCHAR* Name, const FVector& Arm)
+	{
+		const FReferenceSkeleton& Skeleton = Entity.GetMesh()->GetSkinnedAsset()->GetRefSkeleton();
+		FQuat Rest = FQuat::Identity;
+		for (int32 Bone = Skeleton.FindBoneIndex(Name); Bone != INDEX_NONE; Bone = Skeleton.GetParentIndex(Bone)) Rest = Skeleton.GetRefBonePose()[Bone].GetRotation() * Rest;
+		return (Entity.GetMesh()->GetBoneTransformByName(Name, EBoneSpaces::ComponentSpace).GetRotation() * Rest.Inverse()).RotateVector(Arm);
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimEveryTypeTest, "EciSim.HerTurunModeliVeKemikleriTam", Flags)
+bool FSimEveryTypeTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	const TArray<FString> Types = Test.Sim->GetEntityTypes();
+	TestTrue(TEXT("en az bir tür var"), Types.Num() > 0);
+	for (const FString& Type : Types)
+	{
+		const ASimEntity* Entity = Test.Spawn(Type);
+		if (!TestNotNull(*Type, Entity)) continue;
+		for (const FString& Problem : Entity->GetVisualProblems()) AddError(Type + TEXT(": ") + Problem);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimAxesTest, "EciSim.EksenlerVeTekerlekler", Flags)
+bool FSimAxesTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Car = Test.Spawn(TEXT("otomobil"), 10);
+	if (!TestNotNull(TEXT("otomobil"), Car)) return false;
+
+	const auto Bone = [Car](const TCHAR* Name) { return Car->GetMesh()->GetBoneTransformByName(Name, EBoneSpaces::ComponentSpace); };
+	const FVector WheelAtRest = Bone(TEXT("Wheel_FL")).GetLocation();
+	const FQuat RearAtRest = Bone(TEXT("Wheel_RL")).GetRotation(), FrontAtRest = Bone(TEXT("Steer_FR")).GetRotation();
+	const FQuat SteeringAtRest = Bone(TEXT("SteeringWheel")).GetRotation();
+	TestTrue(TEXT("sol tekerlek -Y tarafında"), WheelAtRest.Y < -50);
+
+	// Bir kare ileri: tekerlek öne yuvarlanmalı, üst noktası +X'e gitmeli.
+	Test.Run(1.0 / 60);
+	const FVector Top = (Bone(TEXT("Wheel_RL")).GetRotation() * RearAtRest.Inverse()).RotateVector(FVector::ZAxisVector);
+	TestTrue(TEXT("tekerlek ileri yuvarlanır"), Top.X > 0.2);
+
+	Car->Send(TEXT("steer"), 0.3);
+	Car->Send(TEXT("throttle"), 0.1);
+	Test.Run(2);
+	const FVector Location = Car->GetActorLocation();
+	TestTrue(TEXT("sağa dönünce +Y'ye (doğuya) gider"), Location.Y > 50);
+	TestTrue(TEXT("ileri gider"), Location.X > 500);
+	TestTrue(TEXT("Unreal yönü pusula yönüyle aynı"), FMath::Abs(FMath::FindDeltaAngleDegrees(Car->GetActorRotation().Yaw, Car->GetReadout(TEXT("heading")))) < 1);
+	TestTrue(TEXT("gövde dışa, sola yatar"), Car->GetActorRotation().Roll < -0.2);
+	const FVector Nose = (Bone(TEXT("Steer_FR")).GetRotation() * FrontAtRest.Inverse()).RotateVector(FVector::XAxisVector);
+	const double Shown = FMath::Atan2(Nose.Y, Nose.X);
+	const FVector WheelTop = (Bone(TEXT("SteeringWheel")).GetRotation() * SteeringAtRest.Inverse()).RotateVector(FVector::ZAxisVector);
+	TestTrue(TEXT("direksiyon simidi sağa döner"), WheelTop.Y > 0.1);
+	TestTrue(TEXT("ön tekerlek paketteki açıda"), FMath::Abs(Shown - Car->GetReadout(TEXT("wheel.on_sag.steer"))) < 0.01);
+	TestTrue(TEXT("araç yerde"), FMath::Abs(Location.Z) < 10);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimFrameRateTest, "EciSim.SonucKareHizinaBagliDegil", Flags)
+bool FSimFrameRateTest::RunTest(const FString&)
+{
+	const auto Drive = [this](double FrameRate, double& TimeTo60)
+	{
+		const FSimTestWorld Test;
+		ASimEntity* Car = Test.Spawn(TEXT("otomobil"));
+		Car->Seat(TEXT("surucu"), 100);
+		Car->Send(TEXT("throttle"), 1);
+		TimeTo60 = 0;
+		while (Test.Sim->GetSimTime() < 8)
+		{
+			Test.Run(1 / FrameRate, FrameRate);
+			if (TimeTo60 == 0 && Car->GetReadout(TEXT("speed")) >= 26.82) TimeTo60 = Test.Sim->GetSimTime();
+		}
+		return Car->GetReadout(TEXT("speed"));
+	};
+	double Slow = 0, Fast = 0;
+	const double SpeedSlow = Drive(30, Slow), SpeedFast = Drive(120, Fast);
+	AddInfo(FString::Printf(TEXT("0-60 mph: 30 karede %.2f s, 120 karede %.2f s"), Slow, Fast));
+	TestTrue(TEXT("0-60 mph ölçümün %10 yakınında (6,7 s)"), FMath::Abs(Fast - 6.7) < 0.67);
+	TestTrue(TEXT("0-60 süresi aynı"), FMath::Abs(Slow - Fast) < 0.05);
+	TestTrue(TEXT("8 saniye sonraki hız aynı"), FMath::Abs(SpeedSlow - SpeedFast) < 0.05);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimEquipmentTest, "EciSim.EkipmanSokuluncaKumandasiGider", Flags)
+bool FSimEquipmentTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Taxi = Test.Spawn(TEXT("taksi"));
+	if (!TestNotNull(TEXT("taksi"), Taxi)) return false;
+	TestEqual(TEXT("tabela takılı gelir"), Taxi->GetEquipment().Num(), 1);
+	const FString Mount = Taxi->GetEquipment()[0].Mount;
+	TestTrue(TEXT("tabelanın kumandası var"), Taxi->HasControl(Mount + TEXT(".power")));
+	TestEqual(TEXT("sökülür"), Taxi->Detach(Mount), FString());
+	TestFalse(TEXT("kumandası da gider"), Taxi->HasControl(Mount + TEXT(".power")));
+	TestTrue(TEXT("olmayan ekipmana komut nedeniyle reddedilir"), !Taxi->Send(Mount + TEXT(".power"), 1).IsEmpty());
+	TestEqual(TEXT("yeniden takılır"), Taxi->AttachDefaults(), FString());
+	Test.Run(0.5);
+	TestEqual(TEXT("takılı"), Taxi->GetEquipment().Num(), 1);
+	Taxi->Destroy();
+	Test.Run(0.1);
+	TestEqual(TEXT("silinen varlık simülasyondan da çıkar"), Test.Sim->GetEntities().Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimAircraftAxesTest, "EciSim.UcakEksenleriVeYuzeyleri", Flags)
+bool FSimAircraftAxesTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Jet = Test.SpawnAircraft(3000, 180);
+	if (!TestNotNull(TEXT("f16"), Jet)) return false;
+	const auto Turned = [&Jet](const TCHAR* Name, const FVector& Arm) { return TurnedBone(*Jet, Name, Arm); };
+	const FVector Back(-1, 0, 0), Ahead(1, 0, 0);
+
+	Test.Run(3);
+	TestTrue(TEXT("dengede yatay kalır"), FMath::Abs(Jet->GetActorLocation().Z / 100 - 3000) < 5);
+	TestTrue(TEXT("kuzeye, +X'e gider"), Jet->GetActorLocation().X > 50000 && FMath::Abs(Jet->GetActorLocation().Y) < 100);
+
+	Jet->Send(TEXT("roll"), 0.3);
+	Test.Run(0.15);
+	TestTrue(TEXT("sağa yatarken sol kanatçık aşağı"), Turned(TEXT("Flap_L"), Back).Z < -0.01);
+	TestTrue(TEXT("sağa yatarken sağ kanatçık yukarı"), Turned(TEXT("Flap_R"), Back).Z > 0.01);
+	Test.Run(0.6);
+	TestTrue(TEXT("sağa yatar"), Jet->GetActorRotation().Roll > 10);
+	TestTrue(TEXT("Unreal yatışı paketle aynı"), FMath::Abs(Jet->GetActorRotation().Roll - Jet->GetReadout(TEXT("roll"))) < 3);
+	Jet->Send(TEXT("roll"), 0);
+	Test.Run(4);
+	TestTrue(TEXT("sağa yatınca doğuya, +Y'ye döner"), Jet->GetActorLocation().Y > 500);
+	TestTrue(TEXT("yönü artar"), Jet->GetReadout(TEXT("heading")) > 1 && Jet->GetReadout(TEXT("heading")) < 90);
+
+	Jet = Test.SpawnAircraft(3000, 180);
+	const double Level = Turned(TEXT("Stab_L"), Back).Z;
+	Jet->Send(TEXT("pitch"), 0.5);
+	double Highest = Level;
+	for (int32 I = 0; I < 12; ++I) { Test.Run(1.0 / 60); Highest = FMath::Max(Highest, Turned(TEXT("Stab_L"), Back).Z); }
+	TestTrue(TEXT("çekince yatay kuyruğun arkası kalkar"), Highest > Level + 0.01);
+	Test.Run(0.8);
+	TestTrue(TEXT("burun kalkar"), Jet->GetActorRotation().Pitch > 5);
+	TestTrue(TEXT("hücum açısında hücum kenarı iner"), Jet->GetReadout(TEXT("surface.leading_edge_flap")) > 2 && Turned(TEXT("Slat_L"), Ahead).Z < -0.02);
+
+	Jet = Test.SpawnAircraft(3000, 180);
+	Jet->Send(TEXT("yaw"), 1);
+	Test.Run(0.4);
+	TestTrue(TEXT("sağ pedalda dümenin arkası sağa gider"), Turned(TEXT("Rudder"), Back).Y > 0.02);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimAircraftPartsTest, "EciSim.UcakTakimiAleviVeYukleri", Flags)
+bool FSimAircraftPartsTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Jet = Test.SpawnAircraft(0, 0, TEXT("f16_iki_tank"));
+	if (!TestNotNull(TEXT("f16"), Jet)) return false;
+	const auto Bone = [&Jet](const TCHAR* Name) { return Jet->GetMesh()->GetBoneTransformByName(Name, EBoneSpaces::WorldSpace); };
+	Jet->Send(TEXT("brake_left"), 1);
+	Jet->Send(TEXT("brake_right"), 1);
+	Test.Run(3);
+	TestTrue(TEXT("frende durur"), FMath::Abs(Jet->GetReadout(TEXT("airspeed"))) < 0.2);
+	// Tekerlek yarıçapları modelden: ana 33 cm, burun 23 cm. Lastik ezilmesi çizilmez.
+	const double Main = Bone(TEXT("MainWheel_L")).GetLocation().Z - 33, Nose = Bone(TEXT("NoseWheel")).GetLocation().Z - 23;
+	AddInfo(FString::Printf(TEXT("tekerlek altı: ana %.1f cm, burun %.1f cm"), Main, Nose));
+	TestTrue(TEXT("tekerlekler yere değer"), FMath::Abs(Main) < 6 && FMath::Abs(Nose) < 6);
+	TestTrue(TEXT("takım yerde toplanmaz, nedeni söylenir"), !Jet->Send(TEXT("gear"), 0).IsEmpty());
+	TestTrue(TEXT("takılı tank görünür"), Bone(TEXT("StoreTank_L")).GetScale3D().X > 0.9);
+	TestTrue(TEXT("boş nokta görünmez"), Bone(TEXT("StoreTip_L")).GetScale3D().X < 0.01);
+	TestEqual(TEXT("yerde yük bırakılmaz"), Jet->Jettison(), 0);
+	TestTrue(TEXT("tank paketi listede"), Jet->GetFits().Contains(TEXT("f16_iki_tank")));
+
+	Jet->PlaceAt(FVector(0, 0, 300000), 90, 180);
+	Test.Run(1.0 / 60);
+	Jet->Send(TEXT("throttle"), 1);
+	Test.Run(0.5);
+	const auto Flame = [&Jet]
+	{
+		TArray<UStaticMeshComponent*> Parts;
+		Jet->GetComponents(Parts);
+		return Parts.Num() == 1 && Parts[0]->IsVisible();
+	};
+	TestFalse(TEXT("motor hızlanmadan alev yok"), Flame());
+	TestTrue(TEXT("90° yön doğudur"), Jet->GetActorLocation().Y > 5000 && FMath::Abs(Jet->GetActorLocation().X) < 500);
+	Test.Run(6);
+	TestTrue(TEXT("art yakıcıda alev var"), Flame() && Jet->GetReadout(TEXT("afterburner")) != 0);
+
+	TestEqual(TEXT("iki tank bırakılır"), Jet->Jettison(), 2);
+	Test.Run(0.1);
+	TestTrue(TEXT("bırakılan tank görünmez"), Bone(TEXT("StoreTank_L")).GetScale3D().X < 0.01);
+	Jet->Send(TEXT("gear"), 1);
+	Test.Run(12);
+	TestEqual(TEXT("takım açılır"), Jet->GetReadout(TEXT("gear_position")), 1.0);
+	const FTransform Body = Jet->GetActorTransform();
+	// Kapaklar modelde açık, aşağı sarkar çizilmiştir; kapanınca yatay olurlar.
+	const auto DoorsHang = [&Jet](double Least, double Most)
+	{
+		for (const TCHAR* Door : {TEXT("MainDoor_L"), TEXT("MainDoor_R"), TEXT("NoseDoor_L"), TEXT("NoseDoor_R")})
+			if (const double Z = -TurnedBone(*Jet, Door, FVector(0, 0, -1)).Z; Z < Least || Z > Most) return false;
+		return true;
+	};
+	TestTrue(TEXT("takım açıkken kapaklar açık"), DoorsHang(0.98, 1.01));
+	const double Down = Body.InverseTransformPosition(Bone(TEXT("MainWheel_L")).GetLocation()).Z;
+	Jet->Send(TEXT("gear"), 0);
+	Test.Run(12);
+	TestEqual(TEXT("takım toplanır"), Jet->GetReadout(TEXT("gear_position")), 0.0);
+	const double Up = Jet->GetActorTransform().InverseTransformPosition(Bone(TEXT("MainWheel_L")).GetLocation()).Z;
+	AddInfo(FString::Printf(TEXT("ana tekerlek gövdeye göre: açık %.0f cm, kapalı %.0f cm"), Down, Up));
+	TestTrue(TEXT("takım kapalıyken kapaklar kapalı"), DoorsHang(-0.3, 0.3));
+	TestTrue(TEXT("tekerlek gövdenin içine girer"), Up - Down > 100);
+	return true;
+}
+
+#endif

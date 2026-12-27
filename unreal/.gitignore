@@ -1,0 +1,9 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.sln
+*.slnx
+
+# AssetStore'dan içe aktarılır, `ecisim.ps1 aktar` yeniden üretir
+Content/AssetStore/

@@ -1,0 +1,30 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "TestCourse.generated.h"
+
+/**
+ * Sade deneme sahası: düz zemin, yol, 200 ft daire, koniler, pist, birkaç kutu bina ve ışık.
+ * Yalnızca görüntüdür; zemini çekirdek düz kabul eder, koni ve binalara çarpılmaz.
+ */
+UCLASS()
+class ATestCourse : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ATestCourse();
+
+	/** Pistin güney ucu, cm. Pist kuzeye uzanır: 3000 m x 45 m. */
+	static constexpr double RunwayX = -20000, RunwayY = 40000;
+
+protected:
+	virtual void OnConstruction(const FTransform& Transform) override;
+
+private:
+	void AddShape(const TCHAR* Shape, const FVector& Center, const FVector& Size, const FLinearColor& Color, double Yaw = 0, bool bShadow = false);
+
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Shapes;
+	UPROPERTY() TMap<FLinearColor, TObjectPtr<UMaterialInstanceDynamic>> Materials;
+};

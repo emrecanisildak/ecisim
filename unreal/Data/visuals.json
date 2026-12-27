@@ -1,0 +1,79 @@
+{
+  "note": "Türün 3B modeli ve paketteki hangi değerin hangi kemiği oynattığı. Eksenler Unreal'ın (x ileri, y sağ, z yukarı), kayma metre, dönme radyan. offset_m modeli gövdenin başlangıç noktasına (ön aks altı) taşır. mount_materials: takma noktası boşken gizlenen malzemeler. hidden_materials: hiç çizilmeyen malzemeler (saydam HUD camı FBX'ten opak gelir, yazıları da sabittir). mount_bones: takma noktası boşken gizlenen kemikler. clips: modelin hazır klibi, okunan değer from iken başında, to iken sonundadır; rest_at modelin çizildiği konuma denk gelen klip anıdır (0-1). Savas_01 modelinin ana tekerleği kanada göre F-16'dakinden yaklaşık 1,3 m geridedir; offset_m tekerleği fizikteki yerine getirir, kanat bu kadar önde çizilir. Her model kendi klasörüne alınır: aynı adlı malzemeler (M_Boya) modelden modele farklıdır. Direksiyon simidinin 8,4 radyanı (tam kırışta 480°) tahmindir, yalnızca görüntüyü etkiler.",
+  "types": {
+    "otomobil": {
+      "source": "01_Kara_Araclari/Otomobil/Sedan/FBX/SK_Otomobil_bozkir_01_Beyaz.fbx",
+      "mesh": "/Game/AssetStore/Otomobil_bozkir_01_Beyaz/SK_Otomobil_bozkir_01_Beyaz",
+      "rig": "dort_teker",
+      "offset_m": [-1.38, 0, 0],
+      "camera": { "distance_m": 6.2, "height_m": 1.7, "side_m": 5.2, "focus_m": [-1.4, 0, 1.0], "eye_m": [-1.67, -0.37, 1.15], "eye_pitch_deg": -7 }
+    },
+    "taksi": {
+      "source": "01_Kara_Araclari/Otomobil/Sedan/FBX/SK_Otomobil_bozkir_08_Taksi.fbx",
+      "mesh": "/Game/AssetStore/Otomobil_bozkir_08_Taksi/SK_Otomobil_bozkir_08_Taksi",
+      "rig": "dort_teker",
+      "offset_m": [-1.38, 0, 0],
+      "camera": { "distance_m": 6.2, "height_m": 1.7, "side_m": 5.2, "focus_m": [-1.4, 0, 1.0], "eye_m": [-1.67, -0.37, 1.15], "eye_pitch_deg": -7 },
+      "mount_materials": { "tavan": ["M_TabelaKutu", "M_Tabela_TAKSI"] }
+    },
+    "f16": {
+      "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/SK_Savas_01.fbx",
+      "mesh": "/Game/AssetStore/Savas_01/SK_Savas_01",
+      "rig": "tek_motorlu_jet",
+      "offset_m": [1.6, 0, -1.905],
+      "camera": { "distance_m": 21, "height_m": 4.5, "side_m": 19, "focus_m": [0, 0, 0.6], "eye_m": [4.5, 0, 0.85], "eye_pitch_deg": -4 },
+      "clips": {
+        "takim": { "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/A_Savas_01_InisTakimi_Kapa.fbx", "anim": "/Game/AssetStore/Savas_01/A_Savas_01_InisTakimi_Kapa" },
+        "amortisor": { "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/A_Savas_01_Amortisor.fbx", "anim": "/Game/AssetStore/Savas_01/A_Savas_01_Amortisor" },
+        "egzoz": { "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/A_Savas_01_Nozul_Ac.fbx", "anim": "/Game/AssetStore/Savas_01/A_Savas_01_Nozul_Ac" }
+      },
+      "attachments": [
+        { "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_01/SM_Savas_01_Alev.fbx", "mesh": "/Game/AssetStore/Savas_01/SM_Savas_01_Alev", "material": "/Game/AssetStore/M_ArtYakici", "bone": "Flame", "offset_m": [-1.0, 0, 0], "readout": "engine_power", "from": 50, "to": 100 }
+      ],
+      "hidden_materials": ["M_HUD", "M_HudYazi"],
+      "mount_bones": {
+        "kanat_ic_sol": ["StoreTank_L"], "kanat_ic_sag": ["StoreTank_R"],
+        "kanat_orta_sol": ["StoreIn_L"], "kanat_orta_sag": ["StoreIn_R"],
+        "kanat_ucu_sol": ["StoreTip_L"], "kanat_ucu_sag": ["StoreTip_R"]
+      }
+    }
+  },
+  "rigs": {
+    "dort_teker": {
+      "bones": [
+        { "bone": "Steer_FL", "readout": "wheel.on_sol.travel", "move": [0, 0, 1] },
+        { "bone": "Steer_FR", "readout": "wheel.on_sag.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_RL", "readout": "wheel.arka_sol.travel", "move": [0, 0, 1] },
+        { "bone": "Wheel_RR", "readout": "wheel.arka_sag.travel", "move": [0, 0, 1] },
+        { "bone": "Steer_FL", "readout": "wheel.on_sol.steer", "rotate": [0, 0, 1] },
+        { "bone": "Steer_FR", "readout": "wheel.on_sag.steer", "rotate": [0, 0, 1] },
+        { "bone": "SteeringWheel", "readout": "steering", "rotate": [-0.919, 0, 0.394], "scale": 8.4 },
+        { "bone": "Wheel_FL", "readout": "wheel.on_sol.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_FR", "readout": "wheel.on_sag.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_RL", "readout": "wheel.arka_sol.spin", "rotate": [0, 1, 0] },
+        { "bone": "Wheel_RR", "readout": "wheel.arka_sag.spin", "rotate": [0, 1, 0] }
+      ]
+    },
+    "tek_motorlu_jet": {
+      "clips": [
+        { "clip": "takim", "readout": "gear_position", "from": 1, "to": 0 },
+        { "clip": "amortisor", "bones": ["MainOleo_L", "MainTorqU_L", "MainTorqD_L"], "readout": "wheel.ana_sol.travel", "from": 0.2, "to": 0, "rest_at": 0.5 },
+        { "clip": "amortisor", "bones": ["MainOleo_R", "MainTorqU_R", "MainTorqD_R"], "readout": "wheel.ana_sag.travel", "from": 0.2, "to": 0, "rest_at": 0.5 },
+        { "clip": "amortisor", "bones": ["NoseOleo", "NoseTorqU", "NoseTorqD"], "readout": "wheel.burun.travel", "from": 0.17, "to": 0, "rest_at": 0.5 },
+        { "clip": "egzoz", "readout": "engine_power", "from": 50, "to": 100 }
+      ],
+      "bones": [
+        { "bone": "Stab_L", "readout": "surface.stabilator", "rotate": [0, -0.986, -0.164], "scale": 0.017453 },
+        { "bone": "Stab_R", "readout": "surface.stabilator", "rotate": [0, -0.986, 0.164], "scale": 0.017453 },
+        { "bone": "Flap_L", "readout": "surface.aileron", "rotate": [0.14, 0.99, 0], "scale": 0.017453 },
+        { "bone": "Flap_R", "readout": "surface.aileron", "rotate": [0.14, -0.99, 0], "scale": 0.017453 },
+        { "bone": "Slat_L", "readout": "surface.leading_edge_flap", "rotate": [0.61, 0.8, 0], "scale": 0.017453 },
+        { "bone": "Slat_R", "readout": "surface.leading_edge_flap", "rotate": [-0.61, 0.8, 0], "scale": 0.017453 },
+        { "bone": "Rudder", "readout": "surface.rudder", "rotate": [-0.42, 0, 0.91], "scale": 0.017453 },
+        { "bone": "NoseWheel", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 4.35 },
+        { "bone": "MainWheel_L", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 3.03 },
+        { "bone": "MainWheel_R", "readout": "wheel_distance", "rotate": [0, 1, 0], "scale": 3.03 }
+      ]
+    }
+  }
+}
