@@ -1,0 +1,11 @@
+{
+  "id": "sivil_pilot",
+  "extends": "insan",
+  "display_name": "Sivil pilot",
+  "note": "Üniforma ve el çantası, 5 kg; Design.md 14.3'te varsayım.",
+  "qualifications": ["sivil_ucak_pilotu"],
+  "fit": [
+    { "mount": "govde", "equipment": "pilot_uniformasi" },
+    { "mount": "sag_el", "equipment": "ucus_cantasi" }
+  ]
+}

@@ -37,7 +37,7 @@ switch ($Komut) {
     }
     'test' {
         Push-Location $cekirdek
-        try { ctest --preset varsayilan; Assert-Success 'Çekirdek testleri' } finally { Pop-Location }
+        try { ctest --preset varsayilan -j 8; Assert-Success 'Çekirdek testleri' } finally { Pop-Location }
         & $konsol $proje -nullrhi -unattended -nosplash -nosound -stdout -UTF8Output '-ExecCmds=Automation RunTests EciSim; Quit' '-TestExit=Automation Test Queue Empty' |
             Select-String 'Test Completed|LogAutomationController: Error|0-60' | ForEach-Object { $_.Line -replace '^\[.*?\]\[.*?\]LogAutomationController: ', '' }
         Assert-Success 'Unreal testleri'

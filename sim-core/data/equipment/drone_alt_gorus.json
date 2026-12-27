@@ -1,0 +1,24 @@
+{
+  "id": "drone_alt_gorus",
+  "type": "flight_sensor",
+  "display_name": "Alt görüş sensörü",
+  "mass_kg": 0.018,
+  "priority": 90,
+  "requests": [
+    { "name": "electrical", "amount": 1.0 }
+  ],
+  "measures": ["position", "altitude", "ground"],
+  "error_m": 0.05,
+  "error_time_s": 20,
+  "min_height_m": 0.3,
+  "max_height_m": 3,
+  "max_speed_mps": 8,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "Yayımlanmadı" },
+    "requests": { "status": "estimated", "source": "Yayımlanmadı" },
+    "min_height_m": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv (30-300 cm)" },
+    "max_height_m": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv (30-300 cm)" },
+    "max_speed_mps": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv (2 m yükseklikte en çok 8 m/s)" },
+    "error_m": { "status": "estimated", "source": "DJI asılı kalma sınırı ±0,3 m yatay, ±0,1 m dikey" }
+  }
+}

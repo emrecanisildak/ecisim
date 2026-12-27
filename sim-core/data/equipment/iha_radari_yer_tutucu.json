@@ -1,0 +1,13 @@
+{
+  "id": "iha_radari_yer_tutucu",
+  "type": "radar",
+  "display_name": "İHA keşif radarı yer tutucusu",
+  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "mass_kg": 90,
+  "cda_m2": 0.05,
+  "starts_on": false,
+  "requests": [
+    { "name": "electrical", "amount": 1500 },
+    { "name": "data_rate", "amount": 8000000 }
+  ]
+}

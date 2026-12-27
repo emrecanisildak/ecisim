@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "power_table": { "type": "table", "columns": 2, "required": true, "doc": "[irtifa m, en yüksek güç W], standart atmosfer" },
+    "rated_rpm": { "type": "number", "unit": "rpm", "min": 1, "max": 100000, "required": true, "doc": "Pervane milinde. Bunun altında tork, üstünde güç sabittir" },
+    "idle_rpm": { "type": "number", "unit": "rpm", "min": 1, "max": 100000, "required": true, "doc": "Pervane milinde rölanti devri" },
+    "fuel_kg_per_kwh": { "type": "number", "unit": "kg/kWh", "min": 0.05, "max": 3, "required": true, "doc": "Özgül yakıt tüketimi; irtifayla değişmediği varsayılır" },
+    "idle_fuel_kg_s": { "type": "number", "unit": "kg/s", "min": 0, "max": 1, "required": true },
+    "lag_s": { "type": "number", "unit": "s", "min": 0.01, "max": 10, "required": true, "doc": "Gazdan güce gecikme" },
+    "start_s": { "type": "number", "unit": "s", "min": 0.1, "max": 120, "required": true },
+    "friction_torque_nm": { "type": "number", "unit": "N·m", "min": 0, "max": 5000, "required": true, "doc": "Duran motorun pervaneyi frenlemesi" },
+    "generator_efficiency": { "type": "number", "min": 0.1, "max": 1, "default": 0.85, "doc": "Ekipmanın çektiği güç motordan bu verimle alınır" }
+  }
+}

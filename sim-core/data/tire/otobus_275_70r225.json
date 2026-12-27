@@ -1,0 +1,22 @@
+{
+  "id": "otobus_275_70r225",
+  "display_name": "275/70 R22.5 şehir içi otobüs lastiği",
+  "radius_m": 0.465,
+  "longitudinal_stiffness": 14,
+  "cornering_stiffness": 7.5,
+  "friction_longitudinal": 0.75,
+  "friction_lateral": 0.75,
+  "rated_load_n": 32000,
+  "load_sensitivity": 0.05,
+  "slide_ratio": 0.8,
+  "slide_speed_mps": 12,
+  "relaxation_m": 0.5,
+  "rolling_resistance": 0.007,
+  "sources": {
+    "radius_m": { "status": "estimated", "source": "Ölçüden 478 mm serbest yarıçap; yük altında yaklaşık %3 azı" },
+    "cornering_stiffness": { "status": "estimated", "source": "Kamyon lastiğine benzetildi; kaynaksız" },
+    "friction_longitudinal": { "status": "estimated", "source": "Kamyon lastiğine benzetildi; kaynaksız" },
+    "friction_lateral": { "status": "estimated", "source": "Kamyon lastiğine benzetildi; kaynaksız" },
+    "rolling_resistance": { "status": "estimated", "source": "Ağır araç lastiği için tipik değer; kaynaksız" }
+  }
+}

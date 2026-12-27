@@ -1,0 +1,11 @@
+{
+  "id": "pilot_uniformasi",
+  "type": "clothing",
+  "display_name": "Pilot üniforması",
+  "mass_kg": 1.5,
+  "fit_s": 120,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "Design.md 14.3: toplam 5 kg, varsayım" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

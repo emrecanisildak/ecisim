@@ -1,0 +1,7 @@
+{
+  "id": "tir_yuku_25t",
+  "type": "cargo",
+  "display_name": "Paletli yük, 25,2 t",
+  "mass_kg": 25200,
+  "inertia_kgm2": [20900, 296000, 312000]
+}

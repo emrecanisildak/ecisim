@@ -1,5 +1,6 @@
 {
   "fields": {
+    "mass_includes_crew": { "type": "bool", "required": true, "doc": "Boş kütle mürettebatı içeriyor mu; içeriyorsa crew koltuğundaki kişi ikinci kez eklenmez" },
     "mass_kg": { "type": "number", "unit": "kg", "min": 0.1, "max": 100000, "required": true, "doc": "Boş kütle: yakıt, mürettebat ve yük hariç" },
     "cg_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "depends_on": ["mass_kg"], "doc": "Boş helikopterin ağırlık merkezi: ileri, sol, yukarı" },
     "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0.001, "max": 100000000, "required": true, "depends_on": ["mass_kg"], "doc": "Ağırlık merkezine göre yatış, yunuslama, sapma ataleti" },

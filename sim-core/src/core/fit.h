@@ -21,6 +21,9 @@ std::vector<MountPoint> MountsOf(const Definition& definition, const MountPoint*
 std::string WhyNotFit(const std::vector<MountPoint>& mounts, const std::vector<FittedItem>& fitted,
                       const std::string& mount, const Definition& equipment);
 
+// Türün max_payload_kg sınırı aşılmıyorsa boş metin.
+std::string PayloadProblem(const Definition& entity, const std::vector<FittedItem>& fitted);
+
 // mount'un kendisi veya onun üstüne takılı bir nokta mı?
 bool IsOnMount(const std::string& candidate, const std::string& mount);
 

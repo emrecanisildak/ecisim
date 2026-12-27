@@ -30,9 +30,11 @@ std::vector<MountPoint> MountsOf(const Definition& definition, const MountPoint*
         mount.position = Definition::ToVec3(item.at("at_m"));
         mount.max_mass = item.at("max_mass_kg");
         mount.accepts = item.at("accepts").get<std::vector<std::string>>();
+        if (item.contains("body")) mount.body = item.at("body");
         if (parent) {
             mount.name = parent->name + "/" + mount.name;
             mount.position += parent->position;
+            mount.body = parent->body;
         }
         mounts.push_back(std::move(mount));
     }
@@ -64,6 +66,15 @@ std::string WhyNotFit(const std::vector<MountPoint>& mounts, const std::vector<F
             return "'" + m.name + "' en çok " + Kilograms(m.max_mass) + " taşır, toplam " + Kilograms(total) + " olurdu";
     }
     return {};
+}
+
+std::string PayloadProblem(const Definition& entity, const std::vector<FittedItem>& fitted) {
+    if (!entity.Has("max_payload_kg")) return {};
+    double total = 0;
+    for (const FittedItem& item : fitted) total += item.mass;
+    const double most = entity.Number("max_payload_kg");
+    if (total <= most) return {};
+    return "faydalı yük sınırı " + Kilograms(most) + ", toplam " + Kilograms(total) + " olurdu";
 }
 
 }  // namespace simcore

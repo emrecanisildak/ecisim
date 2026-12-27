@@ -27,6 +27,8 @@
         "friction": { "type": "number", "min": 0.05, "max": 1.5, "required": true }
       }
     },
+    "structure_spring_n_per_m": { "type": "number", "unit": "N/m", "min": 100, "max": 50000000, "doc": "Gövde noktalarının sertliği; yazılmazsa ağırlık tek noktayı 5 cm çöktürür" },
+    "structure_damping_ns_per_m": { "type": "number", "unit": "N·s/m", "min": 0, "max": 5000000 },
     "structure": {
       "type": "list", "doc": "Yere değebilen gövde noktaları; takım her konumdayken geçerlidir",
       "fields": {

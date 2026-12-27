@@ -1,0 +1,27 @@
+{
+  "id": "drone_gimbali_3_eksen",
+  "type": "gimbal",
+  "display_name": "Phantom 3 üç eksenli gimbalı",
+  "mass_kg": 0.06,
+  "priority": 40,
+  "requests": [
+    { "name": "electrical", "amount": 2 }
+  ],
+  "pitch_range_deg": [-90, 30],
+  "roll_limit_deg": 45,
+  "pitch_rate_deg_s": 90,
+  "joint_rate_deg_s": 500,
+  "lag_s": 0.006,
+  "mounts": [
+    { "name": "kamera", "at_m": [0, 0, -0.025], "max_mass_kg": 0.1, "accepts": ["camera"] }
+  ],
+  "sources": {
+    "pitch_range_deg": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv" },
+    "pitch_rate_deg_s": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv" },
+    "mass_kg": { "status": "estimated", "source": "Yayımlanmadı" },
+    "roll_limit_deg": { "status": "estimated", "source": "Yayımlanmadı" },
+    "joint_rate_deg_s": { "status": "estimated", "source": "Yayımlanmadı" },
+    "lag_s": { "status": "estimated", "source": "Yayımlanmadı" },
+    "requests": { "status": "estimated", "source": "Yayımlanmadı" }
+  }
+}

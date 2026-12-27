@@ -538,6 +538,66 @@ TEST_CASE("bozuk uçak verisi nedenini söyleyerek reddedilir") {
               .find("stabilator") != std::string::npos);
 }
 
+// KAAN: yayımlanan ölçü ve itki, F-16'nın boyutsuz katsayılarıyla. Uçuş verisi olmadığı için yalnızca sınırlar ve tutarlılık denetlenir.
+TEST_CASE("KAAN yalnızca veriyle kurulur: denge, G ve hücum açısı sınırı") {
+    for (const double speed : {100.0, 150.0, 250.0}) {
+        CAPTURE(speed);
+        FlightRig rig(Library(), "kaan", InAir(speed, 3000, 0.5));
+        CHECK(rig.Value("trimmed") == 1);
+        CHECK(rig.Value("mass") == Approx(18000 + 100 + 4080).epsilon(0.001));
+    }
+    FlightRig pull(Library(), "kaan", InAir(250, 3000, 0.5));
+    pull.pilot.SetThrottle(1);
+    const Peak up = Hold(pull, 1, 0, 0, 5);
+    CHECK(up.load_factor > 8);
+    CHECK(up.load_factor < 9.5);
+    FlightRig push(Library(), "kaan", InAir(250, 3000, 0.5));
+    CHECK(Hold(push, -1, 0, 0, 5).lowest_load_factor > -4.5);  // sınır -3,5; F-16 modelinde de geçici aşım var
+    FlightRig slow(Library(), "kaan", InAir(110, 3000, 0.5));
+    CHECK(Hold(slow, 1, 0, 0, 5).alpha < 27);
+    FlightRig roll(Library(), "kaan", InAir(250, 3000, 0.5));
+    const Peak rolling = Hold(roll, 0, 1, 0, 2);
+    CHECK(rolling.roll_rate > 180);
+    CHECK(rolling.beta < 5);
+}
+
+TEST_CASE("KAAN'ın bir motoru durunca pilot başı, irtifayı ve hızı tutar") {
+    // Design.md'deki iki motorlu uçak denemesinin koşulu: 10.000 ft, 250 knot, 90 saniye
+    FlightRig rig(Library(), "kaan", InAir(150, 10000 * kFoot, 0.5));
+    CHECK(rig.pilot.EngineCount() == 2);
+    rig.throttle_integral = 0.2;
+    for (int i = 0; i < 10 * 120; ++i) rig.Fly(0, 0, 150);
+    rig.aircraft.SetFault("motor_sol", true);
+    double heading = 0, altitude = 0, slowest = 1e9, beta = 0;
+    for (int i = 0; i < 90 * 120; ++i) {
+        rig.Fly(rig.BankFor(0), std::clamp(0.1 * (10000 * kFoot - rig.Value("altitude")), -5.0, 5.0), 150);
+        heading = std::max(heading, std::abs(std::remainder(rig.Value("heading"), 360)));
+        altitude = std::max(altitude, std::abs(rig.Value("altitude") - 10000 * kFoot));
+        slowest = std::min(slowest, rig.Value("airspeed"));
+        beta = std::max(beta, std::abs(rig.Value("beta")));
+    }
+    CHECK(rig.Value("engine_running_1") == 0);
+    CHECK(rig.Value("engine_running_2") == 1);
+    CHECK(heading < 3);
+    CHECK(altitude < 30);
+    CHECK(slowest > 140);
+    CHECK(rig.Value("airspeed") == Approx(150).epsilon(0.03));
+    std::printf("  KAAN, tek motor: baş en çok %.1f derece, irtifa %.1f m, yana kayma %.1f derece saptı\n", heading, altitude, beta);
+}
+
+TEST_CASE("KAAN kalkar ve iner") {
+    FlightRig up(Library(), "kaan", {{0, 0, 0}, 0, 0, true, 0.6});
+    const Takeoff takeoff = FlyTakeoff(up, 75, 0.9);
+    CHECK_FALSE(takeoff.structure_contact);
+    CHECK(takeoff.distance < 1200);
+    FlightRig down(Library(), "kaan", InAir(80, 150, 0.2));
+    const Landing landing = FlyLanding(down, 76);
+    CHECK_FALSE(landing.structure_contact);
+    CHECK(landing.sink < 1.5);
+    CHECK(landing.sideways < 5);
+    CHECK(landing.roll_distance < 2500);
+}
+
 TEST_CASE("aynı komutlar aynı uçuşu verir, komşu uçak etkilemez") {
     const auto fly = [](int neighbours) {
         World world(Library());

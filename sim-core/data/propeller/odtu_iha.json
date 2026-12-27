@@ -1,0 +1,23 @@
+{
+  "id": "odtu_iha",
+  "display_name": "ODTÜ Taktik İHA pervanesi, 26 inç sabit hatve",
+  "diameter_m": 0.66,
+  "blades": 2,
+  "clockwise": true,
+  "inertia_kgm2": 0.03,
+  "sections_table": [[0.099, 0.066, 30, -1.1], [0.149, 0.07, 25, -5.2], [0.198, 0.066, 21, -5.2], [0.248, 0.056, 18, -4.2], [0.297, 0.038, 15, -3.1], [0.33, 0.024, 14, -3.1]],
+  "pitch_deg": [18, 18],
+  "governor_rpm": [1000, 7000],
+  "max_rpm": 7000,
+  "drag_min": 0.02,
+  "drag_rise": 0.01,
+  "sources": {
+    "sections_table": {
+      "status": "estimated",
+      "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.4: yarıçap, veter ve açı; sıfır kaldırma açıları benzetilen NACA kesitlerinden"
+    },
+    "diameter_m": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.4: 33 cm yarıçap" },
+    "max_rpm": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007: en yüksek 7000 devir/dk" },
+    "blades": { "status": "estimated", "source": "Tezde yazmıyor" }
+  }
+}

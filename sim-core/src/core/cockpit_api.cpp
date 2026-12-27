@@ -13,13 +13,14 @@ CockpitApi::CockpitApi(Entity& aircraft, const std::string& needed, const std::s
     if (!found) throw std::invalid_argument("'" + aircraft.GetDefinition().Id() + "' türünde '" + needed + "' kumandası yok");
 }
 
-CommandResult CockpitApi::ReleaseStore(const std::string& mount) {
-    if (aircraft_.GetState().on_ground) return CommandResult::Reject("yük yalnızca havada bırakılır");
-    const Subsystem* store = aircraft_.Find(mount);
+CommandResult ReleaseStore(Entity& aircraft, const std::string& mount) {
+    if (aircraft.GetState().on_ground) return CommandResult::Reject("yük yalnızca havada bırakılır");
+    const Subsystem* store = aircraft.Find(mount);
     if (!store) return CommandResult::Reject("'" + mount + "' noktasında takılı ekipman yok");
     if (!store->Releasable()) return CommandResult::Reject("'" + mount + "' noktasındaki ekipman bırakılamaz");
-    return aircraft_.Detach(mount);
+    return aircraft.Detach(mount);
 }
+CommandResult CockpitApi::ReleaseStore(const std::string& mount) { return simcore::ReleaseStore(aircraft_, mount); }
 
 int CockpitApi::EmergencyJettison() {
     int released = 0;

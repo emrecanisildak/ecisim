@@ -9,9 +9,17 @@
     "shift_hold_s": { "type": "number", "unit": "s", "min": 0, "max": 5, "required": true, "doc": "Geçişten sonra yeni geçişe kadar en az süre" },
     "upshift_rpm": { "type": "numbers", "size": 2, "unit": "rpm", "min": 300, "max": 20000, "required": true, "depends_on": ["forward_ratios"], "doc": "Vites büyütme devri: gaz kesik, tam gaz" },
     "downshift_rpm": { "type": "numbers", "size": 2, "unit": "rpm", "min": 300, "max": 20000, "required": true, "depends_on": ["forward_ratios"], "doc": "Vites küçültme devri: gaz kesik, tam gaz" },
-    "converter_table": { "type": "table", "columns": 3, "required": true, "doc": "[türbin/motor hız oranı, tork oranı, kapasite N·m/(rad/s)²]; son satırda kapasite 0" },
+    "cuts_torque": { "type": "bool", "default": false, "doc": "Vites geçerken motor torku kesilir mi; tek kavramalı şanzımanda evet" },
+    "converter_table": { "type": "table", "columns": 3, "doc": "Tork konvertörü; bu veya clutch yazılır. [türbin/motor hız oranı, tork oranı, kapasite N·m/(rad/s)²]; son satırda kapasite 0" },
+    "clutch": {
+      "type": "object", "doc": "Kendi kendine kavrayan kavrama; bu veya converter_table yazılır",
+      "fields": {
+        "engage_rpm": { "type": "numbers", "size": 2, "unit": "rpm", "min": 300, "max": 5000, "required": true, "doc": "Kavramanın başladığı ve tam bastığı motor devri" },
+        "max_torque_nm": { "type": "number", "unit": "N·m", "min": 10, "max": 100000, "required": true }
+      }
+    },
     "lockup": {
-      "type": "object", "required": true, "doc": "Konvertör kilidi",
+      "type": "object", "required": true, "doc": "Konvertör kilidi veya kavramanın tam kapanması",
       "fields": {
         "min_gear": { "type": "number", "min": 1, "max": 20, "required": true },
         "speed_ratio": { "type": "number", "min": 0.5, "max": 1, "required": true, "doc": "Bu orandan sonra kilitlenir" },

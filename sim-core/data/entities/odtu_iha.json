@@ -1,0 +1,73 @@
+{
+  "id": "odtu_iha",
+  "extends": "iha",
+  "display_name": "ODTÜ Taktik İHA",
+  "note": "Uçuş yöntemini tezdeki doğrusal modelle doğrulamak ve kodun genelliğini göstermek için.",
+  "mass_kg": 90,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [37.58, 34.12, 67.04],
+  "inertia_xz_kgm2": 6.91,
+  "aero": "odtu_iha",
+  "gear": "odtu_iha",
+  "propeller_engines": [
+    { "name": "motor", "engine": "limbach_l275e", "propeller": "odtu_iha", "at_m": [-0.6, 0, 0.05] }
+  ],
+  "tanks": [
+    { "name": "govde", "at_m": [0, 0, 0], "capacity_kg": 15 }
+  ],
+  "surfaces": [
+    { "name": "elevator", "limit_deg": [-30, 30], "rate_deg_s": 300, "lag_s": 0.067, "pitch_deg": -30 },
+    { "name": "aileron", "limit_deg": [-25, 25], "rate_deg_s": 300, "lag_s": 0.067, "roll_deg": 25 },
+    { "name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 300, "lag_s": 0.067, "yaw_deg": -25 }
+  ],
+  "max_payload_kg": 25,
+  "max_takeoff_kg": 105,
+  "autopilot": {
+    "modes": ["rota", "tutma", "el"],
+    "bank_max_deg": 30,
+    "climb_max_mps": 4,
+    "descent_max_mps": 4,
+    "airspeed_mps": [25, 45],
+    "ceiling_m": 3000,
+    "safe_height_m": 100,
+    "rotate_mps": 26,
+    "takeoff_pitch_deg": 8,
+    "climb_mps": 32,
+    "approach_mps": 30,
+    "approach_slope_deg": 3.5,
+    "flare_s": 2.5,
+    "reference_q_pa": 600,
+    "roll_gain": 1.2,
+    "roll_rate_gain": 0.25,
+    "roll_integral_gain": 0.8,
+    "pitch_gain": 1.5,
+    "pitch_rate_gain": 0.25,
+    "pitch_integral_gain": 0.6,
+    "climb_gain": 0.6,
+    "climb_integral_gain": 0.05,
+    "altitude_gain": 0.12,
+    "speed_gain": 0.12,
+    "speed_integral_gain": 0.03,
+    "sideslip_gain": 0.6,
+    "yaw_rate_gain": 0.6,
+    "heading_gain": 0.15
+  },
+  "resources": [
+    { "name": "electrical", "supply": 300, "policy": "kapat" }
+  ],
+  "mounts": [
+    { "name": "burun_alti", "at_m": [0.4, 0, -0.15], "max_mass_kg": 25, "accepts": ["camera"] }
+  ],
+  "sources": {
+    "mass_kg": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.5: 105 kg azami, 15 kg yakıt" },
+    "inertia_kgm2": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.5; tez ataleti sabit alır" },
+    "inertia_xz_kgm2": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.5: -6,91 (z aşağı eksende)" },
+    "surfaces.elevator.limit_deg": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007" },
+    "surfaces.aileron.limit_deg": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007" },
+    "surfaces.rudder.limit_deg": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007" },
+    "surfaces.elevator.lag_s": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007: eyleyici 15 rad/s" },
+    "max_payload_kg": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.1" },
+    "max_takeoff_kg": { "status": "published", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.1" },
+    "autopilot": { "status": "estimated", "source": "Tezdeki otopilot değil; kazançlar bu modele göre ayarlandı" }
+  }
+}

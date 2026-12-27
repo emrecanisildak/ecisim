@@ -1,0 +1,8 @@
+{
+  "fields": {
+    "fov_deg": { "type": "number", "unit": "°", "min": 0.1, "max": 180, "doc": "Köşegen görüş açısı. Yazılmazsa kamera yalnızca kütle, sürükleme ve güçtür" },
+    "resolution": { "type": "numbers", "size": 2, "min": 1, "max": 100000, "doc": "Fotoğraf eni ve boyu, piksel" },
+    "zoom_max": { "type": "number", "min": 1, "max": 100, "default": 1 },
+    "exposure_ev": { "type": "number", "unit": "EV", "min": 0, "max": 10, "default": 0, "doc": "Pozlama düzeltmesinin sınırı; 0: ayar yok" }
+  }
+}

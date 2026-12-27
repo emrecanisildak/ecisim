@@ -1,0 +1,21 @@
+{
+  "id": "tei_pd170",
+  "display_name": "TEI-PD170 turbo dizel, 172 hp",
+  "power_table": [[0, 128260], [6096, 126769], [9144, 96941], [12192, 67113]],
+  "rated_rpm": 1100,
+  "idle_rpm": 850,
+  "fuel_kg_per_kwh": 0.207,
+  "idle_fuel_kg_s": 0.0005,
+  "lag_s": 0.6,
+  "start_s": 4,
+  "friction_torque_nm": 60,
+  "sources": {
+    "power_table": {
+      "status": "published",
+      "source": "TEI-PD170 ürün sayfası (Design.md 10.2): 172 hp deniz seviyesi, 170 hp 20.000 ft, 130 hp 30.000 ft, 90 hp 40.000 ft"
+    },
+    "fuel_kg_per_kwh": { "status": "published", "source": "TEI-PD170 ürün sayfası (Design.md 10.2): 207 g/kWh, deniz seviyesi" },
+    "rated_rpm": { "status": "estimated", "source": "Pervane milinde; dişli oranı bilinmiyor" },
+    "idle_fuel_kg_s": { "status": "estimated", "source": "Kaynaksız" }
+  }
+}

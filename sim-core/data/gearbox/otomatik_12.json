@@ -1,0 +1,23 @@
+{
+  "id": "otomatik_12",
+  "display_name": "12 ileri otomatikleştirilmiş mekanik (Mercedes-Benz G 211-12 PowerShift 3)",
+  "forward_ratios": [14.93, 11.673, 9.024, 7.056, 5.628, 4.4, 3.393, 2.653, 2.051, 1.604, 1.279, 1.0],
+  "reverse_ratio": 14.93,
+  "efficiency": 0.95,
+  "inertia_kgm2": 0.4,
+  "shift_time_s": 0.5,
+  "shift_hold_s": 0.6,
+  "upshift_rpm": [1050, 1750],
+  "downshift_rpm": [800, 1150],
+  "cuts_torque": true,
+  "clutch": { "engage_rpm": [650, 1000], "max_torque_nm": 2600 },
+  "lockup": { "min_gear": 1, "speed_ratio": 0.93, "time_s": 0.3, "min_rpm": 620 },
+  "park_torque_nm": 20000,
+  "sources": {
+    "forward_ratios": { "status": "published", "source": "Mercedes-Benz Truck EURO VI Powertrain broşürü: G 211-12" },
+    "reverse_ratio": { "status": "published", "source": "Mercedes-Benz Truck EURO VI Powertrain broşürü: G 211-12, birinci geri vites" },
+    "park_torque_nm": { "status": "estimated", "source": "Gerçek araçta P yoktur, park freni kullanılır; P konumu ona benzetildi" },
+    "upshift_rpm": { "status": "estimated", "source": "Motorun tork eğrisine göre seçildi" },
+    "clutch.max_torque_nm": { "status": "estimated", "source": "Motor torkunun %18 üstü" }
+  }
+}

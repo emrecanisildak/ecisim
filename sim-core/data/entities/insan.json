@@ -1,0 +1,72 @@
+{
+  "id": "insan",
+  "abstract": true,
+  "motion": "human",
+  "note": "Bütün kişilerin şablonu (Design.md 14). Meslekler yalnızca ekipman, nitelik ve kişi farkını yazar.",
+  "mass_kg": 80,
+  "height_m": 1.78,
+  "speed": { "max_mps": 8.0, "tau_s": 1.24, "brake_mps2": 5.0, "load_factor": 0.5, "backward": 0.6, "sideways": 0.5 },
+  "energy": { "comfort_wpkg": 3.17, "march_wpkg": 4.97, "critical_wpkg": 13.3, "store_jpkg": 490, "recovery": 0.41 },
+  "turn": { "standing_deg_s": 180, "walk_deg_s": 64, "lateral_mps2": 5.2 },
+  "postures": [
+    { "name": "ayakta", "height_m": 1.78, "radius_m": 0.25, "speed_mps": 13, "from_standing_s": 0 },
+    { "name": "egik", "height_m": 1.35, "radius_m": 0.3, "speed_mps": 1.84, "from_standing_s": 0.5 },
+    { "name": "comelme", "height_m": 1.1, "radius_m": 0.3, "speed_mps": 0.9, "effort": 2, "from_standing_s": 0.8 },
+    { "name": "dort_ayak", "height_m": 0.75, "radius_m": 0.25, "length_m": 1.1, "speed_mps": 0.84, "effort": 6.4, "from_standing_s": 1.5 },
+    { "name": "yuzustu", "height_m": 0.4, "radius_m": 0.25, "length_m": 1.8, "speed_mps": 0.77, "effort": 6.9, "from_standing_s": 2.2 }
+  ],
+  "look_deg": [70, 50, 50],
+  "jump_m": 0.4,
+  "step_m": 0.35,
+  "vault_m": 1.1,
+  "vault_s": 1.8,
+  "stairs_mps": 0.71,
+  "max_slope_deg": 40,
+  "ladder_mps": 0.4,
+  "reach_m": 0.7,
+  "hands": ["sag_el", "sol_el"],
+  "gestures": [
+    { "name": "dur", "seconds": 3 },
+    { "name": "gec", "seconds": 3 },
+    { "name": "yaklas", "seconds": 3 },
+    { "name": "selam", "seconds": 2 }
+  ],
+  "max_payload_kg": 70,
+  "mounts": [
+    { "name": "bas", "at_m": [0, 0, 1.7], "max_mass_kg": 5, "accepts": ["helmet"] },
+    { "name": "govde", "at_m": [0, 0, 1.15], "max_mass_kg": 15, "accepts": ["clothing"] },
+    { "name": "gogus", "at_m": [0.1, 0, 1.3], "max_mass_kg": 20, "accepts": ["vest"] },
+    { "name": "sirt", "at_m": [-0.2, 0, 1.3], "max_mass_kg": 50, "accepts": ["backpack", "breathing", "harness"] },
+    { "name": "omuz", "at_m": [0, 0.15, 1.45], "max_mass_kg": 3, "accepts": ["radio"] },
+    { "name": "bel", "at_m": [0, 0, 1.0], "max_mass_kg": 10, "accepts": ["belt", "radio"] },
+    { "name": "bacaklar", "at_m": [0, 0, 0.6], "max_mass_kg": 8, "accepts": ["clothing"] },
+    { "name": "sag_el", "at_m": [0.15, -0.3, 0.85], "max_mass_kg": 30, "accepts": ["bag", "hose", "radio"] },
+    { "name": "sol_el", "at_m": [0.15, 0.3, 0.85], "max_mass_kg": 30, "accepts": ["bag", "hose", "radio"] }
+  ],
+  "sources": {
+    "speed.max_mps": { "status": "published", "source": "40 m koşu ölçümü: pmc.ncbi.nlm.nih.gov/articles/PMC9698850 (Design.md 14.1)" },
+    "speed.tau_s": { "status": "published", "source": "40 m koşu ölçümü: pmc.ncbi.nlm.nih.gov/articles/PMC9698850 (Design.md 14.1)" },
+    "speed.brake_mps2": { "status": "estimated", "source": "Design.md 14.3, varsayım" },
+    "speed.load_factor": { "status": "estimated", "source": "Design.md 14.2; kaynaklar %9-21 yükte %3-13 kayıp ölçtü" },
+    "speed.backward": { "status": "estimated", "source": "Kaynak seçilmedi" },
+    "speed.sideways": { "status": "estimated", "source": "Kaynak seçilmedi" },
+    "energy": { "status": "estimated", "source": "Design.md 14.3: rahat yürüyüş, kol temposu, uzun koşu hızı ve toparlanma süresinden hesap" },
+    "turn.walk_deg_s": { "status": "published", "source": "90° dönüş ölçümü: pmc.ncbi.nlm.nih.gov/articles/PMC10722562 (Design.md 14.1)" },
+    "turn.lateral_mps2": { "status": "published", "source": "Viraj koşusu ölçümü, 2,5 m yarıçapta 3,6 m/s (Design.md 14.1)" },
+    "turn.standing_deg_s": { "status": "estimated", "source": "Kaynak seçilmedi" },
+    "postures": { "status": "estimated", "source": "Boylar, yarıçaplar ve geçiş süreleri tahmin; Design.md 15.2'de aranan veri" },
+    "postures.egik.speed_mps": { "status": "published", "source": "Cao ve ark., Safety Science 104 (2018), stacks.cdc.gov/view/cdc/207528: 24 kişi, ortalama 1,84 m/s" },
+    "postures.dort_ayak.speed_mps": { "status": "published", "source": "Cao ve ark., Safety Science 104 (2018), stacks.cdc.gov/view/cdc/207528: 24 kişi, ortalama 0,84 m/s" },
+    "postures.yuzustu.speed_mps": { "status": "published", "source": "Cao ve ark., Safety Science 104 (2018), stacks.cdc.gov/view/cdc/207528: 24 kişi, ortalama 0,77 m/s" },
+    "postures.dort_ayak.effort": {
+      "status": "estimated",
+      "source": "Cao ve ark., Safety Science 104 (2018), stacks.cdc.gov/view/cdc/207528: sürünürken oksijen tüketimi yürüyüşten %87 fazla; hıza göre ölçeklendi"
+    },
+    "postures.yuzustu.effort": {
+      "status": "estimated",
+      "source": "Cao ve ark., Safety Science 104 (2018), stacks.cdc.gov/view/cdc/207528: sürünürken oksijen tüketimi yürüyüşten %87 fazla; hıza göre ölçeklendi"
+    },
+    "stairs_mps": { "status": "published", "source": "48 m tırmanış deneyi, 0,67-0,75 m/s: lucris.lub.lu.se/ws/files/5965163/8232173.pdf (Design.md 14.1)" },
+    "mounts": { "status": "estimated", "source": "Bedendeki yerler ve sınırlar tahmin" }
+  }
+}

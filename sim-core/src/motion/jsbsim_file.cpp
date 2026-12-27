@@ -37,8 +37,10 @@ public:
         for (const auto& [name, property] : std::map<std::string, std::string>{
                  {"alpha_deg", "aero/alpha-deg"}, {"beta_deg", "aero/beta-deg"}, {"mach", "velocities/mach"},
                  {"p_hat", "simcore/p_hat"}, {"q_hat", "simcore/q_hat"}, {"r_hat", "simcore/r_hat"},
-                 {"cz", "simcore/coefficient/z"}, {"gear", "gear/gear-pos-norm"}})
+                 {"cz", "simcore/coefficient/z"}, {"gear", "gear/gear-pos-norm"}, {"height_span", "aero/h_b-mac-ft"}})
             variables_[name] = property;
+        if (Uses("alpha_dot_hat")) variables_["alpha_dot_hat"] = "simcore/alpha_dot_hat";
+        if (aircraft.Has("icing")) variables_["ice"] = "simcore/ice";
     }
 
     std::string Write() {
@@ -104,9 +106,10 @@ private:
         }
         for (const Json& skid : gear.At("skids")) Skid(skid);
         // Gövde noktaları serttir: uçağın bütün ağırlığı tek noktada yaklaşık 5 cm çöktürür.
-        const double stiffness = aircraft_.Number("mass_kg") * kGravity / 0.05;
+        const double stiffness = gear.Has("structure_spring_n_per_m") ? gear.Number("structure_spring_n_per_m") : aircraft_.Number("mass_kg") * kGravity / 0.05;
+        const double damping = gear.Has("structure_damping_ns_per_m") ? gear.Number("structure_damping_ns_per_m") : stiffness * 0.05;
         if (gear.Has("structure"))
-            for (const Json& point : gear.At("structure")) FixedPoint(point, stiffness, stiffness * 0.05);
+            for (const Json& point : gear.At("structure")) FixedPoint(point, stiffness, damping);
         out_ << "</ground_reactions>\n";
     }
 
@@ -126,6 +129,17 @@ private:
              << "<static_friction>" << Number(point.at("friction")) << "</static_friction><dynamic_friction>" << Number(point.at("friction"))
              << "</dynamic_friction><spring_coeff unit=\"N/M\">" << Number(spring) << "</spring_coeff><damping_coeff unit=\"N/M/SEC\">"
              << Number(damping) << "</damping_coeff></contact>\n";
+    }
+
+    bool Uses(const std::string& variable) const {
+        for (const Json& term : aero_->At("terms")) {
+            for (const Json& factor : term.at("factors"))
+                if (factor == variable) return true;
+            if (term.contains("table"))
+                for (const Json& input : term.at("table").at("inputs"))
+                    if (input == variable) return true;
+        }
+        return false;
     }
 
     const std::string& Property(const std::string& variable, const std::string& where) const {
@@ -199,6 +213,11 @@ private:
             out_ << "<function name=\"" << variables_.at(name + "_rest") << "\"><difference><value>1</value><quotient><property>"
                  << variables_.at(name + "_deg") << "</property><value>" << Number(largest) << "</value></quotient></difference></function>\n";
         }
+        if (variables_.count("ice")) out_ << "<property value=\"0\">simcore/ice</property>\n";
+        if (variables_.count("alpha_dot_hat"))
+            out_ << "<function name=\"simcore/alpha_dot_hat\"><quotient><product><property>aero/alphadot-rad_sec</property><property>"
+                    "metrics/cbarw-ft</property></product><product><value>2</value><max><property>velocities/vt-fps</property>"
+                    "<value>1</value></max></product></quotient></function>\n";
         Rate("p_hat", "p", "bw-ft");
         Rate("q_hat", "q", "cbarw-ft");
         Rate("r_hat", "r", "bw-ft");

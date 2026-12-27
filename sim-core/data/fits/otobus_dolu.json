@@ -1,0 +1,7 @@
+{
+  "id": "otobus_dolu",
+  "note": "75 ayakta yolcu; koltuklar boş.",
+  "fit": [
+    { "mount": "ayakta", "equipment": "ayakta_yolcu_75" }
+  ]
+}

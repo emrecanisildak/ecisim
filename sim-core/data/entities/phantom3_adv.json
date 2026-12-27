@@ -1,0 +1,118 @@
+{
+  "id": "phantom3_adv",
+  "extends": "cok_rotorlu",
+  "display_name": "Phantom 3 Advanced",
+  "note": "Rotor, motor ve gövde NASA rüzgâr tüneli ölçümlerine uydurulmuştur. Gövde başlangıcı pil ve kamera takılıyken ağırlık merkezidir.",
+  "mass_kg": 0.76,
+  "cg_m": [0.010526, -0.000592, 0.009908],
+  "inertia_kgm2": [0.007271, 0.006719, 0.013367],
+  "gear": "p3",
+  "electronics_w": 5.5,
+  "idle_rpm": 1500,
+  "rotors": [
+    { "name": "on_sag", "at_m": [0.125, -0.125, 0.04], "spin": "ccw", "rotor": "p3_9in4", "motor": "p3_motor" },
+    { "name": "arka_sol", "at_m": [-0.125, 0.125, 0.04], "spin": "ccw", "rotor": "p3_9in4", "motor": "p3_motor" },
+    { "name": "on_sol", "at_m": [0.125, 0.125, 0.04], "spin": "cw", "rotor": "p3_9in4", "motor": "p3_motor" },
+    { "name": "arka_sag", "at_m": [-0.125, -0.125, 0.04], "spin": "cw", "rotor": "p3_9in4", "motor": "p3_motor" }
+  ],
+  "body": {
+    "at_m": [0, 0, 0.04],
+    "table": [
+      [-39.94, 0.01484, -0.01276, -0.00067],
+      [-29.97, 0.01703, -0.00958, -0.00099],
+      [-19.94, 0.01965, -0.00502, -0.00108],
+      [-9.91, 0.02112, 0.00314, -0.00102],
+      [-4.98, 0.02076, 0.00633, -0.00098],
+      [-2.01, 0.02035, 0.00894, -0.00086],
+      [-0.06, 0.01972, 0.01123, -0.00069],
+      [2.06, 0.01908, 0.01249, -0.00062],
+      [5.04, 0.01913, 0.01309, -0.00053],
+      [9.97, 0.0185, 0.01422, -0.00046],
+      [19.94, 0.01675, 0.01474, -0.00033],
+      [29.97, 0.01555, 0.01675, -0.00027],
+      [39.99, 0.0141, 0.02081, -0.00021]
+    ],
+    "vertical_area_m2": 0.06,
+    "rotation_drag_m5": 0.0004
+  },
+  "interference": {
+    "thrust_loss": 0.0792,
+    "thrust_loss_speed_mps": 6,
+    "wake": 0.0902,
+    "side_force_factor": 2.0879,
+    "moment_factor": 4.4496,
+    "blade_drag": 0.0248,
+    "induced_factor": 1.15,
+    "vortex_loss": 0.2,
+    "ground_effect": 1
+  },
+  "limits": { "tilt_deg": 35, "yaw_deg_s": 150, "climb_mps": 5, "descent_mps": 3, "speed_mps": 16, "speed_change_mps2": 4, "altitude_m": 500 },
+  "modes": ["P", "A", "F"],
+  "functions": ["route", "orbit", "follow", "heading_reference"],
+  "failsafe": {
+    "link_loss_s": 2,
+    "return_altitude_m": 20,
+    "land_radius_m": 20,
+    "return_speed_mps": 10,
+    "low_battery": 0.3,
+    "critical_battery": 0.1,
+    "confirm_s": 10,
+    "takeoff_height_m": 1.2,
+    "stop_s": 3
+  },
+  "mounts": [
+    { "name": "pil_yuvasi", "at_m": [-0.03, 0, 0.0], "max_mass_kg": 0.6, "accepts": ["battery"] },
+    { "name": "karin", "at_m": [0.035, 0, -0.055], "max_mass_kg": 0.4, "accepts": ["gimbal", "camera", "cargo"] },
+    { "name": "ust", "at_m": [0, 0, 0.045], "max_mass_kg": 0.05, "accepts": ["flight_sensor"] },
+    { "name": "ayak", "at_m": [0.0, 0.09, -0.1], "max_mass_kg": 0.02, "accepts": ["flight_sensor"] },
+    { "name": "govde_ici", "at_m": [0, 0, 0], "max_mass_kg": 0.02, "accepts": ["flight_sensor"] },
+    { "name": "alt", "at_m": [-0.05, 0, -0.035], "max_mass_kg": 0.05, "accepts": ["flight_sensor"] }
+  ],
+  "fit": [
+    { "mount": "pil_yuvasi", "equipment": "lipo_4s_4480" },
+    { "mount": "karin", "equipment": "drone_gimbali_3_eksen" },
+    { "mount": "karin/kamera", "equipment": "drone_kamerasi_94" },
+    { "mount": "ust", "equipment": "drone_uydu_alicisi" },
+    { "mount": "ayak", "equipment": "drone_pusulasi" },
+    { "mount": "govde_ici", "equipment": "drone_barometresi" },
+    { "mount": "alt", "equipment": "drone_alt_gorus" }
+  ],
+  "data_links": [
+    { "name": "kumanda", "latency_s": 0.05, "range_m": 5000, "line_of_sight": true }
+  ],
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "DJI toplamı 1280 g; pil 365 g kaynaklı, diğer takılı parçalar tahminle ayrıldı" },
+    "inertia_kgm2": { "status": "estimated", "source": "Design.md Ek A.5: toplam 0,008; 0,008; 0,014; takılı parçalar çıkarıldı" },
+    "cg_m": { "status": "estimated", "source": "Tam donanımda başlangıç noktasına denk gelir" },
+    "rotors": {
+      "status": "estimated",
+      "source": "Kol 0,125 m: DJI köşegen ölçüsü 350 mm. Rotor yüksekliği tahmin. Dönüş yönleri NASA/TM-2018-219758 tablo C77 tek rotor ölçümlerinden"
+    },
+    "body": { "status": "estimated", "source": "Design.md Ek A.5: NASA/TM-2018-219758 gövde ölçümlerine uyduruldu; dik akış alanı ve dönme direnci tahmin" },
+    "interference": {
+      "status": "estimated",
+      "source": "Design.md Ek A.5: NASA/TM-2018-219758 ölçümlerine uyduruldu; girdap kaybı 1,68 kg’lık başka bir dronun deneyinden (Veismann 2021), yer etkisi kuramsal"
+    },
+    "electronics_w": { "status": "estimated", "source": "Design.md Ek A.5: toplam 12 W; takılı parçalarınki kendi dosyalarında" },
+    "idle_rpm": { "status": "estimated", "source": "Yayımlanmadı" },
+    "limits.tilt_deg": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv" },
+    "limits.yaw_deg_s": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv" },
+    "limits.climb_mps": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv" },
+    "limits.descent_mps": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv" },
+    "limits.speed_mps": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv (A kipi için verilir)" },
+    "limits.altitude_m": { "status": "published", "source": "Phantom 3 kılavuzu, Design.md 12.5" },
+    "modes": { "status": "published", "source": "Phantom 3 kılavuzu, Design.md 12.4" },
+    "functions": { "status": "published", "source": "Phantom 3 kılavuzu, Design.md 12.5" },
+    "failsafe.link_loss_s": { "status": "estimated", "source": "Kılavuz 3 s der; bağ katmanı kesintiyi 1 s sonra bildirdiği için kalan 2 s" },
+    "failsafe.return_altitude_m": { "status": "published", "source": "Phantom 3 kılavuzu, Design.md 12.4" },
+    "failsafe.land_radius_m": { "status": "published", "source": "Phantom 3 kılavuzu, Design.md 12.4" },
+    "failsafe.confirm_s": { "status": "published", "source": "Phantom 3 kılavuzu, Design.md 12.4" },
+    "failsafe.low_battery": { "status": "estimated", "source": "Uygulamada ayarlanır" },
+    "failsafe.critical_battery": { "status": "estimated", "source": "Uygulamada ayarlanır" },
+    "failsafe.return_speed_mps": { "status": "estimated", "source": "Yayımlanmadı" },
+    "data_links": {
+      "status": "estimated",
+      "source": "Menzil DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv (engelsiz, FCC); gecikme tahmin"
+    }
+  }
+}

@@ -9,32 +9,78 @@
 
 namespace simcore {
 
+class Workers;
+
+// Kişi ile koltuk arasındaki bağ (Design.md 14.5). Araç kişiyi, kişi aracı tanımaz.
+enum class SeatPhase { None, Reserved, Entering, Seated, Leaving };
+const char* ToString(SeatPhase phase);
+
+struct SeatStatus {
+    SeatPhase phase = SeatPhase::None;
+    EntityId vehicle = 0;
+    std::string seat;
+    double progress = 0;   // binerken ve inerken 0-1
+    bool belt = false;
+    std::string cancelled;  // son biniş yarıda kaldıysa nedeni
+};
+
 class World {
 public:
     static constexpr double kStep = 1.0 / 120.0;  // s
 
     explicit World(std::shared_ptr<const EntityLibrary> library);
+    ~World();
+    World(const World&) = delete;  // entity'ler ortamın adresini tutar
+    World& operator=(const World&) = delete;
 
     EntityId Spawn(const std::string& definition, const std::string& fit = "", const StartState& start = {});
-    void Remove(EntityId id);
+    void Remove(EntityId id);  // araçtakiler bulundukları yerde ayakta kalır
     Entity& Get(EntityId id);  // yoksa std::out_of_range
+    bool Has(EntityId id) const { return entities_.count(id) != 0; }
     std::vector<EntityId> Ids() const;
 
     void Step();
+    // Entity'leri bu kadar iş parçacığında adımlar; 1 ise çağıranınkinde. Sonuç sayıya bağlı değildir:
+    // entity'ler adım içinde birbirine bakmaz. Zemin ve engel sınıfları eşzamanlı okunmaya dayanmalıdır.
+    void SetThreads(int count);
     std::int64_t StepCount() const { return step_; }
     double Time() const { return static_cast<double>(step_) * kStep; }
 
+    // Koltuk: ayır, biniş noktasına yürü, bin. Araç kalkarsa veya biri silinirse biniş yarıda kalır ve koltuk boşalır.
+    CommandResult ReserveSeat(EntityId person, EntityId vehicle, const std::string& seat);
+    void CancelSeat(EntityId person);  // yalnızca oturmadan önce
+    CommandResult EnterSeat(EntityId person);
+    CommandResult LeaveSeat(EntityId person);
+    CommandResult SetBelt(EntityId person, bool on);
+    SeatStatus SeatOf(EntityId person) const;
+    Vec3 EntryPoint(EntityId vehicle, const std::string& seat);  // dünya, zeminde; koltuk veya biniş noktası yoksa std::invalid_argument
+    // Oturanın araca verdiği komut; koltuğun sunmadığı kumanda reddedilir.
+    CommandResult SendFromSeat(EntityId person, const ControlCommand& command);
+    ControlList SeatControls(EntityId person);
+
     void SetTerrain(std::shared_ptr<const ITerrain> terrain);
+    void SetObstacles(std::shared_ptr<const IObstacles> obstacles);  // nullptr: engel yok
+    void SetLadders(std::vector<Ladder> ladders);
     void SetWind(const Vec3& wind) { environment_.wind = wind; }
     void SetAirDensity(double density) { environment_.air_density = density; }
     void SetTemperatureOffset(double kelvin) { environment_.temperature_offset = kelvin; }  // standart güne göre
+    void SetIcing(double severity) { environment_.icing = severity; }  // 0-1
     const Environment& GetEnvironment() const { return environment_; }
 
 private:
+    void UpdateSeats();
+    State SeatState(const Entity& vehicle, const SeatInfo& seat) const;
+    void PutOut(EntityId person, const std::string& why);  // koltuğu boşaltır, kişiyi biniş noktasına bırakır
+
     std::shared_ptr<const EntityLibrary> library_;
     std::shared_ptr<const ITerrain> terrain_;
+    std::shared_ptr<const IObstacles> obstacles_;
+    std::vector<Ladder> ladders_;
     Environment environment_;
     std::map<EntityId, std::unique_ptr<Entity>> entities_;  // sıralı: sonuç ekleme geçmişine bağlı kalmaz
+    std::vector<Entity*> order_;                            // entities_ sırası
+    std::unique_ptr<Workers> workers_;
+    std::map<EntityId, SeatStatus> seats_;                  // kişi -> koltuk
     EntityId next_id_ = 1;
     std::int64_t step_ = 0;
 };

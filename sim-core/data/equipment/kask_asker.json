@@ -1,0 +1,11 @@
+{
+  "id": "kask_asker",
+  "type": "helmet",
+  "display_name": "Miğfer",
+  "mass_kg": 1.5,
+  "fit_s": 8,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "FM 21-18: 48 lb muharebe, 72 lb yürüyüş yükü toplamdır; parçalara dağılımı tahmin" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

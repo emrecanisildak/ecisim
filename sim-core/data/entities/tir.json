@@ -1,0 +1,73 @@
+{
+  "id": "tir",
+  "extends": "agir_arac",
+  "display_name": "TIR, 4x2 çekici ve 13,6 m yarı römork",
+  "mass_kg": 7800,
+  "cg_m": [-1.15, 0, 1.0],
+  "inertia_kgm2": [9000, 28000, 30000],
+  "aero": { "cda_m2": 4.0, "height_m": 2.0 },
+  "axles": [
+    {
+      "name": "on",
+      "x_m": 0,
+      "half_track_m": 1.02,
+      "tire": "agir_on_315_70r225",
+      "wheel_inertia_kgm2": 15,
+      "steer_max_deg": 45,
+      "ride_frequency_hz": 1.6,
+      "damping_ratio": 0.3,
+      "anti_roll_n_per_m": 300000,
+      "bump_travel_m": 0.12,
+      "brake_torque_nm": 15000
+    },
+    {
+      "name": "arka",
+      "x_m": -3.7,
+      "half_track_m": 0.93,
+      "tire": "agir_cift_315_70r225",
+      "wheel_inertia_kgm2": 25,
+      "driven": true,
+      "suspension": "air",
+      "ride_frequency_hz": 1.7,
+      "damping_ratio": 0.3,
+      "anti_roll_n_per_m": 500000,
+      "bump_travel_m": 0.14,
+      "brake_torque_nm": 20000,
+      "parking_brake_torque_nm": 16000
+    }
+  ],
+  "engine": "dizel_12l_330kw",
+  "gearbox": "otomatik_12",
+  "driveline": { "final_drive": 2.733 },
+  "retarder": { "torque_nm": 9000, "stages": 5 },
+  "speed_limiter_mps": 25,
+  "trailer": "tenteli_13_6m",
+  "trailer_name": "romork",
+  "fifth_wheel": { "at_m": [-3.1, 0, 1.15], "roll_stiffness_nm_per_rad": 3000000, "roll_damping_nms_per_rad": 150000 },
+  "seats": [
+    {
+      "name": "surucu",
+      "at_m": [0.1, 0.65, 2.1], "entry_m": [0.1, 1.8], "entry_s": 7,
+      "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "retarder", "trailer_brake", "trailer_coupled", "trailer_legs"]
+    },
+    { "name": "yolcu", "at_m": [0.1, -0.65, 2.1], "entry_m": [0.1, -1.8], "entry_s": 7 }
+  ],
+  "mounts": [
+    { "name": "kasa", "body": "romork", "at_m": [-5.878, 0, 2.264], "max_mass_kg": 26000, "accepts": ["cargo"] }
+  ],
+  "sources": {
+    "seats.surucu.entry_m": { "status": "estimated", "source": "Kabin kapısının yanı, basamaklı; süre tahmin" },
+    "seats.surucu.entry_s": { "status": "estimated", "source": "Kabin kapısının yanı, basamaklı; süre tahmin" },
+    "seats.yolcu.entry_m": { "status": "estimated", "source": "Kabin kapısının yanı, basamaklı; süre tahmin" },
+    "seats.yolcu.entry_s": { "status": "estimated", "source": "Kabin kapısının yanı, basamaklı; süre tahmin" },
+    "mass_kg": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
+    "cg_m": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
+    "inertia_kgm2": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
+    "axles": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
+    "fifth_wheel": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
+    "speed_limiter_mps": { "status": "estimated", "source": "Design.md A.6, deneme değeri: 25 m/s (90 km/sa)" },
+    "driveline.final_drive": { "status": "estimated", "source": "Kaynak bulunamadı; bu sınıfta 2,5-2,9 arası" },
+    "retarder.torque_nm": { "status": "estimated", "source": "Yaklaşık 3300 N·m kardan torku × diferansiyel" },
+    "aero.cda_m2": { "status": "estimated", "source": "Design.md A.6, deneme değeri toplam 5,5 m²; 1,5 m²'si römorka verildi" }
+  }
+}

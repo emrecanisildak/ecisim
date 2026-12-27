@@ -1,0 +1,47 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "mass_kg": { "type": "number", "unit": "kg", "min": 100, "max": 100000, "required": true, "doc": "Boş römork; yük takma noktasından gelir" },
+    "cg_m": { "type": "numbers", "size": 3, "unit": "m", "min": -30, "max": 30, "required": true, "depends_on": ["mass_kg", "axles.*.x_m"], "doc": "Boş römorkun ağırlık merkezi; king pimin altındaki yer düzleminden ileri, sol, yukarı" },
+    "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0.1, "max": 10000000, "required": true, "depends_on": ["mass_kg", "axles.*.x_m"], "doc": "Ağırlık merkezine göre yatış, yunuslama, sapma ataleti" },
+    "king_pin_height_m": { "type": "number", "unit": "m", "min": 0.3, "max": 2.5, "required": true },
+    "aero": {
+      "type": "object", "required": true,
+      "fields": {
+        "cda_m2": { "type": "number", "unit": "m²", "min": 0, "max": 20, "required": true, "doc": "Çekicinin arkasında kalan römorkun kendi payı" },
+        "height_m": { "type": "number", "unit": "m", "min": 0, "max": 5, "required": true }
+      }
+    },
+    "axles": {
+      "type": "list", "required": true, "doc": "Römork aksları; tekerlek başına değerler. Hava bağlantılıdır, yükü eşit paylaşırlar",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "x_m": { "type": "number", "unit": "m", "min": -30, "max": 5, "required": true, "doc": "King pimden uzaklık, geride eksi" },
+        "half_track_m": { "type": "number", "unit": "m", "min": 0.2, "max": 2, "required": true, "doc": "Orta çizgiden tekerlek ortasına" },
+        "tire": { "type": "part", "part": "tire", "required": true },
+        "wheel_inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.02, "max": 100, "required": true, "depends_on": ["axles.*.tire"], "doc": "Lastik, jant ve disk" },
+        "suspension": { "type": "text", "options": ["steel", "air"], "default": "steel", "doc": "air: körük yüke göre dolar, sertlik ve sönüm yükle orantılı kalır" },
+        "ride_frequency_hz": { "type": "number", "unit": "Hz", "min": 0.5, "max": 8, "required": true, "doc": "Boş araçta süspansiyonun doğal frekansı; yay sertliği bundan hesaplanır" },
+        "damping_ratio": { "type": "number", "min": 0.05, "max": 1.5, "required": true },
+        "anti_roll_n_per_m": { "type": "number", "unit": "N/m", "min": 0, "max": 2000000, "default": 0, "doc": "Viraj demiri: iki tekerlek arasındaki çökme farkına göre" },
+        "bump_travel_m": { "type": "number", "unit": "m", "min": 0.01, "max": 0.6, "required": true, "doc": "Boş duruştan takoza kadar çökme" },
+        "bump_stiffness_ratio": { "type": "number", "min": 0, "max": 50, "default": 10, "doc": "Takozun yaya göre sertliği" },
+        "brake_torque_nm": { "type": "number", "unit": "N·m", "min": 0, "max": 100000, "required": true, "doc": "Tam pedalda, tekerlek başına" },
+        "parking_brake_torque_nm": { "type": "number", "unit": "N·m", "min": 0, "max": 100000, "default": 0 }
+      }
+    },
+    "legs": {
+      "type": "object", "required": true, "doc": "Bırakılınca römorkun önünü tutan iki ayak",
+      "fields": {
+        "x_m": { "type": "number", "unit": "m", "min": -30, "max": 0, "required": true },
+        "half_track_m": { "type": "number", "unit": "m", "min": 0.2, "max": 2, "required": true },
+        "move_s": { "type": "number", "unit": "s", "min": 0.5, "max": 300, "required": true, "doc": "İnme ve toplanma süresi" },
+        "spring_n_per_m": { "type": "number", "unit": "N/m", "min": 10000, "max": 10000000, "required": true },
+        "damping_ns_per_m": { "type": "number", "unit": "N·s/m", "min": 0, "max": 500000, "required": true },
+        "friction": { "type": "number", "min": 0, "max": 2, "required": true }
+      }
+    },
+    "brake_delay_s": { "type": "number", "unit": "s", "min": 0, "max": 2, "required": true, "doc": "Çekicinin pedalından römorkun silindirine ölü zaman" },
+    "brake_rise_s": { "type": "number", "unit": "s", "min": 0.01, "max": 2, "required": true, "doc": "Basınç artışının zaman sabiti" }
+  }
+}

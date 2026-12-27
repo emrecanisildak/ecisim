@@ -1,0 +1,31 @@
+{
+  "id": "dizel_12l_330kw",
+  "display_name": "12,8 L sıralı 6 dizel, 330 kW (Mercedes-Benz OM 471)",
+  "note": "Kaynaklı iki nokta: 1100 devir/dk'da 2200 N·m ve 1600 devir/dk'da 330 kW (1970 N·m). Aradaki eğri tahmindir.",
+  "torque_table": [
+    [500, 900],
+    [700, 1300],
+    [900, 1900],
+    [1000, 2120],
+    [1100, 2200],
+    [1300, 2200],
+    [1450, 2120],
+    [1600, 1970],
+    [1800, 1650],
+    [2000, 1200],
+    [2200, 600]
+  ],
+  "friction_table": [[0, 120], [600, 140], [1000, 170], [1500, 230], [2000, 310], [2400, 380]],
+  "inertia_kgm2": 3.2,
+  "idle_rpm": 560,
+  "max_rpm": 2200,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {
+      "status": "estimated",
+      "source": "Mercedes-Benz Truck EURO VI Powertrain broşürü: OM 471, 330 kW @ 1600 ve 2200 N·m @ 1100 devir/dk; eğrinin biçimi tahmin"
+    },
+    "friction_table": { "status": "estimated", "source": "Hacimden (12,8 L) yaklaşık sürtünme basıncıyla" },
+    "inertia_kgm2": { "status": "estimated", "source": "Sınıfına göre" }
+  }
+}

@@ -32,8 +32,9 @@ public:
     explicit JetEngine(const JetEngineModel& model) : model_(&model) {}
 
     void Reset(bool running, double power);
-    void Start() { if (!running_) starting_ = true; }
+    void Start() { if (!running_ && !failed_) starting_ = true; }
     void Cutoff() { running_ = starting_ = false; }
+    void SetFault(bool failed) { failed_ = failed; if (failed) Cutoff(); }
     void Step(double throttle, bool has_fuel, double dt);
 
     bool Running() const { return running_; }
@@ -49,7 +50,7 @@ public:
 
 private:
     const JetEngineModel* model_;
-    bool running_ = false, starting_ = false;
+    bool running_ = false, starting_ = false, failed_ = false;
     double power_ = 0, speed_ = 0;
 };
 

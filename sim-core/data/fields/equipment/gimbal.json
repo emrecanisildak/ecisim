@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "pitch_range_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -180, "max": 180, "required": true, "doc": "Ufka göre alt ve üst sınır" },
+    "roll_limit_deg": { "type": "number", "unit": "°", "min": 0, "max": 180, "required": true, "doc": "Yatışı giderebildiği en büyük açı" },
+    "pitch_rate_deg_s": { "type": "number", "unit": "°/s", "min": 1, "max": 1000, "required": true, "doc": "Komutla en yüksek dönüş hızı" },
+    "joint_rate_deg_s": { "type": "number", "unit": "°/s", "min": 1, "max": 5000, "required": true, "doc": "Gövdenin hareketini giderirken eklemin en yüksek hızı" },
+    "joint_margin_deg": { "type": "number", "unit": "°", "min": 0, "max": 90, "default": 40, "doc": "Eklemin komut aralığının dışında gövdeyi dengelemek için kullandığı pay" },
+    "lag_s": { "type": "number", "unit": "s", "min": 0, "max": 1, "required": true, "doc": "Eklemin gecikmesi" }
+  }
+}

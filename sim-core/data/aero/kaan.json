@@ -1,0 +1,14 @@
+{
+  "id": "kaan",
+  "extends": "f16",
+  "display_name": "KAAN boyutunda uçak, F-16 katsayılarıyla",
+  "note": "KAAN'ın aerodinamik verisi yayımlanmamıştır. F-16'nın boyutsuz katsayıları KAAN'ın kanat alanı, açıklığı ve veteriyle kullanılır; bu bir KAAN ölçümü değildir.",
+  "area_m2": 71.6,
+  "span_m": 13.4,
+  "chord_m": 6.0,
+  "sources": {
+    "area_m2": { "status": "published", "source": "en.wikipedia.org/wiki/TAI_TF_Kaan (ikincil kaynak)" },
+    "span_m": { "status": "published", "source": "en.wikipedia.org/wiki/TAI_TF_Kaan (ikincil kaynak)" },
+    "chord_m": { "status": "estimated", "source": "F-16'daki ortalama veter oranıyla alan ve açıklıktan" }
+  }
+}

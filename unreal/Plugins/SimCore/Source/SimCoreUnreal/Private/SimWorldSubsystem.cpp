@@ -25,6 +25,7 @@ void USimWorldSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		TPimplPtr<FSimWorldState> New = MakePimpl<FSimWorldState>();
 		New->Library = std::make_shared<simcore::EntityLibrary>(std::vector<std::filesystem::path>{*Data});
 		New->World = std::make_unique<simcore::World>(New->Library);
+		New->World->SetThreads(FMath::Clamp(FPlatformMisc::NumberOfCores() - 2, 1, 8));
 		State = MoveTemp(New);
 	}
 	catch (const std::exception& Error)

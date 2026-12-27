@@ -1,0 +1,47 @@
+{
+  "id": "odtu_iha",
+  "display_name": "ODTÜ Taktik İHA iniş takımı",
+  "retractable": false,
+  "steer_max_lateral_g": 0.2,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [0.99, 0, -0.5],
+      "spring_n_per_m": 5450,
+      "damping_ns_per_m": 350,
+      "static_friction": 0.7,
+      "rolling_friction": 0.02,
+      "steer_max_deg": 20
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.168, 0.425, -0.5],
+      "spring_n_per_m": 7300,
+      "damping_ns_per_m": 500,
+      "static_friction": 0.7,
+      "rolling_friction": 0.02,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.168, -0.425, -0.5],
+      "spring_n_per_m": 7300,
+      "damping_ns_per_m": 500,
+      "static_friction": 0.7,
+      "rolling_friction": 0.02,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    { "name": "burun_ucu", "at_m": [1.0, 0, -0.15] },
+    { "name": "kuyruk", "at_m": [-1.1, 0, 0] },
+    { "name": "kanat_ucu_sol", "at_m": [0, 2.15, 0.1] },
+    { "name": "kanat_ucu_sag", "at_m": [0, -2.15, 0.1] }
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.7: konumlar ve yaylar. Tezdeki sönüm (2700 ve 3640) bu kütlede aşırı büyük olduğu için küçültüldü; sürtünme tahmin"
+    }
+  }
+}

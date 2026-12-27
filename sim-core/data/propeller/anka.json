@@ -1,0 +1,20 @@
+{
+  "id": "anka",
+  "display_name": "3 palli, sabit devirli itici pervane, 2,42 m",
+  "diameter_m": 2.42,
+  "blades": 3,
+  "clockwise": false,
+  "inertia_kgm2": 4.5,
+  "sections_table": [[0.24, 0.11, 45, -3], [0.45, 0.16, 35.5, -3], [0.7, 0.165, 27, -3], [0.9075, 0.15, 22, -3], [1.1, 0.115, 18.5, -3], [1.21, 0.06, 17, -3]],
+  "pitch_deg": [10, 45],
+  "governor_rpm": [900, 1900],
+  "max_rpm": 2000,
+  "sources": {
+    "diameter_m": { "status": "estimated", "source": "Design.md Ek A.2" },
+    "blades": { "status": "published", "source": "Airforce Technology (Design.md 10.2)" },
+    "pitch_deg": { "status": "estimated", "source": "Design.md Ek A.2: 12-45°; ince ucu 10° alındı" },
+    "governor_rpm": { "status": "estimated", "source": "Design.md Ek A.2: 800-1.900 devir/dk" },
+    "sections_table": { "status": "estimated", "source": "Bu sınıfta tipik veter ve burulma; kaynaksız" },
+    "clockwise": { "status": "estimated", "source": "Kaynaksız" }
+  }
+}

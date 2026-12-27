@@ -14,7 +14,7 @@
         "name": { "type": "text", "required": true },
         "axis": { "type": "text", "options": ["x", "y", "z", "l", "m", "n"], "required": true, "doc": "Aerodinamik gövde ekseni: x ileri, y sağ, z aşağı; l sağa yatış, m burun yukarı, n burun sağa artı" },
         "scale": { "type": "number", "default": 1 },
-        "factors": { "type": "names", "default": [], "doc": "alpha_deg, beta_deg, mach, p_hat, q_hat, r_hat (pb/2V, qc/2V, rb/2V), cz, gear (0-1), <yüzey>_deg, <yüzey>_rest (1 - açı/en büyük açı)" },
+        "factors": { "type": "names", "default": [], "doc": "alpha_deg, beta_deg, mach, p_hat, q_hat, r_hat (pb/2V, qc/2V, rb/2V), alpha_dot_hat (hücum açısı hızı × c/2V), cz, gear (0-1), ice (0-1), height_span (yerden yükseklik / açıklık), <yüzey>_deg, <yüzey>_rest (1 - açı/en büyük açı)" },
         "table": { "type": "grid", "doc": "Girdileri factors ile aynı adlardır; aralık dışında uç değer" }
       }
     },

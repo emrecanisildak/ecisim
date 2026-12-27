@@ -171,6 +171,7 @@ void JsbsimAircraft::SetLoads(const Vec3& force, const Vec3& moment) {
     write(Flip(moment, 1 / (kPoundForce * kFoot)), impl_->moment_size, impl_->moment);
 }
 
+void JsbsimAircraft::SetIce(double amount) { impl_->Node("simcore/ice")->setDoubleValue(amount); }
 void JsbsimAircraft::SetSurface(std::size_t index, double degrees) { impl_->surfaces[index]->setDoubleValue(degrees); }
 void JsbsimAircraft::SetGear(double position) { impl_->exec.GetFCS()->SetGearPos(position); }
 void JsbsimAircraft::SetSteering(double command) { impl_->exec.GetGroundReactions()->SetDsCmd(command); }

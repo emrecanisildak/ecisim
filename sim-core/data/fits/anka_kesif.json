@@ -1,0 +1,9 @@
+{
+  "id": "anka_kesif",
+  "note": "Design.md 10.7, örnek İHA: kamera (varsayılan donanım), keşif radarı, uydu anteni ve buz önleme.",
+  "fit": [
+    { "mount": "govde_alti", "equipment": "iha_radari_yer_tutucu" },
+    { "mount": "govde_ustu", "equipment": "uydu_anteni_yer_tutucu" },
+    { "mount": "govde_ici_1", "equipment": "buz_onleme_yer_tutucu" }
+  ]
+}

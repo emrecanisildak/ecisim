@@ -49,6 +49,14 @@ FixedWingModel::FixedWingModel(const Definition& definition)
         engines.push_back({item.at("name"), JetEngineModel(part), Definition::ToVec3(item.at("at_m"))});
     }
 
+    for (const Json& item : definition.At("propeller_engines")) {
+        const std::string name = item.at("name");
+        propellers.push_back({name, ShaftEngineModel(definition.Part("shaft_engine", item.at("engine"))),
+                              PropellerModel(definition.Part("propeller", item.at("propeller"))), Definition::ToVec3(item.at("at_m"))});
+    }
+    if (definition.Has("max_takeoff_kg")) max_takeoff = definition.Number("max_takeoff_kg");
+    if (definition.Has("icing")) icing = {definition.Number("icing.mass_kg"), definition.Number("icing.build_s"), definition.Number("icing.shed_s")};
+
     const Definition& gear = definition.Part("gear", definition.At("gear"));
     gear_retractable = gear.At("retractable");
     gear_time = gear.Number("extend_s");

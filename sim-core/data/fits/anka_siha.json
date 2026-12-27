@@ -1,0 +1,13 @@
+{
+  "id": "anka_siha",
+  "note": "Design.md 10.7, örnek SİHA: kamera (varsayılan donanım), uydu anteni, uyarı alıcıları ve dört mühimmat yer tutucusu.",
+  "fit": [
+    { "mount": "govde_ustu", "equipment": "uydu_anteni_yer_tutucu" },
+    { "mount": "govde_ici_1", "equipment": "rwr_yer_tutucu" },
+    { "mount": "govde_ici_2", "equipment": "lwr_yer_tutucu" },
+    { "mount": "kanat_dis_sol", "equipment": "iha_muhimmati_yer_tutucu" },
+    { "mount": "kanat_ic_sol", "equipment": "iha_muhimmati_yer_tutucu" },
+    { "mount": "kanat_ic_sag", "equipment": "iha_muhimmati_yer_tutucu" },
+    { "mount": "kanat_dis_sag", "equipment": "iha_muhimmati_yer_tutucu" }
+  ]
+}

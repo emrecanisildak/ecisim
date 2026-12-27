@@ -1,0 +1,47 @@
+{
+  "id": "kaan",
+  "display_name": "KAAN iniş takımı",
+  "note": "Ölçülerin tümü tahmindir; yay ve sönüm F-16'dakiyle aynı çökmeyi verecek biçimde kütleye göre büyütüldü.",
+  "extend_s": 6,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [5.6, 0, -2.38],
+      "spring_n_per_m": 330000,
+      "damping_ns_per_m": 33000,
+      "static_friction": 0.8,
+      "rolling_friction": 0.02,
+      "steer_max_deg": 32
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.75, 1.9, -2.4],
+      "spring_n_per_m": 1120000,
+      "damping_ns_per_m": 112000,
+      "static_friction": 0.8,
+      "rolling_friction": 0.02,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.75, -1.9, -2.4],
+      "spring_n_per_m": 1120000,
+      "damping_ns_per_m": 112000,
+      "static_friction": 0.8,
+      "rolling_friction": 0.02,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    { "name": "burun_ucu", "at_m": [10.6, 0, -0.2] },
+    { "name": "karin", "at_m": [-3.0, 0, -1.1] },
+    { "name": "kuyruk_sol", "at_m": [-8.0, 0.9, -0.5] },
+    { "name": "kuyruk_sag", "at_m": [-8.0, -0.9, -0.5] },
+    { "name": "kanat_ucu_sol", "at_m": [-2.6, 6.7, 0] },
+    { "name": "kanat_ucu_sag", "at_m": [-2.6, -6.7, 0] }
+  ],
+  "sources": {
+    "wheels": { "status": "estimated", "source": "Kaynaksız" },
+    "structure": { "status": "estimated", "source": "20,3 m uzunluk ve 13,4 m açıklıktan (Wikipedia, TAI TF Kaan); ara noktalar tahmin" }
+  }
+}

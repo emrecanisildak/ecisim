@@ -1,5 +1,6 @@
 {
   "fields": {
+    "mass_includes_crew": { "type": "bool", "required": true, "doc": "Boş kütle mürettebatı içeriyor mu; içeriyorsa crew koltuğundaki kişi ikinci kez eklenmez" },
     "mass_kg": { "type": "number", "unit": "kg", "min": 0.1, "max": 700000, "required": true, "doc": "Boş kütle: yakıt, mürettebat ve yük hariç" },
     "cg_m": { "type": "numbers", "size": 3, "unit": "m", "min": -50, "max": 50, "required": true, "depends_on": ["mass_kg"], "doc": "Boş uçağın ağırlık merkezi; aerodinamik verinin moment noktasından ileri, sol, yukarı" },
     "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0.001, "max": 1000000000, "required": true, "depends_on": ["mass_kg"], "doc": "Ağırlık merkezine göre yatış, yunuslama, sapma ataleti" },
@@ -12,6 +13,56 @@
         "name": { "type": "text", "required": true },
         "engine": { "type": "part", "part": "jet_engine", "required": true },
         "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -100, "max": 100, "required": true, "doc": "İtkinin uygulandığı nokta; itki gövde eksenine koşuttur" }
+      }
+    },
+    "propeller_engines": {
+      "type": "list", "default": [], "doc": "Pervaneli motorlar; numaraları jet motorlarından sonra gelir",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "engine": { "type": "part", "part": "shaft_engine", "required": true },
+        "propeller": { "type": "part", "part": "propeller", "required": true },
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -100, "max": 100, "required": true, "doc": "Pervane göbeği; itki gövde eksenine koşuttur" }
+      }
+    },
+    "autopilot": {
+      "type": "object", "doc": "İnsansız uçağın görev bilgisayarı ve otopilotu; yazılırsa operatör kumandaları açılır",
+      "fields": {
+        "modes": { "type": "names", "required": true, "doc": "Açık olan kipler: rota, tutma, el" },
+        "bank_max_deg": { "type": "number", "unit": "°", "min": 5, "max": 60, "required": true },
+        "climb_max_mps": { "type": "number", "unit": "m/s", "min": 0.5, "max": 100, "required": true },
+        "descent_max_mps": { "type": "number", "unit": "m/s", "min": 0.5, "max": 100, "required": true },
+        "airspeed_mps": { "type": "numbers", "size": 2, "unit": "m/s", "min": 5, "max": 400, "required": true, "doc": "Gösterge hızının sınırları; en düşük hız azami kalkış ağırlığı içindir, hafif uçakta kütlenin kareköküyle azalır" },
+        "ceiling_m": { "type": "number", "unit": "m", "min": 100, "max": 30000, "required": true, "doc": "Servis tavanı; üstüne irtifa komutu reddedilir" },
+        "safe_height_m": { "type": "number", "unit": "m", "min": 0, "max": 5000, "required": true, "doc": "Yerden bundan alçağa irtifa komutu reddedilir" },
+        "rotate_mps": { "type": "number", "unit": "m/s", "min": 5, "max": 150, "required": true, "doc": "Kalkışta burnun kaldırıldığı hız" },
+        "takeoff_pitch_deg": { "type": "number", "unit": "°", "min": 1, "max": 25, "required": true },
+        "climb_mps": { "type": "number", "unit": "m/s", "min": 5, "max": 300, "required": true, "doc": "Kalkıştan sonra tırmanma hızı" },
+        "approach_mps": { "type": "number", "unit": "m/s", "min": 5, "max": 150, "required": true },
+        "approach_slope_deg": { "type": "number", "unit": "°", "min": 1, "max": 10, "required": true },
+        "flare_s": { "type": "number", "unit": "s", "min": 0.5, "max": 20, "required": true, "doc": "Palyede alçalma hızının yüksekliğe oranı" },
+        "reference_q_pa": { "type": "number", "unit": "Pa", "min": 10, "max": 50000, "required": true, "doc": "Kazançların ayarlandığı dinamik basınç; yüzey kazancı bununla ters ölçeklenir" },
+        "roll_gain": { "type": "number", "unit": "1/s", "min": 0, "max": 20, "required": true, "doc": "Yatış hatası başına yatış hızı" },
+        "roll_rate_gain": { "type": "number", "min": 0, "max": 20, "required": true, "doc": "rad/s başına yatış komutu" },
+        "roll_integral_gain": { "type": "number", "min": 0, "max": 50, "required": true },
+        "pitch_gain": { "type": "number", "unit": "1/s", "min": 0, "max": 20, "required": true, "doc": "Yunuslama hatası başına yunuslama hızı" },
+        "pitch_rate_gain": { "type": "number", "min": 0, "max": 20, "required": true, "doc": "rad/s başına burun komutu" },
+        "pitch_integral_gain": { "type": "number", "min": 0, "max": 50, "required": true },
+        "climb_gain": { "type": "number", "min": 0, "max": 10, "required": true, "doc": "Tırmanma açısı hatası başına yunuslama açısı" },
+        "climb_integral_gain": { "type": "number", "unit": "1/s", "min": 0, "max": 10, "required": true },
+        "altitude_gain": { "type": "number", "unit": "1/s", "min": 0.01, "max": 5, "required": true, "doc": "İrtifa hatası başına dikey hız" },
+        "speed_gain": { "type": "number", "unit": "s/m", "min": 0, "max": 5, "required": true, "doc": "Hız hatası başına gaz" },
+        "speed_integral_gain": { "type": "number", "min": 0, "max": 5, "required": true },
+        "sideslip_gain": { "type": "number", "min": 0, "max": 20, "required": true, "doc": "Yana kayma başına dümen" },
+        "yaw_rate_gain": { "type": "number", "min": 0, "max": 20, "required": true, "doc": "Sapma söndürücü" },
+        "heading_gain": { "type": "number", "unit": "1/s", "min": 0.01, "max": 5, "required": true, "doc": "Baş hatası başına dönüş hızı" }
+      }
+    },
+    "icing": {
+      "type": "object", "doc": "Buzlanma; yazılmazsa uçak buzlanmaz. Aerodinamik terimler ice (0-1) çarpanını kullanır",
+      "fields": {
+        "mass_kg": { "type": "number", "unit": "kg", "min": 0, "max": 5000, "required": true, "doc": "Tam buzlanmada eklenen kütle" },
+        "build_s": { "type": "number", "unit": "s", "min": 1, "max": 100000, "required": true, "doc": "Şiddetli koşulda tam buzlanma süresi" },
+        "shed_s": { "type": "number", "unit": "s", "min": 1, "max": 100000, "required": true, "doc": "Buz önleme çalışırken veya hava sıcakken temizlenme süresi" }
       }
     },
     "tanks": {

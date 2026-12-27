@@ -3,5 +3,8 @@
   "extends": "sabit_kanat",
   "abstract": true,
   "note": "Uçuş bilgisayarlı (FBW) savaş uçaklarının şablonu. Kazançlar uçağın kendi verisiyle ayarlanır, bu yüzden burada yazmaz.",
+  "seats": [
+    { "name": "pilot", "needs": "savas_ucagi_pilotu" }
+  ],
   "control_law": { "type": "g_command" }
 }

@@ -1,0 +1,25 @@
+{
+  "id": "cok_rotorlu",
+  "abstract": true,
+  "motion": "multirotor",
+  "note": "Bütün çok rotorlu dronların şablonu. Rotor sayısı, gövde, pil ve kamera türün dosyasından gelir.",
+  "mass_includes_crew": false,
+  "controller": {
+    "position": 1,
+    "velocity": 2.5,
+    "velocity_integral": 0.8,
+    "climb": 5,
+    "climb_integral": 3,
+    "tilt": 7,
+    "heading": 3,
+    "rate": 18,
+    "yaw_rate": 8,
+    "rate_integral": 25,
+    "yaw_integral": 5,
+    "rate_max": 2.6,
+    "motor": 1
+  },
+  "sources": {
+    "controller": { "status": "estimated", "source": "Design.md Ek A.5: denemede yeterli olan kazançlar; atalet hesaba katıldığı için boyutla değişmez" }
+  }
+}

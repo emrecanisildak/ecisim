@@ -212,6 +212,7 @@ Fit EntityLibrary::ResolveFit(const Definition& entity, const std::string& fit_n
         const MountPoint parent_copy = *parent;
         for (MountPoint& child : MountsOf(*equipment, &parent_copy)) mounts.push_back(std::move(child));
     }
+    if (const std::string why = PayloadProblem(entity, fitted); !why.empty()) problems.push_back("fit: " + why);
     if (!problems.empty()) {
         const std::string file = fit_name.empty() ? "entities/" + entity.Id() + ".json" : "fits/" + fit_name + ".json";
         throw LoadError(file, problems);

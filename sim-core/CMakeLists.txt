@@ -36,6 +36,7 @@ add_library(simcore STATIC
   src/core/definition.cpp
   src/core/definition_builder.cpp
   src/core/driver_api.cpp
+  src/core/drone_operator_api.cpp
   src/core/entity.cpp
   src/core/entity_library.cpp
   src/core/field_spec.cpp
@@ -43,25 +44,36 @@ add_library(simcore STATIC
   src/core/helicopter_api.cpp
   src/core/helicopter_pilot.cpp
   src/core/motion_model.cpp
+  src/core/person_api.cpp
+  src/core/person_tasks.cpp
   src/core/pilot_api.cpp
   src/core/subsystem.cpp
+  src/core/uav_operator_api.cpp
   src/core/world.cpp
   src/motion/airfoil.cpp
   src/motion/airframe.cpp
   src/motion/control_law.cpp
   src/motion/fixed_wing_model.cpp
   src/motion/fixed_wing_motion.cpp
+  src/motion/flight_computer.cpp
   src/motion/ground_model.cpp
   src/motion/ground_motion.cpp
   src/motion/helicopter_forces.cpp
   src/motion/helicopter_model.cpp
   src/motion/helicopter_motion.cpp
+  src/motion/human_model.cpp
+  src/motion/human_motion.cpp
   src/motion/jet_engine.cpp
   src/motion/jsbsim_aircraft.cpp
   src/motion/jsbsim_file.cpp
+  src/motion/multirotor_controller.cpp
+  src/motion/multirotor_forces.cpp
+  src/motion/multirotor_motion.cpp
+  src/motion/propeller_engine.cpp
   src/motion/rotor.cpp
   src/motion/stability_augmentation.cpp
   src/motion/turboshaft.cpp
+  src/subsystems/drone_subsystems.cpp
   src/subsystems/passive.cpp
 )
 target_include_directories(simcore PUBLIC include)
@@ -75,23 +87,30 @@ if(MSVC)
 else()
   target_compile_options(simcore_warnings INTERFACE -Wall -Wextra)
 endif()
-target_link_libraries(simcore PRIVATE $<BUILD_INTERFACE:simcore_warnings> libJSBSim)
+find_package(Threads REQUIRED)
+target_link_libraries(simcore PUBLIC Threads::Threads PRIVATE $<BUILD_INTERFACE:simcore_warnings> libJSBSim)
 
 add_executable(tanim tools/tanim.cpp)
 target_link_libraries(tanim PRIVATE simcore simcore_warnings)
 
 if(SIMCORE_BUILD_TESTS)
   enable_testing()
-  foreach(name loader entity car aircraft helicopter)
+  foreach(name loader entity car heavy aircraft helicopter uav drone human)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE simcore simcore_warnings)
     target_compile_definitions(test_${name} PRIVATE SIMCORE_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
-    add_test(NAME ${name} COMMAND test_${name} "--test-case-exclude=500*")
+    add_test(NAME ${name} COMMAND test_${name} "--test-case-exclude=500*,1000*")
   endforeach()
   # Kalabalık uçak ölçümü öbür uçak testleriyle aynı anda çalışabilsin diye ayrıdır.
   add_test(NAME aircraft_crowd COMMAND test_aircraft "--test-case=500*")
   add_test(NAME helicopter_crowd COMMAND test_helicopter "--test-case=500*")
-  # Uçak ve helikopter testleri JSBSim bağdaştırıcısını, motor ve rotor modelini tek başına da sınar.
+  add_test(NAME uav_crowd COMMAND test_uav "--test-case=500*")
+  add_test(NAME drone_crowd COMMAND test_drone "--test-case=500*")
+  add_test(NAME human_crowd COMMAND test_human "--test-case=1000*")
+  # Süre sınırı olan ölçüm; yanında başka test çalışırsa yanıltır.
+  set_tests_properties(human_crowd PROPERTIES RUN_SERIAL ON)
+  # Uçak, helikopter ve drone testleri JSBSim bağdaştırıcısını, motor ve rotor modelini tek başına da sınar.
   target_include_directories(test_aircraft PRIVATE src)
   target_include_directories(test_helicopter PRIVATE src)
+  target_include_directories(test_drone PRIVATE src)
 endif()

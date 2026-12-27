@@ -1,0 +1,94 @@
+{
+  "fields": {
+    "mass_includes_crew": { "type": "bool", "required": true },
+    "mass_kg": { "type": "number", "unit": "kg", "min": 0.05, "max": 2000, "required": true, "doc": "Gövde, motorlar ve pervaneler; pil ve takılı ekipman hariç" },
+    "cg_m": { "type": "numbers", "size": 3, "unit": "m", "min": -10, "max": 10, "required": true, "depends_on": ["mass_kg"] },
+    "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0.00001, "max": 100000, "required": true, "depends_on": ["mass_kg"], "doc": "Ağırlık merkezine göre yatış, yunuslama, sapma ataleti; pil ve ekipman hariç" },
+    "inertia_xz_kgm2": { "type": "number", "unit": "kg·m²", "min": -10000, "max": 10000, "default": 0, "depends_on": ["mass_kg"] },
+    "gear": { "type": "part", "part": "gear", "required": true, "doc": "Ayaklar" },
+    "electronics_w": { "type": "number", "unit": "W", "min": 0, "max": 10000, "required": true, "doc": "Dronun kendi elektroniği; takılı ekipmanınki kendi dosyasındadır" },
+    "idle_rpm": { "type": "number", "unit": "devir/dk", "min": 10, "max": 10000, "required": true },
+    "rotors": {
+      "type": "list", "required": true, "doc": "Sayısı ve yerleşimi serbesttir (4-16)",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -20, "max": 20, "required": true },
+        "spin": { "type": "text", "options": ["ccw", "cw"], "required": true, "doc": "Üstten bakınca; ccw saat yönünün tersi" },
+        "rotor": { "type": "part", "part": "drone_rotor", "required": true },
+        "motor": { "type": "part", "part": "drone_motor", "required": true }
+      }
+    },
+    "body": {
+      "type": "object", "required": true, "doc": "Gövdenin hava direnci",
+      "fields": {
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -10, "max": 10, "required": true, "doc": "Kuvvetlerin ve momentin noktası" },
+        "table": { "type": "table", "columns": 4, "required": true, "doc": "[geliş açısı °, yatay m², dikey m², yunuslama momenti m³]; kuvvet / dinamik basınç. Hava alttan gelince açı artıdır" },
+        "vertical_area_m2": { "type": "number", "unit": "m²", "min": 0, "max": 100, "required": true, "doc": "Hava tam alttan veya üstten gelirken" },
+        "rotation_drag_m5": { "type": "number", "unit": "m⁵", "min": 0, "max": 1000, "required": true, "doc": "Takla atan gövdeyi yavaşlatan moment / (½·ρ·ω²): yaklaşık sürükleme katsayısı · alan · kol³" }
+      }
+    },
+    "interference": {
+      "type": "object", "required": true, "doc": "Tek rotor tablosunun dışında kalan etkiler",
+      "fields": {
+        "thrust_loss": { "type": "number", "min": 0, "max": 0.5, "default": 0, "doc": "Askıda gövdenin kestiği itki oranı" },
+        "thrust_loss_speed_mps": { "type": "number", "unit": "m/s", "min": 0.1, "max": 100, "default": 6, "doc": "Kaybın yarıya indiği hız" },
+        "wake": { "type": "number", "min": 0, "max": 2, "default": 0, "doc": "Öndeki rotorun arkadakine etkisi" },
+        "side_force_factor": { "type": "number", "min": 0, "max": 10, "default": 1, "doc": "Tablodaki yatay kuvvetin çarpanı" },
+        "moment_factor": { "type": "number", "min": 0, "max": 10, "default": 1, "doc": "Tablodaki yunuslama momentinin çarpanı" },
+        "blade_drag": { "type": "number", "min": 0, "max": 1, "default": 0, "doc": "İtkiyle ve ilerleme oranıyla artan yatay kuvvet" },
+        "induced_factor": { "type": "number", "min": 1, "max": 2, "default": 1.15 },
+        "vortex_loss": { "type": "number", "min": 0, "max": 0.6, "default": 0.2, "doc": "Hızlı alçalmada en büyük itki kaybı oranı" },
+        "ground_effect": { "type": "number", "min": 0, "max": 2, "default": 1, "doc": "Yere yakın itki artışının çarpanı; 1: Cheeseman-Bennett" }
+      }
+    },
+    "limits": {
+      "type": "object", "required": true,
+      "fields": {
+        "tilt_deg": { "type": "number", "unit": "°", "min": 1, "max": 80, "required": true },
+        "yaw_deg_s": { "type": "number", "unit": "°/s", "min": 1, "max": 1000, "required": true },
+        "climb_mps": { "type": "number", "unit": "m/s", "min": 0.1, "max": 50, "required": true },
+        "descent_mps": { "type": "number", "unit": "m/s", "min": 0.1, "max": 50, "required": true },
+        "speed_mps": { "type": "number", "unit": "m/s", "min": 0.1, "max": 100, "required": true },
+        "brake_mps2": { "type": "number", "unit": "m/s²", "min": 0.1, "max": 30, "default": 3, "doc": "Hedefe yanaşırken yavaşlama" },
+        "speed_change_mps2": { "type": "number", "unit": "m/s²", "min": 0.1, "max": 50, "default": 5, "doc": "Kol oynayınca yatay hız isteğinin değişme hızı" },
+        "climb_change_mps2": { "type": "number", "unit": "m/s²", "min": 0.1, "max": 50, "default": 5, "doc": "Dikey hız isteğinin değişme hızı" },
+        "altitude_m": { "type": "number", "unit": "m", "min": 1, "max": 20000, "required": true, "doc": "Kalkış noktasından en çok yükseklik" },
+        "radius_m": { "type": "number", "unit": "m", "min": 0, "max": 1000000, "default": 0, "doc": "Kalkış noktasından en çok uzaklık; 0: sınır yok" }
+      }
+    },
+    "modes": { "type": "names", "required": true, "doc": "P konum, A yönelim, F işlev; ilki açılıştaki kiptir" },
+    "functions": { "type": "names", "default": [], "doc": "Akıllı uçuş işlevleri: route, orbit, follow, go_to, heading_reference" },
+    "failsafe": {
+      "type": "object", "required": true,
+      "fields": {
+        "link_loss_s": { "type": "number", "unit": "s", "min": 0, "max": 600, "required": true, "doc": "Aracın bağı kopuk saymasından sonra beklediği süre" },
+        "return_altitude_m": { "type": "number", "unit": "m", "min": 1, "max": 10000, "required": true },
+        "land_radius_m": { "type": "number", "unit": "m", "min": 0, "max": 1000, "required": true, "doc": "Eve bundan yakınsa dönmez, olduğu yerde iner" },
+        "return_speed_mps": { "type": "number", "unit": "m/s", "min": 0.5, "max": 50, "required": true },
+        "low_battery": { "type": "number", "min": 0, "max": 1, "required": true },
+        "critical_battery": { "type": "number", "min": 0, "max": 1, "required": true },
+        "confirm_s": { "type": "number", "unit": "s", "min": 0, "max": 600, "required": true, "doc": "Pil düşükken dönüşü iptal süresi" },
+        "takeoff_height_m": { "type": "number", "unit": "m", "min": 0.3, "max": 100, "required": true, "doc": "Otomatik kalkışın yüksekliği" },
+        "stop_s": { "type": "number", "unit": "s", "min": 0, "max": 60, "required": true, "doc": "Yerde gaz tam aşağıda tutulunca motorların durma süresi" }
+      }
+    },
+    "controller": {
+      "type": "object", "required": true, "doc": "Döngü kazançları. Motorlara dağıtım rotor listesinden hesaplanır",
+      "fields": {
+        "position": { "type": "number", "unit": "1/s", "min": 0.01, "max": 100, "default": 1 },
+        "velocity": { "type": "number", "unit": "1/s", "min": 0.01, "max": 100, "default": 2.5 },
+        "velocity_integral": { "type": "number", "unit": "1/s²", "min": 0, "max": 100, "default": 0.8 },
+        "climb": { "type": "number", "unit": "1/s", "min": 0.01, "max": 100, "default": 5 },
+        "climb_integral": { "type": "number", "unit": "1/s²", "min": 0, "max": 100, "default": 3 },
+        "tilt": { "type": "number", "unit": "1/s", "min": 0.01, "max": 100, "default": 7 },
+        "heading": { "type": "number", "unit": "1/s", "min": 0.01, "max": 100, "default": 3 },
+        "rate": { "type": "number", "unit": "1/s", "min": 0.01, "max": 1000, "default": 18 },
+        "yaw_rate": { "type": "number", "unit": "1/s", "min": 0.01, "max": 1000, "default": 8 },
+        "rate_integral": { "type": "number", "unit": "1/s²", "min": 0, "max": 1000, "default": 25 },
+        "yaw_integral": { "type": "number", "unit": "1/s²", "min": 0, "max": 1000, "default": 5 },
+        "rate_max": { "type": "number", "unit": "rad/s", "min": 0.1, "max": 50, "default": 2.6 },
+        "motor": { "type": "number", "min": 0, "max": 20, "default": 1, "doc": "Sürücünün devir hatasına tepkisi" }
+      }
+    }
+  }
+}

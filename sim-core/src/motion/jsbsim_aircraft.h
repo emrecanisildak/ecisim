@@ -56,6 +56,7 @@ public:
     void SetEnvironment(const Environment& environment, double altitude);
     void SetMass(const MassProperties& mass);
     void SetLoads(const Vec3& force, const Vec3& moment);  // gövde ekseni, gövde başlangıcına göre; N, N·m
+    void SetIce(double amount);  // 0-1
     void SetSurface(std::size_t index, double degrees);
     void SetGear(double position);          // 0 kapalı, 1 açık
     void SetSteering(double command);       // -1 … +1, sağa artı

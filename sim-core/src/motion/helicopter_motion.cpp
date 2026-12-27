@@ -77,8 +77,9 @@ public:
     }
 
     const State& GetState() const override { return state_; }
-    void OnCommand(std::size_t index) override {
+    CommandResult OnCommand(std::size_t index, double) override {
         if (index == kCollective) collective_held_ = false;
+        return CommandResult::Accept();
     }
 
     // Rotorun aşağı akımı, diskin altında kalan noktada.

@@ -1,0 +1,17 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "diameter_m": { "type": "number", "unit": "m", "min": 0.05, "max": 10, "required": true },
+    "blades": { "type": "number", "min": 1, "max": 10, "required": true },
+    "clockwise": { "type": "bool", "default": true, "doc": "Arkadan bakınca saat yönünde mi döner" },
+    "inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.000001, "max": 500, "required": true, "doc": "Pervane, dişli ve motor, pervane miline indirgenmiş" },
+    "sections_table": { "type": "table", "columns": 4, "required": true, "doc": "[yarıçap m, veter m, pal açısı °, sıfır kaldırma açısı °], kökten uca" },
+    "pitch_deg": { "type": "numbers", "size": 2, "unit": "°", "min": -30, "max": 90, "required": true, "doc": "0,75R'deki hatvenin aralığı; iki sayı eşitse hatve sabittir" },
+    "governor_rpm": { "type": "numbers", "size": 2, "unit": "rpm", "min": 1, "max": 30000, "required": true, "doc": "Hatve ayarlayıcının tuttuğu devir: düşük güçte ve tam güçte. Sabit hatvede kullanılmaz" },
+    "max_rpm": { "type": "number", "unit": "rpm", "min": 1, "max": 30000, "required": true },
+    "lift_slope_per_rad": { "type": "number", "unit": "1/rad", "min": 1, "max": 8, "default": 5.7 },
+    "stall_deg": { "type": "number", "unit": "°", "min": 5, "max": 25, "default": 14 },
+    "drag_min": { "type": "number", "min": 0.004, "max": 0.1, "default": 0.012 },
+    "drag_rise": { "type": "number", "min": 0, "max": 0.1, "default": 0.01, "doc": "Kaldırma katsayısının karesiyle artan sürükleme" }
+  }
+}

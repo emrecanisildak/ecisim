@@ -1,0 +1,11 @@
+{
+  "id": "itfaiye_kaski",
+  "type": "helmet",
+  "display_name": "İtfaiyeci kaskı",
+  "mass_kg": 1.5,
+  "fit_s": 8,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "197 itfaiyecinin ölçümü (PMC4357474): toplam 23 kg; parçalara dağılımı tahmin" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

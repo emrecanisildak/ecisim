@@ -1,0 +1,11 @@
+{
+  "id": "polis_kemeri",
+  "type": "belt",
+  "display_name": "Polis kemeri",
+  "mass_kg": 5.1,
+  "fit_s": 15,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "72 polisin ölçümü (PMC12452377): toplam 9,7 kg; parçalara dağılımı tahmin" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

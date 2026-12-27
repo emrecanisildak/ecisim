@@ -1,0 +1,14 @@
+{
+  "id": "solunum_cihazi",
+  "type": "breathing",
+  "display_name": "Solunum cihazı",
+  "mass_kg": 12,
+  "fit_s": 45,
+  "limits": [
+    { "name": "posture", "max": 3 }
+  ],
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "197 itfaiyecinin ölçümü (PMC4357474): toplam 23 kg; parçalara dağılımı tahmin" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

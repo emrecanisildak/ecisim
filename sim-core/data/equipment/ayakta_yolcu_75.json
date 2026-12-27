@@ -1,0 +1,7 @@
+{
+  "id": "ayakta_yolcu_75",
+  "type": "cargo",
+  "display_name": "Ayakta 75 yolcu",
+  "mass_kg": 5100,
+  "inertia_kgm2": [3000, 38000, 38000]
+}

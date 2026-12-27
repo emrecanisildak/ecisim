@@ -1,0 +1,12 @@
+{
+  "id": "itfaiyeci",
+  "extends": "insan",
+  "display_name": "İtfaiyeci",
+  "note": "Üzerindeki yük 23 kg (197 itfaiyecinin ölçümü, PMC4357474).",
+  "qualifications": ["itfaiye_araci_surucusu"],
+  "fit": [
+    { "mount": "bas", "equipment": "itfaiye_kaski" },
+    { "mount": "govde", "equipment": "itfaiye_giysisi" },
+    { "mount": "sirt", "equipment": "solunum_cihazi" }
+  ]
+}

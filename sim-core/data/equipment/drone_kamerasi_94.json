@@ -1,0 +1,21 @@
+{
+  "id": "drone_kamerasi_94",
+  "type": "camera",
+  "display_name": "Phantom 3 Advanced kamerası",
+  "mass_kg": 0.05,
+  "priority": 30,
+  "requests": [
+    { "name": "electrical", "amount": 3 }
+  ],
+  "fov_deg": 94,
+  "resolution": [4000, 3000],
+  "zoom_max": 1,
+  "exposure_ev": 3,
+  "sources": {
+    "fov_deg": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv" },
+    "resolution": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv" },
+    "mass_kg": { "status": "estimated", "source": "Yayımlanmadı" },
+    "requests": { "status": "estimated", "source": "Yayımlanmadı" },
+    "exposure_ev": { "status": "estimated", "source": "Yayımlanmadı" }
+  }
+}

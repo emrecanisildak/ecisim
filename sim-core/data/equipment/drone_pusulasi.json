@@ -1,0 +1,12 @@
+{
+  "id": "drone_pusulasi",
+  "type": "flight_sensor",
+  "display_name": "Pusula",
+  "mass_kg": 0.005,
+  "priority": 90,
+  "requests": [
+    { "name": "electrical", "amount": 0.05 }
+  ],
+  "measures": ["heading"],
+  "sources": { "mass_kg": {"status": "estimated", "source": "Yayımlanmadı"}, "requests": {"status": "estimated", "source": "Yayımlanmadı"} }
+}

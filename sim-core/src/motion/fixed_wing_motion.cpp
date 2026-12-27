@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "control_law.h"
 #include "fixed_wing_model.h"
+#include "flight_computer.h"
 #include "simcore/motion_model.h"
 
 namespace simcore {
@@ -16,6 +18,7 @@ namespace {
 constexpr double kStopped = 0.5;         // m/s; el freni bunun altında kabul edilir
 constexpr double kGroundClearance = 0.5; // m; başlangıç bundan yakınsa uçak tekerleklerinin üstüne konur
 constexpr double kGearWarningHeight = 300;  // m
+constexpr double kTrimThrottle = 2;      // denge ararken izin verilen gaz; 1 üstü dengesiz sayılır
 
 enum Command { kPitch, kRoll, kYaw, kBrakeLeft, kBrakeRight, kFirstThrottle };
 
@@ -26,8 +29,11 @@ public:
     void Configure(const Definition& definition) override {
         model_ = definition.Compiled<FixedWingModel>();
         law_ = MakeControlLaw(definition);
+        if (definition.Has("autopilot")) computer_.emplace(definition);
         jsbsim_ = std::make_unique<JsbsimAircraft>(model_->file, model_->surface_names, model_->wheels.size());
         for (const EngineInstall& install : model_->engines) engines_.emplace_back(install.engine);
+        for (const PropellerInstall& install : model_->propellers) propellers_.emplace_back(install.engine, install.propeller);
+        stuck_.assign(model_->surfaces.size(), false);
         surfaces_.resize(model_->surfaces.size());
         lagged_alpha_.resize(model_->surfaces.size());
     }
@@ -37,20 +43,27 @@ public:
         fuel_ = model_->hull.fuel_capacity * Clamp01(start.fuel_fraction);
         parking_brake_ = speedbrake_ = false;
         steering_on_ = true;
+        ice_ = 0;
+        std::fill(stuck_.begin(), stuck_.end(), false);
+        for (JetEngine& engine : engines_) engine.SetFault(false);
+        for (PropellerEngine& engine : propellers_) engine.SetFault(false);
         trim_[0] = trim_[1] = trim_[2] = 0;
+        starting_ = false;
         Begin({}, environment);
         // Ekipman ve pilot bundan sonra yerleşir; denge ilk adımda onların kütlesiyle yeniden kurulur.
         starting_ = true;
     }
 
-    void Step(const Contributions& extra, const std::vector<double>& commands, const Environment& environment, double dt) override {
+    void Step(const Contributions& extra, const std::vector<double>& pilot, const Environment& environment, double dt) override {
         if (starting_) Begin(extra, environment);
         starting_ = false;
 
         jsbsim_->SetEnvironment(environment, state_.position.z);
         const AirSample outside = environment.AirAt(state_.position.z);
         const bool wheels_down = AnyWheelOnGround();
+        const std::vector<double>& commands = computer_ ? Computed(pilot, dt) : pilot;
         MoveGear(dt);
+        if (model_->icing) CollectIce(extra, environment, outside, dt);
 
         const AxisCommands axes = law_->Step(Condition(extra, commands, wheels_down), dt);
         MoveSurfaces(axes, outside, dt);
@@ -59,6 +72,12 @@ public:
             throttle_[i] = commands[kFirstThrottle + i];
             engines_[i].Step(throttle_[i], fuel_ > 0, dt);
             fuel_ = std::max(0.0, fuel_ - engines_[i].FuelFlow(state_.position.z, air_.mach) * dt);
+        }
+        for (std::size_t i = 0; i < propellers_.size(); ++i) {
+            double& throttle = throttle_[engines_.size() + i];
+            throttle = commands[kFirstThrottle + engines_.size() + i];
+            propellers_[i].Step(throttle, fuel_ > 0, Inflow(), outside.density, state_.position.z, extra.electrical / static_cast<double>(propellers_.size()), dt);
+            fuel_ = std::max(0.0, fuel_ - propellers_[i].FuelFlow() * dt);
         }
         const double left = parking_brake_ ? 1 : commands[kBrakeLeft], right = parking_brake_ ? 1 : commands[kBrakeRight];
         jsbsim_->SetBrakes(left, right);
@@ -80,22 +99,33 @@ public:
                             {"yaw", ControlType::Continuous, -1, 1, {}},    // sağ pedal artı
                             {"brake_left", ControlType::Continuous, 0, 1, {}},
                             {"brake_right", ControlType::Continuous, 0, 1, {}}};
-        for (std::size_t i = 0; i < engines_.size(); ++i) list.push_back({EngineControl("throttle", i), ControlType::Continuous, 0, 1, {}});
-        for (std::size_t i = 0; i < engines_.size(); ++i) list.push_back({EngineControl("engine", i), ControlType::Switch, 0, 1, {}});
+        for (std::size_t i = 0; i < EngineCount(); ++i) list.push_back({EngineControl("throttle", i), ControlType::Continuous, 0, 1, {}});
+        for (std::size_t i = 0; i < EngineCount(); ++i) list.push_back({EngineControl("engine", i), ControlType::Switch, 0, 1, {}});
         if (model_->gear_retractable) list.push_back({"gear", ControlType::Switch, 0, 1, {}});
         if (HasSpeedbrake()) list.push_back({"speedbrake", ControlType::Switch, 0, 1, {}});
         for (const char* name : {"parking_brake", "nose_wheel_steering"}) list.push_back({name, ControlType::Switch, 0, 1, {}});
         for (const char* name : kTrimNames) list.push_back({name, ControlType::Switch, -1, 1, {}});
+        if (computer_)
+            for (ControlInfo& control : computer_->Controls()) list.push_back(std::move(control));
         return list;
     }
 
     CommandResult Handle(const ControlCommand& command) override {
         const bool on = command.value != 0;
-        for (std::size_t i = 0; i < engines_.size(); ++i) {
+        if (computer_ && computer_->Knows(command.name)) {
+            if (command.name == "auto_takeoff" && mass_.mass > model_->max_takeoff) return CommandResult::Reject("azami kalkış ağırlığı aşılıyor");
+            const CommandResult result = computer_->Handle(command);
+            if (result && (command.name == "auto_takeoff" || command.name == "taxi_to")) parking_brake_ = false;
+            return result;
+        }
+        for (std::size_t i = 0; i < EngineCount(); ++i) {
             if (command.name != EngineControl("engine", i)) continue;
-            if (!on) engines_[i].Cutoff();
-            else if (fuel_ <= 0) return CommandResult::Reject("yakıt yok");
-            else engines_[i].Start();
+            if (on && fuel_ <= 0) return CommandResult::Reject("yakıt yok");
+            if (!on && computer_ && !state_.on_ground && command.text != "onay")
+                return CommandResult::Reject("motoru havada kapatmak için 'onay' metni gerekir");
+            const auto turn = [&](auto& engine) { on ? engine.Start() : engine.Cutoff(); };
+            if (i < engines_.size()) turn(engines_[i]);
+            else turn(propellers_[i - engines_.size()]);
             return CommandResult::Accept();
         }
         if (command.name == "gear" && model_->gear_retractable) {
@@ -152,7 +182,24 @@ public:
             add(EngineControl("thrust", i), engine.Thrust(state_.position.z, air_.mach), "N", Instructor);
             flow += engine.FuelFlow(state_.position.z, air_.mach);
         }
+        for (std::size_t k = 0; k < propellers_.size(); ++k) {
+            const PropellerEngine& engine = propellers_[k];
+            const std::size_t i = engines_.size() + k;
+            add(EngineControl("engine_power", i), 100 * engine.PowerShare(), "%", Operator);
+            add(EngineControl("engine_running", i), engine.Running(), "", Operator);
+            add(EngineControl("engine_starting", i), engine.Starting(), "", Operator);
+            add(EngineControl("engine_rpm", i), engine.Spin() * 60 / (2 * kPi), "rpm", Operator);
+            add(EngineControl("throttle_position", i), throttle_[i], "", Operator);
+            add(EngineControl("thrust", i), engine.Thrust(), "N", Instructor);
+            add(EngineControl("shaft_power", i), engine.Power(), "W", Instructor);
+            add(EngineControl("propeller_pitch", i), engine.Pitch(), "deg", Instructor);
+            add("propeller." + model_->propellers[k].name + ".spin", engine.Spin() * engine.Propeller().direction, "rad/s", Visual);
+            flow += engine.FuelFlow();
+        }
         add("fuel_flow", flow, "kg/s", Operator);
+        if (!propellers_.empty()) add("endurance", flow > 0 ? fuel_ / flow : 0, "s", Operator);  // bu tüketimle kalan süre
+        if (model_->icing) add("ice", ice_, "", Instructor);
+        if (computer_) computer_->WriteReadouts(out);
         add("gear_position", gear_, "", Operator);
         add("gear_down", gear_down_, "", Operator);
         add("speedbrake", speedbrake_, "", Operator);
@@ -189,18 +236,38 @@ public:
         }
     }
 
+    std::vector<std::string> FaultPoints() const override {
+        std::vector<std::string> names;
+        for (const EngineInstall& install : model_->engines) names.push_back(install.name);
+        for (const PropellerInstall& install : model_->propellers) names.push_back(install.name);
+        for (const SurfaceModel& surface : model_->surfaces) names.push_back(surface.name);
+        return names;
+    }
+    // Arızalı motor durur ve çalışmaz; arızalı yüzey olduğu yerde kalır.
+    void SetFault(const std::string& part, bool faulted) override {
+        for (std::size_t i = 0; i < engines_.size(); ++i)
+            if (model_->engines[i].name == part) engines_[i].SetFault(faulted);
+        for (std::size_t i = 0; i < propellers_.size(); ++i)
+            if (model_->propellers[i].name == part) propellers_[i].SetFault(faulted);
+        for (std::size_t i = 0; i < stuck_.size(); ++i)
+            if (model_->surfaces[i].name == part) stuck_[i] = faulted;
+    }
+
 private:
     static constexpr const char* kTrimNames[] = {"pitch_trim", "roll_trim", "yaw_trim"};
     static double Clamped(double v) { return std::clamp(v, -1.0, 1.0); }
 
+    std::size_t EngineCount() const { return engines_.size() + propellers_.size(); }
+    double Inflow() const { return air_.airspeed * std::cos(air_.alpha) * std::cos(air_.beta); }
     std::string EngineControl(const char* name, std::size_t index) const {
-        return engines_.size() == 1 ? name : std::string(name) + "_" + std::to_string(index + 1);
+        return EngineCount() == 1 ? name : std::string(name) + "_" + std::to_string(index + 1);
     }
     bool HasSpeedbrake() const {
         return std::any_of(model_->surfaces.begin(), model_->surfaces.end(), [](const SurfaceModel& s) { return s.speedbrake != 0; });
     }
     bool Idling() const {
-        return std::all_of(engines_.begin(), engines_.end(), [](const JetEngine& e) { return e.Power() < 20; });
+        return std::all_of(engines_.begin(), engines_.end(), [](const JetEngine& e) { return e.Power() < 20; }) &&
+               std::all_of(propellers_.begin(), propellers_.end(), [](const PropellerEngine& e) { return e.PowerShare() < 0.2; });
     }
     bool DataValid() const {
         const auto inside = [](const std::vector<double>& range, double v) { return v >= range[0] && v <= range[1]; };
@@ -252,11 +319,74 @@ private:
         return now;
     }
 
+    FlightSensors Sense() const {
+        FlightSensors now;
+        now.position = state_.position;
+        now.velocity = state_.velocity;
+        now.heading = DegToRad(state_.HeadingDeg());
+        now.pitch = DegToRad(state_.PitchDeg());
+        now.bank = DegToRad(state_.RollDeg());
+        now.p = state_.angular_velocity.x;
+        now.q = -state_.angular_velocity.y;
+        now.r = -state_.angular_velocity.z;
+        now.alpha = air_.alpha;
+        now.beta = air_.beta;
+        now.airspeed = air_.calibrated_airspeed;
+        now.true_airspeed = air_.airspeed;
+        now.dynamic_pressure = air_.dynamic_pressure;
+        now.mass = mass_.mass;
+        now.height = height_;
+        now.wheel_altitude = state_.position.z + WheelLevel();
+        double pitch = 0, healthy = 0;
+        for (std::size_t i = 0; i < model_->surfaces.size(); ++i) {
+            const double part = std::abs(model_->surfaces[i].pitch);
+            pitch += part;
+            if (!stuck_[i]) healthy += part;
+        }
+        if (pitch > 0) now.pitch_authority = healthy / pitch;
+        now.on_ground = state_.on_ground;
+        now.engine_running = std::any_of(engines_.begin(), engines_.end(), [](const JetEngine& e) { return e.Running(); }) ||
+                             std::any_of(propellers_.begin(), propellers_.end(), [](const PropellerEngine& e) { return e.Running(); });
+        return now;
+    }
+
+    // Görev bilgisayarı kumandaları operatörün yerine üretir; el kipinde operatörünkini geçirir.
+    const std::vector<double>& Computed(const std::vector<double>& pilot, double dt) {
+        FlightOrders manual;
+        manual.stick = {pilot[kPitch], pilot[kRoll], pilot[kYaw]};
+        manual.throttle = pilot[kFirstThrottle];
+        manual.brake = std::max(pilot[kBrakeLeft], pilot[kBrakeRight]);
+        const FlightOrders orders = computer_->Step(Sense(), manual, dt);
+        if (orders.gear && model_->gear_retractable && (*orders.gear || !state_.on_ground)) gear_down_ = *orders.gear;
+        computed_ = pilot;
+        computed_[kPitch] = orders.stick.pitch;
+        computed_[kRoll] = orders.stick.roll;
+        computed_[kYaw] = orders.stick.yaw;
+        computed_[kBrakeLeft] = computed_[kBrakeRight] = orders.brake;
+        for (std::size_t i = 0; i < EngineCount(); ++i) computed_[kFirstThrottle + i] = orders.throttle;
+        return computed_;
+    }
+
+    double WheelLevel() const {
+        double lowest = 0;
+        for (const ContactModel& wheel : model_->wheels) lowest = std::min(lowest, wheel.contact.z);
+        return lowest;
+    }
+
     void MoveGear(double dt) {
         if (!model_->gear_retractable) return;
         const double step = dt / model_->gear_time;
         gear_ = std::clamp(gear_ + (gear_down_ ? step : -step), 0.0, 1.0);
         jsbsim_->SetGear(gear_);
+    }
+
+    void CollectIce(const Contributions& extra, const Environment& environment, const AirSample& outside, double dt) {
+        const bool cold = outside.temperature < 273.15;
+        const bool protected_now = extra.Supply("ice_protection") > 0;
+        if (cold && environment.icing > 0 && !protected_now) ice_ += dt * environment.icing / model_->icing->build_time;
+        else if (!cold || protected_now) ice_ -= dt / model_->icing->shed_time;
+        ice_ = std::clamp(ice_, 0.0, 1.0);
+        jsbsim_->SetIce(ice_);
     }
 
     // Yüzeyin istenen açısı; schedule'ın gecikmesi lagged_alpha_ içindedir.
@@ -276,6 +406,7 @@ private:
         for (std::size_t i = 0; i < surfaces_.size(); ++i) {
             const SurfaceModel& surface = model_->surfaces[i];
             if (surface.schedule) lagged_alpha_[i] += (RadToDeg(air_.alpha) - lagged_alpha_[i]) * (1 - std::exp(-surface.schedule->pole * dt));
+            if (stuck_[i]) continue;
             const double gap = Wanted(i, axes, outside) - surfaces_[i];
             const double step = surface.lag > 0 ? gap * (1 - std::exp(-dt / surface.lag)) : gap;
             surfaces_[i] += std::clamp(step, -surface.rate * dt, surface.rate * dt);
@@ -293,13 +424,27 @@ private:
             moment += Cross(model_->engines[i].position, thrust);
             if (engines_[i].Running()) spin += model_->engines[i].engine.angular_momentum;
         }
+        for (std::size_t i = 0; i < propellers_.size(); ++i) {
+            const PropellerModel& propeller = propellers_[i].Propeller();
+            const Vec3 thrust{propellers_[i].Thrust(), 0, 0};
+            force += thrust;
+            moment += Cross(model_->propellers[i].position, thrust);
+            moment.x -= propeller.direction * propellers_[i].PropellerTorque();  // pervaneyi çeviren tork gövdeyi ters yöne yatırır
+            spin += propeller.direction * propeller.inertia * propellers_[i].Spin();
+        }
         moment -= Cross(state_.angular_velocity, Vec3{spin, 0, 0});
         jsbsim_->SetLoads(force, moment);
         SetMass(extra);
     }
 
     void SetMass(const Contributions& extra) {
-        mass_ = model_->hull.With(extra, fuel_);
+        if (ice_ > 0) {
+            Contributions iced = extra;
+            iced.AddMass(ice_ * model_->icing->mass, model_->hull.cg);
+            mass_ = model_->hull.With(iced, fuel_);
+        } else {
+            mass_ = model_->hull.With(extra, fuel_);
+        }
         jsbsim_->SetMass(mass_);
     }
 
@@ -311,9 +456,7 @@ private:
         state_.acceleration = jsbsim_->FeltAcceleration();
         state_.on_ground = jsbsim_->OnGround();
         air_ = jsbsim_->Air();
-        double lowest = 0;
-        for (const ContactModel& wheel : model_->wheels) lowest = std::min(lowest, wheel.contact.z);
-        height_ = state_.position.z + lowest - environment.terrain->Sample(state_.position.x, state_.position.y).height;
+        height_ = state_.position.z + WheelLevel() - environment.terrain->Sample(state_.position.x, state_.position.y).height;
     }
 
     // Başlangıç: yere yakınsa tekerleklerin üstünde, değilse düz uçuş dengesinde.
@@ -321,8 +464,11 @@ private:
         jsbsim_->SetEnvironment(environment, start_.position.z);
         std::fill(surfaces_.begin(), surfaces_.end(), 0.0);
         std::fill(lagged_alpha_.begin(), lagged_alpha_.end(), 0.0);
-        throttle_.assign(engines_.size(), 0.0);
+        throttle_.assign(EngineCount(), 0.0);
         for (JetEngine& engine : engines_) engine.Reset(start_.engine_on, 0);
+        const AirSample outside = environment.AirAt(start_.position.z);
+        for (PropellerEngine& engine : propellers_) engine.Reset(start_.engine_on, 0, start_.speed, outside.density, start_.position.z);
+        if (model_->icing) jsbsim_->SetIce(0);
         SetMass(extra);
         air_ = {};
         air_.airspeed = start_.speed;
@@ -348,6 +494,9 @@ private:
         }
         law_->Reset(trim);
         ReadState(environment);
+        if (!computer_) return;
+        if (!starting_) computer_->Reset(Sense(), trim_throttle_);
+        else computer_->Settle(Sense(), trim_throttle_);  // arada verilen komutlar kalır
     }
 
     // Verilen duruşta yüzeyler denge konumundayken kuvvetleri hesaplatır.
@@ -375,16 +524,20 @@ private:
     // Kanatlar yatay, sabit hız. Bilinmeyenler: hücum açısı, burun komutu ve itki; motor çalışmıyorsa itki yerine alçalma açısı.
     AxisCommands Trim(const Contributions& extra, const Environment& environment) {
         const Mat3 level = OrientationFrom(start_.heading_deg, {0, 0, 1}).ToMatrix();
-        const bool powered = start_.engine_on && !engines_.empty();
+        const bool powered = start_.engine_on && EngineCount() > 0;
+        const AirSample outside = environment.AirAt(start_.position.z);
         const Vec3 ahead{level.m[0][0], level.m[1][0], 0};
         double x[3] = {DegToRad(5), 0, powered ? 0.2 : DegToRad(-5)};
         double thrust_scale = 0;
         const auto residual = [&](const double* v, double* f) {
             const double climb = powered ? 0 : v[2];
             if (powered) {
-                thrust_scale = v[2] * mass_.mass * kGravity / static_cast<double>(engines_.size());
+                thrust_scale = v[2] * mass_.mass * kGravity / static_cast<double>(EngineCount());
                 for (JetEngine& engine : engines_)
                     engine.Reset(true, engine.Model().PowerFor(thrust_scale, start_.position.z, air_.mach));
+                for (PropellerEngine& engine : propellers_)
+                    engine.Reset(true, engine.ThrottleFor(thrust_scale, Inflow(), outside.density, start_.position.z, kTrimThrottle), Inflow(),
+                                 outside.density, start_.position.z);
             }
             AxisCommands axes;
             axes.pitch = v[1];
@@ -416,9 +569,12 @@ private:
             residual(x, f);
         }
         trimmed_ = Size(f) < 1e-3;
-        if (powered) {
+        if (powered && !engines_.empty()) {
             const JetEngineModel& engine = engines_.front().Model();
             trim_throttle_ = engines_.front().Power() / engine.PowerFromThrottle(1);
+        } else if (powered) {
+            trim_throttle_ = propellers_.front().PowerShare();
+            if (trim_throttle_ > 1) trimmed_ = false;  // motorun gücü bu koşula yetmiyor
         }
         AxisCommands axes;
         axes.pitch = x[1];
@@ -428,8 +584,13 @@ private:
 
     std::shared_ptr<const FixedWingModel> model_;
     std::unique_ptr<ControlLaw> law_;
+    std::optional<FlightComputer> computer_;
+    std::vector<double> computed_;
     std::unique_ptr<JsbsimAircraft> jsbsim_;
     std::vector<JetEngine> engines_;
+    std::vector<PropellerEngine> propellers_;
+    std::vector<bool> stuck_;           // arızalı yüzeyler
+    double ice_ = 0;                    // 0-1
     std::vector<double> surfaces_;      // derece
     std::vector<double> lagged_alpha_;  // derece
     std::vector<double> throttle_;

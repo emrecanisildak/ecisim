@@ -73,6 +73,13 @@ inline Vec3 operator*(const Mat3& a, const Vec3& v) {
             a.m[2][0] * v.x + a.m[2][1] * v.y + a.m[2][2] * v.z};
 }
 
+inline Mat3 operator*(const Mat3& a, const Mat3& b) {
+    Mat3 r;
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j) r.m[i][j] = a.m[i][0] * b.m[0][j] + a.m[i][1] * b.m[1][j] + a.m[i][2] * b.m[2][j];
+    return r;
+}
+
 inline Mat3 Mat3::Inverted() const {
     const auto& a = m;
     const double c00 = a[1][1] * a[2][2] - a[1][2] * a[2][1];

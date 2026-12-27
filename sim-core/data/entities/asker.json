@@ -1,0 +1,11 @@
+{
+  "id": "asker",
+  "extends": "insan",
+  "display_name": "Asker",
+  "note": "Muharebe yükü 22 kg (FM 21-18). Yürüyüş yükü için asker_yuruyus donanımı.",
+  "fit": [
+    { "mount": "bas", "equipment": "kask_asker" },
+    { "mount": "gogus", "equipment": "celik_yelek" },
+    { "mount": "sirt", "equipment": "muharebe_cantasi" }
+  ]
+}

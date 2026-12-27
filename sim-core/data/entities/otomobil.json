@@ -26,15 +26,23 @@
   "traction_control": { "slip_target": 0.09, "rate_per_s": 8 },
   "resources": [ { "name": "electrical", "supply": 1500, "policy": "kapat" } ],
   "seats": [
-    { "name": "surucu", "at_m": [-1.45, 0.37, 0.55] },
-    { "name": "on_yolcu", "at_m": [-1.45, -0.37, 0.55] },
-    { "name": "arka_sol", "at_m": [-2.3, 0.37, 0.6] },
-    { "name": "arka_sag", "at_m": [-2.3, -0.37, 0.6] }
+    { "name": "surucu", "at_m": [-1.45, 0.37, 0.55], "entry_m": [-1.45, 1.45], "entry_s": 4 },
+    { "name": "on_yolcu", "at_m": [-1.45, -0.37, 0.55], "entry_m": [-1.45, -1.45], "entry_s": 4 },
+    { "name": "arka_sol", "at_m": [-2.3, 0.37, 0.6], "entry_m": [-2.3, 1.45], "entry_s": 4 },
+    { "name": "arka_sag", "at_m": [-2.3, -0.37, 0.6], "entry_m": [-2.3, -1.45], "entry_s": 4 }
   ],
   "mounts": [
     { "name": "bagaj", "at_m": [-3.2, 0, 0.6], "max_mass_kg": 100, "accepts": ["cargo"] }
   ],
   "sources": {
+    "seats.surucu.entry_m": { "status": "estimated", "source": "Kapının yanı; süre tahmin" },
+    "seats.surucu.entry_s": { "status": "estimated", "source": "Kapının yanı; süre tahmin" },
+    "seats.on_yolcu.entry_m": { "status": "estimated", "source": "Kapının yanı; süre tahmin" },
+    "seats.on_yolcu.entry_s": { "status": "estimated", "source": "Kapının yanı; süre tahmin" },
+    "seats.arka_sol.entry_m": { "status": "estimated", "source": "Kapının yanı; süre tahmin" },
+    "seats.arka_sol.entry_s": { "status": "estimated", "source": "Kapının yanı; süre tahmin" },
+    "seats.arka_sag.entry_m": { "status": "estimated", "source": "Kapının yanı; süre tahmin" },
+    "seats.arka_sag.entry_s": { "status": "estimated", "source": "Kapının yanı; süre tahmin" },
     "mass_kg": { "status": "published", "source": "Design.md 2.3, boş kütle" },
     "axles.on.x_m": { "status": "published", "source": "auto-data.net, BMW 330i E90 258 hp Steptronic: dingil mesafesi 2760 mm" },
     "axles.arka.x_m": { "status": "published", "source": "auto-data.net, BMW 330i E90 258 hp Steptronic: dingil mesafesi 2760 mm" },

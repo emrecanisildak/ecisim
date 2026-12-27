@@ -1,0 +1,12 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "radius_m": { "type": "number", "unit": "m", "min": 0.01, "max": 3, "required": true },
+    "inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.0000001, "max": 1, "required": true, "depends_on": ["radius_m"], "doc": "Pervane ve motorun dönen kısmı birlikte" },
+    "thrust": { "type": "grid", "options": ["advance", "climb"], "required": true, "doc": "İtki katsayısı: T / (ρ·A·(Ω·R)²). advance: rotor düzlemindeki hız / uç hızı; climb: tırmanma hızı / uç hızı" },
+    "torque": { "type": "grid", "options": ["advance", "climb"], "required": true, "doc": "Q / (ρ·A·(Ω·R)²·R)" },
+    "side_force": { "type": "grid", "options": ["advance", "climb"], "required": true, "doc": "Harekete ters yatay kuvvet: H / (ρ·A·(Ω·R)²)" },
+    "roll_moment": { "type": "grid", "options": ["advance", "climb"], "required": true, "doc": "İlerleyen pal tarafının fazla kaldırması; ölçeği torkla aynıdır" },
+    "pitch_moment": { "type": "grid", "options": ["advance", "climb"], "required": true, "doc": "Arka tarafın fazla kaldırması; ölçeği torkla aynıdır" }
+  }
+}

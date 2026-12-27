@@ -7,6 +7,7 @@
     "cda_m2": { "type": "number", "unit": "m²", "min": 0, "max": 100, "default": 0, "doc": "Sürükleme katsayısı × alan; gövde içindeki ekipmanda 0" },
     "plan_area_m2": { "type": "number", "unit": "m²", "min": 0, "max": 100, "default": 0, "doc": "Üstten görünüş alanı; helikopterde rotorun aşağı akımının yükü bundan hesaplanır" },
     "priority": { "type": "number", "min": 0, "max": 100, "default": 50, "doc": "Kaynak yetmeyince küçük olan önce kapanır" },
+    "fit_s": { "type": "number", "unit": "s", "min": 0, "max": 86400, "default": 0, "doc": "Takma ve sökme süresi; 0 ise beklemez" },
     "starts_on": { "type": "bool", "default": true, "doc": "Takıldığında çalışır durumda mı" },
     "requests": {
       "type": "list", "doc": "Çalışırken istediği kaynaklar; yazılırsa açma-kapama kumandası da oluşur",

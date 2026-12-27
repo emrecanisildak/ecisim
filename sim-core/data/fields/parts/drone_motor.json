@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "display_name": { "type": "text", "required": true },
+    "kv_rpm_per_v": { "type": "number", "unit": "devir/dk/V", "min": 10, "max": 20000, "required": true },
+    "resistance_ohm": { "type": "number", "unit": "Ω", "min": 0.0001, "max": 10, "required": true, "depends_on": ["kv_rpm_per_v"] },
+    "idle_current_a": { "type": "number", "unit": "A", "min": 0, "max": 50, "required": true, "depends_on": ["kv_rpm_per_v"] },
+    "current_per_speed_as": { "type": "number", "unit": "A·s/rad", "min": 0, "max": 1, "required": true, "depends_on": ["kv_rpm_per_v"], "doc": "Devirle artan kayıp akımı" },
+    "driver_efficiency": { "type": "number", "min": 0.3, "max": 1, "required": true, "doc": "Motor sürücüsünün verimi" },
+    "max_current_a": { "type": "number", "unit": "A", "min": 0.1, "max": 5000, "required": true, "doc": "Sürücünün motora verdiği en yüksek akım" }
+  }
+}

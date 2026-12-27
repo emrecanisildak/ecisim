@@ -1,0 +1,26 @@
+{
+  "id": "lipo_4s_4480",
+  "type": "battery",
+  "display_name": "Phantom 3 akıllı pili, 4 hücre 4480 mAh",
+  "mass_kg": 0.365,
+  "inertia_kgm2": [0.0003, 0.0006, 0.0007],
+  "cells": 4,
+  "capacity_ah": 4.48,
+  "resistance_ohm": 0.04,
+  "max_current_a": 70,
+  "cell_voltage": [[0, 3.45], [0.2, 3.68], [0.4, 3.77], [0.6, 3.87], [0.8, 4.05], [1, 4.3]],
+  "cold_capacity": [[-20, 0.5], [0, 0.8], [15, 0.97], [25, 1], [45, 1]],
+  "supplies": [
+    { "name": "electrical", "amount": 40 }
+  ],
+  "sources": {
+    "mass_kg": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv (365 g)" },
+    "cells": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv (LiPo 4S)" },
+    "capacity_ah": { "status": "published", "source": "DJI Phantom 3 Advanced teknik özellikleri: https://www.dji.com/phantom-3-adv (4480 mAh)" },
+    "resistance_ohm": { "status": "estimated", "source": "Design.md Ek A.5" },
+    "cell_voltage": { "status": "estimated", "source": "Design.md Ek A.5; toplam enerji DJI değeri 68 Wh ile uyumlu" },
+    "max_current_a": { "status": "estimated", "source": "Yayımlanmadı" },
+    "cold_capacity": { "status": "estimated", "source": "LiPo piller için genel eğilim" },
+    "inertia_kgm2": { "status": "estimated", "source": "Dikdörtgen kutu" }
+  }
+}

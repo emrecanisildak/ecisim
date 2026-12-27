@@ -1,0 +1,7 @@
+{
+  "id": "itfaiyeci_hortumlu",
+  "note": "Hortum taşıyan itfaiyeci: koşamaz, merdivene tırmanamaz.",
+  "fit": [
+    { "mount": "sag_el", "equipment": "hortum_dolu" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "limbach_l275e",
+  "display_name": "Limbach L275E, 21 hp iki silindirli",
+  "note": "Doğal emişli: güç hava yoğunluğuyla orantılı alındı.",
+  "power_table": [[0, 15660], [1500, 13500], [3000, 11600], [4500, 9900], [6000, 8400]],
+  "rated_rpm": 7000,
+  "idle_rpm": 1500,
+  "fuel_kg_per_kwh": 0.6,
+  "idle_fuel_kg_s": 0.0002,
+  "lag_s": 0.3,
+  "start_s": 2,
+  "friction_torque_nm": 1.5,
+  "sources": {
+    "power_table": { "status": "estimated", "source": "Kargın, ODTÜ yüksek lisans tezi, 2007, Tablo 2.1: 21 hp; irtifayla değişimi hava yoğunluğundan" },
+    "fuel_kg_per_kwh": { "status": "estimated", "source": "İki zamanlı küçük motor için tipik değer" }
+  }
+}

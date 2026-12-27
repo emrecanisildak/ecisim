@@ -408,6 +408,8 @@ namespace
 	}
 }
 
+bool ASimEntity::HasModel() const { return Mesh->GetSkinnedAsset() != nullptr; }
+
 void ASimEntity::VisualProblem(const FString& Text)
 {
 	VisualProblems.Add(Text);
@@ -512,7 +514,13 @@ void ASimEntity::LoadVisual()
 	const TSharedPtr<FJsonObject>*Types = nullptr, *Rigs = nullptr, *Visual = nullptr, *Rig = nullptr;
 	if (!Root || !Root->TryGetObjectField(TEXT("types"), Types) || !Root->TryGetObjectField(TEXT("rigs"), Rigs))
 		return Problem(TEXT("dosya okunamadı"));
-	if (!(*Types)->TryGetObjectField(GetTypeId(), Visual)) return Problem(TEXT("bu türün modeli yazılmamış"));
+	if (!(*Types)->TryGetObjectField(GetTypeId(), Visual))
+	{
+		// Fiziği hazır, modeli henüz seçilmemiş türler listede açıkça durur.
+		TArray<FString> Waiting;
+		if (Root->TryGetStringArrayField(TEXT("waiting_for_model"), Waiting) && Waiting.Contains(GetTypeId())) return;
+		return Problem(TEXT("bu türün modeli yazılmamış"));
+	}
 
 	const FString Path = (*Visual)->GetStringField(TEXT("mesh"));
 	USkeletalMesh* Asset = LoadObject<USkeletalMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);

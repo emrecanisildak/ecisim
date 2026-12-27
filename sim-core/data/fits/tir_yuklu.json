@@ -1,0 +1,7 @@
+{
+  "id": "tir_yuklu",
+  "note": "Yüklü TIR, toplam 40 t.",
+  "fit": [
+    { "mount": "kasa", "equipment": "tir_yuku_25t" }
+  ]
+}

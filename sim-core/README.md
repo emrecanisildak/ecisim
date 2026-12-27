@@ -5,7 +5,7 @@ Unreal'den bağımsız C++20 simülasyon kitaplığı. Tasarımı `Design.md` do
 ```powershell
 cmake --preset varsayilan
 cmake --build --preset varsayilan
-ctest --preset varsayilan                    # yaklaşık 9 s
+ctest --preset varsayilan -j 8               # yaklaşık 20 s
 build\Release\tanim data                     # bütün veri dosyalarını denetler
 build\Release\tanim data taksi               # birleşmiş tanım, değerlerin durumu ve kaynağı
 ```
@@ -16,6 +16,11 @@ build\Release\tanim data taksi               # birleşmiş tanım, değerlerin d
 - **Yeni helikopter:** yalnızca veri: `data/entities` (rotorlar, gövde, kumanda yolları, aktarma, SAS), `data/airfoil`, `data/turboshaft`, `data/gear`. Örnek `ah1p`. Motor sayısı ve rotorun dönüş yönü de veridir.
 - **Uçağa komut:** `PilotApi` (`include/simcore/pilot_api.h`): lövye, gaz, takım, fren, hava freni, yük bırakma.
 - **Helikoptere komut:** `HelicopterApi` (kolektif, saykılik, pedal, trim, motor kolu, SAS, yük bırakma). Üstündeki `HelicopterPilot` askı, seyir, yönlendirme, iniş ve motorsuz iniş yapar; yalnızca bu API'yi ve göstergeleri kullanır.
+- **Yeni İHA, drone, kara aracı veya meslek:** yalnızca veri. Örnekler `anka`, `phantom3_adv`, `otobus`, `itfaiyeci`.
+- **Kara aracına komut:** `DriverApi`; retarder, römork freni, römorku ayırma ve kapılar yalnızca donanımı olan araçta çalışır.
+- **İHA'ya ve drona komut:** `UavOperatorApi`, `DroneOperatorApi`. Komutlar gecikmesi, menzili ve kesilmesi olan bir veri bağından geçer.
+- **Kişiye komut:** `PersonApi`; üstündeki `PersonTasks` noktalara yürür, izler, araca biner. Oturan kişi aracı `Operate` ile, yalnızca koltuğunun sunduğu kumandalarla kullanır.
+- **Çok sayıda entity:** `World::SetThreads(n)` adımı çekirdeklere dağıtır; sonuç iş parçacığı sayısına bağlı değildir.
 - **Değerlerin durumu:** `measured` ve `published` kaynak ister, kaynağı yazılmayan değer `estimated` sayılır.
 
 ## Uçak modeli
@@ -52,3 +57,28 @@ Ana rotor kendi modülümüzdür (`src/motion/rotor.*`): kuvvetler 12 pal açıs
 - **Kuyruk rotoru veteri** iki raporda çelişiyor (11,5 ve 8,41 inç); 11,5 kullanıldı.
 
 Henüz yok: pal esnemesi, asılı yük, rotorun yere veya engele çarpması, bırakılan yükün ayrı cisim olması. Radar, kamera, taret ve lançer yalnızca kütlesi olan yer tutuculardır.
+
+## Entity kütüphanesi
+
+| Tür | Dosya | Ölçülen veya yayımlanan değerle karşılaştırma |
+| --- | --- | --- |
+| Otobüs | `otobus` | Dönüş dairesi 23,23 m (yayımlanan 22,97). 0-50 km/h boş 8,3 s, dolu 11,7 s |
+| Çekici ve yarı römork | `tir` | Dönüş halkası dış 12,47 m, iç 5,37 m (12,5 ve 5,3 sınırına uyar). Devrilme eşiği 0,51 g (`Design.md` 0,46) |
+| İHA | `odtu_iha` | Hücum açısı %5, pervane devri %10, salınım kipleri %10-15 içinde (ODTÜ tezi) |
+| İHA ve SİHA | `anka`, donanımlar `anka_kesif`, `anka_siha` | 113 kt (117), 31,8 saat (30), tavan 29.800 ft (30.000). Uçuş verisi yok; yayımlanan bu değerlere ayarlandı |
+| Savaş uçağı | `kaan` | 8,85 g, 235°/s, kalkış 492 m. En yüksek hız 11.000 m'de Mach 1,52 (yayımlanan 1,8) |
+| Drone | `phantom3_adv` | NASA rüzgâr tüneli: taşıma %4,5, güç %3,8 içinde. Yavaş uçuşta 21,3 dakika (yayımlanan 23) |
+| Kişiler | `asker`, `polis`, `itfaiyeci`, `savas_pilotu`, `sivil_pilot`, `sivil` | 30 m koşu 4,97 s (formülle aynı). Beş yükte beş hız değeri de `Design.md` 14.2 tablosunun %1-2'si içinde |
+
+500 entity'nin bir saniyesi tek iş parçacığında: F-16 1,5 s, ANKA 1,1 s, Phantom 3 1,2 s, AH-1P 1,0 s, TIR 0,3 s. 1000 kişi 0,06 s. 1000 kişi ile 500 F-16 birlikte, 8 iş parçacığında 0,74 s.
+
+`Design.md`'den ayrılan noktalar:
+
+- **TIR:** Beşinci teker yay değil, örtük çözülen bir bağdır. Ayrılan römork aynı entity'nin ikinci gövdesi olarak kalır. Lastikler dikeyde yumuşak değildir; devrilme eşiğinin yüksek çıkması buna bağlanabilir.
+- **Otobüs:** DIWA şanzımanın birinci vitesi tork çeviriciyle yaklaşık modellenir.
+- **KAAN:** Aerodinamiği ve motoru F-16'dan ölçeklendi; boş kütle ve yakıt için güvenilir kaynak yok. Motor tablosu Mach 1,0'da bittiği için üst hız eksik kalır, sonucu tutturmak için ayar yapılmadı.
+- **Drone:** 500 drone hedefi 0,6 s idi, 1,2 s sürer; bunun üçte ikisi JSBSim'in kendi adımıdır. DAx8 ayrı bir tür olarak yazılmadı; altı ve sekiz rotor, testte Phantom parçalarıyla sınanır. Altı ve daha çok rotorda duran motorun yükü öbürlerine dağıtılır.
+- **Kişi:** `operate`, `pickUp` ve `putDown` yoktur, çünkü çekirdekte kapı ve nesne yoktur; ele alınan şey el noktasına takılır. Hareket herkes için 60 Hz'dir, 10 Hz ve 1 Hz seviyeleri yazılmadı. Eylem katmanında yol bulma yoktur, hedefe düz gidilir.
+- **Basamaklı merdiven** kaynaktaki yavaş tırmanma hızını (0,71 m/s) rahat yürüyüşe karşılık sayar, öbür tempoları aynı oranda yavaşlatır. Dik el merdiveninin hızı, duruş geçiş süreleri ve ekipman takma süreleri tahmindir.
+
+Kişiler için engeller `IObstacles`, dik merdivenler `World::SetLadders` ile verilir. Araçlar engellere henüz çarpmaz. Zemin sınıfı ile engel sınıfı, birden çok iş parçacığı kullanılıyorsa eşzamanlı okunabilmelidir.

@@ -7,6 +7,9 @@
 
 namespace simcore {
 
+// Havadaki aracın bırakılabilen yükünü ayırır.
+CommandResult ReleaseStore(Entity& aircraft, const std::string& mount);
+
 class CockpitApi {
 public:
     CommandResult ReleaseStore(const std::string& mount);  // yalnızca havada, yalnızca bırakılabilen yük

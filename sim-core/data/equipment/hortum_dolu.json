@@ -1,0 +1,15 @@
+{
+  "id": "hortum_dolu",
+  "type": "hose",
+  "display_name": "Dolu hortum ucu",
+  "mass_kg": 14,
+  "fit_s": 3,
+  "limits": [
+    { "name": "max_gait", "max": 1 },
+    { "name": "hands", "max": 0 }
+  ],
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "Temsilî ürün; Design.md 14.2 örneği" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

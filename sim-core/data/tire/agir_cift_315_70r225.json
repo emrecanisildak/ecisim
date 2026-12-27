@@ -1,0 +1,22 @@
+{
+  "id": "agir_cift_315_70r225",
+  "display_name": "315/70 R22.5 çift teker",
+  "radius_m": 0.5,
+  "longitudinal_stiffness": 14,
+  "cornering_stiffness": 8,
+  "friction_longitudinal": 0.7,
+  "friction_lateral": 0.7,
+  "rated_load_n": 45000,
+  "load_sensitivity": 0.05,
+  "slide_ratio": 0.8,
+  "slide_speed_mps": 12,
+  "relaxation_m": 0.5,
+  "rolling_resistance": 0.006,
+  "sources": {
+    "radius_m": { "status": "estimated", "source": "Design.md A.6, deneme değeri; iki lastik tek tekerlek olarak hesaplanır" },
+    "cornering_stiffness": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
+    "friction_longitudinal": { "status": "estimated", "source": "Design.md A.6, deneme değeri: tek sürtünme 0,7" },
+    "friction_lateral": { "status": "estimated", "source": "Design.md A.6, deneme değeri: tek sürtünme 0,7" },
+    "rolling_resistance": { "status": "estimated", "source": "Ağır araç lastiği için tipik değer; kaynaksız" }
+  }
+}

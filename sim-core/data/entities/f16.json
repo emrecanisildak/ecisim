@@ -36,7 +36,7 @@
     }
   },
   "resources": [ { "name": "electrical", "supply": 40000, "policy": "kapat" } ],
-  "seats": [ { "name": "pilot", "at_m": [4.0, 0, 0.8] } ],
+  "seats": [ { "name": "pilot", "at_m": [4.0, 0, 0.8], "entry_m": [4.0, 1.7], "entry_s": 25 } ],
   "mounts": [
     { "name": "burun", "at_m": [6.3, 0, 0], "max_mass_kg": 250, "accepts": ["radar"] },
     { "name": "govde_ici_1", "at_m": [2.0, 0, 0.3], "max_mass_kg": 60, "accepts": ["avionics"] },
@@ -54,6 +54,8 @@
     { "name": "kanat_ucu_sag", "at_m": [-0.6, -4.7, 0], "max_mass_kg": 190, "accepts": ["store"] }
   ],
   "sources": {
+    "seats.pilot.entry_m": { "status": "estimated", "source": "Sol yandaki merdivenin ayağı; kanopi ve kemerler dahil tahmin" },
+    "seats.pilot.entry_s": { "status": "estimated", "source": "Sol yandaki merdivenin ayağı; kanopi ve kemerler dahil tahmin" },
     "mass_kg": { "status": "published", "source": "aerospaceweb.org/aircraft/fighter/f16: F-16A boş 7070 kg (ikincil kaynak)" },
     "cg_m": { "status": "estimated", "source": "NASA TP-1538 toplamından pilot ve yakıt çıkarılarak hesaplandı; onların yeri tahmin" },
     "inertia_kgm2": { "status": "estimated", "source": "NASA TP-1538 Table I toplamından (12.875, 75.674, 85.552) pilot ve yakıt çıkarılarak hesaplandı" },

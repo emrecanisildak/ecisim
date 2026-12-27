@@ -18,6 +18,7 @@ struct MountPoint {
     Vec3 position;     // gövde ekseni, m
     double max_mass = 0;
     std::vector<std::string> accepts;  // takılabilen ekipman türleri
+    std::string body;                  // bulunduğu gövde; boşsa ilk gövde
 };
 
 struct ResourceAmount {
@@ -61,6 +62,8 @@ public:
     virtual ControlList Controls() const;
     virtual CommandResult Handle(const ControlCommand& command);
     virtual ReadoutList Readouts() const { return {}; }
+    virtual PowerSource* Power() { return nullptr; }  // pil; yalnızca çalışırken sorulur
+    virtual const NavigationFix* Fix() const { return nullptr; }  // konum sensörü; yalnızca çalışırken sorulur
     virtual void SetFault(bool faulted);
 
     // Kaynak yetersizliğinde Entity çağırır; güç gelince kendiliğinden açılmaz.

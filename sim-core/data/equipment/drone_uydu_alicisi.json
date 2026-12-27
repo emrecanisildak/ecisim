@@ -1,0 +1,20 @@
+{
+  "id": "drone_uydu_alicisi",
+  "type": "flight_sensor",
+  "display_name": "Uydu alıcısı (GPS ve GLONASS)",
+  "mass_kg": 0.02,
+  "priority": 90,
+  "requests": [
+    { "name": "electrical", "amount": 0.3 }
+  ],
+  "measures": ["position"],
+  "needs_heading": true,
+  "error_m": 0.5,
+  "error_time_s": 60,
+  "satellites": 16,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "Yayımlanmadı" },
+    "requests": { "status": "estimated", "source": "Yayımlanmadı" },
+    "error_m": { "status": "estimated", "source": "DJI asılı kalma sınırı ±1,5 m; hatanın üç standart sapması bu sayıldı" }
+  }
+}

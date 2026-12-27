@@ -7,13 +7,19 @@ namespace simcore {
 void LinkFixedWingMotion();
 void LinkGroundMotion();
 void LinkHelicopterMotion();
+void LinkHumanMotion();
+void LinkMultirotorMotion();
 void LinkPassiveSubsystems();
+void LinkDroneSubsystems();
 
 void LinkBuiltIns() {
     LinkFixedWingMotion();
     LinkGroundMotion();
     LinkHelicopterMotion();
+    LinkHumanMotion();
+    LinkMultirotorMotion();
     LinkPassiveSubsystems();
+    LinkDroneSubsystems();
 }
 
 }  // namespace simcore

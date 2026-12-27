@@ -1,0 +1,43 @@
+{
+  "id": "anka",
+  "display_name": "ANKA iniş takımı, katlanır",
+  "extend_s": 8,
+  "steer_max_lateral_g": 0.15,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [2.9, 0, -1.42],
+      "spring_n_per_m": 45000,
+      "damping_ns_per_m": 2500,
+      "static_friction": 0.7,
+      "rolling_friction": 0.02,
+      "steer_max_deg": 30
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-0.4, 1.3, -1.45],
+      "spring_n_per_m": 150000,
+      "damping_ns_per_m": 7000,
+      "static_friction": 0.7,
+      "rolling_friction": 0.02,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-0.4, -1.3, -1.45],
+      "spring_n_per_m": 150000,
+      "damping_ns_per_m": 7000,
+      "static_friction": 0.7,
+      "rolling_friction": 0.02,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    { "name": "burun_ucu", "at_m": [4.2, 0, -0.3] },
+    { "name": "karin", "at_m": [0, 0, -0.5] },
+    { "name": "kuyruk_alti", "at_m": [-3.2, 0, -0.2] },
+    { "name": "kanat_ucu_sol", "at_m": [-0.1, 8.75, 0.5] },
+    { "name": "kanat_ucu_sag", "at_m": [-0.1, -8.75, 0.5] }
+  ],
+  "sources": { "wheels": {"status": "estimated", "source": "Üç tekerlekli ve katlanır (Design.md 10.2); yerleri ve sertlikleri tahmin"} }
+}

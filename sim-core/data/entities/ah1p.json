@@ -56,8 +56,8 @@
   "limits": { "speed_m_s": 97.7, "rotor_rpm": [294, 339], "max_mass_kg": 4536, "cg_x_m": [-0.025, 0.254], "cg_y_m": 0.10 },
   "resources": [ { "name": "electrical", "supply": 8400, "policy": "kapat" } ],
   "seats": [
-    { "name": "pilot", "at_m": [1.65, 0, 0.3] },
-    { "name": "nisanci", "at_m": [2.97, 0, 0.0], "crew": true, "controls": [] }
+    { "name": "pilot", "at_m": [1.65, 0, 0.3], "entry_m": [1.65, -1.3], "entry_s": 15 },
+    { "name": "nisanci", "at_m": [2.97, 0, 0.0], "entry_m": [2.97, 1.3], "entry_s": 15, "crew": true, "controls": [] }
   ],
   "mounts": [
     { "name": "burun", "at_m": [3.9, 0, -0.35], "max_mass_kg": 120, "accepts": ["camera"] },
@@ -71,6 +71,10 @@
     { "name": "kanat_dis_sag", "at_m": [0.2, -1.52, -0.65], "max_mass_kg": 320, "accepts": ["store", "tank", "pod"] }
   ],
   "sources": {
+    "seats.pilot.entry_m": { "status": "estimated", "source": "Kanopi kapısının yanı; süre tahmin" },
+    "seats.pilot.entry_s": { "status": "estimated", "source": "Kanopi kapısının yanı; süre tahmin" },
+    "seats.nisanci.entry_m": { "status": "estimated", "source": "Kanopi kapısının yanı; süre tahmin" },
+    "seats.nisanci.entry_s": { "status": "estimated", "source": "Kanopi kapısının yanı; süre tahmin" },
     "mass_kg": { "status": "published", "source": "ADA067757: 6.751 lb, test donanımı dahil" },
     "cg_m": { "status": "estimated", "source": "ADA067757: boş ağırlık merkezi FS 201,43; yüksekliği tahmin" },
     "inertia_kgm2": { "status": "estimated", "source": "NASA CR-3144, AH-1G 2.948 kg değerinden mürettebat çıkarıldı" },

@@ -1,0 +1,11 @@
+{
+  "id": "muharebe_cantasi",
+  "type": "backpack",
+  "display_name": "Muharebe çantası",
+  "mass_kg": 8,
+  "fit_s": 10,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "FM 21-18: 48 lb muharebe, 72 lb yürüyüş yükü toplamdır; parçalara dağılımı tahmin" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "cells": { "type": "number", "min": 1, "max": 1000, "required": true, "doc": "Seri hücre sayısı" },
+    "capacity_ah": { "type": "number", "unit": "Ah", "min": 0.01, "max": 10000, "required": true },
+    "resistance_ohm": { "type": "number", "unit": "Ω", "min": 0, "max": 10, "required": true, "depends_on": ["cells", "capacity_ah"] },
+    "max_current_a": { "type": "number", "unit": "A", "min": 0.1, "max": 10000, "required": true },
+    "cell_voltage": { "type": "table", "columns": 2, "required": true, "doc": "[doluluk 0-1, boştaki hücre gerilimi V]" },
+    "cold_capacity": { "type": "table", "columns": 2, "doc": "[hava sıcaklığı °C, kullanılabilen kapasite oranı]" }
+  }
+}

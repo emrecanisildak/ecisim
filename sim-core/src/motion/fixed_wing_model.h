@@ -9,6 +9,7 @@
 #include "airframe.h"
 #include "jet_engine.h"
 #include "jsbsim_aircraft.h"
+#include "propeller_engine.h"
 
 namespace simcore {
 
@@ -31,6 +32,17 @@ struct EngineInstall {
     Vec3 position;
 };
 
+struct PropellerInstall {
+    std::string name;
+    ShaftEngineModel engine;
+    PropellerModel propeller;
+    Vec3 position;
+};
+
+struct IcingModel {
+    double mass, build_time, shed_time;  // kg, s, s
+};
+
 struct FixedWingModel {
     explicit FixedWingModel(const Definition& definition);
 
@@ -38,6 +50,9 @@ struct FixedWingModel {
     std::vector<SurfaceModel> surfaces;
     std::vector<std::string> surface_names;
     std::vector<EngineInstall> engines;
+    std::vector<PropellerInstall> propellers;
+    std::optional<IcingModel> icing;
+    double max_takeoff = 1e9;        // kg
     std::vector<ContactModel> wheels;
     double gear_time = 0;            // s
     bool gear_retractable = false;

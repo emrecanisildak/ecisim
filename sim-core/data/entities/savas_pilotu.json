@@ -1,0 +1,13 @@
+{
+  "id": "savas_pilotu",
+  "extends": "insan",
+  "display_name": "Savaş pilotu",
+  "note": "Üzerindeki yük 10 kg; Design.md 14.3'te varsayım.",
+  "qualifications": ["savas_ucagi_pilotu"],
+  "fit": [
+    { "mount": "bas", "equipment": "pilot_kaski" },
+    { "mount": "bacaklar", "equipment": "g_elbisesi" },
+    { "mount": "gogus", "equipment": "can_yelegi" },
+    { "mount": "sirt", "equipment": "kemer_takimi" }
+  ]
+}

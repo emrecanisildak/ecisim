@@ -1,0 +1,11 @@
+{
+  "id": "kemer_takimi",
+  "type": "harness",
+  "display_name": "Kemer takımı",
+  "mass_kg": 3.5,
+  "fit_s": 40,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "Design.md 14.3: toplam 10 kg, varsayım, kaynak bulunamadı" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "polis",
+  "extends": "insan",
+  "display_name": "Polis",
+  "note": "Üzerindeki yük 9,7 kg (72 polisin ölçümü, PMC12452377).",
+  "fit": [
+    { "mount": "gogus", "equipment": "polis_yelegi" },
+    { "mount": "bel", "equipment": "polis_kemeri" },
+    { "mount": "omuz", "equipment": "el_telsizi" }
+  ]
+}

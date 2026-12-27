@@ -1,0 +1,19 @@
+{
+  "id": "dizel_8l_220kw",
+  "display_name": "7,7 L sıralı 6 dizel, 220 kW (Mercedes-Benz OM 936)",
+  "note": "Kaynaklı noktalar: 1200-1600 devir/dk'da 1200 N·m ve 220 kW. 220 kW'ın devri 1800 alındı (1167 N·m).",
+  "torque_table": [[500, 450], [700, 700], [900, 950], [1050, 1120], [1200, 1200], [1600, 1200], [1800, 1167], [2000, 1000], [2200, 800], [2500, 400]],
+  "friction_table": [[0, 70], [600, 85], [1000, 105], [1500, 140], [2000, 190], [2500, 240]],
+  "inertia_kgm2": 1.4,
+  "idle_rpm": 600,
+  "max_rpm": 2300,
+  "response_s": 0.35,
+  "sources": {
+    "torque_table": {
+      "status": "estimated",
+      "source": "Mercedes-Benz Citaro veri sayfası (04/2026): OM 936, 220 kW, 1200 N·m @ 1200-1600; Mercedes-Benz Truck EURO VI Powertrain broşürü: en yüksek güç 1800 devir/dk; eğrinin biçimi tahmin"
+    },
+    "friction_table": { "status": "estimated", "source": "Hacimden (7,7 L) yaklaşık sürtünme basıncıyla" },
+    "inertia_kgm2": { "status": "estimated", "source": "Sınıfına göre" }
+  }
+}

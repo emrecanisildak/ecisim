@@ -1,0 +1,65 @@
+{
+  "id": "tenteli_13_6m",
+  "display_name": "3 akslı tenteli yarı römork, 13,6 m",
+  "mass_kg": 7000,
+  "cg_m": [-6.9, 0, 1.05],
+  "inertia_kgm2": [9000, 110000, 112000],
+  "king_pin_height_m": 1.15,
+  "aero": { "cda_m2": 1.5, "height_m": 2.4 },
+  "axles": [
+    {
+      "name": "romork_1",
+      "x_m": -6.4,
+      "half_track_m": 1.02,
+      "tire": "agir_romork_385_65r225",
+      "wheel_inertia_kgm2": 15,
+      "suspension": "air",
+      "ride_frequency_hz": 1.7,
+      "damping_ratio": 0.3,
+      "anti_roll_n_per_m": 700000,
+      "bump_travel_m": 0.12,
+      "brake_torque_nm": 16000,
+      "parking_brake_torque_nm": 9000
+    },
+    {
+      "name": "romork_2",
+      "x_m": -7.71,
+      "half_track_m": 1.02,
+      "tire": "agir_romork_385_65r225",
+      "wheel_inertia_kgm2": 15,
+      "suspension": "air",
+      "ride_frequency_hz": 1.7,
+      "damping_ratio": 0.3,
+      "anti_roll_n_per_m": 700000,
+      "bump_travel_m": 0.12,
+      "brake_torque_nm": 16000,
+      "parking_brake_torque_nm": 9000
+    },
+    {
+      "name": "romork_3",
+      "x_m": -9.02,
+      "half_track_m": 1.02,
+      "tire": "agir_romork_385_65r225",
+      "wheel_inertia_kgm2": 15,
+      "suspension": "air",
+      "ride_frequency_hz": 1.7,
+      "damping_ratio": 0.3,
+      "anti_roll_n_per_m": 700000,
+      "bump_travel_m": 0.12,
+      "brake_torque_nm": 16000,
+      "parking_brake_torque_nm": 9000
+    }
+  ],
+  "legs": { "x_m": -2.4, "half_track_m": 0.85, "move_s": 20, "spring_n_per_m": 3000000, "damping_ns_per_m": 60000, "friction": 0.6 },
+  "brake_delay_s": 0.2,
+  "brake_rise_s": 0.28,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "Bu sınıfta boş römork 6-7,5 t; kaynaksız" },
+    "cg_m": { "status": "estimated", "source": "Boş kütleyle birlikte seçildi: 25.200 kg yükle toplam, A.6'nın 32.200 kg'lık yüklü römorkunu verir" },
+    "inertia_kgm2": { "status": "estimated", "source": "13,6 m uzunluktaki kasadan; yükle toplamı A.6'nın değerini verir" },
+    "axles": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
+    "brake_delay_s": { "status": "estimated", "source": "UN R13 Ek 6 sınırına (0,6 s'de %75) uyacak biçimde" },
+    "brake_rise_s": { "status": "estimated", "source": "UN R13 Ek 6 sınırına (0,6 s'de %75) uyacak biçimde" },
+    "legs": { "status": "estimated", "source": "Boyutlar tahmin; sertlik ayağın birkaç mm çökmesine göre" }
+  }
+}

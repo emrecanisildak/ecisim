@@ -96,6 +96,8 @@ public:
 	const FSimCamera& GetCamera() const { return Camera; }
 	/** Çizilen gövdenin yeri. Model gövdeye göre oynatılıyorsa (yerde burnu kalkık helikopter) aktörünkinden farklıdır. */
 	FTransform GetDrawnBody() const;
+	/** Modeli olmayan tür (visuals.json: waiting_for_model) hareket eder ama çizilmez. */
+	bool HasModel() const;
 	/** visuals.json ile model veya paket arasındaki uyumsuzluklar; boş olmalıdır. */
 	const TArray<FString>& GetVisualProblems() const { return VisualProblems; }
 

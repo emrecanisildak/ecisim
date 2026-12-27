@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -14,11 +15,38 @@ namespace simcore {
 
 using EntityId = std::uint32_t;
 
+// Birden çok gövdeli araçta ilk gövde dışındakiler, örneğin yarı römork.
+struct BodyPose {
+    std::string name;
+    State state;
+};
+
 struct Event {
     std::int64_t step = 0;
     std::string type;    // "attached", "detached", "fault", "fault_cleared", "shut_down"
     std::string source;  // takma noktası
     std::string detail;
+};
+
+struct SeatInfo {
+    std::string name;
+    Vec3 position;  // oturanın ağırlık merkezi, gövde ekseni
+    double max_mass = 0;
+    bool crew = false;
+    std::vector<std::string> controls;  // bu koltuktan kullanılanlar; "*" hepsi, takma noktası adı o ekipmanınkiler
+    std::optional<Vec3> entry;          // biniş noktası, gövde ekseni; yoksa binilemez
+    double entry_time = 0;              // s
+    std::string door;                   // binmek ve inmek için açık olması gereken kapı
+    std::string needs;                  // istenen nitelik
+    bool occupied = false;
+
+    bool Offers(const std::string& control) const;
+};
+
+// Süreli takma veya sökme: kişinin yelek giymesi, yer ekibinin yük takması.
+struct Fitting {
+    std::string mount, equipment;  // sökmede equipment boş
+    double left = 0, total = 0;    // s
 };
 
 // Bir adımın salt okunur sonucu. Unreal ve görüntüleyici yalnızca bunu okur.
@@ -27,6 +55,8 @@ struct StatePacket {
     std::string definition;
     std::int64_t step = 0;
     State state;
+    std::vector<BodyPose> bodies;  // ilk gövde dışındakiler
+    std::vector<Vec3> path;  // önümüzdeki 1 s, 0,1 s aralıkla; yalnızca kişilerde
     ReadoutList readouts;  // hareket modelininkiler, sonra "takma_noktasi.ad" biçiminde ekipmanınkiler
 
     struct Equipment {
@@ -58,14 +88,35 @@ public:
     std::string WhyNotFit(const std::string& mount, const Definition& equipment) const;  // uygunsa boş
     std::vector<MountPoint> Mounts() const;  // takılı ekipmanın sunduğu noktalar dahil
     Subsystem* Find(const std::string& mount);
+    const Subsystem* Find(const std::string& mount) const { return const_cast<Entity*>(this)->Find(mount); }
+    double Supply(const std::string& name) const;  // çalışan ekipmanın sağladığı kaynak, örneğin satcom
+
+    // Ekipmanın fit_s süresi kadar sürer; bitince Attach veya Detach olur. Süre 0 ise hemen.
+    CommandResult StartAttach(const std::string& mount, const std::string& equipment);
+    CommandResult StartDetach(const std::string& mount);
+    const std::optional<Fitting>& CurrentFitting() const { return fitting_; }
 
     CommandResult Seat(const std::string& seat, double mass);
     void Unseat(const std::string& seat);
+    void SetOccupantMass(const std::string& seat, double mass);
+    std::vector<SeatInfo> Seats() const;
+    const SeatInfo* FindSeat(const std::string& seat) const;
 
-    void SetFault(const std::string& mount, bool faulted);  // eğitmen komutu
+    // Eğitmen komutu. part: takma noktası veya hareket modelinin parçası (motor, yüzey, rotor).
+    void SetFault(const std::string& part, bool faulted);
+    std::vector<std::string> FaultPoints() const;
     std::vector<Limit> Limits() const;  // takılı ekipmanın getirdiği sınırlar, her adda en dar aralık
 
     double ExtraMass() const;  // takılı ekipman ve oturanlar, kg
+    double TotalMass() const;  // boş kütle, ekipman ve oturanlar; yakıt hariç
+
+    // Koltuktaki kişi: konumu seat'ten gelir, kendi hareketi durur. nullptr ile kalkar. Oturamayan türde false.
+    // Kişiyi koltuğa World oturtur.
+    bool Carry(const State* seat) { return motion_->Carry(seat); }
+    bool CanBeCarried() const { return motion_->CanBeCarried(); }
+    bool CanStandAt(const Vec3& position, double heading_deg, const Environment& environment) const {
+        return motion_->CanStandAt(position, heading_deg, environment);
+    }
 
     void Reset(const StartState& start, const Environment& environment);
     void Step(const Environment& environment, double dt);
@@ -77,23 +128,23 @@ private:
         std::string mount;
         std::unique_ptr<Subsystem> subsystem;
         double resource_share = 1;
+        std::size_t body = 0;  // 0 ilk gövde
     };
     struct SeatSlot {
-        std::string name;
-        Vec3 position;
-        double max_mass = 0;
+        SeatInfo info;
         bool mass_in_hull = false;  // boş kütle bu koltuktakini zaten içeriyor
         double occupant_mass = 0;
-        bool occupied = false;
     };
     struct Resource {
         std::string name;
         double supply = 0;
         bool share = false;  // politika: paylaştır; değilse kapat
+        double reserved = 0;  // platformun kendi tüketimi
     };
 
     CommandResult Mount(const std::string& mount, const std::string& equipment);
     void DistributeResources();
+    void EquipmentChanged();
     SubsystemContext ContextFor(const Attached& item, const Environment& environment, double dt) const;
     void Log(std::string type, std::string source, std::string detail);
 
@@ -105,10 +156,12 @@ private:
     std::vector<std::size_t> continuous_;  // commands_ sırası -> motion_controls_ sırası
     std::vector<double> commands_;
     std::vector<MountPoint> hull_mounts_;
+    std::vector<std::string> extra_bodies_;
     std::vector<Attached> attached_;
     std::vector<SeatSlot> seats_;
     std::vector<Resource> resources_;
     std::vector<Event> events_;
+    std::optional<Fitting> fitting_;
     std::int64_t step_ = 0;
 };
 

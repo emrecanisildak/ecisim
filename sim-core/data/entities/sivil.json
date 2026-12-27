@@ -1,0 +1,15 @@
+{
+  "id": "sivil",
+  "extends": "insan",
+  "display_name": "Sivil",
+  "note": "Yürüyüş hızı profile kumandasıyla yaşa ve cinsiyete göre seçilir.",
+  "walk_by_age": [
+    [23.5, 1.18, 1.11, 1.85, 1.57],
+    [44.5, 1.21, 1.14, 1.75, 1.64],
+    [64.5, 1.16, 1.05, 1.67, 1.51],
+    [82.5, 0.97, 0.95, 1.39, 1.28]
+  ],
+  "sources": {
+    "walk_by_age": { "status": "published", "source": "1.320 yetişkin, 4 m yürüyüş: pmc.ncbi.nlm.nih.gov/articles/PMC6363908 (Design.md 14.3); yaş aralığının ortası" }
+  }
+}

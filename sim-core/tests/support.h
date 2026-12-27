@@ -26,7 +26,9 @@ public:
         std::filesystem::create_directories(root_ / "fields/motion");
         for (const char* name : {"entities.json", "equipment.json", "fits.json"})
             std::filesystem::copy_file(ShippedData() / "fields" / name, root_ / "fields" / name);
+        std::filesystem::copy(ShippedData() / "fields/equipment", root_ / "fields/equipment", std::filesystem::copy_options::recursive);
         Write("fields/motion/test_motion.json", R"({"fields": {
+            "mass_includes_crew": {"type": "bool", "required": true},
             "mass_kg": {"type": "number", "unit": "kg", "min": 1, "max": 1000, "required": true},
             "inertia": {"type": "numbers", "size": 3, "depends_on": ["mass_kg", "axles.*.x_m"]},
             "curve": {"type": "table", "columns": 2},

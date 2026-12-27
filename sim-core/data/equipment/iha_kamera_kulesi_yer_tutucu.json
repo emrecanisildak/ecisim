@@ -1,0 +1,13 @@
+{
+  "id": "iha_kamera_kulesi_yer_tutucu",
+  "type": "camera",
+  "display_name": "İHA kamera kulesi yer tutucusu",
+  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "mass_kg": 60,
+  "cda_m2": 0.09,
+  "starts_on": false,
+  "requests": [
+    { "name": "electrical", "amount": 400 },
+    { "name": "data_rate", "amount": 6000000 }
+  ]
+}

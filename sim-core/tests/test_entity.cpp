@@ -40,7 +40,7 @@ private:
     bool open_ = false;
 };
 REGISTER_SUBSYSTEM("draining_tank", DrainingTank);
-REGISTER_SUBSYSTEM("gimbal", Subsystem);
+REGISTER_SUBSYSTEM("tasiyici", Subsystem);
 
 struct Fixture {
     test::TempData data;
@@ -52,7 +52,7 @@ struct Fixture {
           "resources": [{"name": "electrical", "supply": 100}, {"name": "data_rate", "supply": 50, "policy": "paylastir"}],
           "seats": [{"name": "surucu", "at_m": [1, 0, 1], "crew": true, "max_mass_kg": 150}, {"name": "yolcu", "at_m": [0, 0, 1]}],
           "mounts": [
-            {"name": "tavan", "at_m": [0, 0, 2], "max_mass_kg": 30, "accepts": ["sign", "cargo", "gimbal"]},
+            {"name": "tavan", "at_m": [0, 0, 2], "max_mass_kg": 30, "accepts": ["sign", "cargo", "tasiyici"]},
             {"name": "sol", "at_m": [0, 1, 0], "max_mass_kg": 500, "accepts": ["cargo", "sign", "draining_tank", "camera"]},
             {"name": "sag", "at_m": [0, -1, 0], "max_mass_kg": 500, "accepts": ["cargo", "sign"]}],
           "fit": [{"mount": "tavan", "equipment": "lamba"}]})");
@@ -64,7 +64,7 @@ struct Fixture {
           "requests": [{"name": "electrical", "amount": 60}], "priority": 90, "limits": [{"name": "speed", "max": 30}]})");
         data.Write("equipment/yuk.json", R"({"id": "yuk", "type": "cargo", "display_name": "Yük", "mass_kg": 20, "cda_m2": 0.5})");
         data.Write("equipment/depo.json", R"({"id": "depo", "type": "draining_tank", "display_name": "Depo", "mass_kg": 50})");
-        data.Write("equipment/gimbal.json", R"({"id": "gimbal", "type": "gimbal", "display_name": "Gimbal", "mass_kg": 20,
+        data.Write("equipment/gimbal.json", R"({"id": "gimbal", "type": "tasiyici", "display_name": "Gimbal", "mass_kg": 20,
           "mounts": [{"name": "kamera", "at_m": [0.5, 0, 0.1], "max_mass_kg": 15, "accepts": ["camera"]}]})");
         data.Write("equipment/kamera.json", R"({"id": "kamera", "type": "camera", "display_name": "Kamera", "mass_kg": 8,
           "requests": [{"name": "data_rate", "amount": 100}]})");

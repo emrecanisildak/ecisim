@@ -1,5 +1,6 @@
-// Tekerlekli kara aracı: tek gövdeli 6-DOF, fırça lastik, süspansiyon, tork konvertörlü otomatik
-// şanzıman, ABS ve çekiş kontrolü (Design.md 13). Araç adı içermez; bütün farklar veridedir.
+// Tekerlekli kara aracı: 6-DOF gövde, fırça lastik, süspansiyon, otomatik şanzıman, ABS ve çekiş kontrolü;
+// ağır araçta havalı süspansiyon ve fren, retarder, beşinci tekere bağlı ikinci gövde (Design.md 13).
+// Araç adı içermez; bütün farklar veridedir.
 #include <array>
 #include <cmath>
 #include <memory>
@@ -19,8 +20,15 @@ constexpr double kBristleDamping = 0.04; // s; duran araçta lastik uçlarının
 constexpr double kDampingFade = 1.0;     // m/s; sönüm bu hızda biter
 constexpr double kSlipSpeedFloor = 3.0;  // m/s; kalkışta kayma oranının paydası
 constexpr int kBrakeIterations = 8;
+constexpr double kLevelTime = 3.0;       // s; havalı süspansiyonun körükleri doldurma süresi
+constexpr double kFullPressure = 600.0;  // kPa; depo basıncı bunun altına inince tam fren alınamaz
+constexpr double kJointCorrection = 0.2; // beşinci tekerdeki konum hatasının bir alt adımda giderilen payı
+constexpr double kJointSpeed = 0.5;      // m/s; römork takılırken yerine çekilme hızı
+constexpr double kCoupleReach = 0.3;     // m; king pim bundan yakınsa kilitlenir
+constexpr double kClutchSlip = 5.0;     // rad/s; kavramanın tam tork ilettiği kayma
+constexpr double kLegLift = 0.35;        // m; toplanmış ayağın yerden yüksekliği
 
-enum Command { kSteer, kThrottle, kBrake, kCommandCount };
+enum Command { kSteer, kThrottle, kBrake, kTrailerBrake };
 
 double Lerp(double a, double b, double t) { return a + (b - a) * t; }
 double Clamp01(double v) { return std::clamp(v, 0.0, 1.0); }
@@ -32,6 +40,34 @@ struct Wheel {
     double load = 0, force_x = 0, force_y = 0, slip = 0;
     double travel = 0;                     // boş araçtaki duruşa göre çökme, m
     double steer = 0;                      // rad, sola artı (gövde z ekseni)
+    double support = 0;                    // yayın duruştaki kuvveti, N; havalı süspansiyonda yükle değişir
+    double spring = 0, damper = 0, bump_spring = 0;
+};
+
+// Pedaldan fren silindirine: ölü zaman, sonra birinci mertebe gecikme.
+class BrakeLine {
+public:
+    void Configure(double delay, double rise) {
+        rise_ = rise;
+        history_.assign(static_cast<std::size_t>(std::lround(delay * kInnerRate)) + 1, 0.0);
+        Reset();
+    }
+    void Reset() {
+        std::fill(history_.begin(), history_.end(), 0.0);
+        next_ = 0;
+        pressure_ = 0;
+    }
+    double Step(double command, double dt) {
+        history_[next_] = command;
+        next_ = (next_ + 1) % history_.size();
+        pressure_ += (history_[next_] - pressure_) * (1 - std::exp(-dt / rise_));
+        return pressure_;
+    }
+
+private:
+    std::vector<double> history_{0.0};
+    std::size_t next_ = 0;
+    double rise_ = 0.1, pressure_ = 0;
 };
 
 struct TireForce {
@@ -69,15 +105,37 @@ public:
         model_ = definition.Compiled<GroundModel>();
         wheels_.assign(model_->axles.size() * 2, {});
         contacts_.resize(wheels_.size());
+        states_.resize(model_->bodies.size());
+        loads_.resize(states_.size());
+        frames_.resize(states_.size());
+        brake_.assign(states_.size(), 0.0);
+        doors_.assign(model_->doors.size(), 0.0);
+        door_open_.assign(model_->doors.size(), false);
+        if (model_->air_brake) {
+            lines_.resize(states_.size());
+            lines_[0].Configure(model_->air_brake->delay, model_->air_brake->rise);
+            if (model_->trailer) lines_[1].Configure(model_->trailer->brake_delay, model_->trailer->brake_rise);
+        }
     }
 
     void Reset(const StartState& start, const Environment& environment) override {
         const GroundSample ground = environment.terrain->Sample(start.position.x, start.position.y);
-        state_ = {};
-        state_.position = {start.position.x, start.position.y, ground.height};
-        state_.orientation = OrientationFrom(start.heading_deg, ground.normal);
-        state_.velocity = state_.orientation.ToMatrix() * Vec3{start.speed, 0, 0};
-        state_.on_ground = true;
+        State& lead = states_[0];
+        lead = {};
+        lead.position = {start.position.x, start.position.y, ground.height};
+        lead.orientation = OrientationFrom(start.heading_deg, ground.normal);
+        lead.velocity = lead.orientation.ToMatrix() * Vec3{start.speed, 0, 0};
+        lead.on_ground = true;
+        if (model_->trailer) {  // römork aracın arkasında, düz
+            State& trailer = states_[1];
+            trailer = lead;
+            trailer.position = lead.position + lead.orientation.ToMatrix() * (model_->trailer->hitch - model_->trailer->king_pin);
+        }
+        coupled_ = model_->trailer.has_value();
+        legs_ = 0;
+        legs_down_ = false;
+        feet_[0] = feet_[1] = {};
+        roll_moment_ = 0;
 
         steer_ = 0;
         throttle_ = 0;
@@ -89,39 +147,80 @@ public:
         // Motoru çalışan araç sürülmeye hazırdır; duran ve kapalı araç park hâlindedir.
         selector_ = start.engine_on ? 'D' : (start.speed == 0 ? 'P' : 'N');
         parking_brake_ = selector_ == 'P';
+        retarder_stage_ = 0;
+        air_pressure_ = model_->air_brake ? model_->air_brake->max_pressure : 0;
+        for (BrakeLine& line : lines_) line.Reset();
+        std::fill(brake_.begin(), brake_.end(), 0.0);
+        std::fill(doors_.begin(), doors_.end(), 0.0);
+        std::fill(door_open_.begin(), door_open_.end(), false);
 
         for (std::size_t i = 0; i < wheels_.size(); ++i) {
+            const AxleModel& axle = AxleOf(i);
             wheels_[i] = {};
-            wheels_[i].spin_rate = start.speed / AxleOf(i).tire.radius;
-            wheels_[i].load = AxleOf(i).static_load;
+            wheels_[i].spin_rate = start.speed / axle.tire.radius;
+            wheels_[i].load = axle.static_load;
+            wheels_[i].support = axle.static_load;
+            wheels_[i].spring = axle.spring;
+            wheels_[i].damper = axle.damper;
+            wheels_[i].bump_spring = axle.bump_spring;
         }
         gear_ = StartingGear();
         from_ratio_ = GearRatio(gear_);
         const double turbine = std::abs(DriveRatio()) * MeanDrivenSpeed();
         engine_speed_ = engine_on_ ? std::max(model_->engine.idle_rpm / kRpm, turbine) : 0;
+        starting_ = true;  // yük ilk adımda bilinir; havalı süspansiyon ona göre dolu başlar
     }
 
     void Step(const Contributions& extra, const std::vector<double>& commands, const Environment& environment,
               double dt) override {
         // Yük dağılımı adım içinde sabittir.
-        const double mass = model_->mass + extra.mass;
-        const Vec3 cg = (model_->cg * model_->mass + extra.mass_moment) * (1 / mass);
-        const Mat3 inertia = model_->inertia_origin + extra.inertia + PointInertia(mass, cg) * -1.0;
-        const Body body{mass, cg, inertia, inertia.Inverted(), extra.force, extra.moment - Cross(cg, extra.force)};
+        for (std::size_t b = 0; b < states_.size(); ++b) {
+            const ChassisModel& hull = model_->bodies[b];
+            const Contributions& part = b == 0 ? extra : extra.bodies[b - 1];
+            const double mass = hull.mass + part.mass;
+            const Vec3 cg = (hull.cg * hull.mass + part.mass_moment) * (1 / mass);
+            const Mat3 inertia = hull.inertia_origin + part.inertia + PointInertia(mass, cg) * -1.0;
+            loads_[b] = {mass, cg, inertia, inertia.Inverted(), part.force, part.moment - Cross(cg, part.force)};
+        }
+        if (starting_) FillAirSprings();
+        starting_ = false;
+
+        for (std::size_t i = 0; i < doors_.size(); ++i) {
+            const double step = dt / model_->doors[i].open_time;
+            doors_[i] = std::clamp(doors_[i] + (door_open_[i] ? step : -step), 0.0, 1.0);
+        }
+        if (model_->trailer) {
+            const double step = dt / model_->trailer->leg_time;
+            legs_ = std::clamp(legs_ + (legs_down_ ? step : -step), 0.0, 1.0);
+        }
 
         const int count = std::max(1, static_cast<int>(std::lround(dt * kInnerRate)));
-        for (int i = 0; i < count; ++i) SubStep(body, commands, environment, dt / count);
+        for (int i = 0; i < count; ++i) SubStep(commands, environment, dt / count);
     }
 
-    const State& GetState() const override { return state_; }
+    const State& GetState() const override { return states_[0]; }
+    std::vector<std::string> ExtraBodies() const override {
+        std::vector<std::string> names;
+        for (std::size_t b = 1; b < model_->bodies.size(); ++b) names.push_back(model_->bodies[b].name);
+        return names;
+    }
+    const State& BodyState(std::size_t body) const override { return states_[body]; }
 
     ControlList Controls() const override {
-        return {{"steer", ControlType::Continuous, -1, 1, {}},
-                {"throttle", ControlType::Continuous, 0, 1, {}},
-                {"brake", ControlType::Continuous, 0, 1, {}},
-                {"engine", ControlType::Switch, 0, 1, {}},
-                {"gear", ControlType::Switch, 0, 0, {"P", "R", "N", "D"}},
-                {"parking_brake", ControlType::Switch, 0, 1, {}}};
+        ControlList list = {{"steer", ControlType::Continuous, -1, 1, {}},
+                            {"throttle", ControlType::Continuous, 0, 1, {}},
+                            {"brake", ControlType::Continuous, 0, 1, {}}};
+        if (model_->trailer) list.push_back({"trailer_brake", ControlType::Continuous, 0, 1, {}});
+        list.push_back({"engine", ControlType::Switch, 0, 1, {}});
+        list.push_back({"gear", ControlType::Switch, 0, 0, {"P", "R", "N", "D"}});
+        list.push_back({"parking_brake", ControlType::Switch, 0, 1, {}});
+        if (model_->retarder) list.push_back({"retarder", ControlType::Switch, 0, static_cast<double>(model_->retarder->stages), {}});
+        if (model_->trailer) {
+            list.push_back({"trailer_coupled", ControlType::Switch, 0, 1, {}});
+            list.push_back({"trailer_legs", ControlType::Switch, 0, 1, {}});  // 1 aşağı
+        }
+        for (const DoorModel& door : model_->doors) list.push_back({"door_" + door.name, ControlType::Switch, 0, 1, {}});
+        return list;
     }
 
     CommandResult Handle(const ControlCommand& command) override {
@@ -137,7 +236,7 @@ public:
                 return CommandResult::Reject("vites P, R, N veya D olmalı");
             const char wanted = command.text[0];
             if (wanted == selector_) return CommandResult::Accept();
-            if ((wanted == 'P' || wanted == 'R') && Norm(state_.velocity) > kStopped)
+            if ((wanted == 'P' || wanted == 'R') && Norm(states_[0].velocity) > kStopped)
                 return CommandResult::Reject(command.text + " yalnızca araç dururken seçilir");
             selector_ = wanted;
             gear_ = wanted == 'D' ? StartingGear() : 1;
@@ -150,6 +249,23 @@ public:
             parking_brake_ = command.value != 0;
             return CommandResult::Accept();
         }
+        if (command.name == "retarder" && model_->retarder) {
+            const int stage = static_cast<int>(std::lround(command.value));
+            if (stage < 0 || stage > model_->retarder->stages)
+                return CommandResult::Reject("retarder kademesi 0 ile " + std::to_string(model_->retarder->stages) + " arasında olmalı");
+            if (stage > 0 && !engine_on_) return CommandResult::Reject("retarder yalnızca motor çalışırken devreye girer");
+            retarder_stage_ = stage;
+            return CommandResult::Accept();
+        }
+        if (command.name == "trailer_legs" && model_->trailer) return MoveLegs(command.value != 0);
+        if (command.name == "trailer_coupled" && model_->trailer) return command.value != 0 ? Couple() : Uncouple();
+        for (std::size_t i = 0; i < doors_.size(); ++i) {
+            if (command.name != "door_" + model_->doors[i].name) continue;
+            const bool open = command.value != 0;
+            if (open && Norm(states_[0].velocity) > kStopped) return CommandResult::Reject("kapı yalnızca araç dururken açılır");
+            door_open_[i] = open;
+            return CommandResult::Accept();
+        }
         return MotionModel::Handle(command);
     }
 
@@ -158,6 +274,7 @@ public:
             out.push_back({std::move(name), value, unit, group, std::move(text)});
         };
         using enum ReadoutGroup;
+        const State& state_ = states_[0];
         const Vec3 velocity = state_.orientation.ToMatrix().Transposed() * state_.velocity;
         add("speed", velocity.x, "m/s", Operator);
         add("heading", state_.HeadingDeg(), "deg", Operator);
@@ -171,12 +288,31 @@ public:
         add("longitudinal_g", state_.acceleration.x / kGravity, "g", Operator);
         add("lateral_g", -state_.acceleration.y / kGravity, "g", Operator);  // sağa artı
 
+        if (model_->air_brake) {
+            add("air_pressure", air_pressure_, "kPa", Operator);
+            add("warning_air_pressure", air_pressure_ < model_->air_brake->spring_pressure, "", Operator);
+        }
+        if (model_->retarder) add("retarder", retarder_stage_, "", Operator);
+        if (!doors_.empty()) add("door_open", AnyDoorOpen(), "", Operator);
+        if (model_->trailer) {
+            const Vec3 ahead = state_.orientation.ToMatrix().Transposed() * (states_[1].orientation.ToMatrix() * Vec3{1, 0, 0});
+            add("trailer_coupled", coupled_, "", Operator);
+            add("trailer_angle", -RadToDeg(std::atan2(ahead.y, ahead.x)), "deg", Operator);  // römorkun burnu sağa artı
+            add("trailer_legs", legs_, "", Operator);  // 0 toplanmış, 1 inik
+            add("trailer_roll", states_[1].RollDeg(), "deg", Instructor);
+            add("hitch_load", hitch_force_.z, "N", Instructor);  // çekiciye binen, aşağı artı
+            add("hitch_pull", hitch_force_.x, "N", Instructor);  // römorkun geriye çekişi, artı
+            add("brake_pressure_trailer", brake_[1], "", Instructor);
+        }
+        if (model_->air_brake) add("brake_pressure", brake_[0], "", Instructor);
+
         add("pitch", state_.PitchDeg(), "deg", Instructor);
         add("roll", state_.RollDeg(), "deg", Instructor);
         add("yaw_rate", -RadToDeg(state_.angular_velocity.z), "deg/s", Instructor);
         add("converter_locked", locked_, "", Instructor);
 
         add("steering", -steer_, "", Visual);  // -1…+1, sağa artı; direksiyon hız sınırından geçmiş
+        for (std::size_t i = 0; i < doors_.size(); ++i) add("door." + model_->doors[i].name, doors_[i], "", Visual);
         for (std::size_t i = 0; i < wheels_.size(); ++i) {
             const Wheel& wheel = wheels_[i];
             const std::string prefix = "wheel." + AxleOf(i).name + (i % 2 == 0 ? "_sol." : "_sag.");
@@ -190,16 +326,26 @@ public:
 
 private:
     struct Body {
-        double mass;
+        double mass = 0;
         Vec3 cg;
         Mat3 inertia, inverse_inertia;
         Vec3 force, moment;  // ekipmandan, gövde ekseni, ağırlık merkezine göre
+    };
+    struct Frame {  // alt adımın başındaki duruş ve yeni hızlar, dünya ekseni
+        Mat3 rotation;
+        Vec3 cg_offset, cg_position, spin;
+        Vec3 specific_force, cg_velocity;
+    };
+    struct Foot {  // römork ayağının yere bastığı nokta
+        bool touching = false;
+        Vec3 anchor;
     };
     struct Contact {
         bool touching = false;
         Vec3 point, normal, forward, left;  // dünya
         double vx = 0, vy = 0;              // temas noktasının yerdeki hızı
         Friction friction{1, 1};
+        double grip = 1;  // zeminin kuru asfalta oranı
     };
 
     const AxleModel& AxleOf(std::size_t wheel) const { return model_->axles[wheel / 2]; }
@@ -212,6 +358,65 @@ private:
         if (selector_ != 'D') return 0;
         const double progress = box.shift_time > 0 ? 1 - shift_left_ / box.shift_time : 1;
         return Lerp(from_ratio_, GearRatio(gear_), Clamp01(progress)) * model_->final_drive;
+    }
+
+    bool AnyDoorOpen() const {
+        return std::any_of(doors_.begin(), doors_.end(), [](double d) { return d > 0; });
+    }
+    // Havalı frende basınç düşünce veya römorkun havası kesilince yaylı fren kapanır.
+    bool SpringBrake(std::size_t body) const {
+        if (body == 1 && !coupled_) return true;
+        return model_->air_brake && air_pressure_ < model_->air_brake->spring_pressure;
+    }
+
+    CommandResult MoveLegs(bool down) {
+        if (Norm(states_[0].velocity) > kStopped && coupled_) return CommandResult::Reject("römork ayakları yalnızca dururken oynatılır");
+        if (!down && !coupled_) return CommandResult::Reject("römork çekiciye bağlı değilken ayakları toplanmaz");
+        legs_down_ = down;
+        return CommandResult::Accept();
+    }
+    CommandResult Uncouple() {
+        if (!coupled_) return CommandResult::Accept();
+        if (Norm(states_[0].velocity) > kStopped) return CommandResult::Reject("römork yalnızca dururken bırakılır");
+        if (legs_ < 1) return CommandResult::Reject("römork ayakları inik değil");
+        coupled_ = false;
+        hitch_force_ = {};
+        return CommandResult::Accept();
+    }
+    CommandResult Couple() {
+        if (coupled_) return CommandResult::Accept();
+        if (Norm(states_[0].velocity) > kStopped) return CommandResult::Reject("römork yalnızca dururken takılır");
+        const Vec3 gap = states_[0].orientation.ToMatrix().Transposed() * (PinPosition(1) - PinPosition(0));
+        if (std::hypot(gap.x, gap.y) > kCoupleReach || std::abs(gap.z) > kCoupleReach)
+            return CommandResult::Reject("king pim beşinci tekerin ağzında değil");
+        coupled_ = true;
+        return CommandResult::Accept();
+    }
+    Vec3 PinPosition(std::size_t body) const {
+        const State& s = states_[body];
+        return s.position + s.orientation.ToMatrix() * (body == 0 ? model_->trailer->hitch : model_->trailer->king_pin);
+    }
+
+    // Havalı süspansiyonun körükleri o anki yükü taşıyacak kadar dolu başlar.
+    void FillAirSprings() {
+        double pin_load = 0, trailer_load = 0;
+        if (model_->trailer) {
+            pin_load = model_->PinLoad(loads_[1].mass, loads_[1].cg.x);
+            trailer_load = model_->TrailerLoad(loads_[1].mass, loads_[1].cg.x);
+        }
+        for (std::size_t i = 0; i < wheels_.size(); ++i) {
+            const AxleModel& axle = AxleOf(i);
+            if (!axle.air_suspension) continue;
+            SetSupport(wheels_[i], axle, axle.body == 0 ? model_->LeadLoad(axle, loads_[0].mass, loads_[0].cg.x, pin_load) : trailer_load);
+        }
+    }
+    // Körükte yay sertliği taşıdığı yükle orantılıdır, doğal frekans değişmez.
+    static void SetSupport(Wheel& wheel, const AxleModel& axle, double load) {
+        wheel.support = std::max(load, 0.2 * axle.static_load);
+        const double corner_mass = wheel.support / kGravity;
+        wheel.spring = corner_mass * axle.omega * axle.omega;
+        wheel.damper = 2 * axle.damping_ratio * corner_mass * axle.omega;
+        wheel.bump_spring = axle.bump_ratio * wheel.spring;
     }
 
     double MeanDrivenSpeed() const {
@@ -230,46 +435,174 @@ private:
         return gear;
     }
 
-    void SubStep(const Body& body, const std::vector<double>& commands, const Environment& environment, double dt) {
-        const Mat3 rotation = state_.orientation.ToMatrix();
-        const Vec3 cg_offset = rotation * body.cg;
-        const Vec3 cg_position = state_.position + cg_offset;
-        const Vec3 spin = rotation * state_.angular_velocity;
+    void SubStep(const std::vector<double>& commands, const Environment& environment, double dt) {
+        for (std::size_t b = 0; b < states_.size(); ++b) {
+            Frame& frame = frames_[b];
+            frame.rotation = states_[b].orientation.ToMatrix();
+            frame.cg_offset = frame.rotation * loads_[b].cg;
+            frame.cg_position = states_[b].position + frame.cg_offset;
+            frame.spin = frame.rotation * states_[b].angular_velocity;
+        }
 
         Steer(commands[kSteer], dt);
-        FindContacts(rotation, spin, environment);
-        const double brake = Clamp01(commands[kBrake]);
-        UpdateSlipControls(brake, dt);
-        SpinWheels(Clamp01(commands[kThrottle]), brake, dt);
+        FindContacts(environment);
+        LevelAirSprings(dt);
+        UpdateBrakes(commands, dt);
+        UpdateSlipControls(dt);
+        SpinWheels(DriverThrottle(commands), dt);
 
-        Vec3 force = rotation * body.force;
-        Vec3 moment = rotation * body.moment;  // ağırlık merkezine göre, dünya ekseni
-        for (std::size_t i = 0; i < wheels_.size(); ++i) {
-            const Contact& contact = contacts_[i];
-            if (!contact.touching) continue;
-            const Vec3 f = contact.normal * wheels_[i].load + contact.forward * wheels_[i].force_x + contact.left * wheels_[i].force_y;
-            force += f;
-            moment += Cross(contact.point - cg_position, f);
+        for (std::size_t b = 0; b < states_.size(); ++b) {
+            Frame& frame = frames_[b];
+            const Body& body = loads_[b];
+            Vec3 force = frame.rotation * body.force;
+            Vec3 moment = frame.rotation * body.moment;  // ağırlık merkezine göre, dünya ekseni
+            for (std::size_t i = 0; i < wheels_.size(); ++i) {
+                const Contact& contact = contacts_[i];
+                if (!contact.touching || AxleOf(i).body != b) continue;
+                const Vec3 f = contact.normal * wheels_[i].load + contact.forward * wheels_[i].force_x + contact.left * wheels_[i].force_y;
+                force += f;
+                moment += Cross(contact.point - frame.cg_position, f);
+            }
+            if (b == 1) StandOnLegs(environment, force, moment);
+            const ChassisModel& hull = model_->bodies[b];
+            const Vec3 drag_arm = frame.rotation * hull.drag_point;
+            const Vec3 air = environment.wind - (states_[b].velocity + Cross(frame.spin, drag_arm));
+            const Vec3 drag = air * (0.5 * environment.AirAt(states_[b].position.z).density * hull.drag_area * Norm(air));
+            force += drag;
+            moment += Cross(drag_arm - frame.cg_offset, drag);
+
+            // Yarı örtük Euler: önce hız, sonra konum.
+            frame.specific_force = force * (1 / body.mass);
+            frame.cg_velocity = states_[b].velocity + Cross(frame.spin, frame.cg_offset) + (frame.specific_force - Vec3{0, 0, kGravity}) * dt;
+            Vec3& rate = states_[b].angular_velocity;
+            rate += body.inverse_inertia * (frame.rotation.Transposed() * moment - Cross(rate, body.inertia * rate)) * dt;
         }
-        const Vec3 drag_arm = rotation * model_->drag_point;
-        const Vec3 air = environment.wind - (state_.velocity + Cross(spin, drag_arm));
-        const Vec3 drag = air * (0.5 * environment.AirAt(state_.position.z).density * model_->drag_area * Norm(air));
-        force += drag;
-        moment += Cross(drag_arm - cg_offset, drag);
+        if (coupled_) HoldTrailer(dt);
 
-        // Yarı örtük Euler: önce hız, sonra konum.
-        const Vec3 specific_force = force * (1 / body.mass);
-        const Vec3 cg_velocity = state_.velocity + Cross(spin, cg_offset) + (specific_force - Vec3{0, 0, kGravity}) * dt;
-        const Mat3 to_body = rotation.Transposed();
-        Vec3& rate = state_.angular_velocity;
-        rate += body.inverse_inertia * (to_body * moment - Cross(rate, body.inertia * rate)) * dt;
-        state_.orientation.Integrate(rate, dt);
+        for (std::size_t b = 0; b < states_.size(); ++b) {
+            const Frame& frame = frames_[b];
+            State& state = states_[b];
+            state.orientation.Integrate(state.angular_velocity, dt);
+            const Mat3 new_rotation = state.orientation.ToMatrix();
+            const Vec3 new_offset = new_rotation * loads_[b].cg;
+            state.position = frame.cg_position + frame.cg_velocity * dt - new_offset;
+            state.velocity = frame.cg_velocity - Cross(new_rotation * state.angular_velocity, new_offset);
+            state.acceleration = frame.rotation.Transposed() * frame.specific_force;
+        }
+    }
 
-        const Mat3 new_rotation = state_.orientation.ToMatrix();
-        const Vec3 new_offset = new_rotation * body.cg;
-        state_.position = cg_position + cg_velocity * dt - new_offset;
-        state_.velocity = cg_velocity - Cross(new_rotation * rate, new_offset);
-        state_.acceleration = to_body * specific_force;
+    double DriverThrottle(const std::vector<double>& commands) const {
+        double throttle = Clamp01(commands[kThrottle]);
+        if (model_->speed_limit < 1e8) {
+            const double speed = std::abs(Dot(states_[0].velocity, frames_[0].rotation * Vec3{1, 0, 0}));
+            throttle *= Clamp01((model_->speed_limit - speed) / 0.5);
+        }
+        if (model_->door_interlock && AnyDoorOpen()) throttle = 0;
+        return throttle;
+    }
+
+    // Fren pedalı hidrolikte gecikmesizdir; havalı frende hattın gecikmesinden ve depodaki basınçtan geçer.
+    void UpdateBrakes(const std::vector<double>& commands, double dt) {
+        const double pedal = Clamp01(commands[kBrake]);
+        const double trailer = model_->trailer ? std::max(pedal, Clamp01(commands[kTrailerBrake])) : 0;
+        if (!model_->air_brake) {
+            brake_[0] = pedal;
+            if (model_->trailer) brake_[1] = coupled_ ? trailer : 0;
+            return;
+        }
+        const AirBrakeModel& air = *model_->air_brake;
+        const double available = Clamp01(air_pressure_ / kFullPressure);
+        double used = 0;
+        for (std::size_t b = 0; b < brake_.size(); ++b) {
+            const double before = brake_[b];
+            brake_[b] = lines_[b].Step(b == 0 ? pedal : coupled_ ? trailer : 0, dt) * available;
+            used += std::max(0.0, brake_[b] - before);
+        }
+        air_pressure_ -= air.use * used / static_cast<double>(brake_.size());
+        if (engine_on_) air_pressure_ += air.charge_rate * dt;
+        air_pressure_ = std::clamp(air_pressure_, 0.0, air.max_pressure);
+    }
+
+    // Beşinci teker: king pim yerinden ayrılmaz (noktasal kısıt). Römork sapmada ve yunuslamada serbesttir;
+    // yatmada tablanın sertliğiyle çekiciye bağlıdır. İkisi de örtük çözülür, boş ve hafif römorkta da kararlıdır.
+    void HoldTrailer(double dt) {
+        const TrailerModel& hitch = *model_->trailer;
+        Mat3 inverse[2];
+        Vec3 spin[2], arm[2];
+        for (int b = 0; b < 2; ++b) {
+            const Mat3& rotation = frames_[b].rotation;
+            inverse[b] = rotation * loads_[b].inverse_inertia * rotation.Transposed();
+            spin[b] = rotation * states_[b].angular_velocity;
+            arm[b] = rotation * ((b == 0 ? hitch.hitch : hitch.king_pin) - loads_[b].cg);
+        }
+        // Yatma: römorkun yukarı ekseni, tablanın mili olan çekicinin yan eksenine dik kalmalıdır.
+        const Vec3 side = frames_[0].rotation * Vec3{0, 1, 0}, up = frames_[1].rotation * Vec3{0, 0, 1};
+        const Vec3 axis = Cross(up, side);
+        const double tilt = Dot(up, side), rate = Dot(spin[1] - spin[0], axis);
+        const double looseness = Dot(axis, (inverse[0] + inverse[1]) * axis);
+        const double grip = hitch.roll_stiffness * dt + hitch.roll_damping;
+        roll_moment_ = -(hitch.roll_stiffness * tilt + grip * rate) / (1 + dt * grip * looseness);
+        spin[1] += inverse[1] * axis * (roll_moment_ * dt);
+        spin[0] -= inverse[0] * axis * (roll_moment_ * dt);
+
+        const Vec3 gap = (frames_[1].cg_position + arm[1]) - (frames_[0].cg_position + arm[0]);
+        Vec3 pull = gap * (kJointCorrection / dt);
+        if (const double speed = Norm(pull); speed > kJointSpeed) pull = pull * (kJointSpeed / speed);
+        const Vec3 slip = frames_[1].cg_velocity + Cross(spin[1], arm[1]) - frames_[0].cg_velocity - Cross(spin[0], arm[0]);
+        Mat3 response = Mat3::Diagonal(1, 1, 1) * (1 / loads_[0].mass + 1 / loads_[1].mass);
+        for (int b = 0; b < 2; ++b) {
+            const Mat3 cross = CrossMatrix(arm[b]);
+            response += cross * inverse[b] * cross * -1.0;
+        }
+        const Vec3 impulse = response.Inverted() * ((slip + pull) * -1.0);
+        const double sign[2] = {-1, 1};
+        for (int b = 0; b < 2; ++b) {
+            const Vec3 push = impulse * sign[b];
+            frames_[b].cg_velocity += push * (1 / loads_[b].mass);
+            frames_[b].specific_force += push * (1 / (loads_[b].mass * dt));
+            spin[b] += inverse[b] * Cross(arm[b], push);
+            states_[b].angular_velocity = frames_[b].rotation.Transposed() * spin[b];
+        }
+        hitch_force_ = frames_[0].rotation.Transposed() * impulse * (1 / dt);  // römorka etkiyen
+    }
+    static Mat3 CrossMatrix(const Vec3& v) {
+        Mat3 m;
+        m.m[0][0] = m.m[1][1] = m.m[2][2] = 0;
+        m.m[0][1] = -v.z; m.m[0][2] = v.y;
+        m.m[1][0] = v.z;  m.m[1][2] = -v.x;
+        m.m[2][0] = -v.y; m.m[2][1] = v.x;
+        return m;
+    }
+
+    // Ayaklar yaylı destektir; tabanı yere bastığı yerde tutunur, sürtünme sınırını aşınca kayar.
+    void StandOnLegs(const Environment& environment, Vec3& force, Vec3& moment) {
+        const TrailerModel& model = *model_->trailer;
+        const Frame& frame = frames_[1];
+        for (int side = 0; side < 2; ++side) {
+            Foot& foot = feet_[side];
+            const Vec3 local{model.leg_x, side == 0 ? model.leg_half_track : -model.leg_half_track, kLegLift * (1 - legs_)};
+            const Vec3 point = states_[1].position + frame.rotation * local;
+            const GroundSample ground = environment.terrain->Sample(point.x, point.y);
+            const double depth = (ground.height - point.z) * ground.normal.z;
+            if (depth <= 0) {
+                foot.touching = false;
+                continue;
+            }
+            const Vec3 velocity = states_[1].velocity + Cross(frame.spin, point - states_[1].position);
+            const double load = std::max(0.0, model.leg_spring * depth - model.leg_damper * Dot(velocity, ground.normal));
+            if (!foot.touching) foot = {true, point};
+            const Vec3 stretch = point - foot.anchor;
+            const Vec3 slide = stretch - ground.normal * Dot(stretch, ground.normal);
+            const Vec3 along = velocity - ground.normal * Dot(velocity, ground.normal);
+            Vec3 grip = slide * -model.leg_spring - along * model.leg_damper;
+            if (const double size = Norm(grip), limit = model.leg_friction * load; size > limit) {
+                grip = grip * (size > 0 ? limit / size : 0);
+                foot.anchor = point;
+            }
+            const Vec3 f = ground.normal * load + grip;
+            force += f;
+            moment += Cross(point - frame.cg_position, f);
+        }
     }
 
     void Steer(double command, double dt) {
@@ -294,11 +627,13 @@ private:
         }
     }
 
-    void FindContacts(const Mat3& rotation, const Vec3& spin, const Environment& environment) {
+    void FindContacts(const Environment& environment) {
         std::vector<double>& compression_rate = compression_rate_;
         compression_rate.resize(wheels_.size());
         for (std::size_t i = 0; i < wheels_.size(); ++i) {
             const AxleModel& axle = AxleOf(i);
+            const Mat3& rotation = frames_[axle.body].rotation;
+            const State& state_ = states_[axle.body];
             const double y = i % 2 == 0 ? axle.half_track : -axle.half_track;
             const Vec3 hub_arm = rotation * Vec3{axle.x, y, axle.tire.radius};
             const Vec3 hub = state_.position + hub_arm;
@@ -306,10 +641,11 @@ private:
             const double distance = (hub.z - ground.height) * ground.normal.z;
             Contact& contact = contacts_[i];
             contact.normal = ground.normal;
+            contact.grip = ground.friction;
             contact.point = hub - ground.normal * distance;
             wheels_[i].travel = axle.tire.radius - distance;
 
-            const Vec3 velocity = state_.velocity + Cross(spin, contact.point - state_.position);
+            const Vec3 velocity = state_.velocity + Cross(frames_[axle.body].spin, contact.point - state_.position);
             compression_rate[i] = -Dot(velocity, ground.normal);
             const double cs = std::cos(wheels_[i].steer), sn = std::sin(wheels_[i].steer);
             const Vec3 heading = rotation * Vec3{cs, sn, 0};
@@ -318,23 +654,23 @@ private:
             contact.vx = Dot(velocity, contact.forward);
             contact.vy = Dot(velocity, contact.left);
         }
-        state_.on_ground = false;
+        for (State& state : states_) state.on_ground = false;
         for (std::size_t i = 0; i < wheels_.size(); ++i) {
             const AxleModel& axle = AxleOf(i);
             Wheel& wheel = wheels_[i];
             const Wheel& other = wheels_[i ^ 1];
             // Yay tamamen açılınca tekerlek yerden kesilir.
-            const double droop = -axle.static_load / axle.spring;
+            const double droop = -wheel.support / wheel.spring;
             Contact& contact = contacts_[i];
             contact.touching = wheel.travel > droop;
             wheel.travel = std::max(wheel.travel, droop);
             wheel.load = 0;
             if (contact.touching) {
                 const double bump = std::max(0.0, wheel.travel - axle.bump_travel);
-                wheel.load = std::max(0.0, axle.static_load + axle.spring * wheel.travel + axle.bump_spring * bump +
-                                               axle.damper * compression_rate[i] +
+                wheel.load = std::max(0.0, wheel.support + wheel.spring * wheel.travel + wheel.bump_spring * bump +
+                                               wheel.damper * compression_rate[i] +
                                                axle.anti_roll * (wheel.travel - std::max(other.travel, droop)));
-                state_.on_ground = true;
+                states_[axle.body].on_ground = true;
             }
             if (wheel.load <= 0) {
                 contact.touching = false;
@@ -343,18 +679,33 @@ private:
             }
             const double slip_x = contact.vx - wheel.spin_rate * axle.tire.radius;
             contact.friction = FrictionAt(axle.tire, wheel.load, std::hypot(slip_x, contact.vy));
+            contact.friction.x *= contact.grip;
+            contact.friction.y *= contact.grip;
             wheel.slip = -slip_x / std::max(std::abs(contact.vx), kSlipSpeedFloor);
         }
     }
 
-    void UpdateSlipControls(double brake, double dt) {
+    // Seviye valfleri: araç çökünce körüğe hava basar. İki yan birlikte ayarlanır, virajdaki yatışı düzeltmez.
+    void LevelAirSprings(double dt) {
+        for (std::size_t i = 0; i + 1 < wheels_.size(); i += 2) {
+            const AxleModel& axle = AxleOf(i);
+            if (!axle.air_suspension) continue;
+            Wheel &left = wheels_[i], &right = wheels_[i + 1];
+            const double sag = 0.5 * (left.travel + right.travel);
+            const double support = left.support + left.spring * sag * dt / kLevelTime;
+            SetSupport(left, axle, support);
+            SetSupport(right, axle, support);
+        }
+    }
+
+    void UpdateSlipControls(double dt) {
         abs_active_ = false;
-        const double speed = std::abs(Dot(state_.velocity, state_.orientation.ToMatrix() * Vec3{1, 0, 0}));
+        const double speed = std::abs(Dot(states_[0].velocity, frames_[0].rotation * Vec3{1, 0, 0}));
         if (model_->abs) {
             const SlipControl& control = *model_->abs;
             for (std::size_t i = 0; i < wheels_.size(); ++i) {
                 Wheel& wheel = wheels_[i];
-                if (brake <= 0 || speed < control.min_speed || !contacts_[i].touching) {
+                if ((brake_[AxleOf(i).body] <= 0 && (retarder_stage_ == 0 || !AxleOf(i).driven)) || speed < control.min_speed || !contacts_[i].touching) {
                     wheel.brake_release = 1;
                     continue;
                 }
@@ -415,6 +766,12 @@ private:
         double pump, turbine;
     };
     ConverterTorque Converter(double engine, double turbine) const {
+        if (const auto& clutch = model_->gearbox.clutch) {
+            // Kavrama torku çoğaltmaz; motor devri yükseldikçe daha sıkı basar.
+            const double press = Clamp01((engine * kRpm - clutch->engage_low) / (clutch->engage_full - clutch->engage_low));
+            const double torque = clutch->max_torque * press * std::clamp((engine - turbine) / kClutchSlip, -1.0, 1.0);
+            return {torque, torque};
+        }
         const auto& table = model_->gearbox.converter;
         if (turbine <= engine) {
             const double ratio = engine > 0 ? std::max(0.0, turbine / engine) : 0;
@@ -430,6 +787,7 @@ private:
     void DriveTurbine(double throttle, double turbine, double dt, double& torque, double& inertia) {
         const EngineModel& engine = model_->engine;
         const GearboxModel& box = model_->gearbox;
+        if (box.cuts_torque && shift_left_ > 0) throttle = 0;
         throttle_ += (throttle * traction_cut_ - throttle_) * std::min(1.0, dt / engine.response);
         const double engine_torque = EngineTorque(throttle_);
         torque = 0;
@@ -461,10 +819,11 @@ private:
         const double slope = std::max(0.0, Converter(engine_speed_ + 1, turbine).pump - now.pump);
         engine_speed_ = std::max(0.0, engine_speed_ + dt * (engine_torque - now.pump) / (engine.inertia + dt * slope));
         torque = now.turbine;
+        if (box.clutch) inertia += dt * slope;  // sert kavrama türbin yanında da örtük çözülür
     }
 
     // Tekerlek dönüşü örtük çözülür: lastik uçları serttir, açık çözüm düşük hızda bozulur.
-    void SpinWheels(double throttle, double brake, double dt) {
+    void SpinWheels(double throttle, double dt) {
         SelectGear(throttle, dt);
         const double share = DriveRatio() / model_->driven_wheels;  // türbin torkunun tek tekerleğe düşen katı
         double drive_torque = 0, drive_inertia = 0;
@@ -500,10 +859,18 @@ private:
                 coupling += share * share / effective_[i];
             }
             speed_[i] = dt * torque;
-            limit_[i] = dt * (axle.brake_torque * brake * wheel.brake_release +
+            limit_[i] = dt * (axle.brake_torque * brake_[axle.body] * wheel.brake_release +
                               tire.rolling_resistance * wheel.load * tire.radius +
-                              (parking_brake_ ? axle.parking_torque : 0) +
+                              (parking_brake_ || SpringBrake(axle.body) ? axle.parking_torque : 0) +
                               (selector_ == 'P' && axle.driven ? model_->gearbox.park_torque : 0));
+        }
+
+        if (retarder_stage_ > 0 && engine_on_) {
+            // Retarder kardandadır: çeken tekerlekleri yavaşlatır, durma hızında biter. ABS onu da bırakır.
+            const double torque = model_->retarder->torque * retarder_stage_ / model_->retarder->stages / model_->driven_wheels;
+            for (std::size_t i = 0; i < n; ++i)
+                if (AxleOf(i).driven)
+                    limit_[i] += dt * torque * wheels_[i].brake_release * Clamp01(std::abs(wheels_[i].spin_rate) * AxleOf(i).tire.radius / 3.0);
         }
 
         // (diag(J) + Jt·s²·11ᵀ)·Δω = b: tek mertebeli düzeltmeyle kapalı çözüm.
@@ -565,7 +932,9 @@ private:
     }
 
     std::shared_ptr<const GroundModel> model_;
-    State state_;
+    std::vector<State> states_;  // 0 araç, 1 römork
+    std::vector<Body> loads_;
+    std::vector<Frame> frames_;
     std::vector<Wheel> wheels_;
     std::vector<Contact> contacts_;
     std::vector<double> compression_rate_, effective_, speed_, limit_, impulses_;  // adımda yeniden kullanılır
@@ -580,6 +949,19 @@ private:
     double from_ratio_ = 1;     // geçişte bırakılan vitesin oranı
     double shift_left_ = 0, hold_left_ = 0;  // s
     bool locked_ = false;       // konvertör kilidi
+    bool starting_ = false;
+
+    std::vector<double> brake_;     // gövde başına fren silindirindeki basınç, 0-1
+    std::vector<BrakeLine> lines_;  // yalnızca havalı frende
+    double air_pressure_ = 0;       // kPa
+    int retarder_stage_ = 0;
+    std::vector<double> doors_;     // 0 kapalı, 1 açık
+    std::vector<bool> door_open_;
+    bool coupled_ = false, legs_down_ = false;
+    double legs_ = 0;               // 0 toplanmış, 1 inik
+    Foot feet_[2];
+    double roll_moment_ = 0;        // N·m, tablanın römorka verdiği
+    Vec3 hitch_force_;              // N, römorka etkiyen, çekicinin ekseni
 };
 
 REGISTER_MOTION("ground", GroundMotion);

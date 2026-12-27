@@ -1,7 +1,6 @@
 {
   "fields": {
     "display_name": { "type": "text", "required": true, "doc": "Arayüzde görünen ad" },
-    "mass_includes_crew": { "type": "bool", "required": true, "doc": "Boş kütle mürettebatı içeriyor mu; içeriyorsa crew koltuğundaki kişi ikinci kez eklenmez" },
     "seats": {
       "type": "list", "doc": "Koltuklar",
       "fields": {
@@ -9,7 +8,11 @@
         "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -100, "max": 100, "required": true, "doc": "Oturanın ağırlık merkezi: ileri, sol, yukarı" },
         "max_mass_kg": { "type": "number", "unit": "kg", "min": 1, "max": 500, "default": 200, "doc": "Taşıyabildiği en büyük kütle" },
         "crew": { "type": "bool", "default": false, "doc": "Mürettebat koltuğu mu" },
-        "controls": { "type": "names", "default": [], "doc": "Bu koltuktan kullanılan kumandalar; henüz kısıtlamaz" }
+        "controls": { "type": "names", "default": [], "doc": "Bu koltuktan kullanılan kumandalar; '*' hepsi, takma noktası adı o ekipmanın kumandaları" },
+        "entry_m": { "type": "numbers", "size": 2, "unit": "m", "min": -100, "max": 100, "doc": "Biniş noktası, yerde: ileri, sol. Yazılmazsa kişi bu koltuğa binemez" },
+        "entry_s": { "type": "number", "unit": "s", "min": 0, "max": 600, "default": 5, "doc": "Kapı, basamak ve oturma dahil biniş ve iniş süresi" },
+        "door": { "type": "text", "doc": "Binerken ve inerken açık olması gereken motorlu kapı" },
+        "needs": { "type": "text", "doc": "Oturanda aranan nitelik" }
       }
     },
     "mounts": {
@@ -18,7 +21,22 @@
         "name": { "type": "text", "required": true },
         "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -100, "max": 100, "required": true, "doc": "Takılan parçanın ağırlık merkezi: ileri, sol, yukarı" },
         "max_mass_kg": { "type": "number", "unit": "kg", "min": 0, "max": 100000, "required": true, "doc": "Üstüne takılanlar dahil taşıma sınırı" },
-        "accepts": { "type": "names", "required": true, "doc": "Takılabilen ekipman türleri" }
+        "accepts": { "type": "names", "required": true, "doc": "Takılabilen ekipman türleri" },
+        "body": { "type": "text", "doc": "Bulunduğu gövde, örneğin römork; yazılmazsa aracın kendisi. at_m o gövdenin eksenindedir" }
+      }
+    },
+    "max_payload_kg": { "type": "number", "unit": "kg", "min": 0, "max": 500000, "doc": "Takılı ekipmanın toplam sınırı" },
+    "max_takeoff_kg": { "type": "number", "unit": "kg", "min": 1, "max": 1000000, "doc": "Azami kalkış ağırlığı; yakıt dahil. Aşılınca otomatik kalkış reddedilir" },
+    "data_links": {
+      "type": "list", "doc": "Uzaktan kumanda bağları; operatör istasyonu bunlardan birini seçer",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "latency_s": { "type": "number", "unit": "s", "min": 0, "max": 10, "required": true, "doc": "Tek yön gecikme" },
+        "loss": { "type": "number", "min": 0, "max": 1, "doc": "Kaybolan ileti oranı" },
+        "range_m": { "type": "number", "unit": "m", "min": 1, "max": 10000000, "doc": "Yazılmazsa menzil sınırı yok" },
+        "line_of_sight": { "type": "bool", "doc": "Arazi araya girince kesilir" },
+        "max_bank_deg": { "type": "number", "unit": "°", "min": 1, "max": 90, "doc": "Yatış bunu aşınca kesilir" },
+        "needs": { "type": "text", "doc": "Araçta çalışması gereken kaynak, örneğin satcom" }
       }
     },
     "resources": {
@@ -26,6 +44,7 @@
       "fields": {
         "name": { "type": "text", "required": true, "doc": "electrical (W), fuel (kg/s), hydraulic (m³/s), bleed_air (kg/s), data_rate (bit/s)" },
         "supply": { "type": "number", "min": 0, "required": true, "doc": "Sağlanan miktar, kaynağın biriminde" },
+        "reserved": { "type": "number", "min": 0, "doc": "Bunun platformun kendi sistemlerine giden kısmı; ekipmana kalmaz" },
         "policy": { "type": "text", "options": ["kapat", "paylastir"], "default": "kapat", "doc": "Yetmeyince: en düşük öncelikli kapanır veya herkes daha az alır" }
       }
     },

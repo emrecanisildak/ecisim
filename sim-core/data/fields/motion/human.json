@@ -1,0 +1,67 @@
+{
+  "fields": {
+    "mass_kg": { "type": "number", "unit": "kg", "min": 10, "max": 250, "required": true, "doc": "Ekipmansız beden" },
+    "height_m": { "type": "number", "unit": "m", "min": 0.5, "max": 2.5, "required": true, "depends_on": ["mass_kg"] },
+    "speed": {
+      "type": "object", "required": true,
+      "fields": {
+        "max_mps": { "type": "number", "unit": "m/s", "min": 0.1, "max": 13, "required": true, "doc": "Yüksüz en yüksek hız" },
+        "tau_s": { "type": "number", "unit": "s", "min": 0.05, "max": 10, "required": true, "doc": "Hızlanma eğrisinin zaman sabiti" },
+        "brake_mps2": { "type": "number", "unit": "m/s²", "min": 0.1, "max": 15, "required": true },
+        "load_factor": { "type": "number", "min": 0, "max": 2, "default": 0.5, "doc": "En yüksek hızdaki düşüş / yükün vücut kütlesine oranı" },
+        "backward": { "type": "number", "min": 0, "max": 1, "required": true, "doc": "Geriye yürüyüş hızının ileriye oranı" },
+        "sideways": { "type": "number", "min": 0, "max": 1, "required": true, "doc": "Yan adım hızının ileriye oranı" }
+      }
+    },
+    "energy": {
+      "type": "object", "required": true, "doc": "Güçler vücut kütlesine bölünmüştür ve dinlenme harcamasını içermez",
+      "fields": {
+        "comfort_wpkg": { "type": "number", "unit": "W/kg", "min": 0.3, "max": 20, "required": true, "doc": "Rahat yürüyüş temposu" },
+        "march_wpkg": { "type": "number", "unit": "W/kg", "min": 0.3, "max": 25, "required": true, "doc": "Kol temposu" },
+        "critical_wpkg": { "type": "number", "unit": "W/kg", "min": 1, "max": 40, "required": true, "doc": "Uzun süre sürdürülebilen en yüksek güç" },
+        "store_jpkg": { "type": "number", "unit": "J/kg", "min": 1, "max": 5000, "required": true, "doc": "Bunun üstündeki çaba için enerji deposu" },
+        "recovery": { "type": "number", "min": 0, "max": 5, "required": true, "doc": "Dinlenirken deponun dolma katsayısı" }
+      }
+    },
+    "turn": {
+      "type": "object", "required": true,
+      "fields": {
+        "standing_deg_s": { "type": "number", "unit": "°/s", "min": 1, "max": 1000, "required": true, "doc": "Dururken yerinde dönüş" },
+        "walk_deg_s": { "type": "number", "unit": "°/s", "min": 1, "max": 1000, "required": true, "doc": "Yürürken yön değiştirme" },
+        "lateral_mps2": { "type": "number", "unit": "m/s²", "min": 0.1, "max": 15, "required": true, "doc": "Koşarken yanal ivme sınırı" }
+      }
+    },
+    "postures": {
+      "type": "list", "required": true, "doc": "Adlar sabittir: ayakta, egik, comelme, dort_ayak, yuzustu",
+      "fields": {
+        "name": { "type": "text", "options": ["ayakta", "egik", "comelme", "dort_ayak", "yuzustu"], "required": true },
+        "height_m": { "type": "number", "unit": "m", "min": 0.1, "max": 2.5, "required": true },
+        "radius_m": { "type": "number", "unit": "m", "min": 0.05, "max": 1, "required": true },
+        "length_m": { "type": "number", "unit": "m", "min": 0, "max": 2.5, "default": 0, "doc": "Yatık duruşta gövdenin boyu; dik duruşta 0" },
+        "speed_mps": { "type": "number", "unit": "m/s", "min": 0, "max": 13, "required": true, "doc": "Bu duruşta en yüksek hız; ayaktayken 13 yazılırsa sınırlamaz" },
+        "effort": { "type": "number", "min": 0.1, "max": 50, "default": 1, "doc": "Harcanan gücün aynı hızdaki yürüyüşe oranı" },
+        "from_standing_s": { "type": "number", "unit": "s", "min": 0, "max": 30, "required": true, "doc": "Ayaktan bu duruşa geçiş süresi; iki duruş arası farktır" }
+      }
+    },
+    "look_deg": { "type": "numbers", "size": 3, "unit": "°", "min": -180, "max": 180, "required": true, "doc": "Boyun sınırı: sağa-sola, aşağı, yukarı" },
+    "jump_m": { "type": "number", "unit": "m", "min": 0, "max": 1.5, "required": true, "doc": "Yüksüz dikey sıçrama" },
+    "step_m": { "type": "number", "unit": "m", "min": 0, "max": 1, "required": true, "doc": "Adımla çıkılan en yüksek basamak" },
+    "vault_m": { "type": "number", "unit": "m", "min": 0, "max": 2.5, "required": true, "doc": "Elle dayanıp aşılan en yüksek engel" },
+    "vault_s": { "type": "number", "unit": "s", "min": 0.1, "max": 20, "required": true },
+    "stairs_mps": { "type": "number", "unit": "m/s", "min": 0.05, "max": 5, "required": true, "doc": "Rahat yürüyüş temposunda basamaklı merdiven, merdiven yolu boyunca; öbür tempolar aynı oranda yavaşlar" },
+    "max_slope_deg": { "type": "number", "unit": "°", "min": 5, "max": 80, "required": true, "doc": "Yürüyerek çıkılan en dik yamaç" },
+    "ladder_mps": { "type": "number", "unit": "m/s", "min": 0.01, "max": 5, "required": true, "doc": "Dik el merdiveni, merdiven boyunca" },
+    "reach_m": { "type": "number", "unit": "m", "min": 0.1, "max": 2, "required": true },
+    "hands": { "type": "names", "required": true, "doc": "El olan takma noktaları" },
+    "gestures": {
+      "type": "list", "default": [],
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "seconds": { "type": "number", "unit": "s", "min": 0.1, "max": 600, "required": true },
+        "hands": { "type": "number", "min": 0, "max": 2, "default": 1 }
+      }
+    },
+    "qualifications": { "type": "names", "default": [], "doc": "Kullanabildiği koltuklar; koltuğun needs alanıyla karşılaştırılır" },
+    "walk_by_age": { "type": "table", "columns": 5, "doc": "[yaş, erkek normal, kadın normal, erkek en hızlı, kadın en hızlı yürüyüş m/s]; profile kumandası bunu kullanır" }
+  }
+}

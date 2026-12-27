@@ -1,0 +1,11 @@
+{
+  "id": "pilot_kaski",
+  "type": "helmet",
+  "display_name": "Pilot kaskı ve maske",
+  "mass_kg": 2,
+  "fit_s": 15,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "Design.md 14.3: toplam 10 kg, varsayım, kaynak bulunamadı" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

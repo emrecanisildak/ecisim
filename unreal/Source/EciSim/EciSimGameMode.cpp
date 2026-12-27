@@ -27,6 +27,7 @@ void AEciSimGameMode::StartPlay()
 		Spawn.bEngineOn = true;
 		ASimEntity* Entity = Sim->SpawnEntity(Spawn);
 		if (!Entity) continue;
+		if (!Entity->HasModel()) { Entity->Destroy(); continue; }
 		if (Entity->HasControl(TEXT("pitch")))
 		{
 			// Uçak piste alınır; birden çok uçak arka arkaya dizilir.

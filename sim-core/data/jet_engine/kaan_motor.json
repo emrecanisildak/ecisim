@@ -1,0 +1,47 @@
+{
+  "id": "kaan_motor",
+  "extends": "f16_motor",
+  "display_name": "F110-GE-129 boyutunda art yakıcılı turbofan",
+  "note": "tools/veri/kaan_motor.py üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3048, 6096, 9144, 12192, 15240], [0.2, 0.4, 0.6, 0.8, 1.0]],
+    "values": [
+      [3301, 312, -5301, -14033, -18712],
+      [2208, 130, -3690, -9876, -7277],
+      [3586, 1794, -1559, -6757, -3093],
+      [5250, 3924, 1819, -1284, -1777],
+      [6913, 5873, 4730, 3119, -1040],
+      [8836, 7927, 7069, 5717, 3639]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3048, 6096, 9144, 12192, 15240], [0.2, 0.4, 0.6, 0.8, 1.0]],
+    "values": [
+      [65904, 65541, 65697, 64397, 60707],
+      [47557, 48400, 51139, 52890, 51185],
+      [32813, 34356, 36851, 40281, 41840],
+      [20998, 22298, 24221, 27651, 31705],
+      [12838, 13513, 14761, 16892, 19750],
+      [7277, 8108, 8628, 10031, 12006]
+    ]
+  },
+  "thrust_max_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3048, 6096, 9144, 12192, 15240], [0.2, 0.4, 0.6, 0.8, 1.0]],
+    "values": [
+      [117753, 124790, 133255, 143315, 158795],
+      [86308, 92685, 103955, 115856, 128192],
+      [61707, 67343, 75644, 87819, 100601],
+      [40257, 44825, 51043, 61103, 74126],
+      [24381, 27487, 31335, 37712, 47509],
+      [14293, 15585, 17674, 21714, 27800]
+    ]
+  },
+  "sources": {
+    "thrust_idle_n": {"status": "estimated", "source": "NASA TP-1538'deki F-16 motoru tablosu, yayımlanan tezgâh itkileri oranında büyütüldü (76,3 / 65,3 kN); KAAN ölçümü değildir"},
+    "thrust_dry_n": {"status": "estimated", "source": "NASA TP-1538'deki F-16 motoru tablosu, yayımlanan tezgâh itkileri oranında büyütüldü (76,3 / 65,3 kN); KAAN ölçümü değildir"},
+    "thrust_max_n": {"status": "estimated", "source": "NASA TP-1538'deki F-16 motoru tablosu, yayımlanan tezgâh itkileri oranında büyütüldü (131 / 106 kN); KAAN ölçümü değildir"}
+  }
+}

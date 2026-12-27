@@ -1,5 +1,6 @@
 {
   "fields": {
+    "mass_includes_crew": { "type": "bool", "required": true, "doc": "Boş kütle mürettebatı içeriyor mu; içeriyorsa crew koltuğundaki kişi ikinci kez eklenmez" },
     "mass_kg": { "type": "number", "unit": "kg", "min": 5, "max": 200000, "required": true, "doc": "Boş kütle: sürücü, yolcu ve yük hariç" },
     "cg_m": { "type": "numbers", "size": 3, "unit": "m", "min": -30, "max": 30, "required": true, "depends_on": ["mass_kg", "axles.*.x_m"], "doc": "Boş aracın ağırlık merkezi; ön aksın altındaki yer düzleminden ileri, sol, yukarı" },
     "inertia_kgm2": { "type": "numbers", "size": 3, "unit": "kg·m²", "min": 0.1, "max": 10000000, "required": true, "depends_on": ["mass_kg", "axles.*.x_m"], "doc": "Ağırlık merkezine göre yatış, yunuslama, sapma ataleti" },
@@ -20,6 +21,7 @@
         "wheel_inertia_kgm2": { "type": "number", "unit": "kg·m²", "min": 0.02, "max": 100, "required": true, "depends_on": ["axles.*.tire"], "doc": "Lastik, jant ve disk" },
         "driven": { "type": "bool", "default": false },
         "steer_max_deg": { "type": "number", "unit": "°", "min": 0, "max": 60, "default": 0, "depends_on": ["axles.*.x_m"], "doc": "Aks ortasında en büyük direksiyon açısı; dönmeyen aksta 0" },
+        "suspension": { "type": "text", "options": ["steel", "air"], "default": "steel", "doc": "air: körük yüke göre dolar, sertlik ve sönüm yükle orantılı kalır" },
         "ride_frequency_hz": { "type": "number", "unit": "Hz", "min": 0.5, "max": 8, "required": true, "doc": "Boş araçta süspansiyonun doğal frekansı; yay sertliği bundan hesaplanır" },
         "damping_ratio": { "type": "number", "min": 0.05, "max": 1.5, "required": true },
         "anti_roll_n_per_m": { "type": "number", "unit": "N/m", "min": 0, "max": 2000000, "default": 0, "doc": "Viraj demiri: iki tekerlek arasındaki çökme farkına göre" },
@@ -57,6 +59,43 @@
         "slip_target": { "type": "number", "min": 0.01, "max": 0.5, "required": true },
         "rate_per_s": { "type": "number", "unit": "1/s", "min": 0.5, "max": 100, "required": true },
         "min_speed_mps": { "type": "number", "unit": "m/s", "min": 0, "max": 10, "default": 0 }
+      }
+    },
+    "speed_limiter_mps": { "type": "number", "unit": "m/s", "min": 5, "max": 60, "doc": "Bu hızda gazı kesen sınırlayıcı" },
+    "air_brake": {
+      "type": "object", "doc": "Havalı fren; yazılmazsa fren hidroliktir ve gecikmez",
+      "fields": {
+        "delay_s": { "type": "number", "unit": "s", "min": 0, "max": 1, "required": true, "doc": "Pedaldan silindire ölü zaman" },
+        "rise_s": { "type": "number", "unit": "s", "min": 0.01, "max": 2, "required": true, "doc": "Basınç artışının zaman sabiti" },
+        "max_kpa": { "type": "number", "unit": "kPa", "min": 600, "max": 1500, "required": true, "doc": "Dolu deponun basıncı" },
+        "spring_brake_kpa": { "type": "number", "unit": "kPa", "min": 100, "max": 700, "required": true, "doc": "Depo bunun altına inince yaylı park freni kapanır" },
+        "charge_kpa_s": { "type": "number", "unit": "kPa/s", "min": 0.1, "max": 100, "required": true, "doc": "Motor çalışırken kompresörün doldurma hızı" },
+        "full_use_kpa": { "type": "number", "unit": "kPa", "min": 0, "max": 300, "required": true, "doc": "Bir tam frenlemenin depodan düşürdüğü basınç" }
+      }
+    },
+    "retarder": {
+      "type": "object", "doc": "Kardandaki yavaşlatıcı",
+      "fields": {
+        "torque_nm": { "type": "number", "unit": "N·m", "min": 100, "max": 100000, "required": true, "doc": "En üst kademede çeken tekerleklerin toplam torku" },
+        "stages": { "type": "number", "min": 1, "max": 10, "required": true }
+      }
+    },
+    "doors": {
+      "type": "list", "doc": "Motorla açılan kapılar; her biri door_<ad> kumandası olur",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "open_s": { "type": "number", "unit": "s", "min": 0.2, "max": 20, "required": true, "doc": "Açılma süresi" }
+      }
+    },
+    "door_interlock": { "type": "bool", "default": false, "doc": "Kapı açıkken gaz kesilir" },
+    "trailer": { "type": "part", "part": "trailer", "doc": "Bağlı yarı römork; ikinci gövde olur" },
+    "trailer_name": { "type": "text", "default": "romork", "doc": "Gövdenin adı; takma noktaları body alanında bunu yazar" },
+    "fifth_wheel": {
+      "type": "object", "doc": "Beşinci teker; römorklu araçta zorunlu",
+      "fields": {
+        "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -30, "max": 30, "required": true, "depends_on": ["axles.*.x_m"], "doc": "Çekicideki yeri" },
+        "roll_stiffness_nm_per_rad": { "type": "number", "unit": "N·m/rad", "min": 0, "max": 100000000, "required": true },
+        "roll_damping_nms_per_rad": { "type": "number", "unit": "N·m·s/rad", "min": 0, "max": 10000000, "required": true }
       }
     }
   }

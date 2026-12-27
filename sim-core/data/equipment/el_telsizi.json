@@ -1,0 +1,17 @@
+{
+  "id": "el_telsizi",
+  "type": "radio",
+  "display_name": "El telsizi",
+  "mass_kg": 0.6,
+  "fit_s": 4,
+  "requests": [
+    { "name": "electrical", "amount": 5 }
+  ],
+  "supplies": [
+    { "name": "electrical", "amount": 5 }
+  ],
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "72 polisin ölçümü (PMC12452377): toplam 9,7 kg; parçalara dağılımı tahmin" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

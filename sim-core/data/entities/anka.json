@@ -1,0 +1,99 @@
+{
+  "id": "anka",
+  "extends": "iha",
+  "display_name": "ANKA",
+  "note": "Yayımlanan performansa ayarlanmış, ANKA boyutlarında bir uçak; uçuş testiyle doğrulanmış bir ANKA değildir. Başlangıç noktası aerodinamik moment noktasıdır.",
+  "mass_kg": 1000,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [4100, 3800, 7800],
+  "aero": "anka",
+  "gear": "anka",
+  "propeller_engines": [
+    { "name": "motor", "engine": "tei_pd170", "propeller": "anka", "at_m": [-3.0, 0, 0.35] }
+  ],
+  "tanks": [
+    { "name": "govde", "at_m": [0, 0, 0], "size_m": [1.2, 0.8, 0.5], "capacity_kg": 350 }
+  ],
+  "surfaces": [
+    { "name": "aileron_left", "limit_deg": [-20, 20], "rate_deg_s": 80, "lag_s": 0.05, "roll_deg": 20 },
+    { "name": "aileron_right", "limit_deg": [-20, 20], "rate_deg_s": 80, "lag_s": 0.05, "roll_deg": -20 },
+    { "name": "ruddervator_left", "limit_deg": [-22.9, 22.9], "rate_deg_s": 80, "lag_s": 0.05, "pitch_deg": -22.9, "yaw_deg": -22.9 },
+    { "name": "ruddervator_right", "limit_deg": [-22.9, 22.9], "rate_deg_s": 80, "lag_s": 0.05, "pitch_deg": -22.9, "yaw_deg": 22.9 }
+  ],
+  "icing": { "mass_kg": 60, "build_s": 900, "shed_s": 120 },
+  "max_payload_kg": 350,
+  "max_takeoff_kg": 1700,
+  "autopilot": {
+    "modes": ["rota", "tutma", "el"],
+    "bank_max_deg": 30,
+    "climb_max_mps": 5,
+    "descent_max_mps": 6,
+    "airspeed_mps": [36, 62],
+    "ceiling_m": 9144,
+    "safe_height_m": 150,
+    "rotate_mps": 36,
+    "takeoff_pitch_deg": 7,
+    "climb_mps": 45,
+    "approach_mps": 42,
+    "approach_slope_deg": 3,
+    "flare_s": 3,
+    "reference_q_pa": 1000,
+    "roll_gain": 1.0,
+    "roll_rate_gain": 1.8,
+    "roll_integral_gain": 1.5,
+    "pitch_gain": 1.2,
+    "pitch_rate_gain": 1.2,
+    "pitch_integral_gain": 1.0,
+    "climb_gain": 0.6,
+    "climb_integral_gain": 0.05,
+    "altitude_gain": 0.1,
+    "speed_gain": 0.12,
+    "speed_integral_gain": 0.02,
+    "sideslip_gain": 2.5,
+    "yaw_rate_gain": 1.5,
+    "heading_gain": 0.12
+  },
+  "resources": [
+    { "name": "electrical", "supply": 9000, "reserved": 2600, "policy": "kapat" },
+    { "name": "data_rate", "supply": 10000000, "policy": "paylastir" }
+  ],
+  "mounts": [
+    { "name": "burun_alti", "at_m": [2.4, 0, -0.6], "max_mass_kg": 80, "accepts": ["camera"] },
+    { "name": "govde_alti", "at_m": [0.5, 0, -0.55], "max_mass_kg": 120, "accepts": ["radar"] },
+    { "name": "govde_ustu", "at_m": [1.8, 0, 0.5], "max_mass_kg": 30, "accepts": ["avionics"] },
+    { "name": "govde_ici_1", "at_m": [0.9, 0, 0], "max_mass_kg": 30, "accepts": ["avionics"] },
+    { "name": "govde_ici_2", "at_m": [0.6, 0, 0], "max_mass_kg": 30, "accepts": ["avionics"] },
+    { "name": "govde_ici_3", "at_m": [0.3, 0, 0], "max_mass_kg": 30, "accepts": ["avionics"] },
+    { "name": "kanat_dis_sol", "at_m": [0, 3.2, 0.1], "max_mass_kg": 75, "accepts": ["store"] },
+    { "name": "kanat_ic_sol", "at_m": [0, 2.2, 0.1], "max_mass_kg": 75, "accepts": ["store"] },
+    { "name": "kanat_ic_sag", "at_m": [0, -2.2, 0.1], "max_mass_kg": 75, "accepts": ["store"] },
+    { "name": "kanat_dis_sag", "at_m": [0, -3.2, 0.1], "max_mass_kg": 75, "accepts": ["store"] }
+  ],
+  "fit": [
+    { "mount": "burun_alti", "equipment": "iha_kamera_kulesi_yer_tutucu" }
+  ],
+  "data_links": [
+    { "name": "gorus_hatti", "latency_s": 0.1, "range_m": 200000, "line_of_sight": true },
+    { "name": "uydu", "latency_s": 0.6, "max_bank_deg": 45, "needs": "satcom" }
+  ],
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "Design.md 10.2: azami ağırlıktan tam yük ve yakıt çıkarıldı" },
+    "inertia_kgm2": { "status": "estimated", "source": "Design.md 10.2: kütle dağılımından tahmin" },
+    "tanks.govde.capacity_kg": { "status": "estimated", "source": "Design.md 10.2: 30 saat ve %10 yedeğe göre ayarlandı" },
+    "surfaces": { "status": "estimated", "source": "Design.md Ek A.2; V kuyruğun iki yüzeyine bölündü" },
+    "resources.electrical.supply": { "status": "published", "source": "TEI-PD170 ürün sayfası (Design.md 10.2): 9 kW elektrik" },
+    "resources.electrical.reserved": { "status": "estimated", "source": "Design.md 10.8: kamerayla birlikte 3 kW elektrik yükü" },
+    "resources.data_rate.supply": { "status": "estimated", "source": "Kaynaksız" },
+    "icing": { "status": "estimated", "source": "Kaynaksız" },
+    "max_payload_kg": { "status": "published", "source": "TUSAŞ ANKA ürün sayfası (Design.md 10.2): 350+ kg" },
+    "max_takeoff_kg": { "status": "published", "source": "TUSAŞ ANKA ürün sayfası (Design.md 10.2)" },
+    "autopilot": { "status": "estimated", "source": "Yatış sınırı Design.md 10.2 önerisi; kazançlar bu modele göre ayarlandı" },
+    "autopilot.ceiling_m": { "status": "published", "source": "TUSAŞ ANKA ürün sayfası (Design.md 10.2): 30.000 ft" },
+    "autopilot.sideslip_gain": { "status": "estimated", "source": "Design.md Ek A.2, sapma söndürücü" },
+    "autopilot.yaw_rate_gain": { "status": "estimated", "source": "Design.md Ek A.2, sapma söndürücü" },
+    "data_links": {
+      "status": "estimated",
+      "source": "Menzil ve yatış sınırı yer tutucudur; uydu gecikmesi, Reaper için aktarılan 1,2 s toplam gecikmenin yarısı (migflug.com, ikincil kaynak)"
+    }
+  }
+}

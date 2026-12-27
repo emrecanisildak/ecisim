@@ -14,6 +14,7 @@ HullModel::HullModel(const Definition& definition) : mass(definition.Number("mas
     inertia_origin.m[0][2] = inertia_origin.m[2][0] = -xz;
     inertia_origin += PointInertia(mass, cg);
 
+    if (!definition.Has("tanks")) return;
     for (const Json& item : definition.At("tanks")) {
         tanks.push_back({item.at("name"), Definition::ToVec3(item.at("at_m")), Definition::ToVec3(item.at("size_m")), item.at("capacity_kg")});
         fuel_capacity += tanks.back().capacity;

@@ -1,0 +1,7 @@
+{
+  "id": "asker_yuruyus",
+  "note": "Design.md 14.3: yürüyüş yükü 33 kg.",
+  "fit": [
+    { "mount": "sirt", "equipment": "yuruyus_cantasi" }
+  ]
+}

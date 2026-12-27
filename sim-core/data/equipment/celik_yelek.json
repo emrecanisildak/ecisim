@@ -1,0 +1,11 @@
+{
+  "id": "celik_yelek",
+  "type": "vest",
+  "display_name": "Çelik yelek",
+  "mass_kg": 12.5,
+  "fit_s": 25,
+  "sources": {
+    "mass_kg": { "status": "estimated", "source": "FM 21-18: 48 lb muharebe, 72 lb yürüyüş yükü toplamdır; parçalara dağılımı tahmin" },
+    "fit_s": { "status": "estimated", "source": "Kaynak yok" }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "agir_arac",
+  "abstract": true,
+  "extends": "kara_araci",
+  "note": "Havalı frenli ve havalı süspansiyonlu ağır araçların ortak değerleri.",
+  "air_brake": { "delay_s": 0.15, "rise_s": 0.25, "max_kpa": 1000, "spring_brake_kpa": 450, "charge_kpa_s": 8, "full_use_kpa": 40 },
+  "steering": { "rate_deg_s": 30 },
+  "abs": { "slip_target": 0.1, "rate_per_s": 8, "min_speed_mps": 2 },
+  "traction_control": { "slip_target": 0.12, "rate_per_s": 5 },
+  "resources": [
+    { "name": "electrical", "supply": 2500, "policy": "kapat" }
+  ],
+  "seats": [
+    { "name": "surucu", "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "retarder"] }
+  ],
+  "sources": {
+    "air_brake.delay_s": { "status": "estimated", "source": "UN R13 Ek 6 sınırına (0,6 s'de %75) uyacak biçimde" },
+    "air_brake.rise_s": { "status": "estimated", "source": "UN R13 Ek 6 sınırına (0,6 s'de %75) uyacak biçimde" },
+    "air_brake.max_kpa": { "status": "estimated", "source": "Tipik 10 bar devre" },
+    "air_brake.spring_brake_kpa": { "status": "estimated", "source": "Yaylı fren yaklaşık 4,5 bar altında kapanmaya başlar" }
+  }
+}

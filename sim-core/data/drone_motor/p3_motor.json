@@ -1,0 +1,18 @@
+{
+  "id": "p3_motor",
+  "display_name": "Phantom 3 motoru ve sürücüsü",
+  "kv_rpm_per_v": 800,
+  "resistance_ohm": 0.1616,
+  "idle_current_a": 0.842,
+  "current_per_speed_as": 9.891e-05,
+  "driver_efficiency": 0.8316,
+  "max_current_a": 20,
+  "sources": {
+    "max_current_a": { "status": "estimated", "source": "Yayımlanmadı" },
+    "kv_rpm_per_v": { "status": "estimated", "source": "Design.md Ek A.5: Kv sabit tutulup NASA/TM-2018-219758 akım ölçümlerine uyduruldu" },
+    "resistance_ohm": { "status": "estimated", "source": "Design.md Ek A.5: Kv sabit tutulup NASA/TM-2018-219758 akım ölçümlerine uyduruldu" },
+    "idle_current_a": { "status": "estimated", "source": "Design.md Ek A.5: Kv sabit tutulup NASA/TM-2018-219758 akım ölçümlerine uyduruldu" },
+    "current_per_speed_as": { "status": "estimated", "source": "Design.md Ek A.5: Kv sabit tutulup NASA/TM-2018-219758 akım ölçümlerine uyduruldu" },
+    "driver_efficiency": { "status": "estimated", "source": "Design.md Ek A.5: Kv sabit tutulup NASA/TM-2018-219758 akım ölçümlerine uyduruldu" }
+  }
+}
