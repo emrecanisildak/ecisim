@@ -318,7 +318,8 @@ return V.x * E * (0.17 + forward) + V.y * G * 0.9;""", 3, V=packed, E=light, G=s
         material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
         material.set_editor_property("two_sided", True)
         material.set_editor_property("disable_depth_test", True)
-        material.set_editor_property("translucency_pass", unreal.MaterialTranslucencyPass.MTP_AFTER_DOF)
+        # Kenar yumuşatmadan sonra çizilir: önce çizilirse arkasındaki manzarayla birlikte kayar ve rakamlar çift görünür.
+        material.set_editor_property("translucency_pass", unreal.MaterialTranslucencyPass.MTP_AFTER_MOTION_BLUR)
         sample = g.texture("Resim", self.shared["T_Leke_renk"], "renk")
         # Işık arkadakine eklenir; parlak gökte de okunsun diye çizginin arkası biraz koyulur.
         g.out(g.code("return T * 1.7 * Y / max(Uyum, 1e-6);", 3, T=(sample, "RGB"), Y=g.scalar("Yanma", 1), Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)

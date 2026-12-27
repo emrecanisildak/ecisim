@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
+#include "SimDemo.h"
 #include "SimShots.h"
 #include "SimWorldSubsystem.h"
 #include "EciSimPlayerController.generated.h"
@@ -44,7 +45,13 @@ public:
 	/** Çekimdeki kare; oynanıyorsa nullptr. */
 	const FSimShot* GetShot() const { return Shots.IsValidIndex(ShotIndex) ? &Shots[ShotIndex] : nullptr; }
 
+	/** Oynayan gösteri uçuşu; yoksa nullptr. */
+	FSimDemo* GetDemo() const { return Demo.Get(); }
+	double GetDemoTime() const;  // s; eksi ısınmadır
+
 private:
+	void StartDemo();
+	void StepDemo(float DeltaTime);
 	void NextVehicle(int32 Step);
 	void Take(const FSimTypeInfo& Type);
 	void StepList();
@@ -85,6 +92,12 @@ private:
 	double ShotStart = 0;      // simülasyon saati, s
 	double ShotClock = 0;      // kare süresini ölçmek için, s
 	int32 FramesAfterShot = -1;
+	TUniquePtr<FSimDemo> Demo;  // -SimDemo=dosya
+	double DemoStart = 0;       // simülasyon saati, s
+	FString Reel;               // -SimKayit=klasör: demonun kareleri buraya yazılır, bitince kapanır
+	int32 Reeled = 0, ReelStep = 1, ReelFrame = 0;  // -SimKayitAdim: yalnızca her kaçıncı kare, önizleme için
+	double ReelFrom = 0, ReelTo = 1e9;              // -SimKayitBas, -SimKayitSon: yalnızca bu saniyeler arası
+	int32 DemoSecond = MIN_int32;  // günlüğe saniyede bir yazmak için
 };
 
 /** Simülasyon adımından sonra hesaplanır, böylece araç ile kamera arasında kare farkı olmaz. */

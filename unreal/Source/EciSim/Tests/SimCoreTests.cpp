@@ -10,6 +10,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/Paths.h"
+#include "../SimDemo.h"
 #include "SimEntity.h"
 #include "SimWorldSubsystem.h"
 
@@ -505,6 +507,44 @@ bool FSimVaporTest::RunTest(const FString&)
 	Jet->SetEyeView(true);
 	Test.Run(0.1);
 	TestEqual(TEXT("pilotun gözünde kask göstergesi var"), Shown(*Jet, TEXT("M_Vizor")).Num(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimDemoTest, "EciSim.DemoPilotuKalkarKameraCekimleriGezer", Flags)
+bool FSimDemoTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	const TUniquePtr<FSimDemo> Demo = FSimDemo::Load(FPaths::ProjectDir() / TEXT("Data/demo_kaan.json"));
+	if (!TestTrue(TEXT("senaryo okunur"), Demo.IsValid())) return false;
+	ASimEntity* Jet = Test.Spawn(Demo->Type);
+	if (!TestNotNull(TEXT("uçak"), Jet)) return false;
+	Jet->SeatCrew(100);
+	constexpr double Dt = 1.0 / 30;
+	for (double T = -1; T < 26; T += Dt)
+	{
+		Demo->Fly(*Jet, T, Dt);
+		Test.Run(Dt, 30);
+	}
+	const double Height = Jet->GetReadout(TEXT("radar_altitude"));
+	AddInfo(FString::Printf(TEXT("26. saniyede yerden %.0f m, %.0f m/s"), Height, Jet->GetReadout(TEXT("airspeed"))));
+	TestTrue(TEXT("pilot uçağı yalnız kumandayla kaldırır"), Height > 100);
+	TestEqual(TEXT("takım toplanır"), Jet->GetReadout(TEXT("gear_position")), 0.0, 0.01);
+
+	int32 Cuts = 0, InCockpit = 0, Outside = 0;
+	bool bAboveGround = true;
+	for (double T = 0; T < Demo->Length; T += 0.25)
+	{
+		FMinimalViewInfo View;
+		bool bCut = false, bEye = false;
+		Demo->See(*Jet, T, 0.25, View, bCut, bEye);
+		Cuts += bCut;
+		++(bEye ? InCockpit : Outside);
+		bAboveGround &= View.Location.Z >= 39 && !View.Rotation.ContainsNaN() && View.FOV > 1;
+	}
+	AddInfo(FString::Printf(TEXT("%d çekim; dışarıdan %.0f s, kokpitten %.0f s"), Cuts, Outside * 0.25, InCockpit * 0.25));
+	TestTrue(TEXT("birden çok çekim"), Cuts > 5);
+	TestTrue(TEXT("hem dışarısı hem kokpit"), Outside > 0 && InCockpit > 0);
+	TestTrue(TEXT("kamera yerin üstünde"), bAboveGround);
 	return true;
 }
 

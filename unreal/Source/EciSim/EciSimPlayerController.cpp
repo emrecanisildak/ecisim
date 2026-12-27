@@ -1,11 +1,14 @@
 #include "EciSimPlayerController.h"
 
+#include "Async/Async.h"
 #include "EciSimGameMode.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "ImageUtils.h"
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "RHI.h"
@@ -13,6 +16,12 @@
 #include "SimWorldSubsystem.h"
 #include "TestCourse.h"
 #include "UnrealClient.h"
+
+namespace
+{
+	constexpr double DemoWarmUp = 5;  // s; dokular, ışık ve pozlama oturur
+	std::atomic<int32> FramesInHand{0};
+}
 
 AEciSimPlayerController::AEciSimPlayerController()
 {
@@ -69,6 +78,16 @@ void AEciSimPlayerController::BeginPlay()
 	Groups.RemoveAll([](const FGroup& G) { return G.Types.IsEmpty(); });
 	for (FGroup& Group : Groups) Group.Types.Sort([](const FSimTypeInfo& A, const FSimTypeInfo& B) { return A.Name < B.Name; });
 
+	if (FString File; FParse::Value(Args, TEXT("SimDemo="), File))
+	{
+		Demo = FSimDemo::Load(File);
+		FParse::Value(Args, TEXT("SimKayit="), Reel);
+		FParse::Value(Args, TEXT("SimKayitAdim="), ReelStep);
+		FParse::Value(Args, TEXT("SimKayitBas="), ReelFrom);
+		FParse::Value(Args, TEXT("SimKayitSon="), ReelTo);
+		if (Demo) StartDemo();
+		if (Demo) return;
+	}
 	FString Type;
 	if (FParse::Value(Args, TEXT("SimArac="), Type)) Choose(Type);
 	if (!GetVehicle() && Shots.IsEmpty() && !Groups.IsEmpty()) Take(Groups[0].Types[0]);
@@ -175,6 +194,81 @@ void AEciSimPlayerController::StepShots()
 		}
 	}
 	else if (++FramesAfterShot > 10) FPlatformMisc::RequestExit(false);  // son dosyanın yazılması beklenir
+}
+
+double AEciSimPlayerController::GetDemoTime() const
+{
+	return GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime() - DemoStart;
+}
+
+void AEciSimPlayerController::StartDemo()
+{
+	Choose(Demo->Type);
+	ASimEntity* Vehicle = GetVehicle();
+	if (!Vehicle || Vehicle->GetTypeId() != Demo->Type || !IsAircraft(*Vehicle))
+	{
+		UE_LOG(LogTemp, Error, TEXT("demo: '%s' lövyeli bir uçak değil"), *Demo->Type);
+		Demo.Reset();
+		return;
+	}
+	if (!Demo->Fit.IsEmpty()) Message = Vehicle->AttachFit(Demo->Fit);
+	for (const auto& [Name, Value] : Demo->Commands)
+	{
+		const FString Reason = Value.IsNumeric() ? Vehicle->Send(Name, FCString::Atod(*Value)) : Vehicle->Send(Name, 0, Value);
+		if (!Reason.IsEmpty()) UE_LOG(LogTemp, Warning, TEXT("demo: %s: %s"), *Name, *Reason);
+	}
+	SetSun(Demo->Sun);
+	DemoStart = GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime() + DemoWarmUp;
+	if (Reel.IsEmpty()) return;
+	UGameViewportClient::OnScreenshotCaptured().AddWeakLambda(this, [this](int32 Width, int32 Height, const TArray<FColor>& Pixels)
+	{
+		// Sıkıştırma arka planda; kareler birikip belleği doldurmasın diye sırada en çok 12 tane tutulur.
+		while (FramesInHand > 12) FPlatformProcess::Sleep(0.002f);
+		++FramesInHand;
+		const FString File = Reel / FString::Printf(TEXT("%05d.jpg"), Reeled++);
+		AsyncTask(ENamedThreads::AnyBackgroundThreadNormalTask, [File, Width, Height, Picture = TArray64<FColor>(Pixels)]
+		{
+			TArray64<uint8> Packed;
+			const FImageView Image(Picture.GetData(), Width, Height);
+			if (!FImageUtils::CompressImage(Packed, TEXT("jpg"), Image, 94) || !FFileHelper::SaveArrayToFile(Packed, *File)) UE_LOG(LogTemp, Error, TEXT("demo karesi yazılamadı: %s"), *File);
+			--FramesInHand;
+		});
+	});
+}
+
+void AEciSimPlayerController::StepDemo(float DeltaTime)
+{
+	ASimEntity& Vehicle = *GetVehicle();
+	const double Now = GetDemoTime();
+	Demo->Fly(Vehicle, Now, DeltaTime);
+	PlayerCameraManager->SetManualCameraFade(Demo->Shade(Now), FLinearColor::Black, false);
+	if (const int32 Second = FMath::FloorToInt32(Now); Second != DemoSecond)
+	{
+		DemoSecond = Second;
+		const FVector At = Vehicle.GetActorLocation() / 100;
+		UE_LOG(LogTemp, Display, TEXT("demo %3.0f s: konum %.0f %.0f, yerden %.0f m, %.0f m/s, burun %.0f, yatış %.0f, %.1f g, hücum %.0f, gaz %.2f"), Now, At.X, At.Y, Vehicle.GetReadout(TEXT("radar_altitude")),
+			Vehicle.GetReadout(TEXT("airspeed")), Vehicle.GetReadout(TEXT("pitch")), Vehicle.GetReadout(TEXT("roll")), Vehicle.GetReadout(TEXT("load_factor")), Vehicle.GetReadout(TEXT("alpha")), Vehicle.GetEngines(TEXT("throttle_position")));
+	}
+	const bool bOver = Now >= FMath::Min(Demo->Length, ReelTo) || WasInputKeyJustPressed(EKeys::Escape);
+	if (!Reel.IsEmpty() && !bOver)
+	{
+		// Yazılmayacak kareler çizilmez; önizlemede son on, aralık başında son iki saniye ışığın oturması için çizilir.
+		const bool bWrite = Now >= ReelFrom;
+		const int32 Left = bWrite ? ReelStep - 1 - ReelFrame++ % ReelStep : 0;
+		if (UGameViewportClient* Viewport = GetWorld()->GetGameViewport()) Viewport->bDisableWorldRendering = Left > 10 || (ReelFrom > 0 && Now > -DemoWarmUp + 1 && Now < ReelFrom - 2);
+		if (bWrite && Left == 0) FScreenshotRequest::RequestScreenshot(FString(), true, false);
+	}
+	if (!bOver) return;
+	if (!Reel.IsEmpty() || FApp::IsBenchmarking())
+	{
+		if (FramesInHand == 0 && ++FramesAfterShot > 10) FPlatformMisc::RequestExit(false);
+		return;
+	}
+	// Canlı izlemede demo bitince uçak izleyene kalır.
+	Demo.Reset();
+	PlayerCameraManager->StopCameraFade();
+	CameraMode = 0;
+	ResetInput();
 }
 
 void AEciSimPlayerController::Take(const FSimTypeInfo& Type)
@@ -288,6 +382,7 @@ void AEciSimPlayerController::NextFit(ASimEntity& Vehicle)
 void AEciSimPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
+	if (Demo && GetVehicle()) return StepDemo(DeltaTime);
 	StepList();
 	if (WasInputKeyJustPressed(EKeys::Tab)) NextVehicle(IsInputKeyDown(EKeys::LeftShift) ? -1 : 1);
 	StepShots();
@@ -566,6 +661,17 @@ void ASimCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 	const auto* Player = Cast<AEciSimPlayerController>(PCOwner);
 	ASimEntity* Vehicle = Player ? Player->GetVehicle() : nullptr;
 	if (!Vehicle) return Super::UpdateViewTarget(OutVT, DeltaTime);
+
+	if (FSimDemo* Demo = Player->GetDemo())
+	{
+		bool bCut = false, bEye = false;
+		Demo->See(*Vehicle, Player->GetDemoTime(), DeltaTime, OutVT.POV, bCut, bEye);
+		Vehicle->SetEyeView(bEye);
+		if (bCut) SetGameCameraCutThisFrame();
+		Followed = Vehicle;
+		FollowedMode = -1;
+		return;
+	}
 
 	const FTransform Body = Vehicle->GetActorTransform();
 	const FSimCamera& Shape = Vehicle->GetCamera();

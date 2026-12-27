@@ -8,6 +8,7 @@ Unreal 5.8 projesi. Fizik burada değil, `sim-core` kitaplığındadır; Unreal 
 .\ecisim.ps1 test            # çekirdek testleri ve Unreal testleri, yaklaşık 1 dakika
 .\ecisim.ps1 sur [-Arac f16 | ah1p] [-Hava] [-Donanim f16_iki_tank | ah1p_iki_lancer]
 .\ecisim.ps1 resim -Arac f16 -Kamera 2 -An 5 -Dosya cikti.png
+.\ecisim.ps1 demo            # gösteri uçuşunu izletir; -Dosya ucus.mp4 yazılırsa videoya kaydeder
 .\ecisim.ps1 duzenle         # Unreal Editor
 ```
 
@@ -22,6 +23,14 @@ Unreal 5.8 projesi. Fizik burada değil, `sim-core` kitaplığındadır; Unreal 
 | `Content/AssetStore` | İçe aktarılan modeller, git'e girmez |
 
 Bütün türlerin modeli bağlıdır. Yeni bir türün görüntüsü için `Data/visuals.json` dosyasına kayıt eklenir ve `aktar` çalıştırılır; kod değişmez. Modeli hazır olmayan tür `waiting_for_model` listesine yazılır ve sahneye konmaz.
+
+## Gösteri uçuşu
+
+`Data/demo_kaan.json`: pistten kalkış, dışarıdan ve kokpitten manevralar, alçak geçiş. Uçağı çekirdeğin fiziği uçurur; `SimDemo.cpp` içindeki pilot yalnızca lövyeye, gaza, frene ve takıma basar, konum yazmaz. Kod tür adı bilmez, başka bir uçak için yeni bir JSON yeter.
+
+- `ucus`: `an` saniyesinden sonra geçerli kumandalar. `gaz`, `fren`, `takim`, `hava_freni`, `pedal` doğrudan; `cek` ve `yatir` lövye (−1…+1); `burun`, `yatis` (derece), `irtifa` (m) ve `hedef_kuzey`/`hedef_dogu` (m) pilotun tutturduğu değerler.
+- `cekimler`: `yer` duran kamera, `gecis` uçağın `ileri_s` saniye önünde duran kamera, `govde` gövdeye bağlı, `takip` arkadan gelen (`duz` ufku düz tutar), `kokpit` pilotun gözü (`bas`: çekimin saniyesi, başın sağa ve yukarı dönüşü).
+- Canlı izlerken Esc demoyu keser; bitince uçak izleyene kalır.
 
 ## Görüntü
 

@@ -20,6 +20,18 @@ void ASimHud::DrawHUD()
 	const auto* Player = Cast<AEciSimPlayerController>(PlayerOwner);
 	const ASimEntity* Car = Player ? Player->GetVehicle() : nullptr;
 	if (!Car || !Canvas || (Player->GetShot() && !Player->GetShot()->bHud)) return;
+	if (Player->GetDemo())
+	{
+		// Kokpitte bilgiler zaten göstergededir; dışarıdan bakarken altta tek satır.
+		const double T = Player->GetDemoTime();
+		if (Car->IsEyeView() || T < 0) return;
+		const double Unit = Canvas->SizeY / 720.0;
+		const FLinearColor Ink(0.92f, 0.95f, 1, 0.85f * (1 - Player->GetDemo()->Shade(T)));
+		Write(Car->GetDisplayName(), 28 * Unit, Canvas->SizeY - 62 * Unit, FMath::RoundToInt32(17 * Unit), Ink);
+		Write(FString::Printf(TEXT("%d knot     %d ft     %.1f g     Mach %.2f"), FMath::RoundToInt32(Car->GetReadout(TEXT("indicated_airspeed")) * 1.94384), FMath::RoundToInt32(Car->GetReadout(TEXT("radar_altitude")) * 3.28084), Car->GetReadout(TEXT("load_factor")), Car->GetReadout(TEXT("mach"))),
+			28 * Unit, Canvas->SizeY - 36 * Unit, FMath::RoundToInt32(11 * Unit), Ink);
+		return;
+	}
 	if (Player->IsChoosing()) return DrawList(*Player);
 	if (AEciSimPlayerController::IsAircraft(*Car)) return DrawAircraft(*Car, *Player);
 	if (Car->IsHelicopter()) return DrawHelicopter(*Car, *Player);
