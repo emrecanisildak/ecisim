@@ -149,7 +149,7 @@ GroundModel::GroundModel(const Definition& vehicle)
         if (std::abs(hitch.z - height) > 0.05)
             throw std::runtime_error("fifth_wheel.at_m: yüksekliği römorkun king pim yüksekliğiyle (king_pin_height_m) aynı olmalı");
         trailer = {hitch, {0, 0, height}, vehicle.Number("fifth_wheel.roll_stiffness_nm_per_rad"),
-                   vehicle.Number("fifth_wheel.roll_damping_nms_per_rad"), part.Number("legs.x_m"), part.Number("legs.half_track_m"),
+                   vehicle.Number("fifth_wheel.roll_damping_nms_per_rad"), DegToRad(vehicle.Number("fifth_wheel.swing_max_deg")), part.Number("legs.x_m"), part.Number("legs.half_track_m"),
                    part.Number("legs.move_s"), part.Number("legs.spring_n_per_m"), part.Number("legs.damping_ns_per_m"),
                    part.Number("legs.friction"), part.Number("brake_delay_s"), part.Number("brake_rise_s")};
         pin_load = PinLoad(bodies[1].mass, bodies[1].cg.x);

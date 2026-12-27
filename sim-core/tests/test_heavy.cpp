@@ -152,6 +152,23 @@ TEST_CASE("fren mesafesi: TIR ve otobüs 5 m/s² üstünde yavaşlar") {
     }
 }
 
+TEST_CASE("katlanan dorse kabinin içinden geçmez") {
+    Rig rig(Library(), "tir", {{0, 0, 0}, 0, 8, true}, "");
+    double largest = 0;
+    for (int i = 0; i < 15 * 120; ++i) {
+        rig.driver.SetDrive(0.6, 0.3, 0);
+        rig.world.Step();
+        largest = std::max(largest, std::abs(rig.car.Packet().Value("trailer_angle")));
+    }
+    const StatePacket packet = rig.car.Packet();
+    const double gap = Norm(PointOn(packet.state, {-3.1, 0, 1.15}) - PointOn(Trailer(packet), {0, 0, 1.15}));
+    std::printf("  katlanan dorse: en çok %.1f°, beşinci tekerde açıklık %.1f mm, hız %.1f m/s\n", largest, 1000 * gap, rig.Speed());
+    CHECK(largest > 110);
+    CHECK(largest < 122);
+    CHECK(gap < 0.02);
+    CHECK(rig.Speed() < 15);
+}
+
 TEST_CASE("kaygan virajda ABS'siz TIR makaslar, ABS'li düz kalır") {
     TempData data;
     data.Write("entities/tir_absiz.json", R"({"id": "tir_absiz", "extends": "tir", "remove": ["abs"]})");

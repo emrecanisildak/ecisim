@@ -11,7 +11,10 @@
     { "name": "electrical", "supply": 2500, "policy": "kapat" }
   ],
   "seats": [
-    { "name": "surucu", "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "retarder"] }
+    { "name": "surucu", "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "retarder", "headlights", "indicator", "cabin_light"] }
+  ],
+  "lights": [
+    { "name": "fren", "when": [ { "value": "retarder", "above": 0.5 } ] }
   ],
   "sources": {
     "air_brake.delay_s": { "status": "estimated", "source": "UN R13 Ek 6 sınırına (0,6 s'de %75) uyacak biçimde" },

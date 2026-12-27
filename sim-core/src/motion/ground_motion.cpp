@@ -24,6 +24,7 @@ constexpr double kLevelTime = 3.0;       // s; havalı süspansiyonun körükler
 constexpr double kFullPressure = 600.0;  // kPa; depo basıncı bunun altına inince tam fren alınamaz
 constexpr double kJointCorrection = 0.2; // beşinci tekerdeki konum hatasının bir alt adımda giderilen payı
 constexpr double kJointSpeed = 0.5;      // m/s; römork takılırken yerine çekilme hızı
+constexpr double kSwingReturn = 0.2;     // rad/s; kabine dayanan römorkun geri itilme hızı
 constexpr double kCoupleReach = 0.3;     // m; king pim bundan yakınsa kilitlenir
 constexpr double kClutchSlip = 5.0;     // rad/s; kavramanın tam tork ilettiği kayma
 constexpr double kLegLift = 0.35;        // m; toplanmış ayağın yerden yüksekliği
@@ -37,7 +38,7 @@ struct Wheel {
     double spin_rate = 0, spin_angle = 0;  // rad/s, rad
     double bristle_x = 0, bristle_y = 0;   // lastik ucu esnemesi, m
     double brake_release = 1;              // ABS: 1 tam basınç
-    double load = 0, force_x = 0, force_y = 0, slip = 0;
+    double load = 0, force_x = 0, force_y = 0, slip = 0, slide = 0;
     double travel = 0;                     // boş araçtaki duruşa göre çökme, m
     double steer = 0;                      // rad, sola artı (gövde z ekseni)
     double support = 0;                    // yayın duruştaki kuvveti, N; havalı süspansiyonda yükle değişir
@@ -318,6 +319,7 @@ public:
             const std::string prefix = "wheel." + AxleOf(i).name + (i % 2 == 0 ? "_sol." : "_sag.");
             add(prefix + "load", wheel.load, "N", Instructor);
             add(prefix + "slip", wheel.slip, "", Instructor);
+            add(prefix + "slide", wheel.slide, "m/s", Visual);  // lastiğin yere göre kayma hızı
             add(prefix + "spin", wheel.spin_angle, "rad", Visual);
             add(prefix + "steer", -wheel.steer, "rad", Visual);  // sağa artı
             add(prefix + "travel", wheel.travel, "m", Visual);   // yukarı artı
@@ -544,6 +546,7 @@ private:
         roll_moment_ = -(hitch.roll_stiffness * tilt + grip * rate) / (1 + dt * grip * looseness);
         spin[1] += inverse[1] * axis * (roll_moment_ * dt);
         spin[0] -= inverse[0] * axis * (roll_moment_ * dt);
+        StopSwing(inverse, spin, dt);
 
         const Vec3 gap = (frames_[1].cg_position + arm[1]) - (frames_[0].cg_position + arm[0]);
         Vec3 pull = gap * (kJointCorrection / dt);
@@ -564,6 +567,18 @@ private:
             states_[b].angular_velocity = frames_[b].rotation.Transposed() * spin[b];
         }
         hitch_force_ = frames_[0].rotation.Transposed() * impulse * (1 / dt);  // römorka etkiyen
+    }
+    // Fazla dönen römorkun yan duvarı kabinin köşesine dayanır: açı sınırı geçerse geri itilir, geri dönüş serbesttir.
+    void StopSwing(const Mat3 (&inverse)[2], Vec3 (&spin)[2], double dt) const {
+        const Vec3 ahead = frames_[0].rotation.Transposed() * (frames_[1].rotation * Vec3{1, 0, 0});
+        const double angle = std::atan2(ahead.y, ahead.x), over = std::abs(angle) - model_->trailer->swing_max;
+        if (over <= 0) return;
+        const Vec3 axis = frames_[0].rotation * Vec3{0, 0, angle > 0 ? 1.0 : -1.0};
+        const double push = Dot(spin[1] - spin[0], axis) + std::min(over * kJointCorrection / dt, kSwingReturn);
+        if (push <= 0) return;
+        const double impulse = push / Dot(axis, (inverse[0] + inverse[1]) * axis);
+        spin[1] -= inverse[1] * axis * impulse;
+        spin[0] += inverse[0] * axis * impulse;
     }
     static Mat3 CrossMatrix(const Vec3& v) {
         Mat3 m;
@@ -674,11 +689,12 @@ private:
             }
             if (wheel.load <= 0) {
                 contact.touching = false;
-                wheel.bristle_x = wheel.bristle_y = wheel.force_x = wheel.force_y = wheel.slip = 0;
+                wheel.bristle_x = wheel.bristle_y = wheel.force_x = wheel.force_y = wheel.slip = wheel.slide = 0;
                 continue;
             }
             const double slip_x = contact.vx - wheel.spin_rate * axle.tire.radius;
-            contact.friction = FrictionAt(axle.tire, wheel.load, std::hypot(slip_x, contact.vy));
+            wheel.slide = std::hypot(slip_x, contact.vy);
+            contact.friction = FrictionAt(axle.tire, wheel.load, wheel.slide);
             contact.friction.x *= contact.grip;
             contact.friction.y *= contact.grip;
             wheel.slip = -slip_x / std::max(std::abs(contact.vx), kSlipSpeedFloor);

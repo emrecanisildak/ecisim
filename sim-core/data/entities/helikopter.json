@@ -5,6 +5,22 @@
   "note": "Tek ana rotorlu, kuyruk rotorlu bütün helikopterlerin şablonu. Ölçü taşımaz.",
   "mass_includes_crew": false,
   "seats": [
-    { "name": "pilot", "crew": true, "controls": ["collective", "cyclic_pitch", "cyclic_roll", "pedal", "engine_lever", "sas", "cyclic_pitch_trim", "cyclic_roll_trim", "pedal_trim"] }
-  ]
+    { "name": "pilot", "crew": true, "controls": ["collective", "cyclic_pitch", "cyclic_roll", "pedal", "engine_lever", "sas", "cyclic_pitch_trim", "cyclic_roll_trim", "pedal_trim", "nav_lights", "strobe", "landing_light", "cockpit_light"] }
+  ],
+  "light_switches": [
+    { "name": "nav_lights", "options": ["kapali", "acik"], "initial": "acik" },
+    { "name": "strobe", "options": ["kapali", "acik"], "initial": "acik" },
+    { "name": "landing_light", "options": ["kapali", "taksi", "inis"] },
+    { "name": "cockpit_light", "options": ["kapali", "acik"] }
+  ],
+  "lights": [
+    { "name": "seyir", "switch": "nav_lights", "on": ["acik"] },
+    { "name": "carpisma", "switch": "strobe", "on": ["acik"], "blink_s": [0.06, 1.14] },
+    { "name": "taksi_fari", "switch": "landing_light", "on": ["taksi", "inis"] },
+    { "name": "inis_fari", "switch": "landing_light", "on": ["inis"] },
+    { "name": "kokpit", "switch": "cockpit_light", "on": ["acik"] }
+  ],
+  "sources": {
+    "lights.carpisma.blink_s": { "status": "estimated", "source": "14 CFR 27.1401 dakikada 40-100 çakış ister; 50 seçildi" }
+  }
 }

@@ -3,7 +3,7 @@
   "extends": "sabit_kanat",
   "abstract": true,
   "note": "Pervaneli insansız uçakların şablonu. İnsansızdır: pilot koltuğu yoktur, kumandalar operatör API'sinden gelir.",
-  "remove": ["seats.pilot"],
+  "remove": ["seats.pilot", "light_switches.cockpit_light", "lights.kokpit"],
   "control_law": { "type": "direct" },
   "data_links": [
     { "name": "gorus_hatti", "latency_s": 0.1, "loss": 0.0, "range_m": 200000, "line_of_sight": true }

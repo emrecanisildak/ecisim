@@ -43,6 +43,7 @@ add_library(simcore STATIC
   src/core/fit.cpp
   src/core/helicopter_api.cpp
   src/core/helicopter_pilot.cpp
+  src/core/lights.cpp
   src/core/motion_model.cpp
   src/core/person_api.cpp
   src/core/person_tasks.cpp
@@ -95,7 +96,7 @@ target_link_libraries(tanim PRIVATE simcore simcore_warnings)
 
 if(SIMCORE_BUILD_TESTS)
   enable_testing()
-  foreach(name loader entity car heavy aircraft helicopter uav drone human)
+  foreach(name loader entity lights car heavy aircraft helicopter uav drone human)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE simcore simcore_warnings)
     target_compile_definitions(test_${name} PRIVATE SIMCORE_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")

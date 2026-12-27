@@ -13,6 +13,7 @@
 
 namespace simcore {
 
+class Lights;
 using EntityId = std::uint32_t;
 
 // Birden çok gövdeli araçta ilk gövde dışındakiler, örneğin yarı römork.
@@ -57,7 +58,8 @@ struct StatePacket {
     State state;
     std::vector<BodyPose> bodies;  // ilk gövde dışındakiler
     std::vector<Vec3> path;  // önümüzdeki 1 s, 0,1 s aralıkla; yalnızca kişilerde
-    ReadoutList readouts;  // hareket modelininkiler, sonra "takma_noktasi.ad" biçiminde ekipmanınkiler
+    // Hareket modelininkiler, "control.ad" (kumandanın yeri), ışıklar ("light.ad"), sonra "takma_noktasi.ad" biçiminde ekipmanınkiler.
+    ReadoutList readouts;
 
     struct Equipment {
         std::string mount, equipment;
@@ -73,6 +75,7 @@ class Entity {
 public:
     Entity(EntityId id, DefinitionPtr definition, std::shared_ptr<const EntityLibrary> library, const Fit& fit,
            const StartState& start, const Environment& environment);
+    ~Entity();
 
     EntityId Id() const { return id_; }
     const Definition& GetDefinition() const { return *definition_; }
@@ -146,12 +149,14 @@ private:
     void DistributeResources();
     void EquipmentChanged();
     SubsystemContext ContextFor(const Attached& item, const Environment& environment, double dt) const;
+    void WriteHull(ReadoutList& out) const;  // ekipman dışındaki okunan değerler
     void Log(std::string type, std::string source, std::string detail);
 
     EntityId id_;
     DefinitionPtr definition_;
     std::shared_ptr<const EntityLibrary> library_;
     std::unique_ptr<MotionModel> motion_;
+    std::unique_ptr<Lights> lights_;  // ışığı olmayan türde nullptr
     ControlList motion_controls_;
     std::vector<std::size_t> continuous_;  // commands_ sırası -> motion_controls_ sırası
     std::vector<double> commands_;

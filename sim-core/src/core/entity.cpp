@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "fit.h"
+#include "lights.h"
 
 namespace simcore {
 namespace {
@@ -64,6 +65,14 @@ Entity::Entity(EntityId id, DefinitionPtr definition, std::shared_ptr<const Enti
             resources_.push_back({item.at("name"), item.at("supply"), item.at("policy") == "paylastir", item.value("reserved", 0.0)});
 
     motion_->Reset(start, environment);
+    if (definition_->Has("lights") || definition_->Has("light_switches")) {
+        lights_ = std::make_unique<Lights>();
+        lights_->Configure(*definition_, 0.37 * id_);  // yan yana duran araçların çakarları birlikte yanıp sönmesin
+        ReadoutList known;
+        motion_->WriteReadouts(known);
+        for (const std::size_t i : continuous_) known.push_back({"control." + motion_controls_[i].name});
+        lights_->CheckValues(known, definition_->Id());
+    }
     // Başlangıç donanımı uçak havada başlasa da takılıdır; yer koşulu yalnızca sonradan takmada aranır.
     for (const FitItem& item : fit) {
         const CommandResult result = Mount(item.mount, item.equipment);
@@ -72,8 +81,11 @@ Entity::Entity(EntityId id, DefinitionPtr definition, std::shared_ptr<const Enti
     events_.clear();  // başlangıç donanımı olay sayılmaz
 }
 
+Entity::~Entity() = default;
+
 ControlList Entity::Controls() const {
     ControlList list = motion_controls_;
+    if (lights_) lights_->AddControls(list);
     for (const Attached& item : attached_)
         for (ControlInfo control : item.subsystem->Controls()) {
             control.name = item.mount + "." + control.name;
@@ -99,6 +111,8 @@ CommandResult Entity::Send(const ControlCommand& command) {
         commands_[i] = value;
         return CommandResult::Accept();
     }
+    if (lights_)
+        if (const std::optional<CommandResult> result = lights_->Handle(command)) return *result;
     return motion_->Handle(command);
 }
 
@@ -364,6 +378,7 @@ SubsystemContext Entity::ContextFor(const Attached& item, const Environment& env
 
 void Entity::Reset(const StartState& start, const Environment& environment) {
     std::fill(commands_.begin(), commands_.end(), 0.0);
+    if (lights_) lights_->Reset();
     motion_->Reset(start, environment);
 }
 
@@ -402,7 +417,15 @@ void Entity::Step(const Environment& environment, double dt) {
     total.limits = Limits();
 
     motion_->Step(total, commands_, environment, dt);
+    if (lights_) lights_->Advance(dt);
     ++step_;
+}
+
+void Entity::WriteHull(ReadoutList& out) const {
+    motion_->WriteReadouts(out);
+    for (std::size_t i = 0; i < commands_.size(); ++i)
+        out.push_back({"control." + motion_controls_[continuous_[i]].name, commands_[i], "", ReadoutGroup::Visual, ""});
+    if (lights_) lights_->Write(out);
 }
 
 StatePacket Entity::Packet() const {
@@ -412,7 +435,7 @@ StatePacket Entity::Packet() const {
     packet.step = step_;
     packet.state = GetState();
     for (std::size_t i = 0; i < extra_bodies_.size(); ++i) packet.bodies.push_back({extra_bodies_[i], motion_->BodyState(i + 1)});
-    motion_->WriteReadouts(packet.readouts);
+    WriteHull(packet.readouts);
     motion_->PredictPath(packet.path);
     for (const Attached& item : attached_) {
         packet.equipment.push_back({item.mount, item.subsystem->GetDefinition().Id(), item.subsystem->GetState()});

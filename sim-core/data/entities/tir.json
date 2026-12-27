@@ -43,12 +43,12 @@
   "speed_limiter_mps": 25,
   "trailer": "tenteli_13_6m",
   "trailer_name": "romork",
-  "fifth_wheel": { "at_m": [-3.1, 0, 1.15], "roll_stiffness_nm_per_rad": 3000000, "roll_damping_nms_per_rad": 150000 },
+  "fifth_wheel": { "at_m": [-3.1, 0, 1.15], "roll_stiffness_nm_per_rad": 3000000, "roll_damping_nms_per_rad": 150000, "swing_max_deg": 118 },
   "seats": [
     {
       "name": "surucu",
       "at_m": [0.1, 0.65, 2.1], "entry_m": [0.1, 1.8], "entry_s": 7,
-      "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "retarder", "trailer_brake", "trailer_coupled", "trailer_legs"]
+      "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "retarder", "headlights", "indicator", "cabin_light", "trailer_brake", "trailer_coupled", "trailer_legs"]
     },
     { "name": "yolcu", "at_m": [0.1, -0.65, 2.1], "entry_m": [0.1, -1.8], "entry_s": 7 }
   ],
@@ -65,6 +65,7 @@
     "inertia_kgm2": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
     "axles": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
     "fifth_wheel": { "status": "estimated", "source": "Design.md A.6, deneme değeri" },
+    "fifth_wheel.swing_max_deg": { "status": "estimated", "source": "Geometriden: kabin arkası king pimden 2,1 m önde ve 2,4 m geniş, römork 2,55 m geniş" },
     "speed_limiter_mps": { "status": "estimated", "source": "Design.md A.6, deneme değeri: 25 m/s (90 km/sa)" },
     "driveline.final_drive": { "status": "estimated", "source": "Kaynak bulunamadı; bu sınıfta 2,5-2,9 arası" },
     "retarder.torque_nm": { "status": "estimated", "source": "Yaklaşık 3300 N·m kardan torku × diferansiyel" },

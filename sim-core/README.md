@@ -21,6 +21,7 @@ build\Release\tanim data taksi               # birleşmiş tanım, değerlerin d
 - **İHA'ya ve drona komut:** `UavOperatorApi`, `DroneOperatorApi`. Komutlar gecikmesi, menzili ve kesilmesi olan bir veri bağından geçer.
 - **Kişiye komut:** `PersonApi`; üstündeki `PersonTasks` noktalara yürür, izler, araca biner. Oturan kişi aracı `Operate` ile, yalnızca koltuğunun sunduğu kumandalarla kullanır.
 - **Çok sayıda entity:** `World::SetThreads(n)` adımı çekirdeklere dağıtır; sonuç iş parçacığı sayısına bağlı değildir.
+- **Işıklar:** `lights` listesi hangi ışığın hangi komut veya değerle yandığını, yanıp sönmesini yazar; paket `light.<ad>` olarak verir. Yeni ışık yalnızca veridir.
 - **Değerlerin durumu:** `measured` ve `published` kaynak ister, kaynağı yazılmayan değer `estimated` sayılır.
 
 ## Uçak modeli
@@ -74,7 +75,7 @@ Henüz yok: pal esnemesi, asılı yük, rotorun yere veya engele çarpması, bı
 
 `Design.md`'den ayrılan noktalar:
 
-- **TIR:** Beşinci teker yay değil, örtük çözülen bir bağdır. Ayrılan römork aynı entity'nin ikinci gövdesi olarak kalır. Lastikler dikeyde yumuşak değildir; devrilme eşiğinin yüksek çıkması buna bağlanabilir.
+- **TIR:** Beşinci teker yay değil, örtük çözülen bir bağdır. Ayrılan römork aynı entity'nin ikinci gövdesi olarak kalır. Lastikler dikeyde yumuşak değildir; devrilme eşiğinin yüksek çıkması buna bağlanabilir. Katlanan dorse 118°'de kabine dayanır (`swing_max_deg`, geometriden tahmin); temasın hasarı hesaplanmaz.
 - **Otobüs:** DIWA şanzımanın birinci vitesi tork çeviriciyle yaklaşık modellenir.
 - **KAAN:** Aerodinamiği ve motoru F-16'dan ölçeklendi; boş kütle ve yakıt için güvenilir kaynak yok. Motor tablosu Mach 1,0'da bittiği için üst hız eksik kalır, sonucu tutturmak için ayar yapılmadı.
 - **Drone:** 500 drone hedefi 0,6 s idi, 1,2 s sürer; bunun üçte ikisi JSBSim'in kendi adımıdır. DAx8 ayrı bir tür olarak yazılmadı; altı ve sekiz rotor, testte Phantom parçalarıyla sınanır. Altı ve daha çok rotorda duran motorun yükü öbürlerine dağıtılır.

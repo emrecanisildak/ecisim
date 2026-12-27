@@ -95,7 +95,8 @@
       "fields": {
         "at_m": { "type": "numbers", "size": 3, "unit": "m", "min": -30, "max": 30, "required": true, "depends_on": ["axles.*.x_m"], "doc": "Çekicideki yeri" },
         "roll_stiffness_nm_per_rad": { "type": "number", "unit": "N·m/rad", "min": 0, "max": 100000000, "required": true },
-        "roll_damping_nms_per_rad": { "type": "number", "unit": "N·m·s/rad", "min": 0, "max": 10000000, "required": true }
+        "roll_damping_nms_per_rad": { "type": "number", "unit": "N·m·s/rad", "min": 0, "max": 10000000, "required": true },
+        "swing_max_deg": { "type": "number", "unit": "deg", "min": 0, "max": 180, "default": 180, "doc": "Römorkun kabine dayandığı açı; 180: dayanma yok" }
       }
     }
   }

@@ -5,6 +5,26 @@
   "note": "Bütün kara araçlarının şablonu. Ölçü taşımaz: pikap, kamyon ve otomobilde aynı kalan bir ölçü yoktur.",
   "mass_includes_crew": false,
   "seats": [
-    { "name": "surucu", "crew": true, "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake"] }
-  ]
+    { "name": "surucu", "crew": true, "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "headlights", "indicator", "cabin_light"] }
+  ],
+  "light_switches": [
+    { "name": "headlights", "options": ["kapali", "park", "kisa", "uzun"] },
+    { "name": "indicator", "options": ["kapali", "sol", "sag", "dortlu"] },
+    { "name": "cabin_light", "options": ["kapali", "acik"] }
+  ],
+  "lights": [
+    { "name": "gunduz_fari", "switch": "headlights", "on": ["kapali"], "when": [ { "value": "engine_running", "above": 0.5 } ] },
+    { "name": "park", "switch": "headlights", "on": ["park", "kisa", "uzun"] },
+    { "name": "kisa_far", "switch": "headlights", "on": ["kisa", "uzun"] },
+    { "name": "uzun_far", "switch": "headlights", "on": ["uzun"] },
+    { "name": "fren", "when": [ { "value": "brake", "above": 0.02 } ] },
+    { "name": "geri", "when": [ { "value": "gear", "is": ["R"] } ] },
+    { "name": "sinyal_sol", "switch": "indicator", "on": ["sol", "dortlu"], "blink_s": [0.35, 0.35] },
+    { "name": "sinyal_sag", "switch": "indicator", "on": ["sag", "dortlu"], "blink_s": [0.35, 0.35] },
+    { "name": "tavan", "switch": "cabin_light", "on": ["acik"] }
+  ],
+  "sources": {
+    "lights.sinyal_sol.blink_s": { "status": "estimated", "source": "UN R48 dakikada 90 ± 30 yanıp sönme ister; 86 seçildi" },
+    "lights.sinyal_sag.blink_s": { "status": "estimated", "source": "UN R48 dakikada 90 ± 30 yanıp sönme ister; 86 seçildi" }
+  }
 }

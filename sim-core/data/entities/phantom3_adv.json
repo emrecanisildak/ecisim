@@ -60,6 +60,18 @@
     "takeoff_height_m": 1.2,
     "stop_s": 3
   },
+  "lights": [
+    { "name": "on_kirmizi", "when": [ { "value": "battery", "above": 0 } ] },
+    { "name": "durum_yesil", "when": [ { "value": "flight_mode", "is": ["P", "F"] } ], "blink_s": [0.5, 1.5],
+      "needs": [ { "value": "link", "above": 0.5 }, { "value": "warning_battery_low", "below": 0.5 }, { "value": "warning_battery_critical", "below": 0.5 } ] },
+    { "name": "durum_sari", "when": [ { "value": "flight_mode", "is": ["A"] } ], "blink_s": [0.5, 1.5],
+      "needs": [ { "value": "link", "above": 0.5 }, { "value": "warning_battery_low", "below": 0.5 }, { "value": "warning_battery_critical", "below": 0.5 } ] },
+    { "name": "durum_sari_hizli", "when": [ { "value": "link", "below": 0.5 } ], "blink_s": [0.12, 0.12] },
+    { "name": "durum_kirmizi", "when": [ { "value": "warning_battery_low", "above": 0.5 } ], "blink_s": [0.5, 1.5],
+      "needs": [ { "value": "link", "above": 0.5 }, { "value": "warning_battery_critical", "below": 0.5 } ] },
+    { "name": "durum_kirmizi_hizli", "when": [ { "value": "warning_battery_critical", "above": 0.5 } ], "blink_s": [0.12, 0.12],
+      "needs": [ { "value": "link", "above": 0.5 } ] }
+  ],
   "mounts": [
     { "name": "pil_yuvasi", "at_m": [-0.03, 0, 0.0], "max_mass_kg": 0.6, "accepts": ["battery"] },
     { "name": "karin", "at_m": [0.035, 0, -0.055], "max_mass_kg": 0.4, "accepts": ["gimbal", "camera", "cargo"] },
@@ -81,6 +93,7 @@
     { "name": "kumanda", "latency_s": 0.05, "range_m": 5000, "line_of_sight": true }
   ],
   "sources": {
+    "lights": { "status": "estimated", "source": "Renklerin anlamı Phantom 3 kılavuzundaki durum ışığı çizelgesine uyar (hatırlanan bilgi, kılavuzdan doğrulanmalı); yanıp sönme süreleri tahmin" },
     "mass_kg": { "status": "estimated", "source": "DJI toplamı 1280 g; pil 365 g kaynaklı, diğer takılı parçalar tahminle ayrıldı" },
     "inertia_kgm2": { "status": "estimated", "source": "Design.md Ek A.5: toplam 0,008; 0,008; 0,014; takılı parçalar çıkarıldı" },
     "cg_m": { "status": "estimated", "source": "Tam donanımda başlangıç noktasına denk gelir" },

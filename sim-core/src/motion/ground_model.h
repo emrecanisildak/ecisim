@@ -81,6 +81,7 @@ struct TrailerModel {
     Vec3 hitch;                // çekicide beşinci tekerin yeri
     Vec3 king_pin;             // römorkta
     double roll_stiffness, roll_damping;  // N·m/rad, N·m·s/rad
+    double swing_max;                     // rad; bu açıda römorkun yan duvarı kabinin köşesine dayanır
     double leg_x, leg_half_track, leg_time;
     double leg_spring, leg_damper, leg_friction;
     double brake_delay, brake_rise;       // s; römork hattı daha uzundur

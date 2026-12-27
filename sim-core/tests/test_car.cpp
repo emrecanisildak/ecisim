@@ -146,6 +146,12 @@ TEST_CASE("ABS'siz araç tekerleği kilitler ve daha uzun durur") {
     locked.driver.SetDrive(0, 0, 1);
     locked.Run(1);
     CHECK(locked.car.Packet().Value("wheel.on_sol.slip") == Approx(-1).epsilon(0.02));
+    // Kilitli tekerlek yere göre aracın hızıyla kayar, yuvarlanan tekerlek kaymaz.
+    CHECK(locked.car.Packet().Value("wheel.on_sol.slide") == Approx(locked.car.Packet().Value("speed")).epsilon(0.02));
+    CHECK(locked.car.Packet().Value("speed") > 10);
+    Rig rolling(library, "otomobil", {{0, 0, 0}, 0, 30, true});
+    rolling.Run(1);
+    CHECK(rolling.car.Packet().Value("wheel.on_sol.slide") < 0.3);
 }
 
 TEST_CASE("taksi yalnızca veriyle gelir; yük hızlanmayı yavaşlatır") {

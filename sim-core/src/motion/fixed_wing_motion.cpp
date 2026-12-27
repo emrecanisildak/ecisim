@@ -480,7 +480,8 @@ private:
         const GroundRest rest = RestOn(model_->wheels, mass_);
         AxisCommands trim;
         const bool on_wheels = start_.position.z - ground.height < rest.height + kGroundClearance;
-        gear_down_ = on_wheels || !model_->gear_retractable || start_.speed <= 0;
+        // Denge ilk adımda yeniden kurulurken arada verilen takım komutu korunur.
+        if (!starting_) gear_down_ = on_wheels || !model_->gear_retractable || start_.speed <= 0;
         gear_ = gear_down_ ? 1 : 0;
         jsbsim_->SetGear(gear_);
         if (on_wheels) {

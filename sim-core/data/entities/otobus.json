@@ -48,13 +48,16 @@
     { "name": "arka", "open_s": 2 }
   ],
   "door_interlock": true,
+  "lights": [
+    { "name": "kapi", "when": [ { "value": "door_open", "above": 0.5 } ] }
+  ],
   "seats": [
     {
       "name": "surucu",
       "at_m": [1.7, 0.75, 1.35],
       "entry_m": [1.9, -1.8],
       "entry_s": 6,
-      "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "retarder", "door_on", "door_orta", "door_arka"]
+      "controls": ["steer", "throttle", "brake", "engine", "gear", "parking_brake", "retarder", "headlights", "indicator", "cabin_light", "door_on", "door_orta", "door_arka"]
     },
     { "name": "yolcu_01", "at_m": [0.55, 0.95, 1.0], "entry_m": [1.9, -1.8], "entry_s": 5, "door": "on" },
     { "name": "yolcu_02", "at_m": [0.55, 0.5, 1.0], "entry_m": [1.9, -1.8], "entry_s": 5, "door": "on" },

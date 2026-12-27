@@ -25,6 +25,41 @@
         "body": { "type": "text", "doc": "Bulunduğu gövde, örneğin römork; yazılmazsa aracın kendisi. at_m o gövdenin eksenindedir" }
       }
     },
+    "light_switches": {
+      "type": "list", "doc": "Işık anahtarları; her biri aynı adlı kumandadır",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "options": { "type": "names", "required": true, "doc": "Konumları, sırasıyla" },
+        "initial": { "type": "text", "doc": "Başlangıç konumu; yazılmazsa ilki" }
+      }
+    },
+    "lights": {
+      "type": "list", "doc": "Lambalar; light.<ad> olarak yayınlanır (0 veya 1). switch, when ve needs birlikte yazılırsa hepsi sağlanmalıdır",
+      "fields": {
+        "name": { "type": "text", "required": true },
+        "switch": { "type": "text", "doc": "Bağlı olduğu anahtar" },
+        "on": { "type": "names", "doc": "Anahtarın yaktığı konumlar" },
+        "when": {
+          "type": "list", "key": "value", "doc": "Biri sağlanınca yanar",
+          "fields": {
+            "value": { "type": "text", "required": true, "doc": "Okunan değer; bu adda yoksa aynı adlı kumandanın yeri" },
+            "above": { "type": "number", "doc": "Değer bundan büyükse" },
+            "below": { "type": "number", "doc": "Değer bundan küçükse" },
+            "is": { "type": "names", "doc": "Metin değeri bunlardan biriyse, örneğin vites" }
+          }
+        },
+        "needs": {
+          "type": "list", "key": "value", "doc": "Hepsi sağlanmadan yanmaz",
+          "fields": {
+            "value": { "type": "text", "required": true, "doc": "Okunan değer; bu adda yoksa aynı adlı kumandanın yeri" },
+            "above": { "type": "number", "doc": "Değer bundan büyükse" },
+            "below": { "type": "number", "doc": "Değer bundan küçükse" },
+            "is": { "type": "names", "doc": "Metin değeri bunlardan biriyse, örneğin vites" }
+          }
+        },
+        "blink_s": { "type": "numbers", "unit": "s", "min": 0.01, "max": 60, "doc": "Yanıp sönme: yanık, sönük, yanık... süreleri" }
+      }
+    },
     "max_payload_kg": { "type": "number", "unit": "kg", "min": 0, "max": 500000, "doc": "Takılı ekipmanın toplam sınırı" },
     "max_takeoff_kg": { "type": "number", "unit": "kg", "min": 1, "max": 1000000, "doc": "Azami kalkış ağırlığı; yakıt dahil. Aşılınca otomatik kalkış reddedilir" },
     "data_links": {
