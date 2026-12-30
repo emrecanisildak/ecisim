@@ -94,6 +94,46 @@ TEST_CASE("Saat ilerler, gece yarısında gün değişir") {
     CHECK(run.Now().hour == Approx(1.0 / 3600).epsilon(0.05));
 }
 
+TEST_CASE("Konvoy en yavaş üyesinin hızında gider, araçlar birbirine girmez") {
+    Json scenario = Sample();
+    scenario["events"] = Json::array();
+    Json convoy;
+    for (const Json& f : scenario["formations"])
+        if (f["shape"].get<std::string>() == "kol") convoy = f;
+    REQUIRE(convoy.is_object());
+    const auto& members = convoy["members"];
+    Json kept = Json::array();
+    for (Json e : scenario["entities"]) {
+        if (std::none_of(members.begin(), members.end(), [&](const Json& m) { return m.get<std::string>() == e["id"].get<std::string>(); })) continue;
+        if (e["id"].get<std::string>() == members[0].get<std::string>()) e["tasks"][0]["speed_mps"] = 22;
+        if (e["id"].get<std::string>() == members[1].get<std::string>()) e["type"] = "altay";
+        if (e["id"].get<std::string>() == members[2].get<std::string>()) e["type"] = "kirpi2";
+        kept.push_back(e);
+    }
+    scenario["entities"] = kept;
+    scenario["formations"] = Json::array({convoy});
+    ScenarioRun run(scenario, Konya(), Library());
+    double fastest = 0, closest = 1e9, farthest = 0;
+    for (int i = 0; i < 150 * 120; ++i) {
+        run.Step();
+        if (i % 12 != 0) continue;
+        std::vector<State> s;
+        for (const auto& m : members)
+            for (const auto& a : run.Actors())
+                if (a.id == m.get<std::string>()) s.push_back(run.GetWorld().Get(a.entity).GetState());
+        fastest = std::max(fastest, Norm(s[0].velocity));
+        for (std::size_t k = 1; k < s.size(); ++k) {
+            closest = std::min(closest, Norm(s[k].position - s[k - 1].position));
+            if (i > 60 * 120) farthest = std::max(farthest, Norm(s[k].position - s[k - 1].position));
+        }
+    }
+    MESSAGE("önder en çok ", fastest, " m/s, ara ", closest, " - ", farthest, " m");
+    CHECK(fastest > 9);
+    CHECK(fastest < 15);  // tank en çok 14 m/s gider
+    CHECK(closest > 14);
+    CHECK(farthest < 50);
+}
+
 TEST_CASE("Örnek senaryo: kol birlikte kalır, tepki çalışır, kalkan kalkar, inen iner") {
     ScenarioRun run(Sample(), Konya(), Library());
     run.GetWorld().SetThreads(4);

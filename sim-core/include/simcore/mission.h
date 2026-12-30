@@ -17,11 +17,18 @@ struct PathPoint {
     double speed = 0;  // m/s, bu noktaya giderken; 0: görevin hızı
 };
 
+// Yerde arka arkaya giden kolun bir üyesi.
+struct ColumnMate {
+    EntityId id = 0;
+    double back = 0;  // m, kol başından ne kadar geride
+};
+
 struct RouteTask {
     std::vector<PathPoint> points;
     double speed = 0;   // m/s; 0: türün olağan hızı
     bool loop = false;
     double clearance = 0;  // m, araziden en az bu kadar yüksekte kalır; 0: türün güvenli yüksekliği
+    std::vector<ColumnMate> column;  // arkasından gelenler: geride kalırlarsa yavaşlar
 };
 
 struct AreaTask {
@@ -32,6 +39,7 @@ struct AreaTask {
     double spacing = 0;   // m, şerit aralığı; 0: türe göre
     double speed = 0;
     double seconds = 0;   // 0: tarama bir kez biter, devriye sürer
+    std::vector<ColumnMate> column;  // rotadaki gibi
 };
 
 struct HoldTask {
@@ -47,6 +55,7 @@ struct FormationTask {
     EntityId leader = 0;
     Vec3 offset;         // m; öndekine göre ileri, sağ, yukarı
     double seconds = 0;  // 0: öndeki var oldukça
+    std::vector<ColumnMate> column;  // yerde arka arkaya gidenlerin hepsi (kol başı dışında): birbirinin içine girmesinler
 };
 
 struct EvadeTask {

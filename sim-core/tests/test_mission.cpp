@@ -203,6 +203,128 @@ TEST_CASE("Kol: arkadakiler dönüşten sonra yerlerini bulur") {
     }
 }
 
+namespace {
+
+// Yerde arka arkaya giden kol: kol başının izinden en çok sapma ve üyelerin birbirine en yakın hâli.
+struct ColumnRun {
+    Stage stage;
+    std::vector<EntityId> ids;
+    std::vector<Vec3> track;
+    double stray = 0, closest = 1e9, took = 0;
+    std::string strayed;
+    bool hit = false;  // bir üye kayanın içine girdi
+
+    ColumnRun(const std::vector<const char*>& types, double spacing, const RouteTask& route, double seconds, std::shared_ptr<const IObstacles> solids = {}, int startled = -1) {
+        if (solids) stage.world.SetObstacles(solids);
+        for (std::size_t i = 0; i < types.size(); ++i) ids.push_back(stage.Add(types[i], {{-spacing * i, 0, 0}, 0, 0, true}));
+        FormationTask task;
+        task.leader = ids[0];
+        for (std::size_t i = 1; i < ids.size(); ++i) task.column.push_back({ids[i], spacing * i});
+        RouteTask led = route;
+        led.column = task.column;
+        Mission& lead = stage.Give(ids[0], {led});
+        for (std::size_t i = 1; i < ids.size(); ++i) {
+            std::vector<Reaction> reactions;
+            if (static_cast<int>(i) == startled) {  // bir üye kısa süre koldan ayrılır
+                Reaction r;
+                r.after = 25;
+                EvadeTask evade;
+                evade.kind = EvadeTask::Kind::Break;
+                evade.seconds = 8;
+                r.task = evade;
+                reactions.push_back(r);
+            }
+            task.offset = FormationOffset(Shape::Column, static_cast<int>(i), spacing);
+            stage.Give(ids[i], {task}, reactions);
+        }
+        track.push_back(stage.At(ids.back()).position);
+        double ended = -1;
+        took = stage.Run(seconds, [&] {
+            const Vec3 head = stage.At(ids[0]).position;
+            if (Flat(head - track.back()) > 0.5) track.push_back(head);
+            for (std::size_t i = 1; i < ids.size(); ++i) {
+                const Vec3 at = stage.At(ids[i]).position;
+                hit |= solids && solids->Overlaps(at + Vec3{0, 0, 0.4}, 0.2, 1);
+                double off = 1e9;
+                for (std::size_t k = 0; k + 1 < track.size(); ++k) {
+                    const Vec3 a = track[k], way = track[k + 1] - a;
+                    off = std::min(off, Flat(at - (a + way * std::clamp((way.x * (at.x - a.x) + way.y * (at.y - a.y)) / (way.x * way.x + way.y * way.y), 0.0, 1.0))));
+                }
+                if (off > stray) stray = off, strayed = "; en çok sapan " + std::to_string(i) + ". üye, " + std::to_string(int(at.x)) + " " + std::to_string(int(at.y));
+                for (std::size_t j = 0; j < i; ++j) closest = std::min(closest, Flat(at - stage.At(ids[j]).position));
+            }
+            if (lead.Done() && ended < 0) ended = stage.world.Time();
+            return ended >= 0 && stage.world.Time() > ended + 25;
+        });
+    }
+    // Kol durunca üyeler sırayla arka arkadadır ve kıpırdamaz.
+    void CheckHalted(double spacing) {
+        for (std::size_t i = 1; i < ids.size(); ++i) {
+            CAPTURE(i);
+            CHECK(Flat(stage.At(ids[i]).velocity) < 0.2);
+            CHECK(Flat(stage.At(ids[i]).position - stage.At(ids[i - 1]).position) < 1.6 * spacing);
+        }
+    }
+};
+
+}  // namespace
+
+TEST_CASE("Kol: ağır araç geride kalınca arkasındaki içine girmez") {
+    RouteTask route;
+    route.speed = 20;  // tankın gidebileceğinden hızlı
+    route.points = {{{1500, 0, 0}, 0}};
+    ColumnRun run({"kirpi2", "altay", "kirpi2", "m1083"}, 30, route, 200);
+    MESSAGE("en yakın ", run.closest, " m, izden sapma ", run.stray, " m, ", run.took, " s");
+    CHECK(run.closest > 11);  // tankın ve arkasındakinin gövdeleri arasında en az birkaç metre
+    CHECK(run.stray < 1);
+}
+
+TEST_CASE("Kol: köşeyi kesmez, önderin izinden geçer ve arkasında durur") {
+    struct Group {
+        std::vector<const char*> types;
+        double spacing, leg, speed, stray, closest;
+    };
+    const Group groups[] = {{{"m1083", "m1a2", "altay", "kirpi2", "m1083"}, 32, 130, 11, 3, 14}, {{"asker", "asker", "asker", "asker"}, 4, 25, 1.5, 0.8, 2}};
+    for (const Group& g : groups) {
+        CAPTURE(g.types[0]);
+        RouteTask route;
+        route.speed = g.speed;
+        route.points = {{{g.leg, 0, 0}, 0}, {{g.leg, -g.leg, 0}, 0}, {{2 * g.leg, -g.leg, 0}, 0}, {{2 * g.leg, 0, 0}, 0}};
+        ColumnRun run(g.types, g.spacing, route, 200);
+        MESSAGE(std::string(g.types[0]), " en yakın ", run.closest, " m, izden sapma ", run.stray, " m, ", run.took, " s", run.strayed);
+        CHECK(run.closest > g.closest);
+        CHECK(run.stray < g.stray);
+        run.CheckHalted(g.spacing);
+    }
+}
+
+TEST_CASE("Kol: kayaların arasından kimse kayaya girmeden geçer") {
+    const auto solids = test::Boulders(2, {{70, 0.3, -0.3}, {120, -0.8, -0.3}, {120, 9, -0.3}, {165, 1, -0.3}, {165, -7, -0.3}});
+    RouteTask route;
+    route.speed = 9;
+    route.points = {{{230, 0, 0}, 0}};
+    ColumnRun run({"m1083", "altay", "kirpi2"}, 25, route, 200, solids);
+    MESSAGE("en yakın ", run.closest, " m, izden sapma ", run.stray, " m, ", run.took, " s", run.strayed);
+    CHECK(!run.hit);
+    CHECK(run.closest > 10);
+    CHECK(run.stray < 10);  // önderden geniş olan, onun geçtiği aralığa sığmayınca kendi yolunu bulur
+    run.CheckHalted(25);
+}
+
+TEST_CASE("Kol: ayrılan üye yerine döner, kimseye değmez") {
+    RouteTask route;
+    route.speed = 9;
+    route.points = {{{900, 0, 0}, 0}};
+    ColumnRun run({"m1083", "kirpi2", "altay", "m1083"}, 30, route, 250, {}, 1);
+    MESSAGE("en yakın ", run.closest, " m, izden sapma ", run.stray, " m, ", run.took, " s");
+    CHECK(run.stray > 15);  // gerçekten ayrıldı
+    CHECK(run.closest > 9);
+    for (std::size_t i = 1; i < run.ids.size(); ++i) {
+        CHECK(std::abs(run.stage.At(run.ids[i]).position.y) < 2);
+        CHECK(Flat(run.stage.At(run.ids[i]).velocity) < 0.2);
+    }
+}
+
 TEST_CASE("Kol: önder sert kaçınınca kol dağılmaz, sonra toplanır") {
     Stage stage;
     const EntityId lead = stage.Add("f16", Air(4000, 180)), other = stage.Add("mig21", {{16000, 0, 4000}, 180, 200, true, 0.6});

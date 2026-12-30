@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <deque>
 #include <stdexcept>
 
 namespace simcore {
@@ -288,12 +289,23 @@ struct RouteRunner : Mission::Runner {
         const PathRunner::Step step = path.Follow(s, can, speed, look);
         if (step.finished || (seconds > 0 && Elapsed() > seconds)) return true;
         if (barred >= 0 && !path.Loops() && world.Time() - barred > 5 && Flat(path.Onward(1e6) - s.position) < 12) return true;  // son nokta kayanın içinde: en yakınına varmıştır
-        Go(CourseTo(s.position, step.aim), std::min(SpeedOr(step.speed), step.limit), step.altitude, Flat(step.aim - s.position), 0, dt);
+        Go(CourseTo(s.position, step.aim), std::min(SpeedOr(step.speed) * Patience(), step.limit), step.altitude, Flat(step.aim - s.position), 0, dt);
         return false;
     }
     Vec3 Onward(double distance, const Wish&) const override { return path.Onward(distance); }
+    // Kol uzayınca yavaşlar, geride kalan yetişir. Çok geride kalan beklenmez.
+    double Patience() const {
+        double share = 1;
+        for (const ColumnMate& m : column) {
+            if (!world.Has(m.id)) continue;
+            const double space = column.front().back, late = Flat(world.Get(m.id).GetState().position - Self().position) - m.back - 0.4 * space;
+            if (late > 0 && late < 6 * space) share = std::min(share, std::max(1 - 0.5 * late / space, 0.4));
+        }
+        return share;
+    }
     PathRunner path;
     double speed, seconds;
+    std::vector<ColumnMate> column;
 };
 
 struct HoldRunner : Mission::Runner {
@@ -333,10 +345,133 @@ struct HoldRunner : Mission::Runner {
     bool there = false;
 };
 
+// Öndekinin yere bıraktığı iz: arkadakiler köşeyi kesmeden aynı yoldan geçer.
+class Trail {
+public:
+    Trail(const Vec3& from, const Vec3& to) {
+        Push(from);
+        if (Flat(to - from) > 0.5) Push(to);
+    }
+    void Extend(const State& lead) {
+        const Vec3 at = lead.position;
+        // Geri manevra yapan önder izini de geri sarar.
+        if (Dot(lead.velocity, Along(lead.HeadingDeg())) < -0.1)
+            while (marks_.size() > 2 && Dot(at - marks_.back().at, marks_.back().at - marks_[marks_.size() - 2].at) < 0) marks_.pop_back();
+        end_ = at;
+        if (Flat(at - marks_.back().at) >= kStep) Push(at);
+    }
+    double Length() const { return marks_.back().along + Flat(end_ - marks_.back().at); }
+
+    struct Spot {
+        double along = 0;  // m, izin başından
+        double off = 1e9;  // m, ize uzaklık
+    };
+    // Bu noktanın izdeki yeri. İz kendini kesebilir: en son bulunduğu yerin çevresinde aranır.
+    Spot Find(const Vec3& at, double last) const {
+        Spot best;
+        for (std::size_t i = last < 0 ? 0 : Index(last - 10); i < marks_.size(); ++i) {
+            if (last >= 0 && marks_[i].along > last + 40) break;
+            const Vec3 a = marks_[i].at, b = i + 1 < marks_.size() ? marks_[i + 1].at : end_;
+            const double length = Flat(b - a), t = length < 0.01 ? 0 : std::clamp(Dot({at.x - a.x, at.y - a.y, 0}, {b.x - a.x, b.y - a.y, 0}) / (length * length), 0.0, 1.0);
+            const double off = Flat(at - (a + (b - a) * t));
+            if (off < best.off) best = {marks_[i].along + t * length, off};
+        }
+        return best;
+    }
+    Vec3 At(double along) const {
+        const std::size_t i = Index(along);
+        const Vec3 a = marks_[i].at, b = i + 1 < marks_.size() ? marks_[i + 1].at : end_;
+        const double length = Flat(b - a);
+        return length < 0.01 ? a : a + (b - a) * std::clamp((along - marks_[i].along) / length, 0.0, 1.0);
+    }
+    double Course(double along) const { return CourseTo(At(along - 1.5), At(along + 1.5)); }
+    void Forget(double before) {  // geçilen yer bir daha gerekmez
+        while (marks_.size() > 2 && marks_[1].along < before) marks_.pop_front();
+    }
+
+private:
+    static constexpr double kStep = 1;  // m
+    struct Mark {
+        Vec3 at;
+        double along = 0;
+    };
+    void Push(const Vec3& at) {
+        marks_.push_back({at, marks_.empty() ? 0 : marks_.back().along + Flat(at - marks_.back().at)});
+        end_ = at;
+    }
+    std::size_t Index(double along) const {
+        const auto next = std::upper_bound(marks_.begin(), marks_.end(), along, [](double v, const Mark& m) { return v < m.along; });
+        return next == marks_.begin() ? 0 : static_cast<std::size_t>(next - marks_.begin()) - 1;
+    }
+    std::deque<Mark> marks_;
+    Vec3 end_;  // önderin şimdiki yeri
+};
+
 struct FormationRunner : Mission::Runner {
-    FormationRunner(World& w, EntityId i, Mover& m, const FormationTask& task) : Runner(w, i, m), task(task) {}
+    FormationRunner(World& w, EntityId i, Mover& m, const FormationTask& task) : Runner(w, i, m), task(task) {
+        const Reach lead = Mover::For(w, task.leader)->Can();
+        if (m.Can().flies || lead.flies || task.offset.x >= 0 || std::abs(task.offset.y) > 0.5) return;
+        trail.emplace(Self().position, w.Get(task.leader).GetState().position);
+        for (const ColumnMate& mate : task.column)
+            if (mate.id != i && mate.id != task.leader && w.Has(mate.id)) others.push_back({mate, Mover::For(w, mate.id)->Can()});
+        others.push_back({{task.leader, 0}, lead});
+    }
+    Vec3 Onward(double distance, const Wish& wish) const override { return trail ? trail->At(reached + distance) : Runner::Onward(distance, wish); }
+
+    // Yerde arka arkaya: önderin izini sürer, önündekiyle arasını korur.
+    bool Trace(const State& lead, double dt) {
+        const State& s = Self();
+        const Reach& can = mover.Can();
+        const double now = Flat(s.velocity), pace = Flat(lead.velocity), top = can.fastest;
+        trail->Extend(lead);
+        reached = trail->Find(s.position, reached).along;
+        trail->Forget(reached - 15);
+
+        // Arayı yavaş kapatır: önderin küçük hız değişimi arkaya doğru büyümesin.
+        const double brake = 1.5;  // m/s²
+        const double behind = trail->Length() - reached + task.offset.x;
+        double speed = std::min(std::max(pace + std::min(0.15 * behind, 2 + 0.3 * pace), std::min(0.3 * behind, can.cruise)), top);
+        const double frame = can.roads ? 1.5 : 0.3;  // m, aksın önüne ve arkasına taşan gövde
+        for (Other& o : others) {
+            if (!world.Has(o.mate.id)) continue;
+            const State& them = world.Get(o.mate.id).GetState();
+            const Trail::Spot spot = trail->Find(them.position, o.place);
+            if (spot.off > 60) {  // kolda değil; dönerse izde yeniden aranır
+                o.place = -1;
+                continue;
+            }
+            o.place = spot.along;
+            const double gap = spot.along - reached;
+            if (gap <= 0 || spot.off > can.half_width + o.can.half_width + 1.5) continue;
+            const double theirs = Flat(them.velocity), least = o.can.tail + can.nose + 2 * frame + (can.roads ? 3 : 0.4);
+            // Yerini önderden bilir; önündeki geride kalınca ona uyar.
+            const double wanted = std::max(0.75 * std::abs(-task.offset.x - o.mate.back), least);
+            speed = std::min({speed, theirs + 0.3 * (gap - wanted), std::sqrt(theirs * theirs + 2 * brake * std::max(gap - least, 0.0))});
+            if (gap < least) speed = std::min(speed, 0.5 * theirs);
+        }
+        // Viraja öndekiyle aynı anda değil, kendisi varınca yavaşlar.
+        if (can.roads)
+            for (double d = 0; d < now * now / (2 * brake) + 12; d += 1.5) {
+                const double bend = DegToRad(std::abs(Turn(trail->Course(reached + d + 3) - trail->Course(reached + d)))) / 3;
+                if (bend < 0.004 || reached + d + 4.5 > trail->Length()) continue;
+                const double slow = std::max(std::min(std::sqrt(2.2 / bend), can.turn_rate / bend), 2.5);  // paletli, bundan yavaşken dönemez
+                speed = std::min(speed, std::sqrt(slow * slow + 2 * brake * d));
+            }
+
+        halted = halted ? speed < 0.8 : speed < 0.3;
+        if (halted) {
+            mover.Hold(s.position, s.HeadingDeg(), dt);
+            return false;
+        }
+        const double look = std::max(can.look * now, can.roads ? 5.0 : 1.2);
+        const Vec3 aim = trail->At(reached + look);
+        Go(Flat(aim - s.position) > 0.5 ? CourseTo(s.position, aim) : s.HeadingDeg(), std::max(speed, 0.5), 0, Flat(aim - s.position), 0, dt);
+        return false;
+    }
+
     bool Run(double dt) override {
         if (!world.Has(task.leader) || (task.seconds > 0 && Elapsed() > task.seconds)) return true;
+        if (trail) return Trace(world.Get(task.leader).GetState(), dt);
         const State& s = Self();
         const State& lead = world.Get(task.leader).GetState();
         const Reach& can = mover.Can();
@@ -387,9 +522,18 @@ struct FormationRunner : Mission::Runner {
         Go(behind ? CourseTo(s.position, aim) : course, std::clamp(own + close * ahead, 0.0, top), altitude, std::max(Flat(aim - s.position), 1.0), 0, dt);
         return false;
     }
+    struct Other {
+        ColumnMate mate;
+        Reach can;
+        double place = -1;  // m, izdeki yeri
+    };
     FormationTask task;
     double last = 0, spin = 0;
     bool seen = false;
+    std::optional<Trail> trail;  // yalnızca yerde arka arkaya giderken
+    std::vector<Other> others;
+    double reached = -1;  // m, izdeki yeri
+    bool halted = false;
 };
 
 struct EvadeRunner : Mission::Runner {
@@ -535,6 +679,7 @@ std::unique_ptr<Mission::Runner> Mission::Begin(const Task& task) {
             if (t.points.empty()) throw std::runtime_error("rotada nokta yok");
             auto route = std::make_unique<RouteRunner>(w, id_, m, t.points, t.loop, t.speed);
             route->low = t.clearance;
+            route->column = t.column;
             return route;
         },
         [&](const AreaTask& t) -> std::unique_ptr<Runner> {
@@ -548,7 +693,9 @@ std::unique_ptr<Mission::Runner> Mission::Begin(const Task& task) {
                 points.push_back({p, 0});
             }
             if (points.empty()) throw std::runtime_error("bölgenin en az üç köşesi olmalı");
-            return std::make_unique<RouteRunner>(w, id_, m, std::move(points), edge || t.seconds > 0, t.speed, t.seconds);
+            auto route = std::make_unique<RouteRunner>(w, id_, m, std::move(points), edge || t.seconds > 0, t.speed, t.seconds);
+            route->column = t.column;
+            return route;
         },
         [&](const HoldTask& t) -> std::unique_ptr<Runner> { return std::make_unique<HoldRunner>(w, id_, m, t); },
         [&](const FormationTask& t) -> std::unique_ptr<Runner> {

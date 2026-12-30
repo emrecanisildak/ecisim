@@ -391,6 +391,41 @@ struct ScenarioRun::Reader {
         }
     }
 
+    // Yerde arka arkaya gidenler birbirini tanır; önleri kol başının izini sürer. Kol, en yavaş üyesinin yetişebileceği hızda gider.
+    template <class Orders>
+    static void LinkColumns(World& world, std::vector<Orders>& orders) {
+        const auto grounded = [&](EntityId id) {
+            const std::string& family = world.Get(id).GetDefinition().Family();
+            return family == "ground" || family == "human";
+        };
+        std::map<EntityId, std::vector<ColumnMate>> columns;
+        const auto each = [&](const auto& visit) {
+            for (Orders& o : orders)
+                for (Task& t : o.tasks)
+                    if (auto* f = std::get_if<FormationTask>(&t); f && f->offset.x < 0 && std::abs(f->offset.y) < 0.5 && grounded(o.actor->entity) && grounded(f->leader)) visit(o.actor->entity, *f);
+        };
+        each([&](EntityId id, const FormationTask& f) { columns[f.leader].push_back({id, -f.offset.x}); });
+        for (auto& [leader, column] : columns) std::sort(column.begin(), column.end(), [](const ColumnMate& a, const ColumnMate& b) { return a.back < b.back; });
+        each([&](EntityId, FormationTask& f) { f.column = columns[f.leader]; });
+        for (Orders& o : orders) {
+            const auto column = columns.find(o.actor->entity);
+            if (column == columns.end()) continue;
+            const double usual = Mover::For(world, o.actor->entity)->Can().cruise;
+            double slowest = 1e9;
+            for (const ColumnMate& m : column->second) slowest = std::min(slowest, 0.9 * Mover::For(world, m.id)->Can().fastest);
+            const auto limit = [&](double& speed) { speed = std::min(speed > 0 ? speed : usual, slowest); };
+            for (Task& t : o.tasks)
+                if (auto* route = std::get_if<RouteTask>(&t)) {
+                    limit(route->speed);
+                    route->column = column->second;
+                    for (PathPoint& p : route->points) p.speed = std::min(p.speed, slowest);  // 0: görevin hızı
+                } else if (auto* area = std::get_if<AreaTask>(&t)) {
+                    limit(area->speed);
+                    area->column = column->second;
+                }
+        }
+    }
+
     void ReadEntities(Node& root) {
         std::vector<Node> nodes = root.List("entities");
         // Elle kullanımın dünyası boştur: araçları kullanıcı koyar.
@@ -462,6 +497,12 @@ struct ScenarioRun::Reader {
             for (const std::string& m : f.members)
                 if (!ids.count(m)) root.Fail("formations", "'" + m + "' adlı varlık yok");
 
+        struct Orders {
+            Actor* actor;
+            std::vector<Task> tasks;
+            std::vector<Reaction> reactions;
+        };
+        std::vector<Orders> orders;
         for (Node& node : nodes) {
             const std::string id = node.Text("id");
             Actor& actor = *std::find_if(run.actors_.begin(), run.actors_.end(), [&](const Actor& a) { return a.id == id; });
@@ -492,8 +533,10 @@ struct ScenarioRun::Reader {
                 tasks.push_back(FormationTask{ids.at(f.members[0]), FormationOffset(f.shape, slot->second.second, f.spacing), 0});
             }
             node.Close();
-            actor.mission = std::make_unique<Mission>(world, actor.entity, std::move(tasks), std::move(reactions));
+            orders.push_back({&actor, std::move(tasks), std::move(reactions)});
         }
+        LinkColumns(world, orders);
+        for (Orders& o : orders) o.actor->mission = std::make_unique<Mission>(world, o.actor->entity, std::move(o.tasks), std::move(o.reactions));
     }
 };
 
