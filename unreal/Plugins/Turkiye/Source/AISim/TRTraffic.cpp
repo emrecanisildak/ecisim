@@ -408,7 +408,7 @@ void UTRTrafficSubsystem::FindObstacles(const FVector& Cam)
 {
 	Obstacles.Reset();
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	const FVector Eye = PC->PlayerCameraManager->GetCameraLocation();
+	const FVector Eye = FTRGeo::GetViewLocation(*PC);
 	const double Reach = (GetDefault<UTRRenderSettings>()->TrafficRadiusM + 150.0) * 100.0;   // trafik bundan uzakta yok
 	const FVector Up = Cam.GetSafeNormal();
 	for (const TWeakObjectPtr<AActor>& Other : FTRActors::List())
@@ -425,9 +425,9 @@ void UTRTrafficSubsystem::FindObstacles(const FVector& Cam)
 			const FVector P = FTRGeo::ToLonLatAlt(Geo.Get(), Other->GetActorTransform().TransformPosition(FVector(Mid.X + (Count ? Half * k / Count : 0.0), Mid.Y, 0.0)));
 			Obstacles.Add(FVector4(ToEcef(P.X, P.Y, P.Z), Wide));
 		}
-		// Arac buraya yeni kondu: yerinde duran trafik kalkar, yoksa ic ice gorunurler.
+		// Arac buraya yeni kondu ya da senaryo hizli ilerliyor: yerinde duran trafik kalkar, yoksa ic ice gorunurler.
 		const FVector Here(Obstacles[First + Count]);
-		if ((Here - K.Last).SizeSquared() > 30.0 * 30.0)
+		if ((Here - K.Last).SizeSquared() > FMath::Square(FMath::Clamp(70.0 * GetWorld()->GetDeltaSeconds(), 1.5, 30.0)))
 			for (FCar& C : Cars)
 				if (C.bActive && IsTaken(C.Front, C.Rear, Up, First, 1.5)) { C.bActive = false; --Active; }
 		K.Last = Here;
@@ -666,6 +666,18 @@ void UTRTrafficSubsystem::Populate(const FVector& Cam, const FVector& View, floa
 	if (bFirstFill && Active > 0) bFirstFill = false;
 }
 
+void UTRTrafficSubsystem::MarkForSensor(uint8 Stencil)
+{
+	if (Marked == Stencil || Bodies.IsEmpty()) return;
+	Marked = Stencil;
+	if (!Marked) Warm.Reset();
+	for (const FBody& B : Bodies)
+	{
+		B.Comp->SetCustomDepthStencilValue(Stencil);
+		B.Comp->SetRenderCustomDepth(Stencil != 0);
+	}
+}
+
 void UTRTrafficSubsystem::Draw(const FVector& Cam)
 {
 	AActor* G = Geo.Get();
@@ -678,6 +690,7 @@ void UTRTrafficSubsystem::Draw(const FVector& Cam)
 	if (FVector::DistSquared(Holder->GetActorLocation(), Cam) > FMath::Square(2.0e5)) Holder->SetActorLocation(Cam);
 	const bool bLights = Night > 0.25f;
 	Beams.Reset();
+	Warm.Reset();
 	for (int32 b = 0; b < Bodies.Num(); ++b)
 	{
 		const FBody& B = Bodies[b];
@@ -701,6 +714,7 @@ void UTRTrafficSubsystem::Draw(const FVector& Cam)
 				continue;
 			}
 			Now.Add(Make(C.Front, C.Rear));
+			if (Marked) Warm.Add({Now.Last(), B.Len, B.Base, float(B.Half), C.V});
 			Prev.Add(Make(C.PrevFront, C.PrevRear));
 			const float Li = C.A < -1.0f || C.V < 0.3f ? 2.f : (bLights ? 1.f : 0.f);
 			if (bLights && FVector::DistSquared(C.Front, O) < FMath::Square(130.0))
@@ -733,7 +747,7 @@ void UTRTrafficSubsystem::Tick(float DeltaTime)
 	if (!Geo.IsValid()) return;
 	FVector Cam;
 	FRotator Rot;
-	PC->GetPlayerViewPoint(Cam, Rot);
+	FTRGeo::GetView(*PC, Cam, Rot);
 	const FVector Llh = FTRGeo::ToLonLatAlt(Geo.Get(), Cam);
 	if (K <= 0.f || !Setup())
 	{

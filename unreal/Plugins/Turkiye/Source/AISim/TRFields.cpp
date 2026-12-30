@@ -252,7 +252,7 @@ void UTRFieldsSubsystem::Tick(float DeltaTime)
 	const UTRStreamingSubsystem* const Streaming = World->GetSubsystem<UTRStreamingSubsystem>();
 	if (Root.IsEmpty() && Streaming) Root = Streaming->LayerUrl(TEXT(""));
 	if (Root.IsEmpty()) return;
-	const FVector Llh = FTRGeo::ToLonLatAlt(Georeference, Player->PlayerCameraManager->GetCameraLocation());
+	const FVector Llh = FTRGeo::ToLonLatAlt(Georeference, FTRGeo::GetViewLocation(*Player));
 	if (AActor* Sun = FTRGeo::FindActorByClassName(World, TEXT("CesiumSunSky")))
 		if (const int32 Now = int32(FTRGeo::GetNumber(Sun, TEXT("Month"), 6)); Now != Month)
 		{

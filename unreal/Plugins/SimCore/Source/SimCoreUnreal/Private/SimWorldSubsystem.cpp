@@ -335,7 +335,7 @@ namespace
 {
 	FSimWeather ToWeather(const simcore::WeatherSample& At)
 	{
-		return {At.cloud_cover, At.rain, At.snowfall, At.visibility, At.thunder, At.snow, FVector(At.wind.x, -At.wind.y, At.wind.z), At.dust, At.cloud_base};
+		return {At.cloud_cover, At.rain, At.snowfall, At.visibility, At.thunder, At.snow, FVector(At.wind.x, -At.wind.y, At.wind.z), At.dust, At.cloud_base, At.temperature_offset};
 	}
 }
 

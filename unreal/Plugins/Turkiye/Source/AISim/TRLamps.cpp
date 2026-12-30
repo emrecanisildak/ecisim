@@ -223,7 +223,7 @@ void UTRLampSubsystem::Dim()
 {
 	FVector Cam;
 	FRotator Rot;
-	GetWorld()->GetFirstPlayerController()->GetPlayerViewPoint(Cam, Rot);
+	FTRGeo::GetView(*GetWorld()->GetFirstPlayerController(), Cam, Rot);
 	const float Lux = CVarLampLux.GetValueOnGameThread();
 	for (int32 s = 0; s < Slots.Num(); ++s)
 	{
@@ -256,7 +256,7 @@ void UTRLampSubsystem::Tick(float DeltaTime)
 	if (!Field || !Setup()) return;
 	FVector Cam;
 	FRotator Rot;
-	PC->GetPlayerViewPoint(Cam, Rot);
+	FTRGeo::GetView(*PC, Cam, Rot);
 	Drive(Cam);
 	const double Now = World->GetRealTimeSeconds();
 	if (Now >= Next)

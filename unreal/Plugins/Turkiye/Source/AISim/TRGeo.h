@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 
 class AActor;
+class APlayerController;
 class UCameraComponent;
 class UWorld;
 
@@ -39,6 +40,12 @@ struct AISIM_API FTRGeo
 	 *  durumunu yapinin Location/Rotation alanlarindan kurar (bilesenden okudugunu kullanmaz) -> kamera hareket ediyorsa
 	 *  bu fonksiyon her karede (bAdd=true) cagrilmali; yoksa kamera kayit aninin konumunda donar. */
 	static bool SyncCesiumCamera(UWorld* World, UCameraComponent* Camera, const FVector2D& ViewportSize, bool bAdd);
+	/** Çevrenin (trafik, yaya, ağaç, ekin) kurulduğu bakış. Dar açılı kamera uzağa bakarken baktığı yerin yakınındadır; yoksa oyuncunun gözü. */
+	static void SetFocus(const FVector& Location, const FRotator& Rotation);
+	static void ClearFocus();
+	static bool HasFocus();
+	static void GetView(const APlayerController& Player, FVector& Location, FRotator& Rotation);
+	static FVector GetViewLocation(const APlayerController& Player);
 	/** Cesium istek onbellegini (SQLite) bosalt: yerel MapServer icin gereksiz, tek is parcacikli oldugu icin darbogaz. */
 	static bool ClearCesiumRequestCache();
 };

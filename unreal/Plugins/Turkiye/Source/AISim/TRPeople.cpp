@@ -426,6 +426,17 @@ void UTRPeopleSubsystem::Populate(const FVector& Cam, const FVector& View)
 	if (bFirstFill && Active > 0) bFirstFill = false;
 }
 
+void UTRPeopleSubsystem::MarkForSensor(uint8 Stencil)
+{
+	if (Marked == Stencil || Comps.IsEmpty()) return;
+	Marked = Stencil;
+	for (UStaticMeshComponent* C : Comps)
+	{
+		C->SetCustomDepthStencilValue(Stencil);
+		C->SetRenderCustomDepth(Stencil != 0);
+	}
+}
+
 void UTRPeopleSubsystem::Draw(const FVector& Cam, const FVector& CamEcef)
 {
 	AActor* G = Geo.Get();
@@ -469,7 +480,7 @@ void UTRPeopleSubsystem::Tick(float DeltaTime)
 	}
 	FVector Cam;
 	FRotator Rot;
-	PC->GetPlayerViewPoint(Cam, Rot);
+	FTRGeo::GetView(*PC, Cam, Rot);
 	const FVector Llh = FTRGeo::ToLonLatAlt(Geo.Get(), Cam);
 	const FVector Ecef = PplToEcef(Llh.X, Llh.Y, Llh.Z);
 	const double T0 = FPlatformTime::Seconds();

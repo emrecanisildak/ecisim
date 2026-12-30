@@ -274,6 +274,11 @@ void ASimEntity::LoadClips(const FJsonObject& Visual, const FJsonObject& Rig)
 	}
 }
 
+const FSimHeatBody* ASimEntity::GetHeat() const
+{
+	return State ? State->Heat : nullptr;
+}
+
 void ASimEntity::LoadVisual()
 {
 	const auto Problem = [this](const FString& Text) { VisualProblem(Text); };
@@ -406,6 +411,6 @@ void ASimEntity::LoadVisual()
 				if (const int32 Index = Loader.MaterialSlot(Name->AsString()); Index != INDEX_NONE) Indices.Add(Index);
 		}
 	UpdateMountedParts();
-	for (const auto Make : {&MakeSimParts, &MakeSimLamps, &MakeSimDisplays, &MakeSimMirrors, &MakeSimBurners, &MakeSimEffects, &MakeSimWash, &MakeSimVapors, &MakeSimBlurs, &MakeSimTracks, &MakeSimPerson, &MakeSimCrew})
+	for (const auto Make : {&MakeSimParts, &MakeSimLamps, &MakeSimDisplays, &MakeSimMirrors, &MakeSimBurners, &MakeSimEffects, &MakeSimWash, &MakeSimVapors, &MakeSimBlurs, &MakeSimTracks, &MakeSimHeat, &MakeSimPerson, &MakeSimCrew})
 		if (TUniquePtr<FSimVisualPart> Part = Make(Loader)) State->Parts.Add(MoveTemp(Part));
 }

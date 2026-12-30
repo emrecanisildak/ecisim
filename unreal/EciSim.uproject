@@ -7,6 +7,7 @@
 		{ "Name": "EciSim", "Type": "Runtime", "LoadingPhase": "Default" }
 	],
 	"Plugins": [
+		{ "Name": "SimSensor", "Enabled": true },
 		{ "Name": "SimCore", "Enabled": true },
 		{ "Name": "Turkiye", "Enabled": true },
 		{ "Name": "CesiumForUnreal", "Enabled": true, "SupportedTargetPlatforms": [ "Win64" ] },

@@ -102,6 +102,7 @@ struct FSimEntityState
 	simcore::StartState Start;
 	simcore::StatePacket Previous, Current;
 	TArray<FDriver> Drivers;
+	const struct FSimHeatBody* Heat = nullptr;    // ısı kamerası için, SimHeat.cpp doldurur; bölümlerle birlikte yaşar
 	TArray<FTransform> RestPose;                 // üst kemiğe göre
 	TArray<FClip> Clips;
 	// Paketteki ek gövdelerin (römork) modeldeki kemiği. FromBody: gövdenin ekseninden kemiğe, model çizildiği duruştayken.

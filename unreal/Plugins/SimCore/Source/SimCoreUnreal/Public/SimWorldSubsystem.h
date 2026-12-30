@@ -92,6 +92,7 @@ struct FSimWeather
 	FVector Wind = FVector::ZeroVector;    // havanın hızı, m/s; x kuzey, y doğu, z yukarı
 	double Dust = 0;                       // havadaki toz, 0-1
 	double CloudBase = 1500;               // m, yerden
+	double Warmer = 0;                     // standart güne göre sıcaklık farkı, K
 };
 
 /** Havası çevresinden ayrı olan bölge, şu anki yerinde. Görüntü üretici onu uzaktan da çizer. */

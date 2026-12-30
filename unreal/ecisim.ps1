@@ -209,7 +209,7 @@ switch ($Komut) {
         if (-not $son -or $son.LastWriteTime -lt $kaynakTarihi) {
             & (Find-Blender).FullName -b --factory-startup --python $betik -- $taramalar $dokular | Select-String 'KIR|URETILDI|Error|Traceback'
         }
-        'zemin_malzemesi.py', 'pist_malzemesi.py', 'tel_malzemesi.py', 'yol_malzemesi.py', 'lamba_malzemesi.py', 'hava_malzemesi.py', 'zemin_rengi.py' | ForEach-Object { Invoke-WorldScript $_ }
+        'zemin_malzemesi.py', 'pist_malzemesi.py', 'tel_malzemesi.py', 'yol_malzemesi.py', 'lamba_malzemesi.py', 'karo_dokusu.py', 'hava_malzemesi.py', 'zemin_rengi.py' | ForEach-Object { Invoke-WorldScript $_ }
     }
     'bitki' {
         # Otlar, ekinler ve taşlar Blender'da üretilir; hazır ağaçlar Nanite'a alınır. ECISIM_BITKI: yalnızca bu modeller, örneğin 'misir_a misir_b'.

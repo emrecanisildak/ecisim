@@ -24,6 +24,8 @@ public:
 
 	/** Tasit yolunu gecen yayalar (ECEF): TRTraffic bunlara yol verir. */
 	const TArray<FVector>& Crossing() const { return OnRoad; }
+	/** Isı kamerası için: kişiler özel derinliğe bu numarayla çizilir; 0 kapatır. */
+	void MarkForSensor(uint8 Stencil);
 
 private:
 	struct FPath
@@ -62,6 +64,7 @@ private:
 	TArray<int32> Near;
 	TArray<FPed> Peds;
 	TArray<FVector> OnRoad;
+	uint8 Marked = 0;
 	UPROPERTY() TObjectPtr<AActor> Holder;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Comps;
 	UPROPERTY() TArray<TObjectPtr<UStaticMesh>> Meshes;       // tur * 3 + ayrinti

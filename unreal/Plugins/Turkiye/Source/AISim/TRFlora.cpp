@@ -793,7 +793,7 @@ void UTRFloraSubsystem::Tick(float DeltaTime)
 		Root = Streaming ? Streaming->LayerUrl(TEXT("")) : FString();
 		if (Root.IsEmpty()) return;
 	}
-	const FVector Camera = Player->PlayerCameraManager->GetCameraLocation(), Llh = FTRGeo::ToLonLatAlt(Georeference, Camera);
+	const FVector Camera = FTRGeo::GetViewLocation(*Player), Llh = FTRGeo::ToLonLatAlt(Georeference, Camera);
 	const FVector Below = ToEcef(Llh.X, Llh.Y, 0);
 	const bool bNear = bAnchor && FVector::Dist(Below, Home.Ecef) < 90000;
 	if (!bFrame || bNear != bHome || (!bHome && FVector::Dist(Below, Frame.Ecef) > 14000)) bHome = bNear, MoveFrame(Llh.X, Llh.Y);

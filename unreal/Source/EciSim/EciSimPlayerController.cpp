@@ -14,6 +14,7 @@
 #include "RHI.h"
 #include "SimEarth.h"
 #include "SimEntity.h"
+#include "SimSensorFeed.h"
 #include "SimWorldSubsystem.h"
 #include "UnrealClient.h"
 
@@ -140,6 +141,14 @@ void AEciSimPlayerController::StepLook(float DeltaTime)
 {
 	float X = 0, Y = 0;
 	GetInputMouseDelta(X, Y);
+	if (WasInputKeyJustPressed(EKeys::Y)) USimSensorFeed::NextMode(IsInputKeyDown(EKeys::LeftShift) ? -1 : 1);
+	if (CameraMode == 3)
+	{
+		Pod.Slew(X, Y);
+		Pod.Zoom((WasInputKeyJustPressed(EKeys::MouseScrollUp) ? 1 : 0) - (WasInputKeyJustPressed(EKeys::MouseScrollDown) ? 1 : 0));
+		if (WasInputKeyJustPressed(EKeys::LeftMouseButton)) Pod.ToggleLock();
+		return;
+	}
 	const double Now = GetWorld()->GetRealTimeSeconds();
 	if (X != 0 || Y != 0) LookedAt = Now;
 	const bool bEye = CameraMode == 1;
@@ -188,6 +197,12 @@ void AEciSimPlayerController::StartShot()
 	ASimEntity* Vehicle = GetVehicle();
 	if (!Vehicle) return;
 	CameraMode = Shot.Camera;
+	SimSensor::SetMode(static_cast<ESimSensor>(FMath::Clamp(Shot.Sensor, 0, static_cast<int32>(ESimSensor::Num) - 1)));
+	Pod.Reset();
+	if (CameraMode == 3) Pod.Aim(Shot.Aim, Shot.Fov);
+	TArray<FString> Lines;
+	Shot.Console.ParseIntoArray(Lines, TEXT("|"));
+	for (const FString& Line : Lines) ConsoleCommand(Line);
 	SetSun(Shot.Sun);
 	Look = FVector2D::ZeroVector;
 	Vehicle->ResetToStart();
@@ -476,7 +491,9 @@ void AEciSimPlayerController::PlayerTick(float DeltaTime)
 	if (!Vehicle || bChoosing) return;
 	StepLook(DeltaTime);
 
-	if (WasInputKeyJustPressed(EKeys::C)) CameraMode = (CameraMode + 1) % 3;
+	if (WasInputKeyJustPressed(EKeys::C)) CameraMode = (CameraMode + 1) % (FSimPod::Has(*Vehicle) ? 4 : 3);
+	if (CameraMode == 3 && !FSimPod::Has(*Vehicle)) CameraMode = 0;
+	if (!GetShot()) FSimPod::SwitchView(CameraMode == 3);
 	if (WasInputKeyJustPressed(EKeys::BackSpace))
 	{
 		Vehicle->ResetToStart();
@@ -747,7 +764,7 @@ void AEciSimPlayerController::PressDemoKeys(const ASimEntity& Vehicle)
 
 void ASimCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 {
-	const auto* Player = Cast<AEciSimPlayerController>(PCOwner);
+	auto* Player = Cast<AEciSimPlayerController>(PCOwner);
 	ASimEntity* Vehicle = Player ? Player->GetVehicle() : nullptr;
 	if (!Vehicle) return Super::UpdateViewTarget(OutVT, DeltaTime);
 
@@ -774,7 +791,10 @@ void ASimCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 	static const int32 Usual = Traced ? Traced->GetInt() : 0;
 	if (const int32 Wanted = Player->CameraMode == 1 ? 0 : Usual; Traced && Traced->GetInt() != Wanted) Traced->Set(Wanted, ECVF_SetByConsole);
 	const FSimShot* Shot = Player->GetShot();
-	if (Shot && Shot->HasView())
+	if (Player->CameraMode == 3) Player->Pod.See(*Player, *Vehicle, OutVT.POV, DeltaTime);
+	else FSimPod::Stop(*Player);
+	if (Player->CameraMode == 3) {}
+	else if (Shot && Shot->HasView())
 	{
 		const FTransform Drawn = Vehicle->GetDrawnBody();
 		const FVector Eye = Drawn.TransformPosition(Shot->Eye * 100);

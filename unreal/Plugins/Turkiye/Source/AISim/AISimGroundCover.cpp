@@ -1240,7 +1240,8 @@ void AAISimGroundCover::Tick(float DeltaSeconds)
 	if (!bEnabled || !World || World->ViewLocationsRenderedLastFrame.Num() == 0 || CoverLayers.Num() == 0) return;
 	if (!FindGeoreference()) return;
 	ApplyQualityChange();
-	const FVector Cam = World->ViewLocationsRenderedLastFrame[0];
+	const APlayerController* const Viewer = FTRGeo::HasFocus() ? World->GetFirstPlayerController() : nullptr;
+	const FVector Cam = Viewer ? FTRGeo::GetViewLocation(*Viewer) : World->ViewLocationsRenderedLastFrame[0];
 	const FVector Llh = GeoCall(TEXT("TransformUnrealPositionToLongitudeLatitudeHeight"), Cam);
 	const FVector CamEcef = LlhToEcef(Llh.X, Llh.Y, 0.0);
 	if (!bHasAnchor || FVector::Dist(CamEcef, AnchorEcef) > 20000.0)

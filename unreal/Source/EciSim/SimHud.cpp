@@ -30,7 +30,7 @@ void ASimHud::Help(const AEciSimPlayerController& Player, const FString& First, 
 	}
 	Box(0.5, 0, Bottom - 58, Canvas->SizeX / U, 58);
 	Write(First, 24, Bottom - 51, 11);
-	Write(Second + TEXT("    Fare bakış    Tekerlek uzaklık    F1 gizle"), 24, Bottom - 28, 11);
+	Write(Second + (Player.CameraMode == 3 ? TEXT("    F1 gizle") : TEXT("    Fare bakış    Tekerlek uzaklık    F1 gizle")), 24, Bottom - 28, 11);
 }
 
 void ASimHud::DrawHUD()
@@ -45,6 +45,11 @@ void ASimHud::DrawHUD()
 		return Write(TEXT("Konya yükleniyor…"), Canvas->SizeX * 0.5 / U - 90, Canvas->SizeY * 0.5 / U - 12, 16);
 	}
 	if (!Car || !Canvas || (Player->GetShot() && !Player->GetShot()->bHud)) return;
+	if (Player->CameraMode == 3 && !Player->GetDemo())
+	{
+		Player->Pod.Draw(*Canvas, *Car);
+		return Help(*Player, TEXT("Fare çevir    Tekerlek yaklaştır    Sol tuş hedefe veya yere kilitle    Y görüntü: gündüz, beyaz sıcak, siyah sıcak, gece görüş"), TEXT("C kamera    Uçuş tuşları aynı"));
+	}
 	if (Player->GetDemo())
 	{
 		// Kokpitte bilgiler zaten göstergededir; dışarıdan bakarken altta tek satır.
@@ -89,7 +94,7 @@ void ASimHud::DrawHUD()
 	Write(Fitted.IsEmpty() ? TEXT("Takılı ekipman yok") : Fitted, 30, 194, 11);
 	Write(Player->Message, 30, 220, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	Help(*Player, FString(TEXT("Ok tuşları/WASD sür    Boşluk el freni    1-4 P R N D    E motor    L far    K iç lamba    Z/X sinyal    V dörtlü")) + (Car->HasReadout(TEXT("door_open")) ? TEXT("    O kapılar") : TEXT("")), TEXT("T donanım değiştir    Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"));
+	Help(*Player, FString(TEXT("Ok tuşları/WASD sür    Boşluk el freni    1-4 P R N D    E motor    L far    K iç lamba    Z/X sinyal    V dörtlü")) + (Car->HasReadout(TEXT("door_open")) ? TEXT("    O kapılar") : TEXT("")), TEXT("T donanım değiştir    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı    U gündüz, akşam, gece    Backspace başa dön"));
 }
 
 void ASimHud::DrawList(const AEciSimPlayerController& Player)
@@ -137,7 +142,7 @@ void ASimHud::DrawPerson(const ASimEntity& Person, const AEciSimPlayerController
 	Write(FString::Printf(TEXT("%%%.0f   %.0f kg"), 100 * Person.GetReadout(TEXT("energy")), Person.GetReadout(TEXT("load_kg"))), 150, 128, 12);
 	Write(Player.Message, 30, 160, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	Help(Player, TEXT("W/S yürü    A/D dön    Q/E yana    Shift koş (Ctrl ile sürat)    1-5 ayakta, eğik, çömelme, emekleme, yüzüstü    Boşluk zıpla    V engel aş    L merdiven"), TEXT("G işaret    Z/X R/F bakış    T donanım değiştir    Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"));
+	Help(Player, TEXT("W/S yürü    A/D dön    Q/E yana    Shift koş (Ctrl ile sürat)    1-5 ayakta, eğik, çömelme, emekleme, yüzüstü    Boşluk zıpla    V engel aş    L merdiven"), TEXT("G işaret    Z/X R/F bakış    T donanım değiştir    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı    U gündüz, akşam, gece    Backspace başa dön"));
 }
 
 void ASimHud::DrawDrone(const ASimEntity& Drone, const AEciSimPlayerController& Player)
@@ -156,7 +161,7 @@ void ASimHud::DrawDrone(const ASimEntity& Drone, const AEciSimPlayerController& 
 	Write(Drone.GetReadoutText(TEXT("flight_mode")) + TEXT("   ") + Drone.GetReadoutText(TEXT("flight_phase")), 150, 150, 12);
 	Write(Player.Message, 30, 182, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	Help(Player, TEXT("G kalk, in    W/S ileri, geri    A/D yana    Q/E dön    R/F yüksel, alçal    H eve dön    I motorlar    1-3 kamera ufka, 45°, aşağı"), TEXT("Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"));
+	Help(Player, TEXT("G kalk, in    W/S ileri, geri    A/D yana    Q/E dön    R/F yüksel, alçal    H eve dön    I motorlar    1-3 kamera ufka, 45°, aşağı"), TEXT("Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı    U gündüz, akşam, gece    Backspace başa dön"));
 }
 
 void ASimHud::DrawHelicopter(const ASimEntity& Helicopter, const AEciSimPlayerController& Player)
@@ -205,7 +210,7 @@ void ASimHud::DrawHelicopter(const ASimEntity& Helicopter, const AEciSimPlayerCo
 
 	Help(Player, Player.IsAssisted()
 			? TEXT("W/S hız    A/D yana veya dönüş    Q/E burnu çevir    R/F tırman, alçal (Shift hızlı)    Boşluk dur    L in    O motorsuz in    M kumandaları al")
-			: TEXT("Ok/WASD saykılik (aşağı = çek, Shift çok)    Q/E pedal    R/F kolektif    Boşluk trim    M yardımcı pilota ver"), TEXT("I motor kolu    K SAS    1-4 ışıklar    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace alana dön    Tab sonraki    Enter liste    C kamera"));
+			: TEXT("Ok/WASD saykılik (aşağı = çek, Shift çok)    Q/E pedal    R/F kolektif    Boşluk trim    M yardımcı pilota ver"), TEXT("I motor kolu    K SAS    1-4 ışıklar    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace alana dön    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı"));
 }
 
 void ASimHud::DrawAircraft(const ASimEntity& Aircraft, const AEciSimPlayerController& Player)
@@ -249,5 +254,5 @@ void ASimHud::DrawAircraft(const ASimEntity& Aircraft, const AEciSimPlayerContro
 	DrawEquipment(Aircraft, 290);
 	Write(Player.Message, 30, 364, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	Help(Player, FString(TEXT("Ok/WASD lövye (aşağı = çek)    Shift tam lövye    Q/E pedal    R/F gaz    Boşluk fren    G takım    B hava freni    P park freni    N burun tekeri")) + FString(Aircraft.HasControl(TEXT("flaps")) ? TEXT("    V flap") : TEXT("")), FString(Aircraft.HasControl(TEXT("flight_mode")) ? TEXT("M otomatik pilot    ") : TEXT("")) + TEXT("I motor    1-4 ışıklar (iniş, seyir, çakar, kokpit)    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace piste dön    Tab sonraki    Enter liste    C kamera    U gün"));
+	Help(Player, FString(TEXT("Ok/WASD lövye (aşağı = çek)    Shift tam lövye    Q/E pedal    R/F gaz    Boşluk fren    G takım    B hava freni    P park freni    N burun tekeri")) + FString(Aircraft.HasControl(TEXT("flaps")) ? TEXT("    V flap") : TEXT("")), FString(Aircraft.HasControl(TEXT("flight_mode")) ? TEXT("M otomatik pilot    ") : TEXT("")) + TEXT("I motor    1-4 ışıklar (iniş, seyir, çakar, kokpit)    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace piste dön    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı    U gün"));
 }

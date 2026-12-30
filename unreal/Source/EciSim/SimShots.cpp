@@ -50,6 +50,9 @@ TArray<FSimShot> FSimShot::FromCommandLine(const TCHAR* Args)
 		Item.TryGetStringField(TEXT("donanim"), Shot.Fit);
 		Item.TryGetNumberField(TEXT("kamera"), Shot.Camera);
 		Item.TryGetNumberField(TEXT("an"), Shot.Time);
+		Item.TryGetNumberField(TEXT("algilayici"), Shot.Sensor);
+		Item.TryGetStringField(TEXT("konsol"), Shot.Console);
+		if (Item.HasField(TEXT("nokta"))) Shot.Aim = ReadPoint(Item, TEXT("nokta"));
 		Item.TryGetNumberField(TEXT("gunes"), Shot.Sun);
 		Item.TryGetNumberField(TEXT("aci"), Shot.Fov);
 		Item.TryGetNumberField(TEXT("hiz"), Shot.Speed);

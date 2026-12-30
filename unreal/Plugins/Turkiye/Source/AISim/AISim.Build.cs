@@ -7,6 +7,7 @@ public class AISim : ModuleRules
 	public AISim(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		bUseUnity = false;  // dosyaların kendi içindeki yardımcılar aynı adı taşır; tek dosyada birleştirilince çakışır
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "DeveloperSettings" });
 		PrivateDependencyModuleNames.AddRange(new[] { "RenderCore", "RHI", "Json", "ProceduralMeshComponent", "HTTP", "ImageWrapper" });

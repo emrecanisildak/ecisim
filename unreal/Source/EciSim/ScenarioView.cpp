@@ -17,6 +17,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SimEntity.h"
+#include "SimSensorFeed.h"
 #include "SimWorldSubsystem.h"
 #include "TRFlyPawn.h"
 #include "TRStreamingSubsystem.h"
@@ -152,6 +153,10 @@ void AScenarioPlayer::BeginPlay()
 		Item.TryGetNumberField(TEXT("olc"), Shot.Measure);
 		Item.TryGetStringField(TEXT("komut"), Shot.Commands);
 		Item.TryGetBoolField(TEXT("goz"), Shot.bEye);
+		Item.TryGetBoolField(TEXT("hedefleme"), Shot.bPod);
+		Item.TryGetStringField(TEXT("hedef"), Shot.Target);
+		Item.TryGetNumberField(TEXT("algilayici"), Shot.Sensor);
+		if (const TArray<TSharedPtr<FJsonValue>>* Aim = nullptr; Item.TryGetArrayField(TEXT("nokta"), Aim) && Aim->Num() == 3) Shot.Aim = FVector((*Aim)[0]->AsNumber(), (*Aim)[1]->AsNumber(), (*Aim)[2]->AsNumber());
 		Item.TryGetBoolField(TEXT("yazi"), Shot.bHud);
 	}
 	Shots.StableSort([](const FScenarioShot& A, const FScenarioShot& B) { return A.Time < B.Time; });
@@ -175,7 +180,10 @@ void AScenarioPlayer::PlayerTick(float DeltaTime)
 	if (ShotIndex >= 0) return StepShots();
 
 	if (WasInputKeyJustPressed(EKeys::Tab)) Watch(IsInputKeyDown(EKeys::LeftShift) ? -1 : 1);
-	if (WasInputKeyJustPressed(EKeys::C)) View = static_cast<EView>((static_cast<int32>(View) + 1) % 3);
+	if (WasInputKeyJustPressed(EKeys::C)) View = static_cast<EView>((static_cast<int32>(View) + 1) % 4);
+	if (View == EView::Pod && (!Watched.IsValid() || !FSimPod::Has(*Watched))) View = EView::Free;
+	FSimPod::SwitchView(View == EView::Pod);
+	if (WasInputKeyJustPressed(EKeys::Y)) USimSensorFeed::NextMode(IsInputKeyDown(EKeys::LeftShift) ? -1 : 1);
 	if (WasInputKeyJustPressed(EKeys::L)) bLabels = !bLabels;
 	if (WasInputKeyJustPressed(EKeys::H)) bHelp = !bHelp;
 	if (WasInputKeyJustPressed(EKeys::SpaceBar)) Sim->SetRate(Sim->GetRate() > 0 ? 0 : WantedRate);
@@ -185,6 +193,14 @@ void AScenarioPlayer::PlayerTick(float DeltaTime)
 	if (View == EView::Free || !Watched.IsValid()) return;
 	float X = 0, Y = 0;
 	GetInputMouseDelta(X, Y);
+	if (View == EView::Pod)
+	{
+		Pod.Slew(X, Y);
+		Pod.Zoom((WasInputKeyJustPressed(EKeys::MouseScrollUp) ? 1 : 0) - (WasInputKeyJustPressed(EKeys::MouseScrollDown) ? 1 : 0));
+		if (WasInputKeyJustPressed(EKeys::LeftMouseButton)) Pod.ToggleLock();
+		if (APawn* Body = GetPawn()) Body->SetActorLocation(PlayerCameraManager->GetCameraLocation());
+		return;
+	}
 	Around = FMath::UnwindDegrees(Around + X * 2);
 	Above = FMath::Clamp(Above - Y * 2, -20.0, 88.0);
 	if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Distance /= 1.2;
@@ -217,7 +233,14 @@ void AScenarioPlayer::StepShots()
 	if (Watched != Entity || (FramesAfter < 0 && Settled == 0))
 	{
 		Watched = Entity;
-		View = Shot->bEye ? EView::Eye : EView::Orbit;
+		View = Shot->bPod ? EView::Pod : Shot->bEye ? EView::Eye : EView::Orbit;
+		SimSensor::SetMode(static_cast<ESimSensor>(FMath::Clamp(Shot->Sensor, 0, static_cast<int32>(ESimSensor::Num) - 1)));
+		if (Shot->bPod)
+		{
+			ASimEntity* const* const Sought = Shot->Target.IsEmpty() ? nullptr : All.FindByPredicate([&](const ASimEntity* E) { return E->GetScenarioId() == Shot->Target; });
+			if (Sought) Pod.Follow(*Sought, Shot->Fov);
+			else Pod.Aim(Shot->Aim, Shot->Fov);
+		}
 		Around = Shot->Around, Above = Shot->Above, Distance = Shot->Distance, Fov = Shot->Fov;
 		if (Ordered != ShotIndex)
 		{
@@ -266,6 +289,7 @@ void AScenarioCamera::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 	if (Entity) Entity->SetEyeView(bEye);
 	if (!Entity || Player->View == AScenarioPlayer::EView::Free)
 	{
+		if (Player) FSimPod::Stop(*Player);
 		Before = nullptr;
 		return Super::UpdateViewTarget(OutVT, DeltaTime);
 	}
@@ -276,7 +300,10 @@ void AScenarioCamera::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 	FSimEarth::Light(OutVT.POV.PostProcessSettings, bEye, OutVT.POV.Rotation.Pitch);
 	if (Before != Entity) SetGameCameraCutThisFrame();
 	const FTransform Drawn = Entity->GetDrawnBody();
-	if (bEye)
+	if (Player->View == AScenarioPlayer::EView::Pod) Player->Pod.See(*Player, *Entity, OutVT.POV, DeltaTime);
+	else FSimPod::Stop(*Player);
+	if (Player->View == AScenarioPlayer::EView::Pod) {}
+	else if (bEye)
 	{
 		OutVT.POV.FOV = Shape.EyeFov;
 		OutVT.POV.Location = Drawn.TransformPosition(Shape.Eye);
@@ -319,6 +346,8 @@ void AScenarioHud::DrawHUD()
 	const double U = Canvas->SizeY / 900.0;
 	const auto Size = [U](double Points) { return FMath::Max(8, FMath::RoundToInt32(Points * U)); };
 	if (!Mode->GetProblem().IsEmpty()) return Write(TEXT("Senaryo kurulamadı: ") + Mode->GetProblem(), 24 * U, 24 * U, Size(14), FLinearColor(1, 0.35f, 0.25f));
+
+	if (Player->View == AScenarioPlayer::EView::Pod && Player->GetWatched()) return Player->Pod.Draw(*Canvas, *Player->GetWatched());
 
 	const FVector Eye = Player->PlayerCameraManager->GetCameraLocation(), Look = Player->PlayerCameraManager->GetCameraRotation().Vector();
 	const ASimEntity* Inside = Player->View == AScenarioPlayer::EView::Eye ? Player->GetWatched() : nullptr;
@@ -364,5 +393,5 @@ void AScenarioHud::DrawHUD()
 		if (Entity->HasReadout(TEXT("load_factor"))) Line += FString::Printf(TEXT("   %.1f g"), Entity->GetReadout(TEXT("load_factor")));
 		Write(Line, X, Y + 44 * U, Size(11));
 	}
-	if (Player->bHelp) Write(TEXT("Tab: sonraki varlık   C: kamera   fare: çevresinde dön   tekerlek: uzaklık   Boşluk: durdur   Z / X: yavaş / hızlı   L: etiketler   H: bu yazı"), 24 * U, Canvas->SizeY - 22 * U, Size(8), FLinearColor(0.7f, 0.74f, 0.8f));
+	if (Player->bHelp) Write(TEXT("Tab: sonraki varlık   C: kamera   fare: çevresinde dön   tekerlek: uzaklık   Boşluk: durdur   Z / X: yavaş / hızlı   L: etiketler   Y: gece görüş, ısı   H: bu yazı"), 24 * U, Canvas->SizeY - 22 * U, Size(8), FLinearColor(0.7f, 0.74f, 0.8f));
 }

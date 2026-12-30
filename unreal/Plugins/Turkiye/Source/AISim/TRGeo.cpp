@@ -1,5 +1,6 @@
 #include "TRGeo.h"
 
+#include "GameFramework/PlayerController.h"
 #include "Camera/CameraComponent.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
@@ -258,4 +259,24 @@ bool FTRGeo::ClearCesiumRequestCache()
 	Cls->GetDefaultObject()->ProcessEvent(F, nullptr);
 	UE_LOG(LogTRGeo, Log, TEXT("Cesium istek onbellegi bosaltildi (%.2f s)"), FPlatformTime::Seconds() - T0);
 	return true;
+}
+
+static TOptional<TPair<FVector, FRotator>> GFocus;
+
+void FTRGeo::SetFocus(const FVector& Location, const FRotator& Rotation) { GFocus.Emplace(Location, Rotation); }
+void FTRGeo::ClearFocus() { GFocus.Reset(); }
+bool FTRGeo::HasFocus() { return GFocus.IsSet(); }
+
+void FTRGeo::GetView(const APlayerController& Player, FVector& Location, FRotator& Rotation)
+{
+	if (GFocus) Location = GFocus->Key, Rotation = GFocus->Value;
+	else Player.GetPlayerViewPoint(Location, Rotation);
+}
+
+FVector FTRGeo::GetViewLocation(const APlayerController& Player)
+{
+	FVector Location;
+	FRotator Rotation;
+	GetView(Player, Location, Rotation);
+	return Location;
 }

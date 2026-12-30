@@ -8,6 +8,7 @@
 class FJsonObject;
 class UPoseableMeshComponent;
 struct FSimEntityState;
+struct FSimHeatBody;
 struct FSimWorldState;
 namespace simcore { struct StartState; struct State; class HelicopterPilot; }
 
@@ -115,6 +116,8 @@ public:
 	bool IsEyeView() const { return bEyeView; }
 	/** Çizilen gövdenin yeri. Model gövdeye göre oynatılıyorsa (yerde burnu kalkık helikopter) aktörünkinden farklıdır. */
 	FTransform GetDrawnBody() const;
+	/** Isı kamerasında görünen sıcak yerleri; modeli yoksa nullptr. */
+	const FSimHeatBody* GetHeat() const;
 	/** Modeli olmayan tür (visuals.json: waiting_for_model) hareket eder ama çizilmez. */
 	bool HasModel() const;
 	/** visuals.json ile model veya paket arasındaki uyumsuzluklar; boş olmalıdır. */

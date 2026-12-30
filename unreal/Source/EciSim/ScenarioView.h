@@ -7,6 +7,7 @@
 #include "GameFramework/PlayerController.h"
 #include "SimEarth.h"
 #include "SimMeter.h"
+#include "SimPod.h"
 #include "ScenarioView.generated.h"
 
 class ASimEntity;
@@ -38,6 +39,10 @@ struct FScenarioShot
 	double Fov = 60;
 	double Measure = 0;                                   // s; çekimden sonra senaryo bu kadar oynatılıp kare süresi ölçülür
 	bool bEye = false, bHud = true;
+	bool bPod = false;                                    // hedefleme kamerası; Target: kilitlendiği varlık, boşsa Aim (ileri, sağa, yerden yukarı, m)
+	FString Target;
+	FVector Aim = FVector(1500, 0, 0);
+	int32 Sensor = 0;                                     // ESimSensor
 };
 
 UCLASS()
@@ -46,7 +51,7 @@ class AScenarioPlayer : public APlayerController
 	GENERATED_BODY()
 
 public:
-	enum class EView : uint8 { Orbit, Eye, Free };
+	enum class EView : uint8 { Orbit, Eye, Pod, Free };
 
 	AScenarioPlayer();
 	virtual void BeginPlay() override;
@@ -58,6 +63,7 @@ public:
 	EView View = EView::Orbit;
 	double Around = 150, Above = 12, Distance = 0, Fov = 60;  // varlığın arkasından ölçülür; FScenarioShot ile aynı
 	bool bLabels = true, bHelp = true;
+	FSimPod Pod;
 
 private:
 	void Watch(int32 Step);

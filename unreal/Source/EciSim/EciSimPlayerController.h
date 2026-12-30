@@ -5,6 +5,7 @@
 #include "GameFramework/PlayerController.h"
 #include "SimDemo.h"
 #include "SimMeter.h"
+#include "SimPod.h"
 #include "SimShots.h"
 #include "SimWorldSubsystem.h"
 #include "EciSimPlayerController.generated.h"
@@ -33,7 +34,8 @@ public:
 	/** Helikopterde yardımcı pilot açıkken tuşlar hız, yön ve tırmanma ister; kapalıyken kumandaları doğrudan oynatır. */
 	bool IsAssisted() const { return bAssist; }
 	double GetWantedSpeed() const { return GuideSpeed; }  // m/s
-	int32 CameraMode = 0;  // 0 arkadan, 1 sürücü veya pilot gözü, 2 yandan
+	int32 CameraMode = 0;  // 0 arkadan, 1 sürücü veya pilot gözü, 2 yandan, 3 hedefleme kamerası (hava araçları)
+	FSimPod Pod;
 	FString Message;       // son reddedilen komutun nedeni
 	/** Tür listesi: sınıflara ayrılmış, Enter ile açılır. */
 	struct FGroup

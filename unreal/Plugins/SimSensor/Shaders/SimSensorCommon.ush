@@ -1,0 +1,38 @@
+// Isı kamerasının ortak birimleri. Işıma 300 K'lik kara cismin 3,7-4,8 mikrometredeki ışımasına göre yazılır.
+#pragma once
+
+#define BAND 3346.0  // K: Planck'ın üssü, dalga boyu 4,3 mikrometre
+
+float Radiance(float Kelvin) { return exp(BAND * (1.0 / 300.0 - 1.0 / max(Kelvin, 60.0))); }
+float Apparent(float Light) { return 1.0 / (1.0 / 300.0 - log(clamp(Light, 1e-6, 4e4)) / BAND); }
+
+// Algılayıcıya giden yolda motorun ara tamponları kanal başına yalnızca 5-6 bit taşır. Değer bu yüzden üç kanala bölünür:
+// her kanal kendi aralığında doğrusaldır, sıfıra yakınken en duyarlıdır; toplamları karışımda ve kenar yumuşatmada bozulmaz.
+float AirKelvin;
+float3 Split(float Value, float Pivot, float Down, float Middle, float High)
+{
+	return saturate(float3((Pivot - Value) / Down, (Value - Pivot) / Middle, (Value - Pivot - Middle) / High));
+}
+float Join(float3 Parts, float Pivot, float Down, float Middle, float High) { return Pivot + dot(Parts, float3(-Down, Middle, High)); }
+
+float3 Encode(float Kelvin) { return Split(Kelvin, AirKelvin - 5.0, 95.0, 27.0, 130.0); }
+float Decode(float3 Parts) { return Join(Parts, AirKelvin - 5.0, 95.0, 27.0, 130.0); }
+
+// Gece görüş: foton akısı (cd/m2 karşılığı) logaritmayla yazılır, parlak lamba komşularını boğmaz.
+float3 EncodeLight(float Light) { return Split(log2(1.0 + max(Light, 0.0) * 1e5), 8.0, 8.0, 5.0, 13.0); }
+float DecodeLight(float3 Parts) { return (exp2(Join(Parts, 8.0, 8.0, 5.0, 13.0)) - 1.0) * 1e-5; }
+
+uint Mix(uint X) { X ^= X >> 16; X *= 0x7feb352du; X ^= X >> 15; X *= 0x846ca68bu; X ^= X >> 16; return X; }
+float Hash(uint2 P, uint Seed) { return float(Mix(P.x + 1973u * P.y + 26699u * Mix(Seed)) & 0xffffffu) / 16777215.0; }
+float Gauss(uint2 P, uint Seed)
+{
+	const float A = max(Hash(P, Seed), 1e-6), B = Hash(P, Seed + 7919u);
+	return sqrt(-2.0 * log(A)) * cos(6.2831853 * B);
+}
+
+// Yuvarlamadan önce son basamak kadar rastgelelik: basamak çizgisi yerine kenar yumuşatmanın sildiği ince bir gürültü kalır.
+float3 Dither(float3 Parts, uint2 P, uint Seed)
+{
+	const float3 Step = exp2(floor(log2(max(Parts, 1e-5))) - float3(6, 6, 5));
+	return max(Parts + (float3(Hash(P, Seed), Hash(P, Seed + 5u), Hash(P, Seed + 9u)) - 0.5) * Step * step(1e-5, Parts) * step(Parts, 0.9999), 0);
+}

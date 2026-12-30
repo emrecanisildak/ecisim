@@ -24,6 +24,12 @@ public:
 	/** Farı yanan yakın araçlar: farın yeri ve baktığı yön (Unreal). */
 	const TArray<FTransform>& Headlights() const { return Beams; }
 
+	/** Isı kamerası için: çizilen araçların yeri (iki aksın ortası, x ileri), boyu, dingil açıklığı, yarı genişliği (m) ve hızı (m/s). */
+	struct FHeatCar { FTransform Place; float Length = 4, Base = 2.6f, Half = 0.9f, Speed = 0; };
+	const TArray<FHeatCar>& HeatCars() const { return Warm; }
+	/** Araçlar özel derinliğe bu numarayla çizilir ve HeatCars dolar; 0 kapatır. */
+	void MarkForSensor(uint8 Stencil);
+
 	/** Arac filosu (TRTrafficFleet.inl): sira = nokta dosyasi tur kodu. Park eden araclar (AISimGroundCover) da kullanir. */
 	static TArray<FString> FleetNames();
 	static FString FleetMeshPath(const FString& Name);
@@ -98,5 +104,7 @@ private:
 	bool bTried = false, bFirstFill = true, bHidden = false;
 	float Night = 0.f, DriveMs = 0.f;
 	TArray<FTransform> Beams;
+	TArray<FHeatCar> Warm;
+	uint8 Marked = 0;
 	FVector AnchorEcef = FVector::ZeroVector;
 };

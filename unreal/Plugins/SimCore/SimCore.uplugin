@@ -9,6 +9,7 @@
 	"Modules": [
 		{ "Name": "SimCoreUnreal", "Type": "Runtime", "LoadingPhase": "PreDefault" }
 	],
+	"Plugins": [ { "Name": "SimSensor", "Enabled": true } ],
 	"PreBuildSteps": {
 		"Win64": [
 			"cd /d \"$(PluginDir)\\..\\..\\..\\sim-core\"",
