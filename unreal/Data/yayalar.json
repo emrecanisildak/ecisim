@@ -1,0 +1,17 @@
+{
+  "aciklama": "Kaldırımda yürüyen kişiler: AssetStore/07_Karakterler dosyaları. pay: kalabalıktaki ağırlığı; boya: giysisinin rengi kişiden kişiye bu kadar kayar (0-1).",
+  "kisiler": [
+    {"ad": "s01", "model": "Siviller/Sivil_01", "pay": 1.0}, {"ad": "s02", "model": "Siviller/Sivil_02", "pay": 1.0}, {"ad": "s03", "model": "Siviller/Sivil_03", "pay": 0.8},
+    {"ad": "s04", "model": "Siviller/Sivil_04", "pay": 0.7}, {"ad": "s05", "model": "Siviller/Sivil_05", "pay": 2.4, "boya": 1.0}, {"ad": "s06", "model": "Siviller/Sivil_06", "pay": 0.8},
+    {"ad": "s07", "model": "Siviller/Sivil_07", "pay": 0.6}, {"ad": "s08", "model": "Siviller/Sivil_08", "pay": 1.0}, {"ad": "s09", "model": "Siviller/Sivil_09", "pay": 1.0},
+    {"ad": "s10", "model": "Siviller/Sivil_10", "pay": 0.8}, {"ad": "s11", "model": "Siviller/Sivil_11", "pay": 1.0}, {"ad": "s12", "model": "Siviller/Sivil_12", "pay": 0.8},
+    {"ad": "s13", "model": "Siviller/Sivil_13", "pay": 1.0}, {"ad": "s14", "model": "Siviller/Sivil_14", "pay": 1.0}, {"ad": "s15", "model": "Siviller/Sivil_15", "pay": 0.8},
+    {"ad": "s16", "model": "Siviller/Sivil_16", "pay": 0.7}, {"ad": "s17", "model": "Siviller/Sivil_17", "pay": 1.0}, {"ad": "s18", "model": "Siviller/Sivil_18", "pay": 0.6},
+    {"ad": "s19", "model": "Siviller/Sivil_19", "pay": 0.8}, {"ad": "s20", "model": "Siviller/Sivil_20", "pay": 0.8}, {"ad": "s21", "model": "Siviller/Sivil_21", "pay": 0.7},
+    {"ad": "s22", "model": "Siviller/Sivil_22", "pay": 0.8}, {"ad": "s23", "model": "Siviller/Sivil_23", "pay": 0.7}, {"ad": "s24", "model": "Siviller/Sivil_24", "pay": 0.8},
+    {"ad": "s25", "model": "Siviller/Sivil_25", "pay": 0.8}, {"ad": "s26", "model": "Siviller/Sivil_26", "pay": 0.5}, {"ad": "s27", "model": "Siviller/Sivil_27", "pay": 0.6},
+    {"ad": "s28", "model": "Siviller/Sivil_28", "pay": 0.6}, {"ad": "s29", "model": "Siviller/Sivil_29", "pay": 0.7}, {"ad": "s30", "model": "Siviller/Sivil_30", "pay": 0.6},
+    {"ad": "c01", "model": "Cocuklar/Cocuk_01", "pay": 0.5, "cocuk": true}, {"ad": "c04", "model": "Cocuklar/Cocuk_04", "pay": 0.4, "cocuk": true}, {"ad": "c08", "model": "Cocuklar/Cocuk_08", "pay": 0.5, "cocuk": true},
+    {"ad": "c10", "model": "Cocuklar/Cocuk_10", "pay": 0.4, "cocuk": true}, {"ad": "c13", "model": "Cocuklar/Cocuk_13", "pay": 0.5, "cocuk": true}, {"ad": "p01", "model": "Polisler/Polis_01", "pay": 0.25}
+  ]
+}

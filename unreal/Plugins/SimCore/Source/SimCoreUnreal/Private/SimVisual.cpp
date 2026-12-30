@@ -95,6 +95,19 @@ UMaterialInstanceDynamic* FSimVisualLoader::DynamicMaterial(int32 Slot) const
 	return Mesh.CreateDynamicMaterialInstance(Slot);
 }
 
+TArray<UMaterialInstanceDynamic*> FSimVisualLoader::PartMaterials(const FString& Name) const
+{
+	TArray<UMaterialInstanceDynamic*> Found;
+	for (UActorComponent* Component : Owner.GetComponents())
+		if (auto* Part = Cast<UStaticMeshComponent>(Component))
+			if (const int32 Slot = Part->GetMaterialIndex(FName(*Name)); Slot != INDEX_NONE)
+			{
+				auto* Existing = Cast<UMaterialInstanceDynamic>(Part->GetMaterial(Slot));
+				Found.Add(Existing ? Existing : Part->CreateDynamicMaterialInstance(Slot));
+			}
+	return Found;
+}
+
 UMaterialInterface* FSimVisualLoader::Material(const FString& Path) const
 {
 	auto* Found = LoadObject<UMaterialInterface>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);

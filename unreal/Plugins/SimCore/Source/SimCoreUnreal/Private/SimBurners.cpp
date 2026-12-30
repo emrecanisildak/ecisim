@@ -21,7 +21,7 @@ namespace
 				UMaterialInterface* Look = Loader.Material(TEXT("/Game/AssetStore/Ana/M_ArtYakici"));
 				if (!Look) return;
 				FBurner B;
-				B.Flame = Loader.Signal(Item);
+				if (Item.HasField(TEXT("readout"))) B.Flame = Loader.Signal(Item);  // yoksa alev çıkmaz, yalnızca arkasındaki hava dalgalanır
 				SimJson::Each(Item, TEXT("heat"), [&](const FJsonObject& Heat) { B.Heat = Loader.Signal(Heat); });
 				const FVector Exit = SimJson::Vector(Item, TEXT("at_m")) * 100;  // lülenin çıkış ağzının ortası
 				const double Inside = SimJson::Number(Item, TEXT("inside_m")) * 100;
@@ -48,6 +48,7 @@ namespace
 				// Biri lülenin arkasını ve kuyruğu, öbürü yanma odasının içini aydınlatır.
 				for (const double Behind : {B.Radius * 3, -Inside * 0.55})
 				{
+					if (!B.Flame.IsSet()) break;
 					auto* Light = NewObject<UPointLightComponent>(&Loader.Owner);
 					Light->SetIntensityUnits(ELightUnits::Candelas);
 					Light->SetIntensity(0);
@@ -70,7 +71,7 @@ namespace
 			const double Time = Context.Owner.GetWorld()->GetTimeSeconds();
 			for (FBurner& B : Burners)
 			{
-				const double Wanted = B.Flame.Share(Context.State), Heat = B.Heat.IsSet() ? B.Heat.Share(Context.State) : Wanted;
+				const double Wanted = B.Flame.IsSet() ? B.Flame.Share(Context.State) : 0, Heat = B.Heat.IsSet() ? B.Heat.Share(Context.State) : Wanted;
 				// Yakıt tutuşurken alev kısa süre parlar ve uzar.
 				const bool bLit = Wanted > (B.bLit ? 0.01 : 0.02);  // güç sınıra yalnızca yaklaşır, tam inmez
 				if (bLit && !B.bLit) B.Flash = 1;
@@ -84,7 +85,7 @@ namespace
 					B.Glass->SetScalarParameterValue(TEXT("Ac"), bFlame ? FMath::Min(B.Shown + 0.35 * B.Flash, 1.3) : 0);
 					B.Glass->SetScalarParameterValue(TEXT("Boy"), B.Length * (0.3 + 0.7 * B.Shown + 0.25 * B.Flash));
 					B.Glass->SetScalarParameterValue(TEXT("Yari"), FMath::Lerp(B.RadiusDry, B.Radius, Wanted));
-					B.Glass->SetScalarParameterValue(TEXT("Sicaklik"), 0.35 * Heat + 0.65 * FMath::Min(B.Shown, 1.0));
+					B.Glass->SetScalarParameterValue(TEXT("Sicaklik"), (B.Flame.IsSet() ? 0.35 : 0.8) * Heat + 0.65 * FMath::Min(B.Shown, 1.0));
 				}
 				// Çalkantı ışığı titretir: birbirine tam bölünmeyen üç frekans.
 				const double Flicker = 1 + 0.07 * FMath::Sin(Time * 71) + 0.06 * FMath::Sin(Time * 113.7) + 0.05 * FMath::Sin(Time * 191.3);
@@ -92,7 +93,8 @@ namespace
 				{
 					UPointLightComponent& Light = *B.Lights[I];
 					if (Light.IsVisible() != bFlame) Light.SetVisibility(bFlame);
-					if (bFlame) Light.SetIntensity(B.Candela * (I ? 0.12 : 1) * (B.Shown + 0.6 * B.Flash) * Flicker);
+					// Gece göz karanlığa alışkındır: aynı ışık kuyruğu bembeyaz yapmasın diye kısılır.
+					if (bFlame) Light.SetIntensity(B.Candela * FMath::Pow(0.02, Context.Dark) * (I ? 0.12 : 1) * (B.Shown + 0.6 * B.Flash) * Flicker);
 				}
 			}
 		}

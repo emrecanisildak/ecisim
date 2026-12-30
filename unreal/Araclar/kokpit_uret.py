@@ -25,18 +25,19 @@ from depo_duzelt import copy_element  # noqa: E402
 # panel: ekranın ortasının x'i ve z'si; scale: aynı takımın dar kanopiye sığması için bu noktanın çevresinde küçültülmesi
 # (screen, sill ve nose küçültülmeden önceki ölçülerdir). Göze göre yeri gorsel_uret.py ve visuals.json aynı ölçekle kurar.
 # front: kanopi camının ön kenarı (x ve sol yarının y, z noktaları); burnun içi görünmesin diye koyu levhayla kapanır
+# droop: siperliğin cama doğru ek alçalması; back: panelin arkasındaki levhanın yarı eni ve panelin ortasına göre üst kenarı; mirror: aynanın yeri
 # remove: içine bütünüyle giren parçaların söküldüğü kutular (en küçük, en büyük köşe; m, modelin Blender ekseni)
 MODELS = {
-    "Turk_KAAN": {
-        "source": "02_Hava_Araclari/Savas_Ucaklari/Turk_KAAN/SK_Turk_KAAN.fbx",
+    "KAAN_01": {
+        "source": "Uretilen/Govde/KAAN_01/FBX/SK_KAAN_01.fbx",
         "remove": [((5.94, -0.47, 2.59), (6.33, 0.47, 3.60)), ((5.60, -0.05, 2.60), (5.74, 0.05, 3.22))],
-        "panel": (6.00, 3.262), "tilt": 14, "screen": (0.56, 0.235), "sill": (0.60, 3.16), "nose": 6.62,
+        "panel": (5.86, 3.20), "tilt": 14, "screen": (0.56, 0.235), "sill": (0.655, 3.044), "nose": 6.62, "scale": 0.8,
+        "droop": 0.42, "back": (0.56, -0.18), "mirror": (5.685, 0.475, 3.293),
     },
-    "Savas_05": {
-        "source": "02_Hava_Araclari/Savas_Ucaklari/Savas_05/SK_Savas_05.fbx",
-        "remove": [((3.70, -0.47, 2.10), (4.125, 0.47, 3.05))],
-        "panel": (3.62, 2.62), "tilt": 14, "screen": (0.56, 0.235), "sill": (0.65, 2.54), "nose": 4.40, "scale": 0.8,
-        "front": (4.94, [(0.0, 2.818), (0.065, 2.814), (0.127, 2.798), (0.186, 2.771), (0.238, 2.733), (0.282, 2.685), (0.315, 2.642), (0.315, 2.50)]),
+    "F35_01": {
+        "source": "Uretilen/Govde/F35_01/FBX/SK_F35_01.fbx",
+        "remove": [((3.66, -0.45, 1.98), (4.09, 0.45, 2.89))],
+        "panel": (3.605, 2.476), "tilt": 14, "screen": (0.56, 0.235), "sill": (0.65, 2.396), "nose": 4.385, "scale": 0.744,
     },
 }
 
@@ -209,6 +210,7 @@ def cockpit(spec):
     rows, n = [], 64
     #             ileri pay, aşağı kayma: dudağın altından üstüne, oradan cama
     shape = [(0.055, -0.040), (0.018, -0.040), (0.004, -0.034), (-0.004, -0.020), (-0.002, -0.008), (0.010, 0.0), (0.05, 0.003), (0.16, 0.0), (0.32, -0.012), (0.50, -0.045), (0.72, -0.12)]
+    shape = [(dx, dz - spec.get("droop", 0) * max(dx, 0) ** 2) for dx, dz in shape]
     for i in range(n + 1):
         y = -half + 2 * half * i / n
         rows.append([bm.verts.new((min(lip(y) + dx, spec["nose"]), y * (1 - 0.18 * smooth(0.2, 0.72, dx)), top(y) + dz)) for dx, dz in shape])
@@ -231,7 +233,8 @@ def cockpit(spec):
     path.append(arm[-1])
     sweep(path, [0.016 + 0.021 * smooth(0, 14, i) for i in range(len(path))], "M_Siperlik", mirror=True)
     # Panelin arkası: öndeki boşluktan gövdenin içi görünmesin
-    box(px + 0.26, px + 0.27, -0.62, 0.62, pz - 0.662, pz + 0.06, "M_Izgara")
+    back, crest = spec.get("back", (0.62, 0.06))
+    box(px + 0.26, px + 0.27, -back, back, pz - 0.662, pz + crest, "M_Izgara")
     # Kolun altındaki yan duvar, konsola kadar
     base = pz - 0.362
     bm = bmesh.new()
@@ -377,10 +380,11 @@ def digest(*files):
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
-    out, store, chosen = args[0], args[1], args[2:] or list(MODELS)
+    out, store, chosen = args[0], args[1], [a for a in args[2:] if a in MODELS] if args[2:] else list(MODELS)
     for name in chosen:
         spec = MODELS[name]
-        folder, source = os.path.join(out, name), os.path.join(store, spec["source"])
+        folder, source = os.path.join(out, name), spec["source"]  # Uretilen/: dışını ucak_uret.py'nin çizdiği model
+        source = os.path.join(os.path.dirname(os.path.abspath(out)), source) if source.startswith("Uretilen/") else os.path.join(store, source)
         mark, now = os.path.join(folder, "ozet.txt"), digest(source, __file__, os.path.join(HERE, "bicim.py"))
         if os.path.isfile(mark) and open(mark, encoding="ascii").read() == now:
             continue
@@ -394,4 +398,5 @@ def main():
         print(f"URETILDI {name}: {gone} eski parça söküldü, yeni kokpit {faces} üçgen")
 
 
-main()
+if __name__ == "__main__":
+    main()

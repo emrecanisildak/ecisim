@@ -1,0 +1,11 @@
+{
+  "aciklama": "Şehirdeki konutların yerine konan AssetStore/03_Binalar modelleri; İç Anadolu şehrine yakışanlar seçildi. Yerleri sim-host/tools/bina_yerlestir.py seçer. bahce: modelin arsası atılır, yalnızca ev kalır. klasor yoksa modeli Araclar/bina_ciz.py çizer (kömürlük, garaj, tek göz ev, ahır, ambar, dar apartman).",
+  "gruplar": [
+    {"klasor": "Konut/Apartmanlar", "tur": "apartman", "modeller": ["Apartment_01", "Apartment_03", "Apartment_05", "Apartment_06", "Apartment_07", "Apartment_08", "Apartment_09", "Apartment_10", "Apartment_14", "Apartment_15", "Apartment_16", "Apartment_19", "Apartment_20", "Apartment_21", "Apartment_22", "Apartment_25", "Apartment_28", "Apartment_29", "Apartment_31", "Apartment_32", "Apartment_35", "Apartment_36", "Apartment_37", "Apartment_38", "Apartment_40", "Apartment_41", "Apartment_42", "Apartment_43", "Apartment_45", "Apartment_46", "Apartment_50"]},
+    {"klasor": "Konut/TOKI", "tur": "apartman", "modeller": ["Toki_01", "Toki_02", "Toki_03", "Toki_04", "Toki_05", "Toki_06", "Toki_07", "Toki_08", "Toki_09", "Toki_10", "Toki_11", "Toki_12", "Toki_13", "Toki_14", "Toki_15", "Toki_16", "Toki_17", "Toki_18", "Toki_19", "Toki_20"]},
+    {"klasor": "Konut/Koy_Evleri", "tur": "ev", "bahce": true, "modeller": ["VillageHouse_03", "VillageHouse_08", "VillageHouse_09", "VillageHouse_10", "VillageHouse_12", "VillageHouse_13", "VillageHouse_14", "VillageHouse_17", "VillageHouse_18", "VillageHouse_19", "VillageHouse_22", "VillageHouse_24", "VillageHouse_27", "VillageHouse_28", "VillageHouse_29", "VillageHouse_33", "VillageHouse_37", "VillageHouse_38", "VillageHouse_42", "VillageHouse_43", "VillageHouse_44", "VillageHouse_46", "VillageHouse_48", "VillageHouse_50"]},
+    {"tur": "apartman", "modeller": ["ApartmanDar_01", "ApartmanDar_02", "ApartmanDar_03", "ApartmanDar_04", "ApartmanDar_05"]},
+    {"tur": "kucuk", "modeller": ["Komurluk_01", "Komurluk_02", "Garaj_01", "TekGoz_01", "TekGoz_02", "Ahir_01"]},
+    {"tur": "ambar", "modeller": ["Ambar_01", "Ambar_02", "Ambar_03"]}
+  ]
+}

@@ -8,6 +8,9 @@ import sys
 import bpy
 
 
+AGED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Saved", "Uretilen", "Boya")
+
+
 def socket(shader, name, default):
     item = shader.inputs.get(name)
     if item is None:
@@ -31,7 +34,19 @@ def upstream(item, kinds):
 
 
 def image_path(node):
-    return os.path.normpath(bpy.path.abspath(node.image.filepath)).replace("\\", "/") if node and node.image else None
+    if not node or not node.image:
+        return None
+    path = os.path.normpath(bpy.path.abspath(node.image.filepath))
+    model = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
+    aged = os.path.join(AGED, model, os.path.splitext(os.path.basename(path))[0] + ".png")  # ucak_boya.py yaşlandırdıysa o doku
+    return (aged if os.path.isfile(aged) else path).replace("\\", "/")
+
+
+def duct(material):
+    """Hava kanalının ağzı ve boyu (cm, model ekseni); Unreal içerisini derinliğe göre karartır."""
+    x = [(o.matrix_world @ o.data.vertices[v].co).x for o in bpy.data.objects if o.type == "MESH" and o.visible_get() for i, s in enumerate(o.material_slots) if s.material == material
+         for p in o.data.polygons if p.material_index == i for v in p.vertices]
+    return [round(100 * max(x), 1), round(100 * (max(x) - min(x)), 1)] if x else None
 
 
 def texture(shader, name):
@@ -64,6 +79,8 @@ def read(material):
         if noise:  # doku sıklığı: metre başına nokta
             out["grain_per_m"] = round(noise.inputs["Scale"].default_value, 3)
             out["grain_strength"] = round(bump.inputs["Strength"].default_value * bump.inputs["Distance"].default_value / 0.001, 4)
+    if material.name == "M_HavaKanali":
+        out["duct"] = duct(material)
     out["flakes"] = bool(normal.is_linked and not bump and not mapped)  # metalik boya pulları
     return out
 

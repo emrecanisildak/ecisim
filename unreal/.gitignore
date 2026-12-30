@@ -7,3 +7,25 @@ DerivedDataCache/
 
 # AssetStore'dan içe aktarılır, `ecisim.ps1 aktar` yeniden üretir
 Content/AssetStore/
+# `ecisim.ps1 trafik`, `bina`, `cevre` ve `bitki` yeniden üretir
+Content/Trafik/
+Content/Bina/
+Content/Cevre/
+Content/Bitki/
+
+# Konya dünyası ve Cesium ai_sim projesinden kopyalanır
+Content/AISim/
+Content/Brushify/
+Content/CesiumSettings/
+Content/Collections/
+Content/Developers/
+Content/Kit/
+Content/Materials/
+Content/Megaplant_Library/
+Content/Surfaces/
+Content/Turkiye/
+Content/UltraDynamicSky/
+Plugins/CesiumForUnreal/
+
+# Cesium istek önbelleği
+cesium-request-cache.sqlite*

@@ -4,11 +4,13 @@
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
 #include "SimDemo.h"
+#include "SimMeter.h"
 #include "SimShots.h"
 #include "SimWorldSubsystem.h"
 #include "EciSimPlayerController.generated.h"
 
 class ASimEntity;
+class FSimEarth;
 
 /** Klavye ve oyun kolunu çekirdeğin komutlarına çevirir. Araca doğrudan dokunmaz. */
 UCLASS()
@@ -48,6 +50,15 @@ public:
 	/** Oynayan gösteri uçuşu; yoksa nullptr. */
 	FSimDemo* GetDemo() const { return Demo.Get(); }
 	double GetDemoTime() const;  // s; eksi ısınmadır
+	/** Konya; deneme sahasında nullptr. */
+	const FSimEarth* GetEarth() const;
+	/** Çevre yüklenene kadar simülasyon durur, ekran karanlıktır. */
+	bool IsWaiting() const { return bWaiting; }
+	/** Fareyle bakış: sağa ve yukarı, derece; aracı izleyen kamera bununla döner, pilot başını çevirir. */
+	FVector2D GetLook() const { return Look; }
+	/** Tuş listesi araç alınınca bir süre görünür, F1 açar ve kapatır. */
+	bool IsHelpShown() const { return GetWorld()->GetRealTimeSeconds() < HelpUntil; }
+	double GetZoom() const { return Zoom; }  // izleyen kameranın uzaklığının katı
 
 private:
 	void StartDemo();
@@ -72,6 +83,11 @@ private:
 	void SetSun(double HeightDeg);
 	void StartShot();
 	void StepShots();
+	void StepWorldShot(const FSimShot& Shot);
+	void StepLook(float DeltaTime);
+	/** Araç yeni bir yere geçti: çevresi yüklenene kadar beklenir. */
+	void AwaitWorld();
+	void StepWaiting();
 
 	TArray<FGroup> Groups;
 	bool bChoosing = false;
@@ -92,6 +108,12 @@ private:
 	double ShotStart = 0;      // simülasyon saati, s
 	double ShotClock = 0;      // kare süresini ölçmek için, s
 	int32 FramesAfterShot = -1;
+	bool bWaiting = false;
+	double WaitingSince = 0, LoadedSince = 0;  // gerçek saat, s
+	FVector WaitedAt = FVector(1e12);          // en son çevresi beklenen yer
+	FSimMeter Meter;
+	FVector2D Look = FVector2D::ZeroVector;
+	double LookedAt = 0, Zoom = 1, HelpUntil = 0;
 	TUniquePtr<FSimDemo> Demo;  // -SimDemo=dosya
 	double DemoStart = 0;       // simülasyon saati, s
 	FString Reel;               // -SimKayit=klasör: demonun kareleri buraya yazılır, bitince kapanır

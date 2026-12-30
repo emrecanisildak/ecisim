@@ -1,0 +1,9 @@
+{
+ "aciklama": "Elle uçuş ve sürüşün Konya'daki başlangıç yerleri (ecisim.ps1 sur). fixed_wing pist eşiğidir. aralik_m: sahnede duran araçlar arasındaki uzaklık. hava: uçuşun havada başladığı yer; yukseklik_m yerden.",
+ "fixed_wing": {"pist": "LTAN/01L", "ileri_m": 60, "aralik_m": 100},
+ "helicopter": {"enlem": 37.98216, "boylam": 32.55788, "yon": 17, "aralik_m": 45},
+ "multirotor": {"enlem": 37.871918, "boylam": 32.499388, "yon": 280.4, "aralik_m": -4},
+ "ground": {"enlem": 37.871838, "boylam": 32.499635, "yon": 280.4, "aralik_m": -24},
+ "human": {"enlem": 37.871887, "boylam": 32.499507, "yon": 280.4, "aralik_m": -2},
+ "hava": {"enlem": 37.93200, "boylam": 32.53200, "yon": 208, "yukseklik_m": {"fixed_wing": 900, "helicopter": 220}}
+}

@@ -1,7 +1,7 @@
 {
-  "note": "Malzeme değerleri Blender dosyalarından okunur; burada yalnızca düzeltmeler ve lambalar yazılır. Desen malzeme adına uyar, | ile birden çok yazılır, alttaki üsttekini ezer. dirt: aşınma lekesi (1 = modelin dirt değeri kadar). dust: yerden sıçrayan toz, dust_height_m yüksekliğine kadar. lamp: ışık sisteminin yakıp söndürdüğü lamba; glow ışıma gücü (nit, tam yanarken), glow_color doğrusal renk. cover: camın üstündeki örtü. woven: dokuma yüzey. mirror: yönü sürücünün gözüne göre hesaplanan ayna. Hepsi görsel seçimdir, ölçüm değildir.",
+  "note": "Malzeme değerleri Blender dosyalarından okunur; burada yalnızca düzeltmeler ve lambalar yazılır. Desen malzeme adına uyar, | ile birden çok yazılır, alttaki üsttekini ezer. dirt: aşınma lekesi (1 = modelin dirt değeri kadar). dust: yerden sıçrayan toz, dust_height_m yüksekliğine kadar. lamp: ışık sisteminin yakıp söndürdüğü lamba; glow ışıma gücü (nit, tam yanarken), glow_color doğrusal renk, glow_cap o anki pozlamadaki beyazın katı olarak parlaklık sınırı. cover: camın üstündeki örtü. woven: dokuma yüzey. mirror: yönü sürücünün gözüne göre hesaplanan ayna. Hepsi görsel seçimdir, ölçüm değildir.",
   "rules": {
-    "M_Boya*|M_Kasa*|M_Branda*": { "dust": 0.22, "dust_height_m": 0.7 },
+    "M_Boya*|M_Kasa*|M_Branda*|M_Canta*|M_Tahta": { "dust": 0.22, "dust_height_m": 0.7 },
     "M_Lastik*": { "dust": 0.3, "dust_height_m": 0.9, "dirt": 1.5, "roughness": 0.86 },
     "M_AltKaplama|M_Sasi*|M_Celik|M_Palet": { "dust": 0.45, "dust_height_m": 1.0, "dirt": 1.5 },
     "M_PlastikSiyah": { "color": [0.022, 0.022, 0.023], "dust": 0.12, "dust_height_m": 0.6 },
@@ -32,6 +32,9 @@
     "M_InisFari": { "lamp": true, "glow": 300000, "glow_color": [1.0, 0.95, 0.86] },
     "M_KirmiziIsik": { "lamp": true, "glow": 8000, "glow_color": [1.0, 0.02, 0.015] },
     "M_YesilIsik": { "lamp": true, "glow": 8000, "glow_color": [0.02, 1.0, 0.25] },
+    "M_Yazi": { "lamp": true, "glow": 40, "glow_cap": 0.5, "glow_color": [1.0, 0.80, 0.52] },
+    "M_Rakam": { "lamp": true, "glow": 900, "glow_cap": 0.9, "glow_color": [1.0, 0.50, 0.10] },
+    "M_RakamYesil": { "lamp": true, "glow": 900, "glow_cap": 0.9, "glow_color": [0.25, 1.0, 0.40] },
     "M_BeyazIsik": { "lamp": true, "glow": 10000, "glow_color": [1.0, 0.98, 0.95] }
   }
 }

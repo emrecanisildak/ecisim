@@ -56,22 +56,77 @@ void ASimEntity::ApplyVisual(double Alpha)
 {
 	const simcore::State& A = State->Previous.state;
 	const simcore::State& B = State->Current.state;
-	SetActorLocationAndRotation(FMath::Lerp(ToUnreal(A.position), ToUnreal(B.position), Alpha),
-		FQuat::Slerp(ToUnreal(A.orientation), ToUnreal(B.orientation), Alpha));
+	const FTransform At = PlaceBody(A, B, Alpha);
+	State->Turn = At.GetRotation() * FQuat::Slerp(ToUnreal(A.orientation), ToUnreal(B.orientation), Alpha).Inverse();
+	SetActorLocationAndRotation(At.GetLocation(), At.GetRotation());
 
 	if (Mesh->BoneSpaceTransforms.Num() != State->RestPose.Num() || State->RestPose.IsEmpty()) return;
-	const FSimVisualContext Context{*this, *State, *Mesh, Alpha, GetWorld()->GetDeltaSeconds()};
-	ApplyPose(Alpha);
-	for (const TUniquePtr<FSimVisualPart>& Part : State->Parts) Part->Pose(Context, Mesh->BoneSpaceTransforms);
-	Mesh->MarkRefreshTransformDirty();
-	Mesh->RefreshBoneTransforms();
+	const auto* Sim = GetWorld()->GetSubsystem<USimWorldSubsystem>();
+	const double Sun = Sim->GetSunHeight(), Now = GetWorld()->GetTimeSeconds();
+	if (const FSimWorldState& World = *State->World; World.Run && Now >= State->NextAir)
+	{
+		State->NextAir = Now + 1;
+		const simcore::Geodetic Where = World.Run->Where().frame.ToGeodetic(B.position);
+		const FSimWeather Air = Sim->GetWeather(Where.latitude, Where.longitude, Where.height);
+		State->Wet = FMath::Clamp(Air.Rain / 0.15, 0.0, 1.0);
+		State->Snow = Air.SnowCover;
+		if (World.Globe.Frame) State->Wind = World.Globe.Frame(Where.latitude, Where.longitude, Where.height).TransformVectorNoScale(Air.Wind) * 100;
+		State->Damp = FMath::Clamp(0.7 * Air.Cloud + Air.Rain + Air.Snow + (Air.Visibility < 5000 ? 0.5 : 0), 0.0, 1.0);
+	}
+	const FSimVisualContext Context{*this, *State, *Mesh, Alpha, GetWorld()->GetDeltaSeconds(), GetWorld()->GetDeltaSeconds() * Sim->GetRate(), FMath::Clamp((2 - Sun) / 8, 0.0, 1.0), State->Ground, State->Wet, State->Snow, State->Damp, State->Wind};
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(SimPose);
+		ApplyPose(Alpha);
+		for (const TUniquePtr<FSimVisualPart>& Part : State->Parts) Part->Pose(Context, Mesh->BoneSpaceTransforms);
+	}
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(SimBones);
+		Mesh->MarkRefreshTransformDirty();
+		Mesh->RefreshBoneTransforms();
+	}
+	TRACE_CPUPROFILER_EVENT_SCOPE(SimParts);
 	for (const TUniquePtr<FSimVisualPart>& Part : State->Parts) Part->Update(Context);
+}
+
+FTransform ASimEntity::PlaceBody(const simcore::State& A, const simcore::State& B, double Alpha)
+{
+	const FQuat Turned = FQuat::Slerp(ToUnreal(A.orientation), ToUnreal(B.orientation), Alpha);
+	const FSimWorldState& World = *State->World;
+	simcore::Vec3 At = A.position + (B.position - A.position) * Alpha;
+	State->Ground.bKnown = false;
+	if (World.Run && World.Globe.Surface)
+	{
+		// Çizilen zemin ile çekirdeğin 50 m aralıklı arazisi birebir aynı değildir: yere yakınken çizilene oturur, yükseldikçe fark söner.
+		const double Ground = World.Run->Where().Ground(At.x, At.y), Above = At.z - Ground;
+		if (Above < 80)
+		{
+			const simcore::Geodetic Where = World.Run->Where().frame.ToGeodetic(At);
+			if (const TOptional<FSimGround> Drawn = World.Globe.Surface(Where.latitude, Where.longitude, At.z))
+			{
+				FSimSurface& G = State->Ground;
+				G.Loose = FMath::Lerp(G.Loose, Drawn->bLoose ? 1.0 : 0.0, 1 - FMath::Exp(-4.0 * GetWorld()->GetDeltaSeconds()));
+				G.bKnown = true;
+				G.bWater = Drawn->bWater;
+				G.Normal = Drawn->Normal;
+				G.At = World.Globe.Frame(Where.latitude, Where.longitude, Drawn->Height).GetLocation();
+				const double Wanted = FMath::Clamp(Drawn->Height - Ground, -15.0, 15.0);
+				State->Lift = State->bLifted ? FMath::Lerp(State->Lift, Wanted, 1 - FMath::Exp(-6.0 * GetWorld()->GetDeltaSeconds())) : Wanted;
+				State->bLifted = true;
+			}
+		}
+		At.z += State->Lift * (1 - FMath::SmoothStep(10.0, 80.0, Above));
+	}
+	FTransform Placed = World.Place(At, {});
+	Placed.SetRotation(Placed.GetRotation() * Turned);
+	return Placed;
 }
 
 void ASimEntity::ApplyPose(double Alpha)
 {
 	TArray<FTransform>& Pose = Mesh->BoneSpaceTransforms;
 	for (const FSimEntityState::FDriver& Driver : State->Drivers) Pose[Driver.Bone] = State->RestPose[Driver.Bone];
+	for (const FSimEntityState::FClip& Clip : State->Clips)
+		for (const int32 Bone : Clip.Bones) Pose[Bone] = State->RestPose[Bone];
 	for (const FSimEntityState::FClip& Clip : State->Clips)
 	{
 		const double Time = FMath::Lerp(Clip.Previous, Clip.Current, Alpha);
@@ -80,7 +135,10 @@ void ASimEntity::ApplyPose(double Alpha)
 			const TArray<FTransform>& Samples = Clip.Samples[I];
 			const double At = Time * (Samples.Num() - 1);
 			const int32 First = FMath::Clamp(FMath::FloorToInt32(At), 0, Samples.Num() - 2);
-			Pose[Clip.Bones[I]].Blend(Samples[First], Samples[First + 1], static_cast<float>(At - First));
+			FTransform Move;
+			Move.Blend(Samples[First], Samples[First + 1], static_cast<float>(At - First));
+			FTransform& Bone = Pose[Clip.Bones[I]];
+			Bone = Clip.bOnTop ? Bone * Move : Move;
 		}
 	}
 	for (const FSimEntityState::FDriver& Driver : State->Drivers)
@@ -107,7 +165,7 @@ void ASimEntity::ApplyPose(double Alpha)
 		// Ek gövde dünyada kendi yerindedir; modelde ana gövdenin kemiğine bağlı olduğundan ona göre yazılır.
 		const simcore::BodyPose& B = State->Current.bodies[I];
 		const simcore::BodyPose& A = I < static_cast<int32>(State->Previous.bodies.size()) ? State->Previous.bodies[I] : B;
-		const FTransform World(FQuat::Slerp(ToUnreal(A.state.orientation), ToUnreal(B.state.orientation), Alpha), FMath::Lerp(ToUnreal(A.state.position), ToUnreal(B.state.position), Alpha));
+		const FTransform World = PlaceBody(A.state, B.state, Alpha);
 		Pose[State->ExtraBodies[I].Bone] = State->ExtraBodies[I].FromBody * World.GetRelativeTransform(Mesh->GetComponentTransform()) * State->RestPose[0].Inverse();
 	}
 }
@@ -144,7 +202,7 @@ bool ASimEntity::HasModel() const { return Mesh->GetSkinnedAsset() != nullptr; }
 
 void ASimEntity::Keep(UObject* Object) { Kept.Add(Object); }
 
-FVector ASimEntity::GetVelocity() const { return State ? ToUnreal(State->Current.state.velocity) : FVector::ZeroVector; }
+FVector ASimEntity::GetVelocity() const { return State ? State->Turn.RotateVector(ToUnreal(State->Current.state.velocity)) : FVector::ZeroVector; }
 
 void ASimEntity::VisualProblem(const FString& Text)
 {
@@ -177,8 +235,9 @@ void ASimEntity::LoadClips(const FJsonObject& Visual, const FJsonObject& Rig)
 		Clip.To = Item.GetNumberField(TEXT("to"));
 		if (!State->Current.Find(Clip.Readout)) { VisualProblem(FString::Printf(TEXT("durum paketinde '%s' yok"), *Readout)); continue; }
 
+		// Duruşu ortada olan klip (amortisör), aynı kemiği oynatan önceki klibin (iniş takımı) üstüne yalnız kendi hareketini ekler.
 		double RestAt = 0;
-		Item.TryGetNumberField(TEXT("rest_at"), RestAt);
+		Clip.bOnTop = Item.TryGetNumberField(TEXT("rest_at"), RestAt);
 		TArray<FString> Only;
 		Item.TryGetStringArrayField(TEXT("bones"), Only);
 		const FReferenceSkeleton& Source = Sequence->GetSkeleton()->GetReferenceSkeleton();
@@ -201,7 +260,8 @@ void ASimEntity::LoadClips(const FJsonObject& Visual, const FJsonObject& Rig)
 			bool bMoves = false;
 			for (int32 I = 0; I < SampleCount; ++I)
 			{
-				Samples.Add(At(I / (SampleCount - 1.0)) * ToModel);
+				const FTransform Sample = At(I / (SampleCount - 1.0)) * ToModel;
+				Samples.Add(Clip.bOnTop ? State->RestPose[Bone].Inverse() * Sample : Sample);
 				bMoves |= !Samples.Last().Equals(Samples[0], 0.001);
 			}
 			if (!bMoves) continue;
@@ -218,11 +278,23 @@ void ASimEntity::LoadVisual()
 {
 	const auto Problem = [this](const FString& Text) { VisualProblem(Text); };
 
-	const TSharedPtr<FJsonObject> Root = ReadVisuals(GetTypeId());
+	// Kullanıcının türettiği türün kendi görünümü yoksa türediği türünki kullanılır.
+	const std::vector<std::string>& Lineage = State->Entity().GetDefinition().Lineage();
+	FString Type = GetTypeId();
+	TSharedPtr<FJsonObject> Root = ReadVisuals(Type);
+	for (int32 I = static_cast<int32>(Lineage.size()) - 1; I >= 0; --I)
+	{
+		const TSharedPtr<FJsonObject> Found = ReadVisuals(ToUnreal(Lineage[I]));
+		const TSharedPtr<FJsonObject>* Listed = nullptr;
+		if (!Found || !Found->TryGetObjectField(TEXT("types"), Listed) || !(*Listed)->HasField(ToUnreal(Lineage[I]))) continue;
+		Type = ToUnreal(Lineage[I]);
+		Root = Found;
+		break;
+	}
 	const TSharedPtr<FJsonObject>*Types = nullptr, *Rigs = nullptr, *Visual = nullptr, *Rig = nullptr;
 	if (!Root || !Root->TryGetObjectField(TEXT("types"), Types) || !Root->TryGetObjectField(TEXT("rigs"), Rigs))
 		return Problem(TEXT("dosya okunamadı"));
-	if (!(*Types)->TryGetObjectField(GetTypeId(), Visual))
+	if (!(*Types)->TryGetObjectField(Type, Visual))
 	{
 		// Fiziği hazır, modeli henüz seçilmemiş türler listede açıkça durur.
 		TArray<FString> Waiting;
@@ -334,6 +406,6 @@ void ASimEntity::LoadVisual()
 				if (const int32 Index = Loader.MaterialSlot(Name->AsString()); Index != INDEX_NONE) Indices.Add(Index);
 		}
 	UpdateMountedParts();
-	for (const auto Make : {&MakeSimLamps, &MakeSimDisplays, &MakeSimMirrors, &MakeSimParts, &MakeSimBurners, &MakeSimEffects, &MakeSimVapors, &MakeSimBlurs, &MakeSimTracks, &MakeSimPerson, &MakeSimCrew})
+	for (const auto Make : {&MakeSimParts, &MakeSimLamps, &MakeSimDisplays, &MakeSimMirrors, &MakeSimBurners, &MakeSimEffects, &MakeSimWash, &MakeSimVapors, &MakeSimBlurs, &MakeSimTracks, &MakeSimPerson, &MakeSimCrew})
 		if (TUniquePtr<FSimVisualPart> Part = Make(Loader)) State->Parts.Add(MoveTemp(Part));
 }

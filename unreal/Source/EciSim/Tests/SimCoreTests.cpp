@@ -405,11 +405,26 @@ bool FSimHelicopterTest::RunTest(const FString&)
 	const FVector Back(-1, 0, 0), Ahead(1, 0, 0), Right(0, 1, 0);
 
 	Test.Run(3);
-	// Tekerlek yarıçapları modelden: ana 33 cm, kuyruk 21 cm.
-	const double Main = Bone(TEXT("MainWheel_L")).GetLocation().Z - 33, Tail = Bone(TEXT("TailWheel")).GetLocation().Z - 21;
+	// Kızaklı gövde: modelin en alçak yeri kızağın tabanıdır.
+	const FBox Drawn = CastChecked<USkeletalMesh>(Craft->GetMesh()->GetSkinnedAsset())->GetImportedBounds().GetBox();
+	const double Skid = Craft->GetMesh()->GetComponentTransform().TransformPosition(FVector(0, 0, Drawn.Min.Z)).Z;
+	AddInfo(FString::Printf(TEXT("kızak altı: %.1f cm"), Skid));
+	TestTrue(TEXT("model yerde kızağına oturur"), FMath::Abs(Skid) < 8);
+	TestTrue(TEXT("kızakta pilotun gözü yatay durur"), FMath::Abs(Craft->GetDrawnBody().Rotator().Pitch) < 3);
+
+	FSimSpawn Wheeled;
+	Wheeled.Type = TEXT("ah64d");
+	Wheeled.Location = FVector(0, 5000, 0);
+	Wheeled.Fuel = 0.4;
+	ASimEntity* Tricycle = Test.Sim->SpawnEntity(Wheeled);
+	if (!TestNotNull(TEXT("ah64d"), Tricycle)) return false;
+	Test.Run(3);
+	const auto Under = [Tricycle](const TCHAR* Name, double Radius) { return Tricycle->GetMesh()->GetBoneTransformByName(Name, EBoneSpaces::WorldSpace).GetLocation().Z - Radius; };
+	// Tekerlek yarıçapları modelden: ana 33 cm, kuyruk 20 cm.
+	const double Main = Under(TEXT("MainWheel_L"), 33), Tail = Under(TEXT("TailWheel"), 20);
 	AddInfo(FString::Printf(TEXT("tekerlek altı: ana %.1f cm, kuyruk %.1f cm"), Main, Tail));
 	TestTrue(TEXT("model yerde üç tekerleğine oturur"), FMath::Abs(Main) < 8 && FMath::Abs(Tail) < 8);
-	TestTrue(TEXT("pilotun gözü modelle birlikte kalkar"), Craft->GetDrawnBody().Rotator().Pitch > 5);
+
 	const FVector Blade = TurnedBone(*Craft, TEXT("Rotor"), Ahead);
 	Test.Run(1.0 / 60);
 	const FVector Next = TurnedBone(*Craft, TEXT("Rotor"), Ahead);

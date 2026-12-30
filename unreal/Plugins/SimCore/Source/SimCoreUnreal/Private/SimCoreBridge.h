@@ -3,7 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Containers/Queue.h"
 #include "SimEntity.h"
+#include "SimWorldSubsystem.h"
 
 THIRD_PARTY_INCLUDES_START
 #pragma push_macro("check")
@@ -11,6 +13,8 @@ THIRD_PARTY_INCLUDES_START
 #include "simcore/entity.h"
 #include "simcore/helicopter_pilot.h"
 #include "simcore/pilot_api.h"
+#include "simcore/scenario.h"
+#include "simcore/solid_map.h"
 #include "simcore/world.h"
 #pragma pop_macro("check")
 THIRD_PARTY_INCLUDES_END
@@ -31,10 +35,36 @@ namespace SimBridge
 struct FSimWorldState
 {
 	std::shared_ptr<const simcore::EntityLibrary> Library;
-	std::unique_ptr<simcore::World> World;
+	std::unique_ptr<simcore::World> Own;        // senaryo yokken
+	std::unique_ptr<simcore::ScenarioRun> Run;  // varsa dünya onundur
+	simcore::World* World = nullptr;
+	FSimGlobe Globe;
+	int32 SolidsOnWay = 0;  // hazırlanan parça sayısı
+	std::shared_ptr<simcore::SolidMap> Solids;  // yalnızca adımlar arasında, oyun parçacığında büyür
+	TSharedPtr<TQueue<std::shared_ptr<simcore::SolidMap>, EQueueMode::Mpsc>, ESPMode::ThreadSafe> NewSolids = MakeShared<TQueue<std::shared_ptr<simcore::SolidMap>, EQueueMode::Mpsc>, ESPMode::ThreadSafe>();
+
+	/** Çekirdekteki duruşun sahnedeki yeri. Yerküre yoksa eksen çevrimi yeter. */
+	FTransform Place(const simcore::Vec3& Position, const simcore::Quat& Orientation) const
+	{
+		const FTransform Local(SimBridge::ToUnreal(Orientation), SimBridge::ToUnreal(Position));
+		if (!Run || !Globe.Frame) return Local;
+		const simcore::GeoFrame& Map = Run->Where().frame;
+		const simcore::Geodetic At = Map.ToGeodetic(Position);
+		// Harita kuzeyi ile gerçek kuzey arasındaki açı kadar döner.
+		return FTransform(FRotator(0, Map.Convergence(Position), 0).Quaternion() * Local.GetRotation()) * Globe.Frame(At.latitude, At.longitude, At.height);
+	}
 };
 
 class FSimVisualPart;
+
+/** Aracın tam altında çizilen zemin, sahnenin ekseninde. */
+struct FSimSurface
+{
+	bool bKnown = false;  // yüksekte veya karo yüklenmediyse bilinmez
+	bool bWater = false;
+	double Loose = 1;     // 1 toprak, 0 yol veya beton; sınırdan geçerken yumuşak değişir
+	FVector At = FVector::ZeroVector, Normal = FVector::UpVector;
+};
 
 struct FSimEntityState
 {
@@ -62,6 +92,7 @@ struct FSimEntityState
 	{
 		std::string Readout;
 		double From = 0, To = 1;             // klibin başına ve sonuna denk gelen değerler
+		bool bOnTop = false;  // hareketini önceki kliplerin üstüne ekler
 		TArray<int32> Bones;
 		TArray<TArray<FTransform>> Samples;  // [kemik][an], üst kemiğe göre
 		double Previous = 0, Current = 0;    // 0-1
@@ -85,6 +116,14 @@ struct FSimEntityState
 	TArray<TUniquePtr<FSimVisualPart>> Parts;     // lambalar, göstergeler, efektler (SimVisual.h)
 	std::unique_ptr<simcore::HelicopterPilot> Pilot;  // ilk manevra istenince kurulur
 	FSimWorldState* World = nullptr;
+
+	const simcore::ScenarioRun::Actor* Actor = nullptr;  // senaryodan geldiyse
+	double Lift = 0;                                     // m; çizilen zemin ile çekirdeğin zemini arasındaki fark
+	bool bLifted = false;
+	FSimSurface Ground;                                  // altında çizilen zemin
+	double Wet = 0, Damp = 0, Snow = 0, NextAir = 0;     // havası (FSimVisualContext)
+	FVector Wind = FVector::ZeroVector;
+	FQuat Turn = FQuat::Identity;                        // çekirdeğin ekseninden sahneninkine
 
 	simcore::Entity& Entity() const { return World->World->Get(Id); }
 };

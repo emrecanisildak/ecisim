@@ -12,9 +12,9 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "RHI.h"
+#include "SimEarth.h"
 #include "SimEntity.h"
 #include "SimWorldSubsystem.h"
-#include "TestCourse.h"
 #include "UnrealClient.h"
 
 namespace
@@ -105,7 +105,51 @@ void AEciSimPlayerController::Choose(const FString& Type)
 
 void AEciSimPlayerController::SetSun(double HeightDeg)
 {
-	for (TActorIterator<ATestCourse> It(GetWorld()); It; ++It) It->SetSun(HeightDeg);
+	GetWorld()->GetAuthGameMode<AEciSimGameMode>()->SetSun(HeightDeg);
+}
+
+const FSimEarth* AEciSimPlayerController::GetEarth() const
+{
+	const auto* Mode = GetWorld()->GetAuthGameMode<AEciSimGameMode>();
+	return Mode ? Mode->GetEarth() : nullptr;
+}
+
+void AEciSimPlayerController::AwaitWorld()
+{
+	const ASimEntity* Vehicle = GetVehicle();
+	if (!GetEarth() || !Vehicle || FVector::Dist(Vehicle->GetActorLocation(), WaitedAt) < 150000) return;
+	WaitedAt = Vehicle->GetActorLocation();
+	bWaiting = true;
+	WaitingSince = LoadedSince = FPlatformTime::Seconds();
+	GetWorld()->GetSubsystem<USimWorldSubsystem>()->SetRate(0);
+}
+
+void AEciSimPlayerController::StepWaiting()
+{
+	if (!bWaiting) return;
+	const double Now = FPlatformTime::Seconds();
+	if (!GetEarth()->IsLoaded()) LoadedSince = Now;
+	// Döşemeler kamera yerine varınca istenir: ilk saniyelerde "hepsi yüklü" görünebilir.
+	if ((Now - WaitingSince < 5 || Now - LoadedSince < 1.5) && Now - WaitingSince < 90) return;
+	bWaiting = false;
+	GetWorld()->GetSubsystem<USimWorldSubsystem>()->SetRate(1);
+	UE_LOG(LogTemp, Display, TEXT("dünya %.0f s'de yüklendi%s"), Now - WaitingSince, GetEarth()->IsLoaded() ? TEXT("") : TEXT(" (EKSİK)"));
+}
+
+void AEciSimPlayerController::StepLook(float DeltaTime)
+{
+	float X = 0, Y = 0;
+	GetInputMouseDelta(X, Y);
+	const double Now = GetWorld()->GetRealTimeSeconds();
+	if (X != 0 || Y != 0) LookedAt = Now;
+	const bool bEye = CameraMode == 1;
+	Look.X = bEye ? FMath::Clamp(Look.X + X * 1.6, -140.0, 140.0) : FMath::UnwindDegrees(Look.X + X * 2);
+	Look.Y = FMath::Clamp(Look.Y + Y * 1.6, bEye ? -60.0 : -70.0, bEye ? 70.0 : 30.0);
+	// Fare bırakılınca bakış öne döner; duran aracın çevresinde kalır.
+	const ASimEntity* Vehicle = GetVehicle();
+	if (Now - LookedAt > 2.5 && Vehicle && (bEye || Vehicle->GetVelocity().Size() > 200)) Look *= FMath::Exp(-2.5 * DeltaTime);
+	if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) Zoom = FMath::Max(0.4, Zoom / 1.15);
+	if (WasInputKeyJustPressed(EKeys::MouseScrollDown)) Zoom = FMath::Min(6.0, Zoom * 1.15);
 }
 
 void AEciSimPlayerController::Turn(ASimEntity& Vehicle, const TCHAR* Switch)
@@ -145,6 +189,7 @@ void AEciSimPlayerController::StartShot()
 	if (!Vehicle) return;
 	CameraMode = Shot.Camera;
 	SetSun(Shot.Sun);
+	Look = FVector2D::ZeroVector;
 	Vehicle->ResetToStart();
 	ResetInput();
 	if (!Shot.Fit.IsEmpty()) Message = Vehicle->AttachFit(Shot.Fit);
@@ -157,6 +202,7 @@ void AEciSimPlayerController::StartShot()
 		ResetInput();
 		Throttle = Vehicle->GetReadout(TEXT("trim_throttle"));
 	}
+	AwaitWorld();
 	for (const auto& [Name, Value] : Shot.Commands)
 	{
 		const FString Reason = Value.IsNumeric() ? Vehicle->Send(Name, FCString::Atod(*Value)) : Vehicle->Send(Name, 0, Value);
@@ -176,6 +222,7 @@ void AEciSimPlayerController::StepShots()
 	if (Shot)
 	{
 		for (const FKey& Key : Shot->Keys) Hold(Key, true);
+		if (GetEarth()) return StepWorldShot(*Shot);
 		// Beklenen süre çizilmez; ışığın ve pozlamanın oturması için son saniye yeter.
 		const double Left = Shot->Time - (GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime() - ShotStart);
 		if (GetWorld()->GetGameViewport()) GetWorld()->GetGameViewport()->bDisableWorldRendering = Left > 1;
@@ -194,6 +241,30 @@ void AEciSimPlayerController::StepShots()
 		}
 	}
 	else if (++FramesAfterShot > 10) FPlatformMisc::RequestExit(false);  // son dosyanın yazılması beklenir
+}
+
+void AEciSimPlayerController::StepWorldShot(const FSimShot& Shot)
+{
+	auto* Sim = GetWorld()->GetSubsystem<USimWorldSubsystem>();
+	const double Now = FPlatformTime::Seconds();
+	if (bWaiting) return;
+	if (FramesAfterShot < 0)
+	{
+		if (Shot.Time - (Sim->GetSimTime() - ShotStart) > 0) return void(ShotClock = LoadedSince = Now);
+		// An gelince zaman durur; araç yer değiştirdiyse çevresi yüklenir, ışık ve pozlama oturur.
+		Sim->SetRate(0);
+		if (!GetEarth()->IsLoaded()) LoadedSince = Now;
+		if ((Now - ShotClock < 4 || Now - LoadedSince < 2) && Now - ShotClock < 90) return;
+		UE_LOG(LogTemp, Display, TEXT("çekim %s: %.0f s sonra%s"), *FPaths::GetBaseFilename(Shot.File), Now - ShotClock, GetEarth()->IsLoaded() ? TEXT("") : TEXT(" (EKSİK)"));
+		FScreenshotRequest::RequestScreenshot(Shot.File, Shot.bHud, false);
+		FramesAfterShot = 0;
+		return;
+	}
+	if (++FramesAfterShot <= 2) return;
+	Sim->SetRate(1);
+	if (!Meter.Step(*GetWorld(), Shot.Measure, FPaths::GetBaseFilename(Shot.File))) return;
+	if (Shots.IsValidIndex(++ShotIndex)) StartShot();
+	else FramesAfterShot = 0;
 }
 
 double AEciSimPlayerController::GetDemoTime() const
@@ -218,6 +289,7 @@ void AEciSimPlayerController::StartDemo()
 		if (!Reason.IsEmpty()) UE_LOG(LogTemp, Warning, TEXT("demo: %s: %s"), *Name, *Reason);
 	}
 	SetSun(Demo->Sun);
+	AwaitWorld();
 	DemoStart = GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSimTime() + DemoWarmUp;
 	if (Reel.IsEmpty()) return;
 	UGameViewportClient::OnScreenshotCaptured().AddWeakLambda(this, [this](int32 Width, int32 Height, const TArray<FColor>& Pixels)
@@ -239,7 +311,15 @@ void AEciSimPlayerController::StartDemo()
 void AEciSimPlayerController::StepDemo(float DeltaTime)
 {
 	ASimEntity& Vehicle = *GetVehicle();
+	StepWaiting();
 	const double Now = GetDemoTime();
+	if (const FSimEarth* Earth = GetEarth())
+	{
+		// Senaryo deneme sahasının pistinden kalkar; aynı uçuş Konya pistinin başına ve yönüne taşınır.
+		FSimEarth::FPlace Place;
+		if (Earth->GetStart(TEXT("fixed_wing"), Place)) Demo->Course = FTransform(FVector(14000, -40000, 0)) * Earth->Place(Place);
+		Demo->Floor = [Earth](const FVector& At) { return Earth->GroundUnder(At).Get(-1e9); };
+	}
 	Demo->Fly(Vehicle, Now, DeltaTime);
 	PlayerCameraManager->SetManualCameraFade(Demo->Shade(Now), FLinearColor::Black, false);
 	if (const int32 Second = FMath::FloorToInt32(Now); Second != DemoSecond)
@@ -280,7 +360,10 @@ void AEciSimPlayerController::Take(const FSimTypeInfo& Type)
 	if (!New) return;
 	Possess(New);
 	ResetInput();
+	Look = FVector2D::ZeroVector;
 	FitIndex = 0;
+	if (HelpUntil < 1e9) HelpUntil = GetWorld()->GetRealTimeSeconds() + 20;
+	AwaitWorld();
 }
 
 void AEciSimPlayerController::NextVehicle(int32 Step)
@@ -340,20 +423,22 @@ void AEciSimPlayerController::ResetInput()
 void AEciSimPlayerController::StartInAir(ASimEntity& Aircraft)
 {
 	const bool bHelicopter = Aircraft.IsHelicopter();
-	const FVector Place(ATestCourse::RunwayX, ATestCourse::RunwayY, bHelicopter ? 30000 : 150000);
-	if (bHelicopter) Aircraft.PlaceAt(Place, 0, 45);
-	else if (Aircraft.HasReadout(TEXT("target_airspeed"))) Aircraft.PlaceAt(Place, 0, 1.3 * Aircraft.GetReadout(TEXT("target_airspeed")));  // insansız uçak seyir hızının biraz üstünde
+	const auto [Place, Heading, Spacing] = GetWorld()->GetAuthGameMode<AEciSimGameMode>()->GetAirStart(bHelicopter);
+	if (bHelicopter) Aircraft.PlaceAt(Place, Heading, 45);
+	else if (Aircraft.HasReadout(TEXT("target_airspeed"))) Aircraft.PlaceAt(Place, Heading, 1.3 * Aircraft.GetReadout(TEXT("target_airspeed")));  // insansız uçak seyir hızının biraz üstünde
 	else
 	{
 		// Uçağı küçük bir hücum açısıyla taşıyan ilk hız: Cessna'da 50, savaş uçağında 180 m/s dolayı.
 		for (double Speed = 45; Speed < 200; Speed *= 1.1)
 		{
-			Aircraft.PlaceAt(Place, 0, Speed);
+			Aircraft.PlaceAt(Place, Heading, Speed);
 			if (Aircraft.GetReadout(TEXT("trimmed")) != 0 && Aircraft.GetReadout(TEXT("alpha")) < 3) break;
 		}
 	}
 	ResetInput();
 	if (!bHelicopter) Throttle = Aircraft.GetReadout(TEXT("trim_throttle"));
+	Aircraft.ApplyVisual(1);
+	AwaitWorld();
 }
 
 void AEciSimPlayerController::NextFit(ASimEntity& Vehicle)
@@ -383,11 +468,13 @@ void AEciSimPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
 	if (Demo && GetVehicle()) return StepDemo(DeltaTime);
+	StepWaiting();
 	StepList();
 	if (WasInputKeyJustPressed(EKeys::Tab)) NextVehicle(IsInputKeyDown(EKeys::LeftShift) ? -1 : 1);
 	StepShots();
 	ASimEntity* Vehicle = GetVehicle();
 	if (!Vehicle || bChoosing) return;
+	StepLook(DeltaTime);
 
 	if (WasInputKeyJustPressed(EKeys::C)) CameraMode = (CameraMode + 1) % 3;
 	if (WasInputKeyJustPressed(EKeys::BackSpace))
@@ -403,6 +490,7 @@ void AEciSimPlayerController::PlayerTick(float DeltaTime)
 		SunStep = (SunStep + 1) % 3;
 		SetSun(Heights[SunStep]);
 	}
+	if (WasInputKeyJustPressed(EKeys::F1)) HelpUntil = IsHelpShown() ? 0 : 1e12;
 	SwitchLights(*Vehicle);
 
 	if (bDemo) PressDemoKeys(*Vehicle);
@@ -638,8 +726,9 @@ void AEciSimPlayerController::PressDemoKeys(const ASimEntity& Vehicle)
 	}
 	if (!IsAircraft(Vehicle))
 	{
-		Hold(EKeys::W, true);
-		Hold(EKeys::D, Now >= 3);
+		// Deneme sahasında döner; şehirde yoldan çıkmadan 50 km/sa ile gider.
+		Hold(EKeys::W, !GetEarth() || IsPerson(Vehicle) || Vehicle.GetReadout(TEXT("speed")) < 14);
+		Hold(EKeys::D, !GetEarth() && Now >= 3);
 		return;
 	}
 	Hold(EKeys::R, Now < 2.5);
@@ -680,6 +769,10 @@ void ASimCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 	OutVT.POV.FOV = 75;
 	OutVT.POV.PostProcessSettings = FPostProcessSettings();
 	OutVT.POV.PostProcessBlendWeight = Player->CameraMode == 1 ? 1 : 0;
+	// Işın izlemeli dolaylı ışık kabinin iç kaplaması yerine hemen arkasındaki dış boyayı görür, içeriyi onun rengine boyar.
+	static IConsoleVariable* Traced = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.HardwareRayTracing"));
+	static const int32 Usual = Traced ? Traced->GetInt() : 0;
+	if (const int32 Wanted = Player->CameraMode == 1 ? 0 : Usual; Traced && Traced->GetInt() != Wanted) Traced->Set(Wanted, ECVF_SetByConsole);
 	const FSimShot* Shot = Player->GetShot();
 	if (Shot && Shot->HasView())
 	{
@@ -694,7 +787,7 @@ void ASimCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 		const FTransform Drawn = Vehicle->GetDrawnBody();
 		OutVT.POV.FOV = Shape.EyeFov;
 		OutVT.POV.Location = Drawn.TransformPosition(Shape.Eye);
-		OutVT.POV.Rotation = (Drawn.GetRotation() * FRotator(Shape.EyePitch, 0, 0).Quaternion()).Rotator();
+		OutVT.POV.Rotation = (Drawn.GetRotation() * FRotator(Shape.EyePitch + Player->GetLook().Y, Player->GetLook().X, 0).Quaternion()).Rotator();
 		// Camın içeriyi yansıtması dışarıdan bakarken iyi durur; içeriden pilotun kendi kaskı görüşün ortasına düşer.
 		OutVT.POV.PostProcessSettings.bOverride_LumenFrontLayerTranslucencyReflections = true;
 		OutVT.POV.PostProcessSettings.LumenFrontLayerTranslucencyReflections = false;
@@ -708,11 +801,24 @@ void ASimCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 		const bool bJump = Followed != Vehicle || FollowedMode != Player->CameraMode || FVector::Dist(LastFocus, Focus) > 5000;
 		View = bJump ? Forward : FMath::Lerp(View, Forward, 1 - FMath::Exp(-5.0 * DeltaTime)).GetSafeNormal(UE_SMALL_NUMBER, Forward);
 		const FVector Level = View.GetSafeNormal2D(UE_SMALL_NUMBER, FVector::XAxisVector);
-		FVector Eye = Player->CameraMode == 2 ? Focus + FVector(Level.Y, -Level.X, 0) * Shape.Side + FVector(0, 0, Shape.Height * 0.25)
-											  : Focus - View * Shape.Distance + FVector(0, 0, Shape.Height);
-		Eye.Z = FMath::Max(Eye.Z, 60.0);
+		FVector Eye = Player->CameraMode == 2 ? FVector(Level.Y, -Level.X, 0) * Shape.Side + FVector(0, 0, Shape.Height * 0.25) : FVector(0, 0, Shape.Height) - View * Shape.Distance;
+		if (const FVector2D Look = Player->GetLook(); !Look.IsNearlyZero(0.05))
+		{
+			FRotator Around = Eye.Rotation();
+			Around.Yaw += Look.X;
+			Around.Pitch = FMath::Clamp(Around.Pitch - Look.Y, -30.0, 85.0);
+			Eye = Around.Vector() * Eye.Size();
+		}
+		Eye = Focus + Eye * Player->GetZoom();
+		if (Player->GetEarth()) FSimEarth::KeepClear(*Vehicle, Focus, Eye);
+		else Eye.Z = FMath::Max(Eye.Z, 60.0);
 		OutVT.POV.Location = Eye;
 		OutVT.POV.Rotation = (Focus - Eye).Rotation();
+	}
+	if (Player->GetEarth())
+	{
+		OutVT.POV.PostProcessBlendWeight = 1;
+		FSimEarth::Light(OutVT.POV.PostProcessSettings, Player->CameraMode == 1, OutVT.POV.Rotation.Pitch);
 	}
 	LastFocus = Focus;
 	if (ASimEntity* Before = Cast<ASimEntity>(Followed.Get()); Before && Before != Vehicle) Before->SetEyeView(false);

@@ -1,13 +1,10 @@
 // Duman, toz ve buhar: lastik, egzoz, rotor rüzgârı, tekerin yere değmesi, kanat ucundaki iz.
 // Ne zaman ve ne kadar çıkacağını yalnızca paketteki değerler belirler; biçimleri ve süreleri görsel tahmindir.
 #include "Camera/PlayerCameraManager.h"
-#include "Components/InstancedStaticMeshComponent.h"
-#include "Components/PoseableMeshComponent.h"
 #include "Dom/JsonObject.h"
-#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "SimVisual.h"
+#include "SimSprites.h"
 
 namespace
 {
@@ -51,6 +48,9 @@ namespace
 				E.Opacity = SimJson::Number(Item, TEXT("opacity"), 0.3);
 				E.Color = SimJson::Color(Item, TEXT("color"), FLinearColor(0.8f, 0.8f, 0.8f));
 				E.bTrail = SimJson::Flag(Item, TEXT("trail"));
+				const FString Ground = SimJson::Text(Item, TEXT("ground"));
+				E.Ground = Ground == TEXT("toprak") ? EGround::Loose : Ground == TEXT("sert") ? EGround::Hard : Ground == TEXT("islak") ? EGround::Wet : EGround::Any;
+				if (E.Ground == EGround::Any && !Ground.IsEmpty()) Loader.Problem(FString::Printf(TEXT("efekt: '%s' adında zemin yok"), *Ground));
 				const TArray<TSharedPtr<FJsonValue>>* Places = nullptr;
 				TArray<FVector> At;
 				if (Item.TryGetArrayField(TEXT("places_m"), Places))
@@ -66,25 +66,7 @@ namespace
 				}
 			});
 			if (Emitters.IsEmpty()) return;
-			UMaterialInterface* Look = Loader.Material(TEXT("/Game/AssetStore/Ana/M_Duman"));
-			if (!Look)
-			{
-				Emitters.Empty();
-				return;
-			}
-			Sprites = NewObject<UInstancedStaticMeshComponent>(&Loader.Owner);
-			Sprites->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")));
-			Sprites->SetMaterial(0, Look);
-			Sprites->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			Sprites->SetCastShadow(false);
-			Sprites->SetNumCustomDataFloats(5);
-			Sprites->SetVisibility(false);
-			Sprites->SetupAttachment(&Loader.Mesh);
-			Sprites->SetUsingAbsoluteLocation(true);
-			Sprites->SetUsingAbsoluteRotation(true);
-			Sprites->SetUsingAbsoluteScale(true);
-			Sprites->RegisterComponent();
-			Loader.Keep(Sprites);
+			if (!Sprites.Create(Loader, TEXT("/Game/AssetStore/Ana/M_Duman"))) Emitters.Empty();
 			Random.Initialize(Loader.Owner.GetUniqueID());
 		}
 		bool IsEmpty() const { return Emitters.IsEmpty(); }
@@ -95,22 +77,24 @@ namespace
 			if (!Player || !Player->PlayerCameraManager) return;
 			const FVector Eye = Player->PlayerCameraManager->GetCameraLocation();
 			const bool bNear = FVector::DistSquared(Eye, Context.Mesh.GetComponentLocation()) < FMath::Square(FarAway);
-			const FVector Speed = SimBridge::ToUnreal(Context.State.Current.state.velocity);  // cm/s
+			const FVector Speed = Context.Owner.GetVelocity();  // cm/s
 			for (FEmitter& E : Emitters) Emit(E, Context, Speed, bNear);
 
 			for (int32 I = Puffs.Num() - 1; I >= 0; --I)
 			{
 				FPuff& P = Puffs[I];
-				if ((P.Age += Context.Dt) >= P.Life) { Puffs.RemoveAtSwap(I); continue; }
-				P.Velocity = P.Still + (P.Velocity - P.Still) * FMath::Exp(-P.Drag * Context.Dt);
-				P.At += P.Velocity * Context.Dt;
+				if ((P.Age += Context.Flow) >= P.Life) { Puffs.RemoveAtSwap(I); continue; }
+				P.Velocity = P.Still + (P.Velocity - P.Still) * FMath::Exp(-P.Drag * Context.Flow);
+				P.At += P.Velocity * Context.Flow;
 			}
 			Draw(Eye);
 		}
 
 	private:
+		enum class EGround : uint8 { Any, Loose, Hard, Wet };
 		struct FEmitter
 		{
+			EGround Ground = EGround::Any;  // yalnızca bu zeminde çıkar
 			TArray<FSimSignal> When;  // hepsinin payı çarpılır
 			FSimSignal Burst, Drop;   // Burst eşiği geçince bir kerede çıkar; Drop: çıkış yeri bu kadar metre aşağıdadır
 			double BurstAbove = 0, BurstCount = 0;
@@ -133,27 +117,23 @@ namespace
 			double Age, Life, From, To, Opacity, Drag, Angle;
 			int32 Frame;
 		};
-		struct FSprite
-		{
-			FTransform Place;
-			FLinearColor Color;
-			double Opacity, Far;
-			int32 Frame;  // -1 izin bir parçası, -2 izin araca bakan ucu: orada yavaşça belirir
-		};
-
 		void Emit(FEmitter& E, const FSimVisualContext& Context, const FVector& Speed, bool bNear)
 		{
 			double Share = 1;
 			for (const FSimSignal& When : E.When) Share *= When.Share(Context.State);
+			if (E.Ground == EGround::Loose) Share *= Context.Ground.Loose * (1 - Context.Wet);
+			else if (E.Ground == EGround::Hard) Share *= (1 - Context.Ground.Loose) * (1 - Context.Wet);
+			else if (E.Ground == EGround::Wet) Share *= Context.Wet;
 			FVector At = E.Anchor->GetComponentLocation();
 			if (E.Drop.IsSet()) At.Z -= E.Drop.Raw(Context.State) * 100;
+			const bool bFirst = !E.bStarted;
 			// Araç ışınlandıysa (başa dönme) arası dumanla doldurulmaz.
-			if (!E.bStarted || FVector::Dist(At, E.Last) > 500 + Speed.Size() * Context.Dt * 4) E.Last = At, E.Points.Empty();
+			if (!E.bStarted || FVector::Dist(At, E.Last) > 500 + Speed.Size() * Context.Flow * 4) E.Last = At, E.Points.Empty();
 			E.bStarted = true;
 
 			if (E.bTrail)
 			{
-				for (FEmitter::FPoint& P : E.Points) P.Age += Context.Dt;
+				for (FEmitter::FPoint& P : E.Points) P.Age += Context.Flow;
 				E.Points.RemoveAll([&](const FEmitter::FPoint& P) { return P.Age > E.Life.Y; });
 				const bool bSpaced = E.Points.Num() < 2 || E.Points[E.Points.Num() - 2].Age - E.Points.Last().Age >= E.Life.Y / 48;
 				if (bSpaced && (Share > 0 || (!E.Points.IsEmpty() && E.Points.Last().Strength > 0))) E.Points.Add({At, 0, Share});
@@ -162,12 +142,13 @@ namespace
 				return;
 			}
 
-			E.Owed = FMath::Min(E.Owed + E.Rate * Share * Context.Dt, 40.0);
+			E.Owed = FMath::Min(E.Owed + E.Rate * Share * Context.Flow, 40.0);
 			if (E.Burst.IsSet())
 			{
 				const bool bAbove = E.Burst.Raw(Context.State) > E.BurstAbove;
+				if (bFirst) E.bWasAbove = bAbove;  // sahneye motoru çalışarak giren araç yeni çalışmış sayılmaz
 				if (bAbove && !E.bWasAbove && E.Quiet > 0.4) E.Owed += E.BurstCount * Share;
-				E.Quiet = bAbove ? 0 : E.Quiet + Context.Dt;
+				E.Quiet = bAbove ? 0 : E.Quiet + Context.Flow;
 				E.bWasAbove = bAbove;
 			}
 			const int32 Count = FMath::FloorToInt32(E.Owed);
@@ -179,7 +160,7 @@ namespace
 				const double Moment = (I + Random.FRand()) / Count;  // karenin hangi anında çıktı
 				P.At = FMath::Lerp(E.Last, At, Moment);
 				P.At += Facing.RotateVector(FVector(Random.FRandRange(-1, 1), Random.FRandRange(-1, 1), Random.FRandRange(-1, 1)) * E.Box);
-				P.Still = FVector(0, 0, FMath::Min(E.Velocity.Z, 60.0) * 0.4);
+				P.Still = FVector(0, 0, FMath::Min(E.Velocity.Z, 60.0) * 0.4) + Context.Wind * 0.7;
 				P.Velocity = Speed * E.Carry + Facing.RotateVector(E.Velocity) + Random.VRand() * E.Spread * Random.FRand();
 				if (E.Ring > 0)
 				{
@@ -188,7 +169,7 @@ namespace
 					P.At += Out * E.Ring * Random.FRandRange(0.7, 1.15);
 					P.Velocity += Out * E.Outward * Random.FRandRange(0.6, 1.2);
 				}
-				P.At += P.Velocity * (1 - Moment) * Context.Dt;
+				P.At += P.Velocity * (1 - Moment) * Context.Flow;
 				P.Color = E.Color * Random.FRandRange(0.85, 1.1);
 				P.Age = 0;
 				P.Life = Random.FRandRange(E.Life.X, E.Life.Y);
@@ -204,7 +185,7 @@ namespace
 
 		void Draw(const FVector& Eye)
 		{
-			TArray<FSprite> Shown;
+			TArray<FSimSprite> Shown;
 			Shown.Reserve(Puffs.Num() + 96);
 			for (const FPuff& P : Puffs)
 			{
@@ -212,7 +193,7 @@ namespace
 				const FVector ToEye = (Eye - P.At).GetSafeNormal();
 				const FQuat Face = FRotationMatrix::MakeFromZ(ToEye).ToQuat() * FQuat(FVector::ZAxisVector, P.Angle + T * 0.6);
 				const double Fade = FMath::Min(T * 8, 1.0) * FMath::Square(1 - T);
-				Shown.Add({FTransform(Face, P.At, FVector(Size / 100)), P.Color, P.Opacity * Fade, FVector::DistSquared(Eye, P.At), P.Frame});
+				Shown.Add(FSimSprite::Smoke(FTransform(Face, P.At, FVector(Size / 100)), P.Color, P.Opacity * Fade, P.Frame, FVector::DistSquared(Eye, P.At)));
 			}
 			for (const FEmitter& E : Emitters)
 			{
@@ -224,38 +205,15 @@ namespace
 					if (Length < 1 || Strength <= 0) continue;
 					const FQuat Face = FRotationMatrix::MakeFromXZ(Along, Eye - Middle).ToQuat();
 					const double Width = FMath::Lerp(E.Size.X, E.Size.Y, T);
-					Shown.Add({FTransform(Face, Middle, FVector(Length / 100, Width / 100, 1)), E.Color, E.Opacity * Strength * (1 - T), FVector::DistSquared(Eye, Middle), I == E.Points.Num() - 1 && E.Life.Y > 2 ? -2 : -1});
+					Shown.Add(FSimSprite::Smoke(FTransform(Face, Middle, FVector(Length / 100, Width / 100, 1)), E.Color, E.Opacity * Strength * (1 - T), I == E.Points.Num() - 1 && E.Life.Y > 2 ? -2 : -1, FVector::DistSquared(Eye, Middle)));
 				}
 			}
-			const bool bAny = !Shown.IsEmpty();
-			if (Sprites->IsVisible() != bAny) Sprites->SetVisibility(bAny);
-			if (!bAny) return;
-			Shown.Sort([](const FSprite& A, const FSprite& B) { return A.Far > B.Far; });  // uzaktaki önce çizilir
-
-			TArray<FTransform> Places;
-			Places.Reserve(Shown.Num());
-			for (const FSprite& S : Shown) Places.Add(S.Place);
-			// Kullanılmayanlar silinmez, boyları sıfırlanır.
-			while (Places.Num() < Sprites->GetInstanceCount()) Places.Emplace(FQuat::Identity, Shown.Last().Place.GetTranslation(), FVector::ZeroVector);
-			if (const int32 Missing = Places.Num() - Sprites->GetInstanceCount(); Missing > 0)
-			{
-				TArray<FTransform> More;
-				More.Init(FTransform(Shown.Last().Place.GetTranslation()), Missing);
-				Sprites->AddInstances(More, false, true, false);
-			}
-			for (int32 I = 0; I < Shown.Num(); ++I)
-			{
-				const FSprite& S = Shown[I];
-				const float Data[] = {S.Color.R, S.Color.G, S.Color.B, static_cast<float>(S.Opacity), static_cast<float>(S.Frame)};
-				Sprites->SetCustomData(I, MakeArrayView(Data), false);
-			}
-			Sprites->BatchUpdateInstancesTransforms(0, Places, true, true, true);
-			Sprites->UpdateBounds();
+			Sprites.Draw(Shown);
 		}
 
 		TArray<FEmitter> Emitters;
 		TArray<FPuff> Puffs;
-		UInstancedStaticMeshComponent* Sprites = nullptr;
+		FSimSprites Sprites;
 		FRandomStream Random;
 	};
 }

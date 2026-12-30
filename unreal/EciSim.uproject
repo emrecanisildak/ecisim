@@ -8,6 +8,12 @@
 	],
 	"Plugins": [
 		{ "Name": "SimCore", "Enabled": true },
+		{ "Name": "Turkiye", "Enabled": true },
+		{ "Name": "CesiumForUnreal", "Enabled": true, "SupportedTargetPlatforms": [ "Win64" ] },
+		{ "Name": "SunPosition", "Enabled": true },
+		{ "Name": "GeoReferencing", "Enabled": true },
+		{ "Name": "DynamicWind", "Enabled": true },
+		{ "Name": "ProceduralVegetationEditor", "Enabled": true },
 		{ "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": [ "Editor" ] }
 	]
 }

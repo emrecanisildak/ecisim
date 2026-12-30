@@ -37,6 +37,12 @@ struct FSimVisualContext
 	FSimEntityState& State;
 	UPoseableMeshComponent& Mesh;
 	double Alpha = 1, Dt = 0;
+	double Flow = 0;   // bu karede geçen simülasyon süresi, s: duman ve toz duraklatınca donar, hızlı oynatınca hızlanır
+	double Dark = 0;   // 0 gündüz, 1 gece: karanlığa alışmış gözde kısılan ışıklar için
+	const FSimSurface& Ground;
+	double Wet = 0, Snow = 0;            // zeminin ıslaklığı ve karı, 0-1
+	double Damp = 0;                     // havanın nemi, 0-1: yoğuşma için
+	FVector Wind = FVector::ZeroVector;  // cm/s, sahnenin ekseninde
 };
 
 class FSimVisualPart
@@ -62,6 +68,8 @@ struct FSimVisualLoader
 	FSimSignal Signal(const FJsonObject& Item) const;                // paketinde olmayan değer sorun olarak bildirilir
 	int32 MaterialSlot(const FString& Name) const;                   // yoksa bildirilir, INDEX_NONE
 	UMaterialInstanceDynamic* DynamicMaterial(int32 Slot) const;     // yuvada zaten varsa o
+	/** Takılan sabit parçalarda bu adı taşıyan yuvaların malzemesi (parçalar lambalardan önce kurulur). */
+	TArray<UMaterialInstanceDynamic*> PartMaterials(const FString& Name) const;
 	UMaterialInterface* Material(const FString& Path) const;         // yoksa bildirilir, nullptr
 	void Keep(UObject* Object) const;                                // aktör yaşadıkça silinmez
 	/** Kemiğin modelin çizildiği duruştaki yeri, model ekseninde. */
@@ -76,6 +84,7 @@ TUniquePtr<FSimVisualPart> MakeSimMirrors(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimParts(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimBurners(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimEffects(const FSimVisualLoader& Loader);
+TUniquePtr<FSimVisualPart> MakeSimWash(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimVapors(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimBlurs(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimTracks(const FSimVisualLoader& Loader);

@@ -9,7 +9,7 @@ class FJsonObject;
 class UPoseableMeshComponent;
 struct FSimEntityState;
 struct FSimWorldState;
-namespace simcore { struct StartState; class HelicopterPilot; }
+namespace simcore { struct StartState; struct State; class HelicopterPilot; }
 
 USTRUCT(BlueprintType)
 struct FSimEquipment
@@ -99,6 +99,14 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Sim") FString GetTypeId() const;
 	UFUNCTION(BlueprintPure, Category = "Sim") FString GetDisplayName() const;
+	/** Türün kendisi, sonra türediği türler. */
+	TArray<FString> GetTypeChain() const;
+	// --- Senaryodan gelen varlığın kimliği; değilse boş ---
+	FString GetMotion() const;  // hareket modeli: fixed_wing, helicopter, multirotor, ground, human
+	FString GetScenarioId() const;
+	FString GetCallSign() const;
+	FString GetSide() const;  // mavi, kirmizi, tarafsiz
+	FString GetTask() const;  // etkin görev
 	virtual FVector GetVelocity() const override;  // cm/s
 	UPoseableMeshComponent* GetMesh() const { return Mesh; }
 	const FSimCamera& GetCamera() const { return Camera; }
@@ -128,6 +136,7 @@ private:
 	simcore::HelicopterPilot* Pilot();
 	void LoadVisual();
 	void ApplyPose(double Alpha);
+	FTransform PlaceBody(const simcore::State& A, const simcore::State& B, double Alpha);
 	void UpdateMountedParts();
 	void LoadClips(const FJsonObject& Visual, const FJsonObject& Rig);
 	void VisualProblem(const FString& Text);

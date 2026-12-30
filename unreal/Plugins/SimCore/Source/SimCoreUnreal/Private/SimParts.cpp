@@ -40,6 +40,7 @@ namespace
 					if (!Name.StartsWith(TEXT("/")) || Shape.HasField(TEXT("material"))) Part->SetMaterial(0, Loader.Material(SimJson::Text(Shape, TEXT("material"), TEXT("/Game/AssetStore/Ana/MI_Pano"))));
 					Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					Part->SetCastShadow(Name.StartsWith(TEXT("/Game/")));  // modelin parçası gölge düşürür, küçük kumanda düşürmez
+					if (const double Far = SimJson::Number(Shape, TEXT("far_m")); Far > 0) Part->LDMaxDrawDistance = Far * 100;  // iç donanım uzaktan çizilmez
 					Part->SetupAttachment(Root);
 					Part->SetRelativeTransform(FTransform(FRotator(Turn.Y, Turn.Z, Turn.X), SimJson::Vector(Shape, TEXT("at_m")) * 100 - Group.Pivot, SimJson::Vector(Shape, TEXT("size_m"), FVector(Name.StartsWith(TEXT("/Game/")) ? 1.0 : 0.05))));
 					Part->RegisterComponent();

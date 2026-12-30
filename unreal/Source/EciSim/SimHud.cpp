@@ -10,21 +10,47 @@
 void ASimHud::Write(const FString& Text, double X, double Y, int32 Size, const FLinearColor& Color)
 {
 	static const TStrongObjectPtr<UFont> Font(LoadObject<UFont>(nullptr, TEXT("/Engine/EngineFonts/Roboto.Roboto")));
-	FCanvasTextItem Item(FVector2D(X, Y), FText::FromString(Text), FSlateFontInfo(Font.Get(), Size), Color);
+	FCanvasTextItem Item(FVector2D(X, Y) * U, FText::FromString(Text), FSlateFontInfo(Font.Get(), FMath::Max(6, FMath::RoundToInt32(Size * U))), Color);
+	Item.EnableShadow(FLinearColor(0, 0, 0, 0.6f));
 	Canvas->DrawItem(Item);
+}
+
+void ASimHud::Box(double Alpha, double X, double Y, double Width, double Height)
+{
+	DrawRect(FLinearColor(0.01f, 0.013f, 0.018f, Alpha), X * U, Y * U, Width * U, Height * U);
+}
+
+void ASimHud::Help(const AEciSimPlayerController& Player, const FString& First, const FString& Second)
+{
+	const double Bottom = Canvas->SizeY / U;
+	if (!Player.IsHelpShown())
+	{
+		if (!Player.GetShot()) Write(TEXT("F1 tuşlar"), 24, Bottom - 30, 10, FLinearColor(0.7f, 0.74f, 0.8f, 0.6f));
+		return;
+	}
+	Box(0.5, 0, Bottom - 58, Canvas->SizeX / U, 58);
+	Write(First, 24, Bottom - 51, 11);
+	Write(Second + TEXT("    Fare bakış    Tekerlek uzaklık    F1 gizle"), 24, Bottom - 28, 11);
 }
 
 void ASimHud::DrawHUD()
 {
 	Super::DrawHUD();
+	U = Canvas ? Canvas->SizeY / 1080.0 * 0.9 : 1;
 	const auto* Player = Cast<AEciSimPlayerController>(PlayerOwner);
 	const ASimEntity* Car = Player ? Player->GetVehicle() : nullptr;
+	if (Canvas && Player && Player->IsWaiting() && !Player->GetShot())
+	{
+		DrawRect(FLinearColor::Black, 0, 0, Canvas->SizeX, Canvas->SizeY);
+		return Write(TEXT("Konya yükleniyor…"), Canvas->SizeX * 0.5 / U - 90, Canvas->SizeY * 0.5 / U - 12, 16);
+	}
 	if (!Car || !Canvas || (Player->GetShot() && !Player->GetShot()->bHud)) return;
 	if (Player->GetDemo())
 	{
 		// Kokpitte bilgiler zaten göstergededir; dışarıdan bakarken altta tek satır.
 		const double T = Player->GetDemoTime();
 		if (Car->IsEyeView() || T < 0) return;
+		U = 1;
 		const double Unit = Canvas->SizeY / 720.0;
 		const FLinearColor Ink(0.92f, 0.95f, 1, 0.85f * (1 - Player->GetDemo()->Shade(T)));
 		Write(Car->GetDisplayName(), 28 * Unit, Canvas->SizeY - 62 * Unit, FMath::RoundToInt32(17 * Unit), Ink);
@@ -33,13 +59,15 @@ void ASimHud::DrawHUD()
 		return;
 	}
 	if (Player->IsChoosing()) return DrawList(*Player);
+	// Kabinde bilgiler göstergelerdedir; yalnızca reddedilen komutun nedeni yazılır.
+	if (Car->IsEyeView() && !AEciSimPlayerController::IsPerson(*Car)) return Write(Player->Message, 30, Canvas->SizeY / U - 60, 12, FLinearColor(1, 0.3f, 0.2f));
 	if (AEciSimPlayerController::IsAircraft(*Car)) return DrawAircraft(*Car, *Player);
 	if (Car->IsHelicopter()) return DrawHelicopter(*Car, *Player);
 	if (AEciSimPlayerController::IsPerson(*Car)) return DrawPerson(*Car, *Player);
 	if (AEciSimPlayerController::IsDrone(*Car)) return DrawDrone(*Car, *Player);
 
-	const FLinearColor Panel(0.01f, 0.013f, 0.018f, 0.72f), Dim(0.2f, 0.22f, 0.25f), Lit(1, 0.42f, 0.06f), Gold(1, 0.65f, 0.12f);
-	DrawRect(Panel, 16, 16, 420, 236);
+	const FLinearColor Dim(0.2f, 0.22f, 0.25f), Lit(1, 0.42f, 0.06f), Gold(1, 0.65f, 0.12f);
+	Box(0.45, 16, 16, 420, 236);
 	Write(Car->GetDisplayName(), 30, 24, 13);
 	Write(FString::Printf(TEXT("%.0f"), FMath::Abs(Car->GetReadout(TEXT("speed"))) * 3.6), 30, 44, 38);
 	Write(TEXT("km/sa"), 148, 80, 14);
@@ -61,9 +89,7 @@ void ASimHud::DrawHUD()
 	Write(Fitted.IsEmpty() ? TEXT("Takılı ekipman yok") : Fitted, 30, 194, 11);
 	Write(Player->Message, 30, 220, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	DrawRect(Panel, 0, Canvas->SizeY - 58, Canvas->SizeX, 58);
-	Write(FString(TEXT("Ok tuşları/WASD sür    Boşluk el freni    1-4 P R N D    E motor    L far    K iç lamba    Z/X sinyal    V dörtlü")) + (Car->HasReadout(TEXT("door_open")) ? TEXT("    O kapılar") : TEXT("")), 16, Canvas->SizeY - 51, 12);
-	Write(TEXT("T donanım değiştir    Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"), 16, Canvas->SizeY - 28, 12);
+	Help(*Player, FString(TEXT("Ok tuşları/WASD sür    Boşluk el freni    1-4 P R N D    E motor    L far    K iç lamba    Z/X sinyal    V dörtlü")) + (Car->HasReadout(TEXT("door_open")) ? TEXT("    O kapılar") : TEXT("")), TEXT("T donanım değiştir    Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"));
 }
 
 void ASimHud::DrawList(const AEciSimPlayerController& Player)
@@ -72,8 +98,8 @@ void ASimHud::DrawList(const AEciSimPlayerController& Player)
 	const FIntPoint Mark = Player.GetMark();
 	int32 Rows = 0, All = 0;
 	for (const auto& Group : Groups) { Rows = FMath::Max(Rows, Group.Types.Num()); All += Group.Types.Num(); }
-	const double Step = FMath::Min(22.0, (Canvas->SizeY - 150.0) / Rows), Width = (Canvas->SizeX - 60.0) / Groups.Num();
-	DrawRect(FLinearColor(0.01f, 0.013f, 0.018f, 0.86f), 16, 16, Canvas->SizeX - 32, 116 + Rows * Step);
+	const double Step = FMath::Min(22.0, (Canvas->SizeY / U - 150.0) / Rows), Width = (Canvas->SizeX / U - 60.0) / Groups.Num();
+	Box(0.86, 16, 16, Canvas->SizeX / U - 32, 116 + Rows * Step);
 	Write(FString::Printf(TEXT("Türler (%d)"), All), 30, 24, 16);
 	for (int32 I = 0; I < Groups.Num(); ++I)
 	{
@@ -82,7 +108,7 @@ void ASimHud::DrawList(const AEciSimPlayerController& Player)
 		for (int32 J = 0; J < Groups[I].Types.Num(); ++J)
 		{
 			const bool bMarked = Mark == FIntPoint(I, J);
-			if (bMarked) DrawRect(FLinearColor(1, 0.42f, 0.06f, 0.85f), X - 6, 87 + J * Step, Width - 8, Step);
+			if (bMarked) DrawRect(FLinearColor(1, 0.42f, 0.06f, 0.85f), (X - 6) * U, (87 + J * Step) * U, (Width - 8) * U, Step * U);
 			Write(Groups[I].Types[J].Name, X, 88 + J * Step, 11, bMarked ? FLinearColor::Black : FLinearColor(0.9f, 0.92f, 0.95f));
 		}
 	}
@@ -100,8 +126,8 @@ void ASimHud::DrawEquipment(const ASimEntity& Vehicle, double Y)
 
 void ASimHud::DrawPerson(const ASimEntity& Person, const AEciSimPlayerController& Player)
 {
-	const FLinearColor Panel(0.01f, 0.013f, 0.018f, 0.72f), Label(0.55f, 0.6f, 0.66f);
-	DrawRect(Panel, 16, 16, 420, 176);
+	const FLinearColor Label(0.55f, 0.6f, 0.66f);
+	Box(0.45, 16, 16, 420, 176);
 	Write(Person.GetDisplayName(), 30, 24, 13);
 	Write(FString::Printf(TEXT("%.1f"), Person.GetReadout(TEXT("speed"))), 30, 44, 34);
 	Write(TEXT("m/s"), 110, 76, 12);
@@ -111,16 +137,14 @@ void ASimHud::DrawPerson(const ASimEntity& Person, const AEciSimPlayerController
 	Write(FString::Printf(TEXT("%%%.0f   %.0f kg"), 100 * Person.GetReadout(TEXT("energy")), Person.GetReadout(TEXT("load_kg"))), 150, 128, 12);
 	Write(Player.Message, 30, 160, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	DrawRect(Panel, 0, Canvas->SizeY - 58, Canvas->SizeX, 58);
-	Write(TEXT("W/S yürü    A/D dön    Q/E yana    Shift koş (Ctrl ile sürat)    1-5 ayakta, eğik, çömelme, emekleme, yüzüstü    Boşluk zıpla    V engel aş    L merdiven"), 16, Canvas->SizeY - 51, 12);
-	Write(TEXT("G işaret    Z/X R/F bakış    T donanım değiştir    Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"), 16, Canvas->SizeY - 28, 12);
+	Help(Player, TEXT("W/S yürü    A/D dön    Q/E yana    Shift koş (Ctrl ile sürat)    1-5 ayakta, eğik, çömelme, emekleme, yüzüstü    Boşluk zıpla    V engel aş    L merdiven"), TEXT("G işaret    Z/X R/F bakış    T donanım değiştir    Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"));
 }
 
 void ASimHud::DrawDrone(const ASimEntity& Drone, const AEciSimPlayerController& Player)
 {
-	const FLinearColor Panel(0.01f, 0.013f, 0.018f, 0.72f), Label(0.55f, 0.6f, 0.66f), Warn(1, 0.25f, 0.12f);
+	const FLinearColor Label(0.55f, 0.6f, 0.66f), Warn(1, 0.25f, 0.12f);
 	const auto Value = [&Drone](const TCHAR* Name) { return Drone.GetReadout(Name); };
-	DrawRect(Panel, 16, 16, 420, 198);
+	Box(0.45, 16, 16, 420, 198);
 	Write(Drone.GetDisplayName(), 30, 24, 13);
 	Write(FString::Printf(TEXT("%.1f"), Value(TEXT("height"))), 30, 44, 34);
 	Write(TEXT("m yükseklik"), 130, 76, 12);
@@ -132,14 +156,12 @@ void ASimHud::DrawDrone(const ASimEntity& Drone, const AEciSimPlayerController& 
 	Write(Drone.GetReadoutText(TEXT("flight_mode")) + TEXT("   ") + Drone.GetReadoutText(TEXT("flight_phase")), 150, 150, 12);
 	Write(Player.Message, 30, 182, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	DrawRect(Panel, 0, Canvas->SizeY - 58, Canvas->SizeX, 58);
-	Write(TEXT("G kalk, in    W/S ileri, geri    A/D yana    Q/E dön    R/F yüksel, alçal    H eve dön    I motorlar    1-3 kamera ufka, 45°, aşağı"), 16, Canvas->SizeY - 51, 12);
-	Write(TEXT("Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"), 16, Canvas->SizeY - 28, 12);
+	Help(Player, TEXT("G kalk, in    W/S ileri, geri    A/D yana    Q/E dön    R/F yüksel, alçal    H eve dön    I motorlar    1-3 kamera ufka, 45°, aşağı"), TEXT("Tab sonraki    Enter liste    C kamera    U gündüz, akşam, gece    Backspace başa dön"));
 }
 
 void ASimHud::DrawHelicopter(const ASimEntity& Helicopter, const AEciSimPlayerController& Player)
 {
-	const FLinearColor Panel(0.01f, 0.013f, 0.018f, 0.72f), Dim(0.2f, 0.22f, 0.25f), Lit(0.25f, 0.9f, 0.4f), Warn(1, 0.25f, 0.12f), Gold(1, 0.65f, 0.12f);
+	const FLinearColor Dim(0.2f, 0.22f, 0.25f), Lit(0.25f, 0.9f, 0.4f), Warn(1, 0.25f, 0.12f), Gold(1, 0.65f, 0.12f);
 	const auto Value = [&Helicopter](const TCHAR* Name) { return Helicopter.GetReadout(Name); };
 	const auto Whole = [&Helicopter](const TCHAR* Name) { return FMath::RoundToInt32(Helicopter.GetReadout(Name)); };
 	const auto Row = [&](double Y, const TCHAR* Label, const FString& Text, const FLinearColor& Color = FLinearColor::White)
@@ -148,7 +170,7 @@ void ASimHud::DrawHelicopter(const ASimEntity& Helicopter, const AEciSimPlayerCo
 		Write(Text, 150, Y, 12, Color);
 	};
 	const bool bRotorWarning = Value(TEXT("warning_rotor_low")) != 0 || Value(TEXT("warning_rotor_high")) != 0;
-	DrawRect(Panel, 16, 16, 420, 372);
+	Box(0.45, 16, 16, 420, 372);
 	Write(Helicopter.GetDisplayName(), 30, 24, 13);
 	Write(FString::Printf(TEXT("%.0f"), Value(TEXT("indicated_airspeed")) * 1.943844), 30, 44, 34);
 	Write(TEXT("knot"), 124, 76, 12);
@@ -181,16 +203,14 @@ void ASimHud::DrawHelicopter(const ASimEntity& Helicopter, const AEciSimPlayerCo
 	DrawEquipment(Helicopter, 306);
 	Write(Player.Message, 30, 366, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	DrawRect(Panel, 0, Canvas->SizeY - 58, Canvas->SizeX, 58);
-	Write(Player.IsAssisted()
+	Help(Player, Player.IsAssisted()
 			? TEXT("W/S hız    A/D yana veya dönüş    Q/E burnu çevir    R/F tırman, alçal (Shift hızlı)    Boşluk dur    L in    O motorsuz in    M kumandaları al")
-			: TEXT("Ok/WASD saykılik (aşağı = çek, Shift çok)    Q/E pedal    R/F kolektif    Boşluk trim    M yardımcı pilota ver"), 16, Canvas->SizeY - 51, 12);
-	Write(TEXT("I motor kolu    K SAS    1-4 ışıklar    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace alana dön    Tab sonraki    Enter liste    C kamera"), 16, Canvas->SizeY - 28, 12);
+			: TEXT("Ok/WASD saykılik (aşağı = çek, Shift çok)    Q/E pedal    R/F kolektif    Boşluk trim    M yardımcı pilota ver"), TEXT("I motor kolu    K SAS    1-4 ışıklar    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace alana dön    Tab sonraki    Enter liste    C kamera"));
 }
 
 void ASimHud::DrawAircraft(const ASimEntity& Aircraft, const AEciSimPlayerController& Player)
 {
-	const FLinearColor Panel(0.01f, 0.013f, 0.018f, 0.72f), Dim(0.2f, 0.22f, 0.25f), Lit(0.25f, 0.9f, 0.4f), Warn(1, 0.25f, 0.12f), Gold(1, 0.65f, 0.12f);
+	const FLinearColor Dim(0.2f, 0.22f, 0.25f), Lit(0.25f, 0.9f, 0.4f), Warn(1, 0.25f, 0.12f), Gold(1, 0.65f, 0.12f);
 	const auto Value = [&Aircraft](const TCHAR* Name) { return Aircraft.GetEngines(Name); };  // çok motorluda ortalama
 	const auto Whole = [&Aircraft](const TCHAR* Name) { return FMath::RoundToInt32(Aircraft.GetReadout(Name)); };  // "-0" yazmaz
 	const auto Row = [&](double Y, const TCHAR* Label, const FString& Text, const FLinearColor& Color = FLinearColor::White)
@@ -198,7 +218,7 @@ void ASimHud::DrawAircraft(const ASimEntity& Aircraft, const AEciSimPlayerContro
 		Write(Label, 30, Y, 12, FLinearColor(0.55f, 0.6f, 0.66f));
 		Write(Text, 150, Y, 12, Color);
 	};
-	DrawRect(Panel, 16, 16, 420, 372);
+	Box(0.45, 16, 16, 420, 372);
 	Write(Aircraft.GetDisplayName(), 30, 24, 13);
 	Write(FString::Printf(TEXT("%.0f"), Value(TEXT("indicated_airspeed")) * 1.943844), 30, 44, 34);
 	Write(TEXT("knot"), 124, 76, 12);
@@ -229,7 +249,5 @@ void ASimHud::DrawAircraft(const ASimEntity& Aircraft, const AEciSimPlayerContro
 	DrawEquipment(Aircraft, 290);
 	Write(Player.Message, 30, 364, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	DrawRect(Panel, 0, Canvas->SizeY - 58, Canvas->SizeX, 58);
-	Write(FString(TEXT("Ok/WASD lövye (aşağı = çek)    Shift tam lövye    Q/E pedal    R/F gaz    Boşluk fren    G takım    B hava freni    P park freni    N burun tekeri")) + FString(Aircraft.HasControl(TEXT("flaps")) ? TEXT("    V flap") : TEXT("")), 16, Canvas->SizeY - 51, 12);
-	Write(FString(Aircraft.HasControl(TEXT("flight_mode")) ? TEXT("M otomatik pilot    ") : TEXT("")) + TEXT("I motor    1-4 ışıklar (iniş, seyir, çakar, kokpit)    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace piste dön    Tab sonraki    Enter liste    C kamera    U gün"), 16, Canvas->SizeY - 28, 12);
+	Help(Player, FString(TEXT("Ok/WASD lövye (aşağı = çek)    Shift tam lövye    Q/E pedal    R/F gaz    Boşluk fren    G takım    B hava freni    P park freni    N burun tekeri")) + FString(Aircraft.HasControl(TEXT("flaps")) ? TEXT("    V flap") : TEXT("")), FString(Aircraft.HasControl(TEXT("flight_mode")) ? TEXT("M otomatik pilot    ") : TEXT("")) + TEXT("I motor    1-4 ışıklar (iniş, seyir, çakar, kokpit)    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace piste dön    Tab sonraki    Enter liste    C kamera    U gün"));
 }

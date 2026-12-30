@@ -239,6 +239,7 @@ void ASimEntity::StartFrom(const simcore::StartState& Start)
 {
 	State->Pilot.reset();
 	State->Entity().Reset(Start, State->World->World->GetEnvironment());
+	if (State->World->Run) State->World->Run->ForgetLights(State->Id);
 	PushPacket();
 	PushPacket();  // eski konumdan yenisine ara değer hesaplanmasın
 }
@@ -248,10 +249,25 @@ FString ASimEntity::GetTypeId() const
 	return State ? ToUnreal(State->Entity().GetDefinition().Id()) : FString();
 }
 
+FString ASimEntity::GetMotion() const { return State ? ToUnreal(State->Entity().GetDefinition().Family()) : FString(); }
+
+TArray<FString> ASimEntity::GetTypeChain() const
+{
+	TArray<FString> Chain;
+	if (State)
+		for (const std::string& Id : State->Entity().GetDefinition().Lineage()) Chain.Insert(ToUnreal(Id), 0);
+	return Chain;
+}
+
 FString ASimEntity::GetDisplayName() const
 {
 	return State ? ToUnreal(State->Entity().GetDefinition().At("display_name").get<std::string>()) : FString();
 }
+
+FString ASimEntity::GetScenarioId() const { return State && State->Actor ? ToUnreal(State->Actor->id) : FString(); }
+FString ASimEntity::GetCallSign() const { return State && State->Actor ? ToUnreal(State->Actor->name) : FString(); }
+FString ASimEntity::GetSide() const { return State && State->Actor ? ToUnreal(State->Actor->side) : FString(); }
+FString ASimEntity::GetTask() const { return State && State->Actor && State->Actor->mission ? ToUnreal(State->Actor->mission->Status()) : FString(); }
 
 // --- Manevra pilotu ---
 

@@ -2,7 +2,7 @@
 # gorsel_uret.py bu ölçülerden visuals_kutuphane.json yazar. Yalnızca model değişirse yeniden çalıştırılır:
 #   blender -b --factory-startup --python gorsel_olc.py -- <AssetStore> <çıktı.json> <model> ...
 # Eksen Blender'ındır: x ileri, y sol, z yukarı; metre, derece.
-import bpy, glob, json, math, os, sys
+import bpy, glob, json, math, os, re, sys
 import numpy as np
 
 store, out, *models = sys.argv[sys.argv.index("--") + 1:]
@@ -39,7 +39,15 @@ def clusters(p, gap):
 
 def blade(co, name):
     """Dönen parçanın pal sayısı, yarıçapı ve veteri; göbek bütün parçanın ortasıdır."""
-    spin = 1 if name == "TailRotor" else 0 if np.ptp(co[:, 0]) < 0.45 * np.ptp(co[:, 2]) else 2
+    if name == "TailRotor":  # yana değil eğik bakan diski doğrult
+        off = co - co.mean(0)
+        normal = np.linalg.svd(off[::7], full_matrices=False)[2][2]
+        if abs(normal[1]) < 0.995:
+            a = math.atan2(normal[2], normal[1])
+            c, s = math.cos(a), math.sin(a)
+            co = np.c_[off[:, 0], off[:, 1] * c + off[:, 2] * s, off[:, 2] * c - off[:, 1] * s] + co.mean(0)
+    tall = np.ptp(co[:, 1:], axis=0).max() if name == "Prop" else np.ptp(co[:, 2])  # iki palli burun pervanesi yatay da durabilir
+    spin = 1 if name == "TailRotor" else 0 if np.ptp(co[:, 0]) < 0.45 * tall else 2
     flat = np.delete(co, spin, 1)
     c = flat.mean(0)
     for _ in range(20):  # pal uçlarından geçen çemberin ortası
@@ -72,6 +80,12 @@ def pages(meshes):
     return found
 
 
+def rotor_of(bone):
+    """Menteşeli palın kemiği (Pal_1, PalRotorF_1) yerine bağlı olduğu rotorun adı."""
+    m = re.match(r"Pal(\w*)_\d+$", bone)
+    return (m[1] or "Rotor") if m else bone
+
+
 def measure(path):
     bpy.ops.wm.open_mainfile(filepath=path, load_ui=False)
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
@@ -101,6 +115,8 @@ def measure(path):
         me.loops.foreach_get("vertex_index", loops)
         me.polygons.foreach_get("loop_start", first)
         me.polygons.foreach_get("material_index", slot)
+        for bone in [b for b in parts if b.startswith("Pal")]:  # menteşeli pal rotorun parçasıdır
+            parts.setdefault(rotor_of(bone), []).extend(parts.pop(bone))
         for i, s in enumerate(o.material_slots):
             if s.material and (slot == i).any():
                 used = np.unique(loops[first[slot == i]])
@@ -108,7 +124,7 @@ def measure(path):
                 if s.material.name == "M_Gosterge":
                     screens.append((me, co, slot, i))
                 for g in np.unique(own[used]):
-                    if (bone := names.get(int(g), "-")).startswith(("Prop", "Rotor", "TailRotor")):
+                    if (bone := rotor_of(names.get(int(g), "-"))).startswith(("Prop", "Rotor", "TailRotor")):
                         worn.setdefault(bone, set()).add(s.material.name)
     box = np.concatenate(whole)
     ground = next((b for b in bones if b.startswith(("Arm1", "Steer_FL"))), None)
@@ -159,6 +175,12 @@ for name in models:
     path = glob.glob(os.path.join(store, "**", name + ".blend"), recursive=True)[0]
     if not os.path.isdir(os.path.join(store, "02_Hava_Araclari")):  # kendi ürettiğimiz model
         result[name] = measure(path)
+        if os.path.basename(os.path.dirname(os.path.dirname(path))) == "Govde":  # helikopter_uret.py
+            result[name]["fbx"] = f"Uretilen/Govde/{name}/FBX/SK_{name}.fbx"
+            table = os.path.join(os.path.dirname(path), "hareket.json")  # ucak_genel.write_moves: kumanda yüzeyleri ve klipler
+            if os.path.isfile(table):
+                with open(table, encoding="utf-8") as f:
+                    result[name]["clips"] = json.load(f)
         print("OLCULDU", name, flush=True)
         continue
     entry = {"folder": os.path.relpath(os.path.dirname(path), store).replace("\\", "/"), **measure(path)}

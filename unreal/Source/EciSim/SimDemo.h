@@ -19,6 +19,9 @@ public:
 	double Sun = 30, Length = 60;                 // derece; s
 	TArray<TPair<FString, FString>> Commands;     // başta gönderilen komutlar
 
+	FTransform Course;                            // senaryonun ekseninden sahneye: x kalkış yönü, z yerden
+	TFunction<double(const FVector&)> Floor = [](const FVector&) { return 0.0; };  // sahnedeki noktanın altındaki yer, cm
+
 	/** Senaryonun T anındaki kumandalarını gönderir. Eksi T ısınmadır: uçak frende bekler. */
 	void Fly(ASimEntity& Aircraft, double T, double Dt);
 	/** Kamerayı kurar. Görüntü bir önceki kareden koptuysa bOutCut, pilotun gözündeyse bOutEye. */

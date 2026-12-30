@@ -71,7 +71,7 @@ namespace
 			Clock += Context.Dt;
 
 			// Gövdeye göre hız: geri giderken adımlar ters döner, yana giderken kalça yöne çevrilir.
-			const FVector Velocity = Context.Owner.GetActorRotation().UnrotateVector(SimBridge::ToUnreal(B.state.velocity)) / 100;
+			const FVector Velocity = Context.Owner.GetActorRotation().UnrotateVector(Context.Owner.GetVelocity()) / 100;
 			const double Speed = Velocity.Size2D(), Turn = Value("turn_rate"), Distance = Value("distance");
 			double Way = Speed > 0.15 ? FMath::Atan2(Velocity.Y, Velocity.X) : 0, Sign = 1;
 			if (FMath::Abs(Way) > FMath::DegreesToRadians(100.0)) { Way -= FMath::Sign(Way) * UE_PI; Sign = -1; }

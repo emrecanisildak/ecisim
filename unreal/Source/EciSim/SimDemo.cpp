@@ -94,7 +94,7 @@ void FSimDemo::Fly(ASimEntity& Aircraft, double T, double Dt)
 				for (const FString& Key : Axis) Now.Remove(Key);
 		Now.Append(Step.Values);
 	}
-	const FVector At = Aircraft.GetActorLocation() / 100, Velocity = Aircraft.GetVelocity() / 100;
+	const FVector At = Course.InverseTransformPosition(Aircraft.GetActorLocation()) / 100, Velocity = Course.InverseTransformVector(Aircraft.GetVelocity()) / 100;
 	const double Speed = FMath::Max(Velocity.Size(), 1.0), Pitch = Aircraft.GetReadout(TEXT("pitch"));
 	double WantedPull = Now.FindRef(TEXT("cek")), WantedRoll = Now.FindRef(TEXT("yatir"));
 	if (const double* Nose = Now.Find(TEXT("burun")))
@@ -124,10 +124,16 @@ void FSimDemo::Fly(ASimEntity& Aircraft, double T, double Dt)
 	}
 	Pull += FMath::Clamp(WantedPull - Pull, -2.5 * Dt, 2.5 * Dt);
 	Roll += FMath::Clamp(WantedRoll - Roll, -4 * Dt, 4 * Dt);
-	Throttle += FMath::Clamp(Now.FindRef(TEXT("gaz")) - Throttle, -0.6 * Dt, 0.6 * Dt);
+	// hiz (m/s): uçak bundan yavaşsa gaz, yazılan değerin üstüne açılır; Konya meydanı yüksek ve sıcaktır, motor orada daha az iter. Deneme sahasında kullanılmaz.
+	const double* Fast = Course.Equals(FTransform::Identity) ? nullptr : Now.Find(TEXT("hiz"));
+	const double Power = FMath::Min(1.0, Now.FindRef(TEXT("gaz")) + (Fast ? FMath::Max(0.0, 0.05 * (*Fast - Speed)) : 0.0));
+	Throttle += FMath::Clamp(Power - Throttle, -0.6 * Dt, 0.6 * Dt);
 	Aircraft.Send(TEXT("pitch"), Pull);
 	Aircraft.Send(TEXT("roll"), Roll);
-	Aircraft.Send(TEXT("yaw"), Now.FindRef(TEXT("pedal")));
+	// Yan rüzgâr yerde burnu çevirir: uçak tekerleklerinin üstündeyken pedal onu kalkış çizgisinde tutar.
+	double Pedal = Now.FindRef(TEXT("pedal"));
+	if (T > 0 && Seen != INDEX_NONE && Aircraft.GetReadout(TEXT("radar_altitude")) < 0.3) Pedal = FMath::Clamp(-0.03 * (At.Y - Start.Y / 100) - 0.07 * Velocity.Y, -0.5, 0.5);
+	Aircraft.Send(TEXT("yaw"), Pedal);
 	Aircraft.SendEngines(TEXT("throttle"), Throttle);
 	const double* Brake = Now.Find(TEXT("fren"));
 	for (const TCHAR* Side : {TEXT("brake_left"), TEXT("brake_right")}) Aircraft.Send(Side, Brake ? *Brake : T < 0 ? 1 : 0);
@@ -148,13 +154,14 @@ void FSimDemo::See(const ASimEntity& Aircraft, double T, double Dt, FMinimalView
 	const FVector Middle = Body.TransformPosition(Aircraft.GetCamera().Focus);
 	bOutCut = Seen != Index;
 	bOutEye = View.Kind == TEXT("kokpit");
-	if (Seen == INDEX_NONE) Start = Body.GetLocation() * FVector(1, 1, 0);
+	// Gösteri başlamadan çevre yüklenir ve zemin oturur; başlangıç yeri o ana kadar yenilenir.
+	if (Seen == INDEX_NONE || T < 0) Start = Course.InverseTransformPosition(Body.GetLocation()) * FVector(1, 1, 0);
 	const FQuat Behind = View.bLevel ? FRotationMatrix::MakeFromXZ(Body.GetUnitAxis(EAxis::X), FVector::UpVector).ToQuat() : Body.GetRotation();
-	if (bOutCut)
+	if (bOutCut || T < 0)
 	{
 		Trailing = Behind;
 		const FVector Velocity = Aircraft.GetVelocity(), Ahead = Velocity.GetSafeNormal2D(UE_SMALL_NUMBER, Body.GetUnitAxis(EAxis::X));
-		Fixed = View.Kind == TEXT("gecis") ? Middle + Velocity * View.Ahead + FVector(-Ahead.Y, Ahead.X, 0) * View.Eye.Y * 100 + FVector(0, 0, View.Eye.Z * 100) : Start;
+		Fixed = View.Kind == TEXT("gecis") ? Middle + Velocity * View.Ahead + FVector(-Ahead.Y, Ahead.X, 0) * View.Eye.Y * 100 + FVector(0, 0, View.Eye.Z * 100) : Course.TransformPosition(Start);
 	}
 	Seen = Index;
 
@@ -198,14 +205,14 @@ void FSimDemo::See(const ASimEntity& Aircraft, double T, double Dt, FMinimalView
 	}
 	else
 	{
-		Out.Location = View.Kind == TEXT("gecis") ? Fixed : Fixed + Eye;
-		Out.Location.Z = FMath::Max(Out.Location.Z, 40.0);
+		Out.Location = View.Kind == TEXT("gecis") ? Fixed : Fixed + Course.TransformVector(Eye);
+		Out.Location.Z = FMath::Max(Out.Location.Z, Floor(Out.Location) + 40);
 		const FVector Toward = Middle + Body.TransformVector(Target) - Out.Location;
 		if (View.Frame > 0) Out.FOV = FMath::Clamp(2 * FMath::RadiansToDegrees(FMath::Atan2(View.Frame * 50, Toward.Size())), 1.2, View.Fov);
 		const double Hand = 0.006 * Out.FOV;
 		Out.Rotation = Toward.Rotation() + FRotator(Hand * Sway(T, 3), Hand * Sway(T, 11), 0);
 	}
-	Out.Location.Z = FMath::Max(Out.Location.Z, 40.0);
+	Out.Location.Z = FMath::Max(Out.Location.Z, Floor(Out.Location) + 40);
 }
 
 double FSimDemo::Shade(double T) const

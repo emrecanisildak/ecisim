@@ -1,5 +1,6 @@
 #include "SimPages.h"
 
+#include "SimRoads.h"
 #include "SimInk.h"
 #include "SimWorldSubsystem.h"
 
@@ -110,20 +111,40 @@ namespace
 			return Me + FVector2D(-R.X * S + R.Y * C, -(R.X * C + R.Y * S)) * 2.4;
 		};
 		Ink.Clip({0, 0}, {690, 580});
-		for (int32 I = -6; I <= 6; ++I)
+		const FSimRoads* const Roads = D.Map ? D.Map->Roads.Get() : nullptr;
+		if (Roads)
 		{
-			const double X = (FMath::RoundToDouble(Here.X / 50) + I) * 50, Y = (FMath::RoundToDouble(Here.Y / 50) + I) * 50;
-			Ink.Line(ToPage({X, Here.Y - 320}), ToPage({X, Here.Y + 320}), Dark, 2);
-			Ink.Line(ToPage({Here.X - 320, Y}), ToPage({Here.X + 320, Y}), Dark, 2);
+			// Sınıfa göre genişlik (m) ve renk; önce koyu kenarlar, sonra yolların içi: kavşaklar birleşik görünür.
+			constexpr double Wide[] = {17, 14, 12, 10, 8.5, 7, 6.5};
+			const FLinearColor Main(0.36f, 0.27f, 0.1f), Street(0.16f, 0.18f, 0.21f), Edge(0.02f, 0.024f, 0.03f);
+			const TArray<const FSimRoads::FPiece*> Near = Roads->Around(Here, 240);
+			for (const bool bInside : {false, true})
+				for (const FSimRoads::FPiece* Piece : Near)
+				{
+					const int32 Class = FMath::Min<int32>(Piece->Class, 6);
+					Ink.Line(ToPage(FVector2D(Piece->A)), ToPage(FVector2D(Piece->B)), !bInside ? Edge : Class <= 2 ? Main : Street, Wide[Class] * 2.4 + (bInside ? 0 : 5));
+				}
 		}
+		else
+			for (int32 I = -6; I <= 6; ++I)
+			{
+				const double X = (FMath::RoundToDouble(Here.X / 50) + I) * 50, Y = (FMath::RoundToDouble(Here.Y / 50) + I) * 50;
+				Ink.Line(ToPage({X, Here.Y - 320}), ToPage({X, Here.Y + 320}), Dark, 2);
+				Ink.Line(ToPage({Here.X - 320, Y}), ToPage({Here.X + 320, Y}), Dark, 2);
+			}
 		for (int32 I = 1; I < D.Trail.Num(); ++I) Ink.Line(ToPage(D.Trail[I - 1]), ToPage(D.Trail[I]), FLinearColor(0.03f, 0.3f, 0.9f), 9);
 		Ink.Fill({Me + FVector2D(0, -26), Me + FVector2D(17, 18), Me + FVector2D(0, 8)}, White);
 		Ink.Fill({Me + FVector2D(0, -26), Me + FVector2D(0, 8), Me + FVector2D(-17, 18)}, White * 0.8f);
 		Ink.Unclip();
 		Ink.Box({690, 0}, {310, 580}, FLinearColor(0.014f, 0.017f, 0.022f));
-		Ink.Text({40, 44}, TEXT("GEÇİLEN YOL"), 17, White, 0, true);
-		Ink.Text({40, 74}, TEXT("kareler 50 m"), 13, Grey, 0);
-		const FVector2D N(620, 70);
+		const FString Street = Roads ? Roads->NameAt(Here) : FString();
+		if (!Roads || !Street.IsEmpty())
+		{
+			if (Roads) Ink.Box({0, 0}, {690, 72}, FLinearColor(0.006f, 0.008f, 0.011f, 0.85f));
+			Ink.Text({40, Roads ? 38.0 : 44.0}, Roads ? Street : TEXT("GEÇİLEN YOL"), Roads ? 20 : 17, White, 0, true);
+			if (!Roads) Ink.Text({40, 74}, TEXT("kareler 50 m"), 13, Grey, 0);
+		}
+		const FVector2D N(630, 122);
 		Ink.Arc(N, 38, 0, 360, Grey, 2);
 		Ink.Text(FSimInk::Around(N, 24, -D.Value("heading")), TEXT("K"), 15, Red, 0.5, true);
 
@@ -218,7 +239,7 @@ namespace
 		Ink.Fill({{500, 800}, {486, 776}, {514, 776}}, Amber);
 		if (D.Has("flight_mode")) Ink.Text({500, 60}, D.Text("flight_mode") + TEXT(" / ") + D.Text("flight_phase"), 28, Green, 0.5, true);
 		const char* Warnings[] = {"warning_alpha", "warning_gear", "warning_rotor_low", "warning_rotor_high", "warning_torque", "warning_speed"};
-		const TCHAR* Names[] = {TEXT("HÜCUM AÇISI"), TEXT("İNİŞ TAKIMI"), TEXT("ROTOR DÜŞÜK"), TEXT("ROTOR YÜKSEK"), TEXT("TORK"), TEXT("HIZ")};
+		const TCHAR* Names[] = {TEXT("BURUN AÇISI"), TEXT("İNİŞ TAKIMI"), TEXT("ROTOR DÜŞÜK"), TEXT("ROTOR YÜKSEK"), TEXT("TORK"), TEXT("HIZ")};
 		double X = 500;
 		for (int32 I = 0; I < 6; ++I)
 			if (D.On(Warnings[I]) && FMath::Fmod(D.Time, 0.5) < 0.3) Ink.Text({X, 110}, Names[I], 30, Red, 0.5, true);
@@ -305,7 +326,7 @@ namespace
 		double Sum = 0;
 		for (const double T : Thrust) Sum += T;
 		Bar(Ink, {50, 520}, TEXT("YAKIT"), Fuel, FMath::Max(Fuel, 3200.0), Whole(Fuel) + TEXT(" kg"), Fuel > 0 ? Green : Red);
-		Bar(Ink, {50, 610}, TEXT("YAKIT AKIŞI"), D.Value("fuel_flow") * 3600, 12000, Whole(D.Value("fuel_flow") * 3600) + TEXT(" kg/sa"), Green);
+		Bar(Ink, {50, 610}, TEXT("AKIŞ"), D.Value("fuel_flow") * 3600, 12000, Whole(D.Value("fuel_flow") * 3600) + TEXT(" kg/sa"), Green);
 		if (!Thrust.IsEmpty()) Bar(Ink, {50, 700}, TEXT("İTKİ"), Sum, 130000.0 * Thrust.Num(), FString::Printf(TEXT("%.0f kN"), Sum / 1000), Green);
 		else if (bRotor) Bar(Ink, {50, 700}, TEXT("ASKI GÜÇ PAYI"), D.Value("hover_power_margin"), 60, TEXT("%") + Whole(D.Value("hover_power_margin")), D.Value("hover_power_margin") < 5 ? Red : Green);
 
@@ -367,7 +388,7 @@ namespace
 	{
 		struct FCaption { const TCHAR* Label; const char* Name; FLinearColor Color; bool bWhenOff = false; };
 		static const FCaption Captions[] = {
-			{TEXT("MOTOR DURDU"), "engine_running", Red, true}, {TEXT("HÜCUM AÇISI"), "warning_alpha", Red},     {TEXT("İNİŞ TAKIMI"), "warning_gear", Red},
+			{TEXT("MOTOR DURDU"), "engine_running", Red, true}, {TEXT("BURUN AÇISI"), "warning_alpha", Red},     {TEXT("İNİŞ TAKIMI"), "warning_gear", Red},
 			{TEXT("GÖVDE TEMASI"), "structure_contact", Red},   {TEXT("ROTOR DÜŞÜK"), "warning_rotor_low", Red}, {TEXT("ROTOR YÜKSEK"), "warning_rotor_high", Red},
 			{TEXT("TORK"), "warning_torque", Red},              {TEXT("AŞIRI YÜK"), "warning_load", Amber},      {TEXT("MOTOR YOL"), "engine_starting", Amber},
 			{TEXT("ART YAKICI"), "afterburner", Amber},         {TEXT("HAVA FRENİ"), "speedbrake", Amber},       {TEXT("PARK FRENİ"), "parking_brake", Amber},
@@ -434,7 +455,7 @@ namespace
 		Boxed({712, 560}, Whole(D.Value("altitude") * Feet));
 		Ink.Text({290, 612}, FString::Printf(TEXT("M %.2f"), D.Value("mach")), 18, Ink1);
 		Ink.Text({290, 642}, FString::Printf(TEXT("%.1f G"), D.Value("load_factor")), 18, Ink1);
-		Ink.Text({290, 672}, FString::Printf(TEXT("α %.1f"), FMath::Clamp(D.Value("alpha"), -99.0, 99.0)), 18, Ink1);
+		Ink.Text({290, 672}, FString::Printf(TEXT("AÇI %.1f"), FMath::Clamp(D.Value("alpha"), -99.0, 99.0)), 18, Ink1);
 		const double Radar = D.Value("radar_altitude") * Feet;
 		if (Radar < 5000) Ink.Text({712, 612}, TEXT("R ") + Whole(FMath::Max(Radar, 0.0)), 18, Ink1);
 		Ink.Text({712, 642}, FString::Printf(TEXT("%+.0f"), D.Value("vertical_speed") * Feet * 60), 18, Ink1);
@@ -479,7 +500,7 @@ namespace
 		const FVector2D Here(P.x, -P.y);
 		const double H = D.Value("heading"), A = FMath::DegreesToRadians(H), C = FMath::Cos(A), S = FMath::Sin(A), Range = 10000, PerMetre = Size.Y * 0.52 / Range;
 		const auto ToPage = [&](const FVector2D& W) { const FVector2D R = W - Here; return Me + FVector2D(-R.X * S + R.Y * C, -(R.X * C + R.Y * S)) * PerMetre; };
-		if (D.Map)
+		if (D.Map && D.Map->Image)
 			Ink.Picture(*D.Map->Image, Min, Size, [&](const FVector2D& Q)
 			{
 				const FVector2D R((Q.X - Me.X) / PerMetre, -(Q.Y - Me.Y) / PerMetre);  // sağ, ileri
@@ -555,7 +576,7 @@ namespace
 		Ink.Text({1392, 262}, TEXT("FT"), 17, Cyan);
 		Ink.Text({965, 372}, FString::Printf(TEXT("M %.2f"), D.Value("mach")), 21, White, 0);
 		Ink.Text({965, 404}, FString::Printf(TEXT("%.1f G"), D.Value("load_factor", 1)), 21, White, 0);
-		Ink.Text({965, 436}, FString::Printf(TEXT("α %.1f"), FMath::Clamp(D.Value("alpha"), -99.0, 99.0)), 21, White, 0);
+		Ink.Text({965, 436}, FString::Printf(TEXT("AÇI %.1f"), FMath::Clamp(D.Value("alpha"), -99.0, 99.0)), 21, White, 0);
 		Ink.Text({1450, 372}, FString::Printf(TEXT("%+.0f"), D.Value("vertical_speed") * Feet * 60), 21, White, 1);
 		const double Radar = D.Value("radar_altitude", -1) * Feet;
 		if (Radar >= 0 && Radar < 5000) Ink.Text({1450, 404}, TEXT("RY ") + Whole(Radar), 21, Radar < 200 ? Amber : Green, 1);
@@ -655,7 +676,7 @@ namespace
 		Ink.Text({X + 240, 36}, TEXT("YAKIT ") + Grouped(Fuel), 24, White, 0, true);
 		if (D.On("warning_alpha") || D.On("warning_load") || D.On("warning_gear"))
 		{
-			const TCHAR* Words = D.On("warning_alpha") ? TEXT("HÜCUM AÇISI") : D.On("warning_load") ? TEXT("AŞIRI YÜK") : TEXT("İNİŞ TAKIMI");
+			const TCHAR* Words = D.On("warning_alpha") ? TEXT("BURUN AÇISI") : D.On("warning_load") ? TEXT("AŞIRI YÜK") : TEXT("İNİŞ TAKIMI");
 			if (FMath::Fmod(D.Time, 0.5) < 0.3) Ink.Text({1200, 36}, Words, 28, Red, 0.5, true);
 		}
 		else Ink.Text({1200, 36}, D.Has("flight_phase") ? D.Text("flight_phase") : FString(TEXT("UÇUŞ")), 24, Green, 0.5, true);
@@ -782,7 +803,7 @@ namespace
 		};
 		Row(150, 880, TEXT("M"), FString::Printf(TEXT("%.2f"), D.Value("mach")), Glow);
 		Row(150, 924, TEXT("G"), FString::Printf(TEXT("%.1f"), D.Value("load_factor", 1)), D.On("warning_load") ? Warm : Glow);
-		Row(150, 968, TEXT("AOA"), FString::Printf(TEXT("%.1f"), FMath::Clamp(D.Value("alpha"), -99.0, 99.0)), D.On("warning_alpha") ? Warm : Glow);
+		Row(150, 968, TEXT("AÇI"), FString::Printf(TEXT("%.1f"), FMath::Clamp(D.Value("alpha"), -99.0, 99.0)), D.On("warning_alpha") ? Warm : Glow);
 		const TArray<double> Power = D.Engines("engine_power"), Burner = D.Engines("afterburner");
 		double Mean = 0;
 		for (const double P : Power) Mean += P / Power.Num();

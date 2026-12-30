@@ -11,6 +11,7 @@ struct FSimShot
 	double Time = 3;                            // çekim başladıktan sonra, s
 	double Sun = 48;                            // güneşin ufuktan yüksekliği, derece
 	double Speed = -1, Height = 0;              // Speed eksi değilse araç bu hızla, yerden bu yükseklikte başlar; m/s, m
+	double Measure = 0;                         // s; çekimden sonra bu kadar sürüp kare süresi ölçülür (yalnızca Konya'da)
 	bool bAir = false, bHud = true;
 	TArray<FKey> Keys;                          // basılı tutulan tuşlar; boşsa deneme sürüşü yapılır
 	TArray<TPair<FString, FString>> Commands;   // başta gönderilen komutlar: ad, değer veya metin

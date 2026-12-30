@@ -1,4 +1,4 @@
-# Zırhlı ve askerî kara araçlarının modellerini üretir: AssetStore'da tank ve zırhlı araç yok.
+# AssetStore'da bulunmayan zırhlı ve askerî kara araçlarının modellerini üretir; oradakileri tsk_uret.py hazırlar.
 # Boy, en, yükseklik, dingil ve palet ölçüleri fizik verisinin tablosundan (sim-core/tools/veri/kutuphane/kara_turleri.py) gelir;
 # gövde ayrıntıları gerçek araçlara benzetilmiş özgün biçimlerdir, ölçülü birer kopya değildir. Arma ve marka yoktur.
 # `ecisim.ps1 aktar` çalıştırır:
@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [HERE, TABLE]
 import bicim
 from bicim import *
+import arac_donat
 import kara_turleri
 
 DATA = {t["id"]: t for t in kara_turleri.TYPES}
@@ -220,64 +221,6 @@ def m1a2(t):
     rod((-4.9, 0, 2.95), (-4.9, 0, 3.02), 0.045, "M_MatSiyah", bone="Turret")
     antenna(-4.75, 1.15, 2.26, 2.3)
     antenna(-4.75, -1.15, 2.26, 2.3)
-    return step
-
-
-def leopard2a4(t):
-    paint(OLIVE)
-    step = running(t, (-5.66, 0.68, 0.31), (0.93, 0.70, 0.30), [(-0.9, 1.10, 0.10), (-2.1, 1.12, 0.10), (-3.4, 1.12, 0.10), (-4.7, 1.10, 0.10)], pitch=0.184, holes=6)
-    sheet([(1.25, 1.1), (0.72, 0.50), (-6.0, 0.50), (-6.33, 0.95), (-6.33, 1.45), (1.0, 1.4)], -1.04, 1.04, "y", "M_Boya", bevel=0.02)
-    hull([(1.35, 1.05, 1.12), (1.28, 1.05, 1.26), (0.72, 1.72, 1.38), (0.72, 1.72, 1.24), (-0.45, 1.72, 1.68), (-0.45, 1.05, 1.70), (-6.37, 1.72, 1.24), (-6.28, 1.72, 1.70)], "M_Boya", bevel=0.022)
-    mudguards(1.33, 0.7, 1.07, 1.74, 1.22, 0.25)
-    for i in range(3):  # öndeki ağır etekler
-        a = 1.22 - i * 0.76
-        box(a - 0.74, a, 1.74, 1.86, 0.74, 1.30, "M_Boya", bevel=0.025, mirror=True)
-        bolts([(a - 0.12, 1.86, 1.2), (a - 0.62, 1.86, 1.2), (a - 0.12, 1.86, 0.84), (a - 0.62, 1.86, 0.84)], r=0.022, mirror=True)
-    skirts(-1.08, -6.15, 1.745, 0.72, 1.30, 5, 0.022, cut_rear=0.35)
-    hatch(0.12, -0.62, 1.535, 0.32, tilt=14)
-    for y, a in ((-0.9, -25), (-0.62, 0), (-0.34, 25)):
-        periscope(0.55, y, 1.47, a)
-    box(-1.0, -0.75, -1.66, -1.2, 1.7, 1.78, "M_Boya", bevel=0.02)
-    for y in (0.78, -0.78):  # yuvarlak soğutma ızgaraları
-        lathe([(0.5, 0), (0.5, 0.05), (0.46, 0.05), (0.46, 0.01), (0, 0.01)], (-5.5, y, 1.70), "M_Boya", sides=40)
-        lathe([(0.45, 0.012), (0.45, 0.016), (0, 0.016)], (-5.5, y, 1.70), "M_MatSiyah", sides=40)
-        for k in range(12):
-            a = 2 * math.pi * k / 12
-            box(-0.46, 0.46, -0.008, 0.008, 0.02, 0.045, "M_Boya", move=Matrix.Translation((-5.5, y, 1.70)) @ Matrix.Rotation(a / 2, 4, "Z"))
-        lathe([(0.13, 0.02), (0.13, 0.06), (0, 0.06)], (-5.5, y, 1.70), "M_Boya", sides=24)
-    grille(-4.8, -4.25, 0.25, 1.35, 1.70, 5, height=0.035, mirror=True)
-    for y in (0.95, -0.95):  # arkadaki egzoz ızgarası
-        box(-6.40, -6.34, y - 0.55, y + 0.55, 1.05, 1.42, "M_MatSiyah")
-        for i in range(6):
-            box(-6.43, -6.38, y - 0.56, y + 0.56, 1.07 + i * 0.062, 1.085 + i * 0.062, "M_Boya", turn=(25, "Y"))
-    lights((1.12, 0.92, 1.40), (-6.38, 1.58, 1.42))
-    for y in (0.72, -0.72):
-        hook(1.27, y, 1.02)
-    cable([(0.9, 0.3, 1.40), (0.2, 1.3, 1.60), (-0.6, 1.62, 1.71), (-3.8, 1.64, 1.73)])
-
-    turret(-2.35, 1.72, (-0.95, 0, 2.03))
-    lathe([(1.12, -0.04), (1.12, 0.05), (0, 0.05)], (-2.35, 0, 1.71), "M_BoyaKoyu", sides=48, bone="Turret")
-    hull([(-0.50, 0.98, 1.78), (-0.85, 1.33, 1.76), (-3.7, 1.33, 1.76), (-4.4, 1.28, 1.80), (-5.55, 1.02, 1.86), (-0.55, 0.96, 2.38), (-0.90, 1.28, 2.42), (-1.9, 1.22, 2.48), (-3.7, 1.24, 2.48), (-5.5, 0.96, 2.42)], "M_Boya", bone="Turret", bevel=0.022)
-    box(-0.62, -0.22, -0.46, 0.46, 1.76, 2.32, "M_Boya", bone="Gun", bevel=0.03, segments=3)
-    lathe([(0.21, 0), (0.21, 0.14), (0.16, 0.2), (0, 0.2)], (-0.22, 0, 2.03), "M_Boya", axis=(1, 0, 0), bone="Gun")
-    rod((-0.25, 0.3, 2.06), (0.02, 0.3, 2.06), 0.022, "M_Silah", bone="Gun")
-    barrel(-0.05, 3.30, 2.03, 0.112, extractor=(1.25, 0.78, 0.155), sleeves=3)
-    hull([(-0.75, -0.42, 2.40), (-0.75, -0.98, 2.36), (-0.8, -0.44, 2.66), (-0.8, -0.96, 2.66), (-1.5, -0.42, 2.68), (-1.5, -0.98, 2.68), (-1.6, -0.42, 2.45), (-1.6, -0.98, 2.45)], "M_Boya", sym=False, bone="Turret", bevel=0.02)
-    box(-0.785, -0.765, -0.9, -0.5, 2.44, 2.62, "M_Periskop", bone="Turret", turn=(-10, "Y"))
-    lathe([(0.17, 0), (0.17, 0.12), (0.13, 0.15), (0.13, 0.34), (0.1, 0.37), (0, 0.38)], (-1.85, -0.25, 2.47), "M_Boya", bone="Turret")
-    box(-1.73, -1.715, -0.33, -0.17, 2.66, 2.80, "M_Periskop", bone="Turret")
-    hatch(-2.55, -0.68, 2.49, 0.33, bone="Turret")
-    hatch(-2.45, 0.66, 2.49, 0.31, bone="Turret")
-    for a in range(-90, 91, 45):
-        periscope(-2.55 + 0.42 * math.cos(math.radians(a)), -0.68 + 0.42 * math.sin(math.radians(a)), 2.50, a, 0.07, "Turret", 0.07)
-    machine_gun(-2.0, 0.68, 2.78, heavy=False)
-    smoke(-3.05, 1.36, 2.05, 75, 4, 1, r=0.038, mirror=True)
-    smoke(-3.05, 1.36, 2.25, 75, 4, 1, r=0.038, mirror=True)
-    bins(-4.45, -5.45, 1.02, 1.28, 1.92, 2.34, 1, bone="Turret")
-    basket(-5.5, -5.98, 1.0, 1.95, 2.36)
-    box(-3.9, -3.3, 0.35, 0.95, 2.47, 2.52, "M_Boya", bone="Turret", bevel=0.015)
-    antenna(-5.2, 0.8, 2.42, 2.4)
-    antenna(-5.2, -0.8, 2.42, 2.4)
     return step
 
 
@@ -569,54 +512,6 @@ def bmp2(t):
     return step
 
 
-def t155(t):
-    paint(OLIVE)
-    step = running(t, (0.84, 0.72, 0.31), (-5.33, 0.64, 0.28), [(-1.0, 1.04, 0.09), (-2.5, 1.04, 0.09), (-4.0, 1.04, 0.09)], pitch=0.165)
-    sheet([(1.2, 1.05), (0.65, 0.46), (-5.7, 0.46), (-6.15, 0.85), (-6.15, 1.3), (0.9, 1.3)], -1.12, 1.12, "y", "M_Boya", bevel=0.015)
-    hull([(1.25, 1.14, 1.04), (1.15, 1.14, 1.16), (0.8, 1.68, 1.22), (0.8, 1.68, 1.10), (-0.55, 1.68, 1.62), (-0.55, 1.14, 1.66), (-6.19, 1.68, 1.10), (-6.12, 1.68, 1.66)], "M_Boya", bevel=0.02)
-    mudguards(1.18, 0.75, 1.16, 1.69, 1.10, 0.25)
-    skirts(0.75, -5.75, 1.68, 0.86, 1.14, 6, 0.02)
-    hatch(0.05, 0.82, 1.50, 0.29, tilt=19)
-    for a in (-35, 0, 35):
-        periscope(0.45, 0.82 + a * 0.008, 1.38, a, 0.08)
-    grille(-0.95, 0.0, -1.35, -0.15, 1.60, 8, height=0.04, move=Matrix.Translation((0, 0, 0.03)))
-    box(-1.05, -0.35, -1.71, -1.60, 1.2, 1.5, "M_Celik", bevel=0.02)
-    for s in (1, -1):  # yol kilidi
-        rod((0.75, s * 0.34, 1.26), (0.95, 0, 2.14), 0.03, "M_Boya")
-    lathe([(0.17, -0.05), (0.17, 0.05), (0.135, 0.05), (0.135, -0.05)], (0.96, 0, 2.30), "M_Boya", axis=(1, 0, 0))
-
-    turret(-3.6, 1.68, (-1.85, 0, 2.32))
-    lathe([(1.35, -0.04), (1.35, 0.06), (0, 0.06)], (-3.6, 0, 1.68), "M_BoyaKoyu", sides=48, bone="Turret")
-    hull([(-1.50, 1.05, 1.78), (-1.85, 1.55, 1.76), (-5.7, 1.60, 1.76), (-6.10, 1.45, 1.80), (-1.95, 0.95, 2.95), (-2.35, 1.30, 3.02), (-5.6, 1.38, 3.05), (-6.0, 1.28, 3.0)], "M_Boya", bone="Turret", bevel=0.03)
-    box(-1.95, -1.25, -0.42, 0.42, 1.98, 2.66, "M_Boya", bone="Gun", bevel=0.05, segments=3)
-    lathe([(0.25, 0), (0.25, 0.35), (0.19, 0.45), (0.19, 0.95), (0.15, 1.0)], (-1.3, 0, 2.32), "M_Boya", axis=(1, 0, 0), sides=28, bone="Gun")
-    barrel(-0.4, 5.81, 2.32, 0.135, extractor=(1.9, 0.95, 0.205), brake=0.75, tip=0.105)
-    for s in (1, -1):
-        rod((-1.25, s * 0.24, 2.58), (-0.45, s * 0.2, 2.52), 0.06, "M_BoyaKoyu", bone="Gun")
-    hatch(-3.6, -0.75, 3.05, 0.32, bone="Turret")
-    lathe([(0.45, 0), (0.45, 0.05), (0.40, 0.07)], (-3.6, -0.75, 3.02), "M_Boya", sides=32, bone="Turret")
-    machine_gun(-3.1, -0.75, 3.36, shield=False)
-    hatch(-3.7, 0.75, 3.04, 0.30, bone="Turret")
-    box(-2.75, -2.35, 0.45, 0.85, 3.0, 3.22, "M_Boya", bone="Turret", bevel=0.025)
-    box(-2.35, -2.335, 0.52, 0.78, 3.06, 3.18, "M_Periskop", bone="Turret")
-    box(-4.35, -3.55, 1.50, 1.58, 1.98, 2.62, "M_Boya", bone="Turret", bevel=0.02, mirror=True, turn=(9.5, "X"))  # yan kapılar
-    bins(-4.6, -5.8, 1.50, 1.74, 1.95, 2.55, 2, bone="Turret")
-    bins(-2.2, -3.3, 1.50, 1.70, 1.95, 2.35, 2, bone="Turret")
-    sheet([(-0.55, 1.9), (0.55, 1.9), (0.55, 2.75), (-0.55, 2.75)], -6.14, -6.02, "x", "M_Boya", bevel=0.02, bone="Turret")
-    basket(-6.05, -6.40, 1.25, 2.82, 3.05, rows=2, net=False)
-    smoke(-1.95, 1.22, 2.55, 30, 3, 2, bone="Turret", r=0.042, mirror=True)
-    for z in (1.95, 2.15, 2.35):
-        rail([(-2.1, 1.62, z), (-2.1, 1.70, z), (-2.05, 1.70, z), (-2.05, 1.62, z)], 0.01, bone="Turret", mirror=True)
-    sheet([(-0.7, 0.75), (0.7, 0.75), (0.7, 1.55), (-0.7, 1.55)], -6.24, -6.14, "x", "M_Boya", bevel=0.02)
-    lights((1.02, 0.95, 1.33), (-6.20, 1.40, 1.36), r=0.07)
-    for y in (0.75, -0.75):
-        hook(1.12, y, 0.92)
-        hook(-6.2, y, 0.8, move=None)
-    antenna(-5.6, 1.1, 3.03, 2.4)
-    antenna(-5.6, -1.1, 3.03, 2.4)
-    return step
-
-
 # --- Tekerlekli zırhlılar ---
 def arches(t, y0, y1, z, r=0.68, thick=0.02):
     """Çamurluklar: her tekerleğin üstünde yarım halka."""
@@ -732,6 +627,7 @@ def m1025(t):
     points = [(-0.95, 1.02, 0.70), (-0.97, 1.02, 1.12), (-1.26, 0.86, 1.80), (-2.70, 0.86, 1.80), (-3.98, 0.96, 1.18), (-4.02, 1.0, 0.95), (-2.70, 1.02, 0.70)]
     cabin(points, [("yan", [(-1.30, 1.18), (-1.38, 1.64), (-1.90, 1.66), (-1.90, 1.18)]), ("yan", [(-2.06, 1.18), (-2.06, 1.66), (-2.66, 1.66), (-2.72, 1.18)]),
                    ("on", [(0.05, 1.19), (0.76, 1.19), (0.72, 1.68), (0.05, 1.68)], -1.45, -0.8)], wall=0.05, bevel=0.02)
+    box(-2.72, -0.95, 0.34, 0.97, 0.33, 0.72, "M_BoyaKoyu", bevel=0.03, mirror=True)  # ayakların bastığı alçak taban, orta tünelin iki yanında
     for x in (-1.24, -1.98, -2.78):  # kapı aralıkları ve kolları
         box(x - 0.006, x + 0.006, 0.99, 1.032, 0.74, 1.14, "M_MatSiyah", mirror=True)
     for x in (-1.82, -2.62):
@@ -933,12 +829,12 @@ def m142(t):
     antenna(-0.7, -0.92, 2.76, 1.8, "Root")
 
 
-NAMES = {"m1a2": "M1A2_01", "leopard2a4": "Leopard2A4_01", "m60t": "M60T_01", "t72": "T72_01", "t90m": "T90M_01", "m113": "M113_01", "m2a2": "M2A2_01", "bmp2": "BMP2_01", "t155": "T155_01",
+NAMES = {"m1a2": "M1A2_01", "m60t": "M60T_01", "t72": "T72_01", "t90m": "T90M_01", "m113": "M113_01", "m2a2": "M2A2_01", "bmp2": "BMP2_01",
          "btr80": "BTR80_01", "m1126": "M1126_01", "m1025": "M1025_01", "cougar": "Cougar_01", "m1083": "M1083_01", "m142": "M142_01"}
 
 if __name__ == "__main__":
     out, *chosen = sys.argv[sys.argv.index("--") + 1:]
-    digest = hashlib.md5(b"".join(open(p, "rb").read() for p in (os.path.abspath(__file__), bicim.__file__, kara_turleri.__file__))).hexdigest()
+    digest = hashlib.md5(b"".join(open(p, "rb").read() for p in (os.path.abspath(__file__), bicim.__file__, kara_turleri.__file__, arac_donat.__file__))).hexdigest()
     for key in chosen or NAMES:
         folder = os.path.join(out, NAMES[key])
         stamp = os.path.join(folder, "ozet.txt")
@@ -947,6 +843,7 @@ if __name__ == "__main__":
             continue
         bicim.start()
         step = globals()[key](DATA[key])
+        arac_donat.fit(key)
         triangles, looks, joints = bicim.save(NAMES[key], folder)
         if step:
             with open(os.path.join(folder, "palet.txt"), "w") as f:

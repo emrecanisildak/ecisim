@@ -8,6 +8,7 @@ import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import isik_profili
+import lod
 import malzemeler
 
 library, tools, project = malzemeler.library, malzemeler.tools, malzemeler.project
@@ -41,14 +42,21 @@ def import_task(file, path, options=None):
     return task
 
 
-def mesh_options(animations):
-    """Unreal'ın kendi FBX yolu; yalnızca malzeme ve doku almaz, onları malzemeler.py kurar."""
+def drawn_here(visual):
+    return visual["source"].startswith("Uretilen/")  # bu projede çizilen araç; ötekiler AssetStore'dan
+
+
+def mesh_options(animations, own_normals=False):
+    """Unreal'ın kendi FBX yolu; yalnızca malzeme ve doku almaz, onları malzemeler.py kurar.
+    own_normals: yüzey yönleri dosyadan alınır. Unreal kendi hesaplarsa pencere kesiminin ince yüzleri koyu dişler bırakıyor."""
     base = unreal.load_asset("/Interchange/Pipelines/DefaultFBXOBJAssetsPipeline")
     pipeline = tools.duplicate_asset("Gecici_Aktarim", malzemeler.MASTERS, base)
     pipeline.material_pipeline.set_editor_property("import_materials", False)
     pipeline.material_pipeline.texture_pipeline.set_editor_property("import_textures", False)
     pipeline.animation_pipeline.set_editor_property("import_animations", animations)
     pipeline.mesh_pipeline.set_editor_property("create_physics_asset", False)
+    if own_normals:
+        pipeline.common_meshes_properties.set_editor_property("recompute_normals", False)
     pipeline.mesh_pipeline.set_editor_property("build_nanite", False)  # küçük düğmeleri sadeleştirip bozuyor
     stack = unreal.InterchangePipelineStackOverride()
     stack.add_pipeline(pipeline)
@@ -79,20 +87,20 @@ def main():
         for file, path, up in [(model_file(visual), visual["mesh"], "..")] + [(e["source"], e["mesh"], ".") for e in visual.get("extras", [])]:
             if file.startswith("Uretilen/"):
                 with open(os.path.join(os.path.dirname(source_file(name, file)), up, "ozet.txt"), encoding="ascii") as f:
-                    made[path] = f.read()
+                    made[path] = f.read() + (" yon" if path == visual["mesh"] and drawn_here(visual) else "")
                 if library.does_asset_exist(path) and not malzemeler.unchanged(path, made[path]):
                     library.delete_directory(path.rsplit("/", 1)[0])
 
-    for animated in (False, True):  # kişilerin klipleri modelin dosyasındadır
+    for animated, own in ((False, True), (False, False), (True, False)):  # kişilerin klipleri modelin dosyasındadır
         tasks = {}
         for name, visual in chosen.items():
-            if visual.get("animated", False) == animated and not library.does_asset_exist(visual["mesh"]):
+            if visual.get("animated", False) == animated and drawn_here(visual) == own and not library.does_asset_exist(visual["mesh"]):
                 tasks[visual["mesh"]] = import_task(source_file(name, model_file(visual)), visual["mesh"])
             for extra in visual.get("extras", []):  # modele takılan sabit parçalar
-                if not animated and not library.does_asset_exist(extra["mesh"]):
+                if not animated and not own and not library.does_asset_exist(extra["mesh"]):
                     tasks[extra["mesh"]] = import_task(source_file(name, extra["source"]), extra["mesh"])
         if tasks:
-            options = mesh_options(animated)
+            options = mesh_options(animated, own)
             for task in tasks.values():
                 task.options = options
             tools.import_asset_tasks(list(tasks.values()))
@@ -125,7 +133,8 @@ def main():
         if not isinstance(mesh, unreal.SkeletalMesh):
             raise RuntimeError(f"{name}: {visual['mesh']} iskeletli model olarak alınamadı ({mesh})")
         if visual["mesh"] not in dressed:
-            if malzemeler.dress(mesh, tables[name], masters, textures, visual.get("dirt", 0.35)):
+            dressed_now = malzemeler.dress(mesh, tables[name], masters, textures, visual.get("dirt", 0.35))
+            if lod.kur(mesh, lod.INCE if visual["source"].startswith("Uretilen/Govde/") else lod.KADEMELER) or dressed_now:
                 library.save_loaded_asset(mesh, False)
             dressed.add(visual["mesh"])
         for extra in visual.get("extras", []):
@@ -139,7 +148,7 @@ def main():
             anim = unreal.load_asset(clip["anim"])
             if not isinstance(anim, unreal.AnimSequence):
                 raise RuntimeError(f"{name}: {clip['anim']} klip olarak alınamadı ({anim})")
-    for kind in ("Alev", "Hud", "Ekran", "Ayna", "Duman", "Pervane", "Buhar", "Zemin", "Vizor"):
+    for kind in ("Alev", "Hud", "Ekran", "Ayna", "Duman", "Pervane", "Hale", "SuIzi", "Buhar", "Zemin", "Vizor"):
         masters.get(kind)
     malzemeler.panel(masters)
     isik_profili.build(scratch)

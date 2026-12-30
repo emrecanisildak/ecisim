@@ -54,6 +54,7 @@ TArray<FSimShot> FSimShot::FromCommandLine(const TCHAR* Args)
 		Item.TryGetNumberField(TEXT("aci"), Shot.Fov);
 		Item.TryGetNumberField(TEXT("hiz"), Shot.Speed);
 		Item.TryGetNumberField(TEXT("yukseklik"), Shot.Height);
+		Item.TryGetNumberField(TEXT("olc"), Shot.Measure);
 		Item.TryGetBoolField(TEXT("hava"), Shot.bAir);
 		Item.TryGetBoolField(TEXT("yazi"), Shot.bHud);
 		Shot.Eye = ReadPoint(Item, TEXT("goz"));

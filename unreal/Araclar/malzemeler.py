@@ -186,10 +186,10 @@ class Masters:
         self.morphs = False  # giydirilen modelin biçimi değişiyor (palet)
 
     def get(self, kind, features=()):
-        morphs = self.morphs and kind == "Yuzey"
+        morphs = self.morphs and kind in ("Yuzey", "Saha")
         name = "M_" + ("ArtYakici" if kind == "Alev" else kind) + "".join("_" + f for f in sorted(features)) + ("_Bicim" if morphs else "")
         if name not in self.made:
-            how = self.build_effect if kind in ("Duman", "Pervane") else self.build_scene if kind in ("Buhar", "Zemin", "Vizor") else None
+            how = self.build_effect if kind in ("Duman", "Pervane", "Hale", "SuIzi") else self.build_scene if kind in ("Buhar", "Zemin", "Vizor") else self.build_field if kind in ("Saha", "Kanal") else None
             made = self.made[name] = how(name, kind) if how else self.build(name, kind, set(features))
             # Biçimi değişen bölümün malzemesi bunu ister, yoksa dama desenli görünür.
             if morphs and not edit.has_material_usage(made, unreal.MaterialUsage.MATUSAGE_MORPH_TARGETS):
@@ -230,7 +230,7 @@ class Masters:
 
     def vapor(self, material, g):
         """Kanadın üstünde yoğuşan su buharı. Alev gibi bir kutunun içinde adım adım toplanır; ama ışımaz, güneşi ve göğü saçar.
-        Kok ve Uc hücum kenarının iki ucu (x, y, z), cm, kutunun ortasına göre; akış -x yönündedir. Biçimi görsel tahmindir."""
+        Kok ve Uc ön kenarın iki ucu (x, y, z), cm, kutunun ortasına göre; akış -x yönündedir. Biçimi görsel tahmindir."""
         material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ALPHA_COMPOSITE)
         material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
         material.set_editor_property("two_sided", True)
@@ -261,14 +261,14 @@ struct F
     float at(float3 p, bool fine)
     {
         float across = (p.y - root.y) / (tip.y - root.y);
-        float edge = saturate(across), s = lerp(root.x, tip.x, edge) - p.x;           // hücum kenarından geriye uzaklık
+        float edge = saturate(across), s = lerp(root.x, tip.x, edge) - p.x;           // ön kenardan geriye uzaklık
         float up = p.z - lerp(root.z, tip.z, edge) + s * wake.z;
         if (s < -30 || across < -0.5 || across > 1.12) return 0;
         // Akışla kayan, akış boyunca uzamış lifler: iri öbekler, ince teller.
         float big = look(float3((p.x + slip) / 700, p.y / 260, p.z / 260));
         float small = fine ? look(float3((p.x + slip * 1.15) / 520, p.y / 88, p.z / 100) + 0.37) : big;
         float thread = fine ? look(float3((p.x + slip * 1.3) / 760, p.y / 36, p.z / 48) + 0.71) : big;
-        float grain = saturate((big * 0.4 + small * 0.3 + thread * 0.3 - 0.28) * 1.7);
+        float grain = saturate((big * 0.58 + small * 0.27 + thread * 0.15 - 0.24) * 1.7);
         float length_ = lerp(shape.x, shape.y, saturate(edge * 1.3));                  // kökte uzun, uçta kısa
         float thick = lerp(shape.z, shape.z * 0.3, sqrt(edge)) * (0.3 + 0.9 * saturate(s / 300)) * (0.5 + big);
         float gone = saturate(s / length_);
@@ -279,7 +279,7 @@ struct F
         float core = exp(-dot(off, off) / (wide * wide)) * smoothstep(-20, 90, s) * pow(1 - saturate(s / (shape.x * 1.3)), 0.7) * 1.2;
         float body = saturate((sheet + core) * amount);
         // Yoğunluğun azaldığı yerde liflerin arası açılır; kenarlar ve arka uç parça parça kopar.
-        float torn = lerp(0.95, 0.16, body);
+        float torn = lerp(0.9, -0.1, sqrt(body));
         float3 rim = smoothstep(0, 60, half_ - abs(p));                                // kutunun kenarı görünmesin
         return body * smoothstep(torn - 0.05, torn + 0.45, grain) * rim.x * rim.y * rim.z;
     }
@@ -304,7 +304,7 @@ for (int i = 0; i < N && through > 0.02; ++i)
 float near = saturate((to - 60) / 300);
 return float4(lit, dim, (1 - through) * near, dot(d, sun)) * float4(near, near, 1, 1);""", 4, P=g.node("LocalPosition"), C=local(camera), S=local(toward), Olcek=g.vector("Olcek", (8, 4, 1.5, 0)), Taraf=g.node("TwoSidedSign"),
                         SD=g.node("SceneDepth"), PD=g.node("PixelDepth"), Kok=g.vector("Kok", (300, 0, -40, 0)), Uc=g.vector("Uc", (-200, 500, -40, 0)), Bicim=g.vector("Bicim", (900, 300, 45, 0)),
-                        Iz=g.vector("Iz", (28, 0.10, 0, 0)), Kayma=g.scalar("Kayma", 0), Yogunluk=g.scalar("Yogunluk", 1), Koyuluk=g.scalar("Koyuluk", 0.045), Gurultu=noise)
+                        Iz=g.vector("Iz", (28, 0.10, 0, 0)), Kayma=g.scalar("Kayma", 0), Yogunluk=g.scalar("Yogunluk", 1), Koyuluk=g.scalar("Koyuluk", 0.075), Gurultu=noise)
         light = g.node("SkyAtmosphereLightIlluminance", {"": g.node("WorldPosition")})
         sky = g.node("SkyAtmosphereDistantLightScatteredLuminance")
         g.out(g.code("""
@@ -405,7 +405,7 @@ return normalize(float3(-slope * 1.5, 1));""", 3, W=where, Zaman=g.node("Time"))
 
     def build_effect(self, name, kind):
         """Saydam, ışık alan ve modelin yüzeyiyle ilgisi olmayan efekt malzemeleri."""
-        builder = {"Duman": self.smoke, "Pervane": self.propeller}[kind]
+        builder = {"Duman": self.smoke, "Pervane": self.propeller, "Hale": self.halo, "SuIzi": self.water_mark}[kind]
         digest = signature([inspect.getsource(part) for part in (Graph, Masters.build_effect, builder)])
         if unchanged(f"{MASTERS}/{name}", digest):
             return unreal.load_asset(f"{MASTERS}/{name}")
@@ -426,7 +426,7 @@ return normalize(float3(-slope * 1.5, 1));""", 3, W=where, Zaman=g.node("Time"))
     def smoke(self, material, g):
         """Duman ve toz tanesi. Rengi, yoğunluğu ve karesi parça başına gelir (SimEffects.cpp); kare eksiyse iz şerididir."""
         edit.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
-        r, green, b, opacity, frame = (g.node("VertexInterpolator", {"": g.node("PerInstanceCustomData", data_index=i)}) for i in range(5))
+        r, green, b, opacity, frame, soft = (g.node("VertexInterpolator", {"": g.node("PerInstanceCustomData", data_index=i)}) for i in range(6))
         g.out(g.code("return float3(R, G, B);", 3, R=r, G=green, B=b), P.MP_BASE_COLOR)
         shape = g.code("""
 float a;
@@ -436,7 +436,55 @@ else { float k = floor(K + 0.5); a = Texture2DSample(Duman, DumanSampler, (float
 return a * O * saturate((D - 15) / 120);""", 1, UV=g.node("TextureCoordinate"), K=frame, O=opacity, D=g.node("PixelDepth"),
                        Duman=g.texture_object("Duman", self.shared["T_Duman"], "veri"))
         # Yere ve gövdeye değdiği yerde keskin çizgi kalmasın.
-        g.out(g.node("DepthFade", {"Opacity": shape}, fade_distance_default=35), P.MP_OPACITY)
+        g.out(g.node("DepthFade", {"Opacity": shape, "FadeDistance": soft}), P.MP_OPACITY)
+
+    def water_mark(self, material, g):
+        """Suyun yüzeyinde havanın bıraktığı iz: rotorun altında dışa koşan kırışıklık ve köpük, alçak geçen kanadın arkasında köpüklü şerit.
+        Parça başına gelen sayılar (SimWash.cpp): 0 şerit 1 rotor; şeritte iki ucun gücü ve yaşı, rotorda gücü ve havanın hızı; ölçüsü (m)."""
+        edit.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
+        kind, a, b, c, d, size = (g.node("VertexInterpolator", {"": g.node("PerInstanceCustomData", data_index=i)}) for i in range(6))
+        noise = g.node("TextureObjectParameter", parameter_name="Gurultu", texture=unreal.load_asset("/Engine/EngineSky/VolumetricClouds/T_VolumeNoiseShape128"), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        g.out(g.code("return float3(0.78, 0.84, 0.86);", 3), P.MP_BASE_COLOR)
+        g.out(g.code("""
+struct F
+{
+    Texture3D tex; SamplerState smp;
+    float n(float3 q) { return saturate((tex.Sample(smp, q).r - 0.80) / 0.15); }  // dokunun değerleri 0.76-0.97 arasındadır
+} f;
+f.tex = Gurultu; f.smp = GurultuSampler;
+float2 w = W.xy / 100, p = UV * 2 - 1;
+if (K < 0.5)
+{
+    float power = lerp(A, B, UV.x), age = lerp(C, D, UV.x), v = abs(p.y);
+    float coarse = f.n(float3(w / 23, age * 0.4)), fine = f.n(float3(w / 6.1, 0.3 + age * 0.7)), grain = f.n(float3(w / 1.7, 0.6));
+    // İki kanat ucunun girdabı suda iki koyu kenar bırakır; ortası daha seyrektir.
+    float edges = exp(-pow((v - 0.60) / 0.17, 2)), middle = 0.38 * saturate(1 - v * 1.4);
+    float torn = smoothstep(0.40 + age * 0.35 + 0.1 * (1 - edges), 0.95 + age * 0.15, coarse * 0.45 + fine * 0.35 + grain * 0.35);
+    return saturate(power * (edges + middle) * torn * pow(saturate(1 - age), 1.4) * smoothstep(0, 0.04, age) * saturate((1 - v) * 6) * 0.8);
+}
+float r = length(p) * 3.5, turn = atan2(p.y, p.x), away = Zaman * B * 0.35 / Boy;    // r: rotorun yarıçapına oran
+float2 way = p / max(length(p), 1e-3);
+// Dışa koşan dalgacıklar ve akışın çizdiği ışınsal köpük telleri.
+float ripple = pow(0.5 + 0.5 * sin((r - away) * 30 + 9 * f.n(float3(w / 7, Zaman * 0.1))), 3), patch_ = f.n(float3(w / 9 - way * Zaman * 0.25, 0.4));
+float streak = smoothstep(0.35, 1.05, f.n(float3(way * 2.3, (r - away) * 0.45)) * 0.45 + f.n(float3(way * 6.1, (r - away * 1.3) * 1.1)) * 0.35 + f.n(float3(w / 2.3, (r - away) * 0.9)) * 0.45);
+float band = smoothstep(0.25, 1.1, r) * pow(saturate((3.4 - r) / 2.3), 2.2);
+return saturate(A * band * (0.20 * ripple + 0.50 * streak) * (0.30 + 0.85 * patch_));""", 1, UV=g.node("TextureCoordinate"), K=kind, A=a, B=b, C=c, D=d, Boy=size, W=g.node("WorldPosition"), Zaman=g.node("Time"), Gurultu=noise), P.MP_OPACITY)
+
+    def halo(self, material, g):
+        """Lambaya bakan gözdeki parıltı: parlak bir nokta ve çevresinde hızla sönen ışık. Rengi, noktanın parlaklığı (cd/m²) ve kareye oranı parça başına gelir (SimLamps.cpp)."""
+        edit.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
+        material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ADDITIVE)
+        material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        r, green, b, core, share = (g.node("VertexInterpolator", {"": g.node("PerInstanceCustomData", data_index=i)}) for i in range(5))
+        g.out(g.code("""
+float q = length(UV * 2 - 1);
+if (q >= 1) return 0;
+float s = q / K, white = 1 / max(Uyum, 1e-6), much = log10(1 + L * Uyum);
+// Göz parlaklığı üssüyle görür: bin kat güçlü ışığın çevresindeki sis bin kat parlak değil, biraz daha parlak ve geniştir.
+float core = min(L * Uyum, 9) * exp(-s * s * 0.5), veil = min(0.22 * much, 0.9) * (1 - q) * (1 - q) / (1 + 45 * q * q);
+// Ortası beyaza kaçar: göz çok parlak noktanın rengini seçemez.
+float3 c = float3(R, G, B);
+return white * (lerp(c, dot(c, 0.4).xxx, saturate(much / 9)) * core + c * veil);""", 3, UV=g.node("TextureCoordinate"), R=r, G=green, B=b, L=core, K=share, Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
 
     def propeller(self, material, g):
         """Dönen pallerin bir karede bıraktığı iz. Yay: karede süpürülen açının iki pal arasına oranı; Veter, Gobek ve Uc yarıçapa oran."""
@@ -462,9 +510,9 @@ return saturate(a * Koyuluk) * saturate((1 - r) / max(pixel, 0.01)) * saturate((
     def glow(self, g, place):
         """Yanma: lambanın o anki parlaklığı, 0-1; r sol, g orta, b sağ taraftaki lambalar. Oyun sırasında ışık sistemi yazar.
         Modelde sağ ve sol sinyal aynı malzemedir, bu yüzden taraf konumdan bulunur."""
-        # Uyum: pozlamanın çarpanı. Gece göz karanlığa alışınca lamba kareyi bembeyaz yapmasın diye beyazın 25 katıyla sınırlanır.
-        code = "return C.rgb * min(G * (abs(P.y) < 15 ? Y.g : P.y < 0 ? Y.r : Y.b), 25 / max(Uyum, 1e-6));"
-        g.out(g.code(code, 3, C=g.vector("IsikRengi", (1, 1, 1, 1)), G=g.scalar("IsikGucu", 1), Y=g.vector("Yanma", (1, 1, 1, 1)), P=place,
+        # Uyum: pozlamanın çarpanı. Gece göz karanlığa alışınca lamba kareyi bembeyaz yapmasın diye beyazın en çok IsikTavani katıyla sınırlanır.
+        code = "return C.rgb * min(G * (abs(P.y) < 15 ? Y.g : P.y < 0 ? Y.r : Y.b), Tavan / max(Uyum, 1e-6));"
+        g.out(g.code(code, 3, Tavan=g.scalar("IsikTavani", 25), C=g.vector("IsikRengi", (1, 1, 1, 1)), G=g.scalar("IsikGucu", 1), Y=g.vector("Yanma", (1, 1, 1, 1)), P=place,
                      Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
 
     def solid(self, material, g, kind, features):
@@ -517,6 +565,93 @@ return saturate(a * Koyuluk) * saturate((1 - r) / max(pixel, 0.01)) * saturate((
         if "I" in features:
             self.glow(g, place)
         g.finish()
+
+    def build_field(self, name, kind):
+        builder = {"Saha": self.field, "Kanal": self.duct}[kind]
+        digest = signature(SURFACE, STAIN, [inspect.getsource(part) for part in (Graph, Masters.build_field, Masters.position, builder)])
+        if unchanged(f"{MASTERS}/{name}", digest):
+            return unreal.load_asset(f"{MASTERS}/{name}")
+        material = make(name, MASTERS, unreal.Material, unreal.MaterialFactoryNew())
+        edit.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH, True)
+        builder(material, Graph(material))
+        for error in edit.recompile_material(material) or []:
+            raise RuntimeError(f"{name}: {error}")
+        stamp(material, digest)
+        unreal.log(f"AKTARILDI ana malzeme: {name}")
+        return material
+
+    def duct(self, material, g):
+        """Hava kanalı: hareketli modelin içine dolaylı ışığın gölgesi düşmez, bu yüzden kanal düz beyaz bir levha gibi görünür. İçerisi ağızdan uzaklaştıkça kararır.
+        Kararmanın hızı görsel seçimdir."""
+        place, facing = self.position(g)
+        stain = g.code(STAIN, 2, P=place, N=facing, Leke=g.texture_object("Leke", self.shared["T_Leke"], "veri"))
+        deep = g.code("return saturate((Agiz - P.x) / max(Boy, 1));", 1, P=place, Agiz=g.scalar("Agiz", 300), Boy=g.scalar("Boy", 300))
+        g.out(g.code("return C.rgb * (0.86 + 0.2 * L.x) * max(0.62 * exp(-6.5 * D), 0.012);", 3, C=g.vector("Renk", (0.6, 0.6, 0.6, 1)), L=stain, D=deep), P.MP_BASE_COLOR)
+        g.out(g.scalar("Puruz", 0.5), P.MP_ROUGHNESS)
+        g.out(g.code("return 0.4 * exp(-5 * D);", 1, D=deep), P.MP_SPECULAR)
+        g.out(g.code("return exp(-4 * D);", 1, D=deep), P.MP_AMBIENT_OCCLUSION)
+
+    def field(self, material, g):
+        """Arazide kullanılmış askerî boya: fırçayla atılmış üç renk, güneşte solma, üstte toz, etekte çamur, düşey akıntı, kenarlarda aşınma.
+        Hepsi gövdenin kendi konumundan hesaplanır, modelin doku koordinatı gerekmez. Oranlar görsel seçimdir."""
+        place, facing = self.position(g)
+        stain = g.code(STAIN, 2, P=place, N=facing, Leke=g.texture_object("Leke", self.shared["T_Leke"], "veri"))
+        # Girinti gölgesi (arac_donat.py köşe rengine yazar): r geniş, g yakın çevre, b yazılırken 0,5 olan ölçek. Rengi olmayan modelde hepsi 1'dir.
+        tint = g.node("VertexColor")
+        shut = g.code("return pow(saturate(float2(R, G)), log(0.5) / log(clamp(B, 0.05, 0.95)));", 2, R=(tint, "R"), G=(tint, "G"), B=(tint, "B"))
+        noise = """
+struct F
+{
+    float h(float3 p) { p = frac(p * 0.1031); p += dot(p, p.zyx + 31.32); return frac((p.x + p.y) * p.z); }
+    float n(float3 x)
+    {
+        float3 i = floor(x), f = frac(x); f = f * f * (3 - 2 * f);
+        return lerp(lerp(lerp(h(i), h(i + float3(1,0,0)), f.x), lerp(h(i + float3(0,1,0)), h(i + float3(1,1,0)), f.x), f.y),
+                    lerp(lerp(h(i + float3(0,0,1)), h(i + float3(1,0,1)), f.x), lerp(h(i + float3(0,1,1)), h(i + float3(1,1,1)), f.x), f.y), f.z);
+    }
+} f;
+float3 p = P * 0.01 + 40;  // m; karma işlevi artı bölgede kalsın
+"""
+        # x: toz, y: çamur, z: çıplak metal, w: akıntı
+        marks = g.code(noise + """
+float z = P.z * 0.01, up = saturate(N.z), side = saturate(1 - abs(N.z) * 1.3), mix = L.x * 0.6 + L.y * 0.4;
+float low = saturate(1 - z / max(Yukseklik, 0.01));
+float nook = 1 - A.y;  // köşelerde toz ve çamur birikir
+float dust = saturate(Toz * (up * up * smoothstep(0.25, 0.7, mix) * 1.3 + low * 0.9 + 0.22 * f.n(p * 1.3) + nook * (0.25 + 0.9 * up) * (0.5 + mix)));
+float mud = Camur * smoothstep(0.02, 0.22, mix * 0.75 + f.n(p * 6) * 0.25 - 0.22 - 0.62 * saturate(z / max(Yukseklik, 0.01)));
+// Kenar: normalin birim uzunlukta ne kadar döndüğü (1/cm). Kırılmış kenarda yüksek, namlu gibi iri silindirde düşüktür.
+float bend = length(fwidth(V)) / max(length(fwidth(W)), 1e-4);
+float edge = smoothstep(0.16, 0.6, bend) * smoothstep(0.35, 0.02, length(fwidth(W)) * 0.12);
+float chip = edge * smoothstep(0.50, 0.66, L.y * 0.5 + f.n(p * 38) * 0.5) * Asinma + smoothstep(0.83, 0.9, f.n(p * 23) * 0.6 + L.y * 0.4) * Asinma * 0.6;
+float along = abs(N.x) > abs(N.y) ? p.y : p.x;
+float run = f.n(float3(along * 13, z * 1.1, 3)) * 0.6 + f.n(float3(along * 47, z * 2.3, 9)) * 0.4;
+float streak = Akinti * side * smoothstep(0.5, 0.82, run) * smoothstep(0.2, 0.6, f.n(p * float3(2, 2, 0.8)));
+return float4(dust, saturate(mud), saturate(chip * (1 - mud)), saturate(streak));""", 4, P=place, N=facing, L=stain, A=shut, V=g.node("VertexNormalWS"), W=g.node("WorldPosition"), Yukseklik=g.scalar("TozYuksekligi", 0.8),
+                       Toz=g.scalar("Toz", 0.4), Camur=g.scalar("Camur", 0.7), Asinma=g.scalar("Asinma", 0.6), Akinti=g.scalar("Akinti", 0.5))
+        second, third = g.vector("Renk2", (0.084, 0.058, 0.037, 1)), g.vector("Renk3", (0.020, 0.022, 0.022, 1))
+        g.out(g.code(noise + """
+float3 q = p * Desen, w = float3(f.n(q * 2.1 + 7), f.n(q * 2.1 + 19), f.n(q * 2.1 + 43)) - 0.5;
+q += w * 0.55;
+float a = f.n(q) * 0.72 + f.n(q * 2.2 + 5) * 0.28, b = f.n(q + 61.7) * 0.72 + f.n(q * 2.3 + 27) * 0.28;
+float3 c = lerp(A.rgb, B.rgb, smoothstep(0.525, 0.555, a) * BA);
+c = lerp(c, K.rgb, smoothstep(0.600, 0.630, b) * KA);
+// Güneş ve yıkama boyayı yer yer soldurur.
+float fade = f.n(p * 0.8) * 0.45 + f.n(p * 3.1) * 0.3 + L.y * 0.25, grey = dot(c, float3(0.3, 0.59, 0.11));
+c = lerp(c, lerp(c, grey.xxx, 0.35) * 1.45 + 0.006, smoothstep(0.35, 0.8, fade) * (0.35 + 0.35 * saturate(N.z)));
+c *= lerp(0.80, 1.10, L.x);
+c = lerp(c, c * 0.55 + Pas.rgb * 0.16, M.w * 0.75);
+c = lerp(c, float3(0.085, 0.072, 0.062), M.z);
+c = lerp(c, T.rgb * (0.75 + 0.45 * L.y), M.x * 0.8);
+c = lerp(c, T.rgb * lerp(0.42, 0.72, L.y), M.y * 0.92);
+return c * lerp(0.58, 1, S.x) * lerp(0.68, 1, S.y);""", 3, P=place, N=facing, L=stain, M=marks, S=shut, A=g.vector("Renk", (0.067, 0.080, 0.047, 1)), B=second, BA=(second, "A"), KA=(third, "A"),
+                     K=third, T=g.vector("TozRengi", (0.24, 0.19, 0.13, 1)), Pas=g.vector("Pas", (0.20, 0.085, 0.035, 1)), Desen=g.scalar("Desen", 0.62)), P.MP_BASE_COLOR)
+        g.out(g.code("return saturate(lerp(lerp(R + (L.x - 0.5) * 0.22 - M.w * 0.08, 0.40, M.z), 0.93, max(M.x * 0.85, M.y)));", 1, R=g.scalar("Puruz", 0.62), L=stain, M=marks), P.MP_ROUGHNESS)
+        g.out(g.code("return M.z * 0.75 * (1 - M.x);", 1, M=marks), P.MP_METALLIC)
+        g.out(g.code("return R * S.x;", 1, R=g.scalar("Yansima", 0.4), S=shut), P.MP_SPECULAR)
+        g.out(g.code("return S.x * S.y;", 1, S=shut), P.MP_AMBIENT_OCCLUSION)
+        # Kuru çamur kabarıktır: tanenin gücü çamurla artar. Üstte basılan yüzey kaymaz kaplamadır.
+        g.out(g.code(SURFACE.replace("g * Guc", "g * Guc * (1 + 5 * M.y + M.x + 1.6 * smoothstep(0.8, 0.95, N.z))"), 3, P=place, N=facing, M=marks, Tane=g.texture_object("Tane", self.shared["T_Tane"], "normal"),
+                     Sik=g.scalar("TaneSiklik", 10), Guc=g.scalar("TaneGuc", 0.3)), P.MP_NORMAL)
 
     def glass(self, material, g, kind, features):
         material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
@@ -571,7 +706,8 @@ return normalize(n.x * X.xyz + n.y * Y.xyz + n.z * Z.xyz);"""
         view = g.node("Transform", {"": g.node("CameraVectorWS")})
         view.set_editor_property("transform_source_type", unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD)
         view.set_editor_property("transform_type", unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
-        where = g.code("float3 d = -V;\nreturn float2(0.5 + degrees(atan2(d.y, d.x)) / Aci, 0.5 - degrees(atan2(d.z, length(d.xy))) / Aci);", 2, V=view, Aci=g.scalar("Aci", 20))
+        where = g.code("float3 d = -(V.x * X.xyz + V.y * Y.xyz + V.z * Z.xyz);\nreturn float2(0.5 + degrees(atan2(d.y, d.x)) / Aci, 0.5 - degrees(atan2(d.z, length(d.xy))) / Aci);", 2, V=view, Aci=g.scalar("Aci", 20),
+                       X=g.vector("Ileri", (1, 0, 0, 0)), Y=g.vector("Yana", (0, 1, 0, 0)), Z=g.vector("Yukari", (0, 0, 1, 0)))  # camın kendi eksenlerinin gövdedeki yönü
         sample = g.texture("Resim", self.shared["T_Leke_renk"], "renk")
         if not edit.connect_material_expressions(where, "", sample, "UVs"):
             raise RuntimeError("bas ustu gosterge: doku yeri baglanamadi")
@@ -631,7 +767,7 @@ for (int i = 0; i < N; ++i)
     sum += glow * fade * (0.9 + 0.2 * churn);
 }
 return sum * dt / (2 * Yari) * Ac * min(Guc, 7 / max(Uyum, 1e-6));"""
-        g.out(g.code(ray + fire, 3, **shared, Aralik=g.scalar("Aralik", 115), Ac=g.scalar("Ac", 1), Guc=g.scalar("Guc", 60000), Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
+        g.out(g.code(ray + fire, 3, **shared, Aralik=g.scalar("Aralik", 115), Ac=g.scalar("Ac", 1), Guc=g.scalar("Guc", 20000), Uyum=g.node("EyeAdaptation")), P.MP_EMISSIVE_COLOR)
         # Sıcak hava: ışının eksene en yakın geçtiği yerdeki akış, arkasındaki görüntüyü titretir.
         haze = """
 float2 flat = d.yz;
@@ -641,7 +777,7 @@ float s = mouth - p.x, u = saturate(s / (2 * h.x - Icerisi)), wide = Yari * (1.1
 float mask = exp(-q * q * 1.6) * saturate(s / Yari) * pow(1 - u, 1.2) * saturate((to - from) / Yari - 0.3) * Sicaklik;
 float2 w = float2(s / Yari, dot(p.yz, float2(0.7, 0.7)) / Yari);
 float2 wave = float2(sin(w.x * 5.1 - Zaman * 57 + w.y * 6.3) + 0.6 * sin(w.x * 11.7 - Zaman * 83 - w.y * 9.1), sin(w.x * 6.7 - Zaman * 49 - w.y * 7.7 + 2) + 0.6 * sin(w.x * 13.3 - Zaman * 91 + w.y * 5.9));
-return wave * mask * 2.2 / max(t, 100);"""
+return wave * mask * 0.0055;  // kırılma açısı uzaklıkla değişmez"""
         g.out(g.code(ray + haze, 2, **shared, Sicaklik=g.scalar("Sicaklik", 0)), P.MP_REFRACTION)
         g.out(g.scalar("Saydamlik", 1), P.MP_OPACITY)
 
@@ -687,6 +823,18 @@ def build_instance(folder, slot, data, textures, masters, dirt):
         kind, features = "Cam", [f for f, on in (("I", glows), ("Cift", data.get("two_sided", True))) if on]
         vectors |= {"Gecirgenlik": transmittance(data["color"], data["alpha"]), "Renk": [c * 0.3 for c in data["color"]]}
         scalars |= {"Puruz": data["roughness"], "Yansima": data["specular"], "Ortme": data.get("cover", 0)}
+    elif data.get("duct"):
+        kind, features, vectors["Renk"] = "Kanal", (), data["color"]
+        scalars = {"Agiz": data["duct"][0], "Boy": data["duct"][1], "Puruz": data["roughness"]}
+    elif data.get("field"):
+        # field: sahada kullanılmış askerî boya; camo: ikinci ve üçüncü renk, pattern_per_m: desenin sıklığı.
+        kind, features, per_m = "Saha", (), data.get("grain_per_m") or 420
+        camo = data.get("camo", [])
+        vectors |= {"Renk": data["color"], "TozRengi": data.get("dust_color", [0.24, 0.19, 0.13])}
+        for slot_name, index in (("Renk2", 0), ("Renk3", 1)):
+            vectors[slot_name] = [*camo[index], 1] if len(camo) > index else [0, 0, 0, 0]
+        scalars = {"Puruz": data["roughness"], "Toz": data.get("dust", 0.4), "TozYuksekligi": data.get("dust_height_m", 0.8), "Camur": data.get("mud", 0.7), "Asinma": data.get("wear", 0.6),
+                   "Akinti": data.get("streaks", 0.5), "Desen": data.get("pattern_per_m", 0.62), "TaneSiklik": per_m / 50, "TaneGuc": min(1.2, data.get("grain_strength", 0.12) * 1.1)}
     else:
         kind = "Ten" if data["skin"] else "Cila" if data["coat"] >= 0.2 else "Yuzey"
         grain = data.get("grain_per_m") and not data.get("normal_texture")
@@ -717,6 +865,8 @@ def build_instance(folder, slot, data, textures, masters, dirt):
         vectors["IsikRengi"] = data.get("glow_color", data["emission"])
         vectors["Yanma"] = [0, 0, 0] if data.get("lamp") else [1, 1, 1]
         scalars["IsikGucu"] = data.get("glow", data["emission_strength"])
+        if "glow_cap" in data:
+            scalars["IsikTavani"] = data["glow_cap"]
 
     name = "MI_" + slot[2:] if slot.startswith("M_") else "MI_" + slot
     parent = masters.get(kind, features)
@@ -728,7 +878,7 @@ def build_instance(folder, slot, data, textures, masters, dirt):
     for name, value in scalars.items():
         edit.set_material_instance_scalar_parameter_value(instance, name, float(value))
     for name, value in vectors.items():
-        edit.set_material_instance_vector_parameter_value(instance, name, unreal.LinearColor(*value[:3], 1))
+        edit.set_material_instance_vector_parameter_value(instance, name, unreal.LinearColor(*value[:3], value[3] if len(value) > 3 else 1))
     for name, value in images.items():
         edit.set_material_instance_texture_parameter_value(instance, name, value)
     stamp(instance, digest)

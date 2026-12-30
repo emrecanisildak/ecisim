@@ -1,0 +1,1208 @@
+{
+ "F16_01": {
+  "source": "Uretilen/Govde/F16_01/FBX/SK_F16_01.fbx",
+  "seats": [
+   [
+    2.876,
+    0.0,
+    2.333
+   ]
+  ],
+  "frames": [
+   [
+    3.856,
+    2.309
+   ]
+  ],
+  "scales": [
+   1.0
+  ],
+  "engines": 1,
+  "hud": true,
+  "lever": [
+   [
+    3.01,
+    0.32,
+    2.28
+   ]
+  ],
+  "stick": [
+   [
+    3.04,
+    -0.33,
+    2.2
+   ]
+  ]
+ },
+ "GRIPEN_01": {
+  "source": "Uretilen/Govde/GRIPEN_01/FBX/SK_GRIPEN_01.fbx",
+  "seats": [
+   [
+    2.415,
+    0.0,
+    2.15
+   ]
+  ],
+  "frames": [
+   [
+    3.289,
+    2.128
+   ]
+  ],
+  "scales": [
+   0.899
+  ],
+  "engines": 1,
+  "hud": true,
+  "lever": [
+   [
+    2.536,
+    0.288,
+    2.102
+   ]
+  ],
+  "stick": [
+   [
+    2.91,
+    -0.027,
+    2.06
+   ]
+  ]
+ },
+ "TYPHOON_01": {
+  "source": "Uretilen/Govde/TYPHOON_01/FBX/SK_TYPHOON_01.fbx",
+  "seats": [
+   [
+    2.895,
+    0.0,
+    2.821
+   ]
+  ],
+  "frames": [
+   [
+    3.778,
+    2.808
+   ]
+  ],
+  "scales": [
+   0.899
+  ],
+  "engines": 2,
+  "hud": true,
+  "lever": [
+   [
+    3.016,
+    0.288,
+    2.773
+   ]
+  ],
+  "stick": [
+   [
+    3.39,
+    -0.027,
+    2.731
+   ]
+  ]
+ },
+ "F22_01": {
+  "source": "Uretilen/Govde/F22_01/FBX/SK_F22_01.fbx",
+  "seats": [
+   [
+    3.887,
+    0.0,
+    2.624
+   ]
+  ],
+  "frames": [
+   [
+    4.772,
+    2.604
+   ]
+  ],
+  "scales": [
+   0.851
+  ],
+  "engines": 2,
+  "hud": true,
+  "lever": [
+   [
+    4.001,
+    0.272,
+    2.579
+   ]
+  ],
+  "stick": [
+   [
+    4.026,
+    -0.281,
+    2.511
+   ]
+  ]
+ },
+ "SU35_01": {
+  "source": "Uretilen/Govde/SU35_01/FBX/SK_SU35_01.fbx",
+  "seats": [
+   [
+    4.832,
+    0.0,
+    3.233
+   ]
+  ],
+  "frames": [
+   [
+    5.713,
+    3.22
+   ]
+  ],
+  "scales": [
+   0.88
+  ],
+  "engines": 2,
+  "hud": true,
+  "lever": [
+   [
+    4.95,
+    0.281,
+    3.186
+   ]
+  ],
+  "stick": [
+   [
+    5.316,
+    -0.026,
+    3.145
+   ]
+  ]
+ },
+ "MIRAGE_01": {
+  "source": "Uretilen/Govde/MIRAGE_01/FBX/SK_MIRAGE_01.fbx",
+  "seats": [
+   [
+    2.808,
+    0.0,
+    2.297
+   ],
+   [
+    1.662,
+    0.0,
+    2.359
+   ]
+  ],
+  "frames": [
+   [
+    3.591,
+    2.293
+   ],
+   [
+    2.387,
+    2.344
+   ]
+  ],
+  "scales": [
+   0.86,
+   0.841
+  ],
+  "engines": 1,
+  "hud": true,
+  "lever": [
+   [
+    2.923,
+    0.275,
+    2.251
+   ],
+   [
+    1.775,
+    0.269,
+    2.314
+   ]
+  ],
+  "stick": [
+   [
+    3.281,
+    -0.026,
+    2.211
+   ],
+   [
+    2.125,
+    -0.025,
+    2.275
+   ]
+  ]
+ },
+ "FA18_01": {
+  "source": "Uretilen/Govde/FA18_01/FBX/SK_FA18_01.fbx",
+  "seats": [
+   [
+    3.91,
+    0.0,
+    2.779
+   ],
+   [
+    2.678,
+    0.0,
+    2.84
+   ]
+  ],
+  "frames": [
+   [
+    4.738,
+    2.775
+   ],
+   [
+    3.462,
+    2.827
+   ]
+  ],
+  "scales": [
+   0.88,
+   0.88
+  ],
+  "engines": 2,
+  "hud": true,
+  "lever": [
+   [
+    4.028,
+    0.281,
+    2.732
+   ],
+   [
+    2.796,
+    0.281,
+    2.793
+   ]
+  ],
+  "stick": [
+   [
+    4.394,
+    -0.026,
+    2.691
+   ],
+   [
+    3.162,
+    -0.026,
+    2.752
+   ]
+  ]
+ },
+ "A10_01": {
+  "source": "Uretilen/Govde/A10_01/FBX/SK_A10_01.fbx",
+  "seats": [
+   [
+    4.206,
+    0.0,
+    2.823
+   ]
+  ],
+  "frames": [
+   [
+    5.196,
+    2.849
+   ]
+  ],
+  "scales": [
+   1.0
+  ],
+  "engines": 2,
+  "hud": true,
+  "lever": [
+   [
+    4.34,
+    0.32,
+    2.77
+   ]
+  ],
+  "stick": [
+   [
+    4.756,
+    -0.03,
+    2.723
+   ]
+  ]
+ },
+ "MIG21_01": {
+  "source": "Uretilen/Govde/MIG21_01/FBX/SK_MIG21_01.fbx",
+  "seats": [
+   [
+    2.233,
+    0.0,
+    2.195
+   ]
+  ],
+  "frames": [
+   [
+    2.925,
+    2.234
+   ]
+  ],
+  "scales": [
+   0.759
+  ],
+  "engines": 1,
+  "hud": false,
+  "lever": [
+   [
+    2.335,
+    0.243,
+    2.155
+   ]
+  ],
+  "stick": [
+   [
+    2.651,
+    -0.023,
+    2.119
+   ]
+  ]
+ },
+ "T6_01": {
+  "source": "Uretilen/Govde/T6_01/FBX/SK_T6_01.fbx",
+  "seats": [
+   [
+    0.652,
+    0.0,
+    1.9
+   ],
+   [
+    -0.818,
+    0.0,
+    2.017
+   ]
+  ],
+  "frames": [
+   [
+    1.421,
+    2.065
+   ],
+   [
+    -0.02,
+    2.163
+   ]
+  ],
+  "scales": [
+   0.892,
+   0.892
+  ],
+  "engines": 1,
+  "hud": false,
+  "lever": [
+   [
+    0.771,
+    0.285,
+    1.853
+   ],
+   [
+    -0.699,
+    0.285,
+    1.97
+   ]
+  ],
+  "stick": [
+   [
+    1.142,
+    -0.027,
+    1.811
+   ],
+   [
+    -0.328,
+    -0.027,
+    1.928
+   ]
+  ]
+ },
+ "L39_01": {
+  "source": "Uretilen/Govde/L39_01/FBX/SK_L39_01.fbx",
+  "seats": [
+   [
+    2.414,
+    0.0,
+    2.13
+   ],
+   [
+    1.088,
+    0.0,
+    2.213
+   ]
+  ],
+  "frames": [
+   [
+    3.219,
+    2.133
+   ],
+   [
+    1.851,
+    2.214
+   ]
+  ],
+  "scales": [
+   0.881,
+   0.861
+  ],
+  "engines": 1,
+  "hud": true,
+  "lever": [
+   [
+    2.532,
+    0.282,
+    2.083
+   ],
+   [
+    1.203,
+    0.276,
+    2.167
+   ]
+  ],
+  "stick": [
+   [
+    2.899,
+    -0.026,
+    2.042
+   ],
+   [
+    1.562,
+    -0.026,
+    2.127
+   ]
+  ]
+ },
+ "C130_01": {
+  "source": "Uretilen/Govde/C130_01/FBX/SK_C130_01.fbx",
+  "seats": [
+   [
+    12.036,
+    0.519,
+    3.189
+   ]
+  ],
+  "frames": [
+   [
+    13.051,
+    3.134
+   ]
+  ],
+  "scales": [
+   1.198
+  ],
+  "engines": 4,
+  "yoke": [
+   12.599,
+   2.964
+  ]
+ },
+ "C17_01": {
+  "source": "Uretilen/Govde/C17_01/FBX/SK_C17_01.fbx",
+  "seats": [
+   [
+    23.603,
+    0.53,
+    4.82
+   ]
+  ],
+  "frames": [
+   [
+    24.639,
+    4.764
+   ]
+  ],
+  "scales": [
+   1.224
+  ],
+  "engines": 4,
+  "yoke": [
+   24.178,
+   4.591
+  ]
+ },
+ "C295_01": {
+  "source": "Uretilen/Govde/C295_01/FBX/SK_C295_01.fbx",
+  "seats": [
+   [
+    9.043,
+    0.493,
+    2.541
+   ]
+  ],
+  "frames": [
+   [
+    10.007,
+    2.489
+   ]
+  ],
+  "scales": [
+   1.138
+  ],
+  "engines": 2,
+  "yoke": [
+   9.578,
+   2.325
+  ]
+ },
+ "A330_01": {
+  "source": "Uretilen/Govde/A330_01/FBX/SK_A330_01.fbx",
+  "seats": [
+   [
+    26.836,
+    0.519,
+    5.609
+   ]
+  ],
+  "frames": [
+   [
+    27.851,
+    5.554
+   ]
+  ],
+  "scales": [
+   1.198
+  ],
+  "engines": 2,
+  "yoke": [
+   27.399,
+   5.384
+  ]
+ },
+ "CL415_01": {
+  "source": "Uretilen/Govde/CL415_01/FBX/SK_CL415_01.fbx",
+  "seats": [
+   [
+    6.54,
+    0.503,
+    3.062
+   ]
+  ],
+  "frames": [
+   [
+    7.525,
+    3.009
+   ]
+  ],
+  "scales": [
+   1.163
+  ],
+  "engines": 2,
+  "yoke": [
+   7.087,
+   2.843
+  ]
+ },
+ "PC12_01": {
+  "source": "Uretilen/Govde/PC12_01/FBX/SK_PC12_01.fbx",
+  "seats": [
+   [
+    3.86,
+    0.36,
+    2.04
+   ]
+  ],
+  "frames": [
+   [
+    4.589,
+    1.973
+   ]
+  ],
+  "scales": [
+   0.857
+  ],
+  "engines": 1,
+  "yoke": [
+   4.266,
+   1.866
+  ]
+ },
+ "HavaYolu_PGS": {
+  "source": "Uretilen/Govde/HavaYolu_PGS/FBX/SK_HavaYolu_PGS.fbx",
+  "seats": [
+   [
+    15.936,
+    0.519,
+    4.189
+   ]
+  ],
+  "frames": [
+   [
+    16.951,
+    4.134
+   ]
+  ],
+  "scales": [
+   1.198
+  ],
+  "engines": 2,
+  "yoke": [
+   16.499,
+   3.964
+  ]
+ },
+ "A321_01": {
+  "source": "Uretilen/Govde/A321_01/FBX/SK_A321_01.fbx",
+  "seats": [
+   [
+    20.206,
+    0.519,
+    4.189
+   ]
+  ],
+  "frames": [
+   [
+    21.221,
+    4.134
+   ]
+  ],
+  "scales": [
+   1.198
+  ],
+  "engines": 2,
+  "yoke": [
+   20.769,
+   3.964
+  ]
+ },
+ "HavaYolu_KLM": {
+  "source": "Uretilen/Govde/HavaYolu_KLM/FBX/SK_HavaYolu_KLM.fbx",
+  "seats": [
+   [
+    16.994,
+    0.45,
+    3.321
+   ]
+  ],
+  "frames": [
+   [
+    17.889,
+    3.258
+   ]
+  ],
+  "scales": [
+   1.052
+  ],
+  "engines": 2,
+  "yoke": [
+   17.49,
+   3.118
+  ]
+ },
+ "HavaYolu_THY": {
+  "source": "Uretilen/Govde/HavaYolu_THY/FBX/SK_HavaYolu_THY.fbx",
+  "seats": [
+   [
+    34.185,
+    0.488,
+    6.175
+   ]
+  ],
+  "frames": [
+   [
+    35.138,
+    6.124
+   ]
+  ],
+  "scales": [
+   1.126
+  ],
+  "engines": 2,
+  "yoke": [
+   34.715,
+   5.961
+  ]
+ },
+ "HavaYolu_DLH": {
+  "source": "Uretilen/Govde/HavaYolu_DLH/FBX/SK_HavaYolu_DLH.fbx",
+  "seats": [
+   [
+    29.136,
+    0.519,
+    8.429
+   ]
+  ],
+  "frames": [
+   [
+    30.151,
+    8.374
+   ]
+  ],
+  "scales": [
+   1.198
+  ],
+  "engines": 4,
+  "yoke": [
+   29.699,
+   8.204
+  ]
+ },
+ "HavaYolu_UAE": {
+  "source": "Uretilen/Govde/HavaYolu_UAE/FBX/SK_HavaYolu_UAE.fbx",
+  "seats": [
+   [
+    33.253,
+    0.53,
+    6.83
+   ]
+  ],
+  "frames": [
+   [
+    34.289,
+    6.774
+   ]
+  ],
+  "scales": [
+   1.224
+  ],
+  "engines": 4,
+  "yoke": [
+   33.828,
+   6.601
+  ]
+ },
+ "ATR72_01": {
+  "source": "Uretilen/Govde/ATR72_01/FBX/SK_ATR72_01.fbx",
+  "seats": [
+   [
+    10.988,
+    0.477,
+    2.404
+   ]
+  ],
+  "frames": [
+   [
+    11.92,
+    2.354
+   ]
+  ],
+  "scales": [
+   1.101
+  ],
+  "engines": 2,
+  "yoke": [
+   11.506,
+   2.194
+  ]
+ },
+ "C172_01": {
+  "source": "Uretilen/Govde/C172_01/FBX/SK_C172_01.fbx",
+  "seats": [
+   [
+    0.34,
+    0.27,
+    1.735
+   ]
+  ],
+  "frames": [
+   [
+    1.083,
+    1.579
+   ]
+  ],
+  "scales": [
+   1.048
+  ],
+  "engines": 1,
+  "yoke": [
+   0.834,
+   1.533
+  ]
+ },
+ "E7T_01": {
+  "source": "Uretilen/Govde/E7T_01/FBX/SK_E7T_01.fbx",
+  "seats": [
+   [
+    13.944,
+    0.45,
+    3.321
+   ]
+  ],
+  "frames": [
+   [
+    14.839,
+    3.258
+   ]
+  ],
+  "scales": [
+   1.052
+  ],
+  "engines": 2,
+  "yoke": [
+   14.44,
+   3.118
+  ]
+ },
+ "HURJET_01": {
+  "source": "Uretilen/Govde/HURJET_01/FBX/SK_HURJET_01.fbx",
+  "seats": [
+   [
+    3.183,
+    0.0,
+    2.2
+   ],
+   [
+    1.822,
+    0.0,
+    2.367
+   ]
+  ],
+  "frames": [
+   [
+    4.082,
+    2.172
+   ],
+   [
+    2.647,
+    2.347
+   ]
+  ],
+  "scales": [
+   0.929,
+   0.907
+  ],
+  "engines": 1,
+  "hud": true,
+  "lever": [
+   [
+    3.307,
+    0.297,
+    2.151
+   ],
+   [
+    1.944,
+    0.29,
+    2.319
+   ]
+  ],
+  "stick": [
+   [
+    3.694,
+    -0.028,
+    2.107
+   ],
+   [
+    2.321,
+    -0.027,
+    2.276
+   ]
+  ]
+ },
+ "AH1P_01": {
+  "source": "Uretilen/Govde/AH1P_01/FBX/SK_AH1P_01.fbx",
+  "seats": [
+   [
+    2.488,
+    0.0,
+    1.518
+   ],
+   [
+    1.395,
+    0.0,
+    1.708
+   ]
+  ],
+  "frames": [
+   [
+    3.086,
+    1.489
+   ],
+   [
+    2.031,
+    1.678
+   ]
+  ],
+  "scales": [
+   0.79,
+   0.829
+  ],
+  "engines": 1,
+  "pilot": 0,
+  "cyclic": [
+   1.714,
+   -0.017,
+   1.513
+  ],
+  "collective": [
+   1.454,
+   0.252,
+   1.479
+  ]
+ },
+ "AH64D_01": {
+  "source": "Uretilen/Govde/AH64D_01/FBX/SK_AH64D_01.fbx",
+  "seats": [
+   [
+    2.791,
+    0.0,
+    2.109
+   ],
+   [
+    1.665,
+    0.0,
+    2.312
+   ]
+  ],
+  "frames": [
+   [
+    3.452,
+    2.151
+   ],
+   [
+    2.364,
+    2.358
+   ]
+  ],
+  "scales": [
+   0.837,
+   0.876
+  ],
+  "engines": 2,
+  "pilot": 0,
+  "cyclic": [
+   2.002,
+   -0.018,
+   2.106
+  ],
+  "collective": [
+   1.727,
+   0.266,
+   2.07
+  ]
+ },
+ "UH60M_01": {
+  "source": "Uretilen/Govde/UH60M_01/FBX/SK_UH60M_01.fbx",
+  "seats": [
+   [
+    2.529,
+    0.0,
+    1.577
+   ]
+  ],
+  "frames": [
+   [
+    3.496,
+    1.539
+   ]
+  ],
+  "scales": [
+   1.163
+  ],
+  "engines": 2,
+  "pilot": 0.48,
+  "cyclic": [
+   2.994,
+   1.182
+  ],
+  "collective": [
+   2.762,
+   1.193
+  ]
+ },
+ "CH47F_01": {
+  "source": "Uretilen/Govde/CH47F_01/FBX/SK_CH47F_01.fbx",
+  "seats": [
+   [
+    5.905,
+    0.0,
+    2.485
+   ]
+  ],
+  "frames": [
+   [
+    6.706,
+    2.39
+   ]
+  ],
+  "scales": [
+   1.139
+  ],
+  "engines": 2,
+  "pilot": 0.47,
+  "cyclic": [
+   6.361,
+   2.098
+  ],
+  "collective": [
+   6.133,
+   2.109
+  ]
+ },
+ "EC135_01": {
+  "source": "Uretilen/Govde/EC135_01/FBX/SK_EC135_01.fbx",
+  "seats": [
+   [
+    1.493,
+    0.0,
+    1.331
+   ]
+  ],
+  "frames": [
+   [
+    2.321,
+    1.173
+   ]
+  ],
+  "scales": [
+   0.978
+  ],
+  "engines": 2,
+  "pilot": 0.353,
+  "cyclic": [
+   1.884,
+   0.999
+  ],
+  "collective": [
+   1.689,
+   1.008
+  ]
+ },
+ "AS550_01": {
+  "source": "Uretilen/Govde/AS550_01/FBX/SK_AS550_01.fbx",
+  "seats": [
+   [
+    1.378,
+    0.0,
+    1.369
+   ]
+  ],
+  "frames": [
+   [
+    2.161,
+    1.173
+   ]
+  ],
+  "scales": [
+   1.041
+  ],
+  "engines": 1,
+  "pilot": 0.301,
+  "cyclic": [
+   1.794,
+   1.015
+  ],
+  "collective": [
+   1.586,
+   1.025
+  ]
+ },
+ "AW139_01": {
+  "source": "Uretilen/Govde/AW139_01/FBX/SK_AW139_01.fbx",
+  "seats": [
+   [
+    2.398,
+    0.0,
+    1.615
+   ]
+  ],
+  "frames": [
+   [
+    3.275,
+    1.308
+   ]
+  ],
+  "scales": [
+   1.052
+  ],
+  "engines": 2,
+  "pilot": 0.456,
+  "cyclic": [
+   2.819,
+   1.257
+  ],
+  "collective": [
+   2.608,
+   1.268
+  ]
+ },
+ "KA27_01": {
+  "source": "Uretilen/Govde/KA27_01/FBX/SK_KA27_01.fbx",
+  "seats": [
+   [
+    2.47,
+    0.0,
+    1.687
+   ]
+  ],
+  "frames": [
+   [
+    3.181,
+    1.64
+   ]
+  ],
+  "scales": [
+   0.954
+  ],
+  "engines": 2,
+  "pilot": 0.394,
+  "cyclic": [
+   2.851,
+   1.363
+  ],
+  "collective": [
+   2.661,
+   1.372
+  ]
+ },
+ "T129_01": {
+  "source": "Uretilen/Govde/T129_01/FBX/SK_T129_01.fbx",
+  "seats": [
+   [
+    2.776,
+    0.0,
+    1.612
+   ],
+   [
+    1.534,
+    0.0,
+    2.058
+   ]
+  ],
+  "frames": [
+   [
+    3.406,
+    1.635
+   ],
+   [
+    2.202,
+    2.084
+   ]
+  ],
+  "scales": [
+   0.807,
+   0.845
+  ],
+  "engines": 2,
+  "pilot": 0,
+  "cyclic": [
+   1.859,
+   -0.017,
+   1.859
+  ],
+  "collective": [
+   1.594,
+   0.257,
+   1.825
+  ]
+ },
+ "T625_01": {
+  "source": "Uretilen/Govde/T625_01/FBX/SK_T625_01.fbx",
+  "seats": [
+   [
+    2.808,
+    0.466,
+    1.822
+   ]
+  ],
+  "frames": [
+   [
+    3.703,
+    1.508
+   ]
+  ],
+  "scales": [
+   1.074
+  ],
+  "engines": 2,
+  "pilot": 0.466,
+  "cyclic": [
+   3.238,
+   1.457
+  ],
+  "collective": [
+   3.023,
+   1.468
+  ]
+ }
+}

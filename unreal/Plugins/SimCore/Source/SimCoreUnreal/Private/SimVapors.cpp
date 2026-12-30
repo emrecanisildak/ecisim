@@ -62,7 +62,7 @@ namespace
 			const double Lift = FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(Alpha ? Alpha->value : 0.0, -10.0, 40.0)));
 			for (FCloud& C : Clouds)
 			{
-				double Wanted = C.Strength;
+				double Wanted = C.Strength * (0.75 + 0.6 * Context.Damp);  // kuru havada seyrek, nemlide yoğun
 				for (const FSimSignal& When : C.When) Wanted *= When.Share(Context.State);
 				C.Shown = FMath::Lerp(C.Shown, Wanted, 1 - FMath::Exp(-Context.Dt / 0.12));  // yoğuşma bir anda olmaz
 				const bool bVisible = C.Shown > 0.02;

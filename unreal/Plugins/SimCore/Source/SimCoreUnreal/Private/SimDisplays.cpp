@@ -44,7 +44,9 @@ namespace
 				Screen.Target = NewObject<UTextureRenderTarget2D>(&Loader.Owner);
 				Screen.Target->RenderTargetFormat = RTF_RGBA8_SRGB;
 				Screen.Target->ClearColor = FLinearColor::Black;
-				Screen.Target->bAutoGenerateMips = true;
+				// Ön camın ve kaskın göstergesi hep tam boyda görünür: küçük kopyası tutulmaz.
+				Screen.bFast = Item.HasField(TEXT("visor")) || SimJson::Text(Item, TEXT("look")).EndsWith(TEXT("M_Hud"));
+				Screen.Target->bAutoGenerateMips = !Screen.bFast;
 				Screen.Target->InitAutoFormat(Size.X, Size.Y);
 				Loader.Keep(Screen.Target);
 
@@ -84,16 +86,25 @@ namespace
 			for (FScreen& Screen : Screens)
 				if (Screen.Visor && Screen.Visor->IsVisible() != Context.Owner.IsEyeView()) Screen.Visor->SetVisibility(Context.Owner.IsEyeView());
 
-			// Ekranlar saniyede 30 kez, yalnızca kullanıcının aracında yenilenir; öbürleri ilk hâlinde kalır.
-			Age += Context.Dt;
-			if (!FApp::CanEverRender() || (Age < 1.0 / 30 && bDrawn) || (bDrawn && !Context.Owner.IsPlayerControlled())) return;
-			Age = 0;
-			bDrawn = true;
-			const USimWorldSubsystem* World = Context.Owner.GetWorld()->GetSubsystem<USimWorldSubsystem>();
-			const FSimPageData Data{Context.Owner, Context.State, Trail, MaxRpm, RedRpm, MaxSpeed, Context.Owner.GetWorld()->GetTimeSeconds(), World && World->GetMap().Image ? &World->GetMap() : nullptr};
+			// Yalnızca kullanıcının aracında yenilenir; öbürleri ilk hâlinde kalır. Tuval pahalıdır: karede tek ekran çizilir.
+			// Kabindeyken ön camın göstergesi saniyede 30, büyük ekranlar 15, küçük göstergeler 4-10 kez; dışarıdan bakarken bütün ekranlar birkaç saniyede bir tur döner.
+			if (!FApp::CanEverRender() || (bDrawn && !Context.Owner.IsPlayerControlled())) return;
+			const bool bEye = Context.Owner.IsEyeView();
+			FScreen* Next = nullptr;
+			double Worst = 1;
 			for (FScreen& Screen : Screens)
 			{
+				Screen.Age += Context.Dt;
 				if (Screen.Visor && !Screen.Visor->IsVisible()) continue;
+				if (const double Due = Screen.Age * (!bEye ? 0.5 : Screen.bFast ? 30 : Screen.Target->SizeX >= 1200 ? 15 : Screen.Target->SizeX >= 800 ? 10 : 4); Due > Worst) Worst = Due, Next = &Screen;
+			}
+			if (bDrawn && !Next) return;
+			const USimWorldSubsystem* World = Context.Owner.GetWorld()->GetSubsystem<USimWorldSubsystem>();
+			const FSimPageData Data{Context.Owner, Context.State, Trail, MaxRpm, RedRpm, MaxSpeed, Context.Owner.GetWorld()->GetTimeSeconds(), World && (World->GetMap().Image || World->GetMap().Roads) ? &World->GetMap() : nullptr};
+			for (FScreen& Screen : Screens)
+			{
+				if ((bDrawn && &Screen != Next) || (Screen.Visor && !Screen.Visor->IsVisible())) continue;
+				Screen.Age = 0;
 				Screen.Glass->SetScalarParameterValue(TEXT("Yanma"), !Screen.Power.IsSet() || Screen.Power.Share(Context.State) > 0.5 ? 1 : 0);
 				UCanvas* Canvas = nullptr;
 				FVector2D Size;
@@ -110,8 +121,9 @@ namespace
 							Page->Draw(Ink, Data);
 						}
 				UKismetRenderingLibrary::EndDrawCanvasToRenderTarget(&Context.Owner, Drawing);
-				ShrinkCopies(*Screen.Target);
+				if (!Screen.bFast) ShrinkCopies(*Screen.Target);
 			}
+			bDrawn = true;
 		}
 
 	private:
@@ -133,6 +145,8 @@ namespace
 			FSimSignal Power;
 			UTextureRenderTarget2D* Target = nullptr;
 			UMaterialInstanceDynamic* Glass = nullptr;
+			bool bFast = false;  // ön cam ve kask göstergesi dışarıyla birlikte kayar
+			double Age = 0;      // s; son çizimden bu yana
 			UStaticMeshComponent* Visor = nullptr;  // yalnızca kaska yansıyan göstergede
 		};
 
@@ -170,17 +184,22 @@ namespace
 				return Part;
 			};
 			const FQuat Turn = Aim.Quaternion();
-			Add(TEXT("/Engine/BasicShapes/Cube.Cube"), FTransform(Turn, At - Turn.GetAxisX() * 0.9, FVector(0.016, Width + 0.012, Height + 0.012)), Loader.Material(SimJson::Text(Item, TEXT("frame"), TEXT("/Game/AssetStore/Ana/MI_Pano"))));
+			if (!SimJson::Text(Item, TEXT("look")).EndsWith(TEXT("M_Hud")))  // ön camın arkası açıktır
+				Add(TEXT("/Engine/BasicShapes/Cube.Cube"), FTransform(Turn, At - Turn.GetAxisX() * 0.9, FVector(0.016, Width + 0.012, Height + 0.012)), Loader.Material(SimJson::Text(Item, TEXT("frame"), TEXT("/Game/AssetStore/Ana/MI_Pano"))));
 			UMaterialInstanceDynamic* Glass = UMaterialInstanceDynamic::Create(Base, &Loader.Owner);
 			// Düzlemin üstü (+z) panonun yüzüne, dokunun yukarısı yukarıya gelir.
 			const FQuat Face = FRotationMatrix::MakeFromZX(Turn.GetAxisX(), -Turn.GetAxisZ()).ToQuat() * FQuat(FVector::ZAxisVector, -UE_HALF_PI);
 			Add(TEXT("/Engine/BasicShapes/Plane.Plane"), FTransform(Face, At, FVector(Width, Height, 1)), Glass);
+			// Ön camın göstergesi yönünü gövdeden bulur: eğik camın eksenleri malzemeye yazılır (ölçek, yerel eksene çevirmeyi geri alır).
+			Glass->SetVectorParameterValue(TEXT("Ileri"), FLinearColor(Face.GetAxisX() * Width));
+			Glass->SetVectorParameterValue(TEXT("Yana"), FLinearColor(Face.GetAxisY() * Height));
+			Glass->SetVectorParameterValue(TEXT("Yukari"), FLinearColor(Face.GetAxisZ()));
 			return Glass;
 		}
 
 		TArray<FScreen> Screens;
 		TArray<FVector2D> Trail;
-		double MaxRpm = 8000, RedRpm = 6500, MaxSpeed = 240, Age = 0;
+		double MaxRpm = 8000, RedRpm = 6500, MaxSpeed = 240;
 		bool bDrawn = false;
 	};
 }

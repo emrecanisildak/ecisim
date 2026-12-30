@@ -1,0 +1,366 @@
+{
+ "cell": 96,
+ "columns": 12,
+ "types": {
+  "sabit_kanat": {
+   "mavi": 0,
+   "kirmizi": 1,
+   "tarafsiz": 2
+  },
+  "savas_ucagi": {
+   "mavi": 3,
+   "kirmizi": 4,
+   "tarafsiz": 5
+  },
+  "f22": {
+   "mavi": 6,
+   "kirmizi": 7,
+   "tarafsiz": 8
+  },
+  "mig21": {
+   "mavi": 6,
+   "kirmizi": 7,
+   "tarafsiz": 8
+  },
+  "a10": {
+   "mavi": 9,
+   "kirmizi": 10,
+   "tarafsiz": 11
+  },
+  "a330_mrtt": {
+   "mavi": 12,
+   "kirmizi": 13,
+   "tarafsiz": 14
+  },
+  "c130j": {
+   "mavi": 15,
+   "kirmizi": 16,
+   "tarafsiz": 17
+  },
+  "c17": {
+   "mavi": 15,
+   "kirmizi": 16,
+   "tarafsiz": 17
+  },
+  "c295": {
+   "mavi": 15,
+   "kirmizi": 16,
+   "tarafsiz": 17
+  },
+  "u28a": {
+   "mavi": 18,
+   "kirmizi": 19,
+   "tarafsiz": 20
+  },
+  "t6": {
+   "mavi": 21,
+   "kirmizi": 22,
+   "tarafsiz": 23
+  },
+  "l39": {
+   "mavi": 21,
+   "kirmizi": 22,
+   "tarafsiz": 23
+  },
+  "hurjet": {
+   "mavi": 21,
+   "kirmizi": 22,
+   "tarafsiz": 23
+  },
+  "e7t": {
+   "mavi": 24,
+   "kirmizi": 25,
+   "tarafsiz": 26
+  },
+  "a320": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "a321": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "a380": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "atr72_600": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "b737_800": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "b747_400": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "b777_300er": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "cessna172": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "cl415": {
+   "mavi": 27,
+   "kirmizi": 28,
+   "tarafsiz": 29
+  },
+  "iha": {
+   "mavi": 30,
+   "kirmizi": 31,
+   "tarafsiz": 32
+  },
+  "helikopter": {
+   "mavi": 33,
+   "kirmizi": 34,
+   "tarafsiz": 35
+  },
+  "ah1p": {
+   "mavi": 36,
+   "kirmizi": 37,
+   "tarafsiz": 38
+  },
+  "ah64d": {
+   "mavi": 36,
+   "kirmizi": 37,
+   "tarafsiz": 38
+  },
+  "t129": {
+   "mavi": 36,
+   "kirmizi": 37,
+   "tarafsiz": 38
+  },
+  "gokbey": {
+   "mavi": 39,
+   "kirmizi": 40,
+   "tarafsiz": 41
+  },
+  "as550": {
+   "mavi": 42,
+   "kirmizi": 43,
+   "tarafsiz": 44
+  },
+  "uh60m": {
+   "mavi": 39,
+   "kirmizi": 40,
+   "tarafsiz": 41
+  },
+  "ch47f": {
+   "mavi": 45,
+   "kirmizi": 46,
+   "tarafsiz": 47
+  },
+  "ka27": {
+   "mavi": 48,
+   "kirmizi": 49,
+   "tarafsiz": 50
+  },
+  "aw139": {
+   "mavi": 51,
+   "kirmizi": 52,
+   "tarafsiz": 53
+  },
+  "ec135": {
+   "mavi": 51,
+   "kirmizi": 52,
+   "tarafsiz": 53
+  },
+  "cok_rotorlu": {
+   "mavi": 54,
+   "kirmizi": 55,
+   "tarafsiz": 56
+  },
+  "kara_araci": {
+   "mavi": 57,
+   "kirmizi": 58,
+   "tarafsiz": 59
+  },
+  "m1025": {
+   "mavi": 60,
+   "kirmizi": 61,
+   "tarafsiz": 62
+  },
+  "m1083": {
+   "mavi": 60,
+   "kirmizi": 61,
+   "tarafsiz": 62
+  },
+  "cougar": {
+   "mavi": 63,
+   "kirmizi": 64,
+   "tarafsiz": 65
+  },
+  "btr80": {
+   "mavi": 66,
+   "kirmizi": 67,
+   "tarafsiz": 68
+  },
+  "m1126": {
+   "mavi": 66,
+   "kirmizi": 67,
+   "tarafsiz": 68
+  },
+  "m113": {
+   "mavi": 69,
+   "kirmizi": 70,
+   "tarafsiz": 71
+  },
+  "bmp2": {
+   "mavi": 72,
+   "kirmizi": 73,
+   "tarafsiz": 74
+  },
+  "m2a2": {
+   "mavi": 72,
+   "kirmizi": 73,
+   "tarafsiz": 74
+  },
+  "leopard2a4": {
+   "mavi": 75,
+   "kirmizi": 76,
+   "tarafsiz": 77
+  },
+  "m1a2": {
+   "mavi": 75,
+   "kirmizi": 76,
+   "tarafsiz": 77
+  },
+  "m60t": {
+   "mavi": 75,
+   "kirmizi": 76,
+   "tarafsiz": 77
+  },
+  "altay": {
+   "mavi": 75,
+   "kirmizi": 76,
+   "tarafsiz": 77
+  },
+  "m60a3": {
+   "mavi": 75,
+   "kirmizi": 76,
+   "tarafsiz": 77
+  },
+  "zma15": {
+   "mavi": 72,
+   "kirmizi": 73,
+   "tarafsiz": 74
+  },
+  "hisar_a": {
+   "mavi": 78,
+   "kirmizi": 79,
+   "tarafsiz": 80
+  },
+  "kaplan_sta": {
+   "mavi": 81,
+   "kirmizi": 82,
+   "tarafsiz": 83
+  },
+  "kirpi2": {
+   "mavi": 63,
+   "kirmizi": 64,
+   "tarafsiz": 65
+  },
+  "vuran": {
+   "mavi": 63,
+   "kirmizi": 64,
+   "tarafsiz": 65
+  },
+  "cobra2": {
+   "mavi": 63,
+   "kirmizi": 64,
+   "tarafsiz": 65
+  },
+  "pars_alpha": {
+   "mavi": 84,
+   "kirmizi": 85,
+   "tarafsiz": 86
+  },
+  "t122": {
+   "mavi": 87,
+   "kirmizi": 88,
+   "tarafsiz": 89
+  },
+  "t72": {
+   "mavi": 75,
+   "kirmizi": 76,
+   "tarafsiz": 77
+  },
+  "t90m": {
+   "mavi": 75,
+   "kirmizi": 76,
+   "tarafsiz": 77
+  },
+  "t155": {
+   "mavi": 90,
+   "kirmizi": 91,
+   "tarafsiz": 92
+  },
+  "m142": {
+   "mavi": 93,
+   "kirmizi": 94,
+   "tarafsiz": 95
+  },
+  "otomobil": {
+   "mavi": 96,
+   "kirmizi": 97,
+   "tarafsiz": 98
+  },
+  "pikap": {
+   "mavi": 99,
+   "kirmizi": 100,
+   "tarafsiz": 101
+  },
+  "otobus": {
+   "mavi": 102,
+   "kirmizi": 103,
+   "tarafsiz": 104
+  },
+  "kutu_kamyon": {
+   "mavi": 105,
+   "kirmizi": 106,
+   "tarafsiz": 107
+  },
+  "tir": {
+   "mavi": 108,
+   "kirmizi": 109,
+   "tarafsiz": 110
+  },
+  "insan": {
+   "mavi": 111,
+   "kirmizi": 112,
+   "tarafsiz": 113
+  },
+  "sivil": {
+   "mavi": 114,
+   "kirmizi": 115,
+   "tarafsiz": 116
+  },
+  "sivil_pilot": {
+   "mavi": 114,
+   "kirmizi": 115,
+   "tarafsiz": 116
+  },
+  "itfaiyeci": {
+   "mavi": 117,
+   "kirmizi": 118,
+   "tarafsiz": 119
+  },
+  "polis": {
+   "mavi": 120,
+   "kirmizi": 121,
+   "tarafsiz": 122
+  }
+ }
+}

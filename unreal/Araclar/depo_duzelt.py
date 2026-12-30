@@ -15,8 +15,8 @@ import bpy
 sys.path.insert(0, os.path.join(bpy.utils.system_resource("SCRIPTS"), "addons_core"))
 from io_scene_fbx import encode_bin, parse_fbx  # noqa: E402
 
-# Kokpitin ön bölmesi: x'te düz, 64 yüzlü tek parça. Üst kenarı gözün üstüne çıkıp ön camı kapatıyordu; panelin arkasına indirilir.
-FIXES = {"02_Hava_Araclari/Yolcu_Ucaklari/Yolcu_08": {"object": "Govde", "x": 30.19, "faces": 64, "top": 7.9}}
+# dosya yolu: {"object", "x", "faces", "top"}: x'te düz duran, bu sayıda yüzü olan bölmenin üst kenarı top'a indirilir. Düzeltilen eski 747 depodan kalktı, liste boş.
+FIXES = {}
 
 
 def plates(points, faces, fix, scale):

@@ -1,0 +1,3369 @@
+{
+ "A10_01": {
+  "hud": [
+   {
+    "at_m": [
+     5.252,
+     0,
+     3.16
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    4.756,
+    0.03,
+    2.653
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     4.328,
+     -0.32,
+     2.575
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     4.806,
+     0,
+     2.233
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "A320_01": {
+  "moving": [
+   {
+    "at_m": [
+     16.506,
+     -0.0,
+     3.777
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     16.336,
+     -1.038,
+     4.029
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     16.336,
+     1.038,
+     4.029
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   16.336,
+   1.038,
+   4.109
+  ],
+  "yedek": {
+   "at_m": [
+    16.944,
+    -0.1875,
+    4.1583
+   ],
+   "height_m": 0.0449,
+   "pitch_deg": 14,
+   "width_m": 0.132
+  }
+ },
+ "A321_01": {
+  "moving": [
+   {
+    "at_m": [
+     20.776,
+     -0.0,
+     3.777
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     20.606,
+     -1.038,
+     4.029
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     20.606,
+     1.038,
+     4.029
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   20.606,
+   1.038,
+   4.109
+  ],
+  "yedek": {
+   "at_m": [
+    21.214,
+    -0.1875,
+    4.1583
+   ],
+   "height_m": 0.0449,
+   "pitch_deg": 14,
+   "width_m": 0.132
+  }
+ },
+ "A330_01": {
+  "moving": [
+   {
+    "at_m": [
+     27.406,
+     -0.0,
+     5.197
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     27.236,
+     -1.038,
+     5.449
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     27.236,
+     1.038,
+     5.449
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   27.236,
+   1.038,
+   5.529
+  ],
+  "yedek": {
+   "at_m": [
+    27.844,
+    -0.1875,
+    5.5783
+   ],
+   "height_m": 0.0449,
+   "pitch_deg": 14,
+   "width_m": 0.132
+  }
+ },
+ "A380_01": {
+  "moving": [
+   {
+    "at_m": [
+     33.843,
+     0.045,
+     6.411
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.843,
+     0.015,
+     6.411
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.843,
+     -0.015,
+     6.411
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.843,
+     -0.045,
+     6.411
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.653,
+     -1.058,
+     6.67
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.653,
+     1.058,
+     6.67
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   33.653,
+   1.058,
+   6.75
+  ],
+  "yedek": {
+   "at_m": [
+    34.2821,
+    -0.1913,
+    6.798
+   ],
+   "height_m": 0.0462,
+   "pitch_deg": 14,
+   "width_m": 0.136
+  }
+ },
+ "AH1P_01": {
+  "moving": [
+   {
+    "at_m": [
+     1.744,
+     0.017,
+     0.993
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.054,
+     -0.252,
+     1.364
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "AH64D_01": {
+  "moving": [
+   {
+    "at_m": [
+     2.032,
+     0.018,
+     1.586
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.327,
+     -0.266,
+     1.955
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "AS550_01": {
+  "moving": [
+   {
+    "at_m": [
+     1.824,
+     -0.271,
+     0.495
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.186,
+     -0.571,
+     0.91
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.824,
+     0.331,
+     0.495
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.186,
+     0.031,
+     0.91
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "ATR72_01": {
+  "moving": [
+   {
+    "at_m": [
+     11.481,
+     -0.0,
+     2.022
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     11.506,
+     -0.477,
+     2.194
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     11.506,
+     0.477,
+     2.194
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    11.9118,
+    -0.1722,
+    2.3793
+   ],
+   "height_m": 0.0399,
+   "pitch_deg": 14,
+   "width_m": 0.117
+  }
+ },
+ "AW139_01": {
+  "moving": [
+   {
+    "at_m": [
+     2.849,
+     -0.426,
+     0.737
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.208,
+     -0.726,
+     1.153
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.849,
+     0.486,
+     0.737
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.208,
+     0.186,
+     1.153
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "B737_01": {
+  "moving": [
+   {
+    "at_m": [
+     17.448,
+     -0.0,
+     2.954
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     17.49,
+     -0.45,
+     3.118
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     17.49,
+     0.45,
+     3.118
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    17.8757,
+    -0.1645,
+    3.2999
+   ],
+   "height_m": 0.0373,
+   "pitch_deg": 14,
+   "width_m": 0.11
+  }
+ },
+ "B747_01": {
+  "moving": [
+   {
+    "at_m": [
+     29.706,
+     0.045,
+     8.017
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.706,
+     0.015,
+     8.017
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.706,
+     -0.015,
+     8.017
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.706,
+     -0.045,
+     8.017
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.699,
+     -0.519,
+     8.204
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.699,
+     0.519,
+     8.204
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    30.144,
+    -0.1875,
+    8.3983
+   ],
+   "height_m": 0.0449,
+   "pitch_deg": 14,
+   "width_m": 0.132
+  }
+ },
+ "B777_01": {
+  "moving": [
+   {
+    "at_m": [
+     34.697,
+     -0.0,
+     5.785
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     34.715,
+     -0.488,
+     5.961
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     34.715,
+     0.488,
+     5.961
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    35.1299,
+    -0.176,
+    6.1491
+   ],
+   "height_m": 0.0411,
+   "pitch_deg": 14,
+   "width_m": 0.121
+  }
+ },
+ "C130_01": {
+  "moving": [
+   {
+    "at_m": [
+     12.606,
+     0.045,
+     2.777
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.606,
+     0.015,
+     2.777
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.606,
+     -0.015,
+     2.777
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.606,
+     -0.045,
+     2.777
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.599,
+     -0.519,
+     2.964
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.599,
+     0.519,
+     2.964
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    13.044,
+    -0.1875,
+    3.1583
+   ],
+   "height_m": 0.0449,
+   "pitch_deg": 14,
+   "width_m": 0.132
+  }
+ },
+ "C172_01": {
+  "moving": [
+   {
+    "at_m": [
+     0.834,
+     -0.27,
+     1.533
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     0.834,
+     0.27,
+     1.533
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ]
+ },
+ "C17_01": {
+  "moving": [
+   {
+    "at_m": [
+     24.193,
+     0.045,
+     4.401
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     24.193,
+     0.015,
+     4.401
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     24.193,
+     -0.015,
+     4.401
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     24.193,
+     -0.045,
+     4.401
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     24.178,
+     -0.53,
+     4.591
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     24.178,
+     0.53,
+     4.591
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    24.6321,
+    -0.1913,
+    4.788
+   ],
+   "height_m": 0.0462,
+   "pitch_deg": 14,
+   "width_m": 0.136
+  }
+ },
+ "C295_01": {
+  "moving": [
+   {
+    "at_m": [
+     9.566,
+     -0.0,
+     2.147
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     9.578,
+     -0.493,
+     2.325
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     9.578,
+     0.493,
+     2.325
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    9.9989,
+    -0.1779,
+    2.5139
+   ],
+   "height_m": 0.0417,
+   "pitch_deg": 14,
+   "width_m": 0.123
+  }
+ },
+ "CH47F_01": {
+  "moving": [
+   {
+    "at_m": [
+     6.391,
+     -0.44,
+     1.578
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     5.733,
+     -0.74,
+     1.994
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   },
+   {
+    "at_m": [
+     6.391,
+     0.5,
+     1.578
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     5.733,
+     0.2,
+     1.994
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "CL415_01": {
+  "moving": [
+   {
+    "at_m": [
+     7.082,
+     -0.0,
+     2.661
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     7.087,
+     -0.503,
+     2.843
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     7.087,
+     0.503,
+     2.843
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    7.5169,
+    -0.1817,
+    3.0337
+   ],
+   "height_m": 0.043,
+   "pitch_deg": 14,
+   "width_m": 0.127
+  }
+ },
+ "E7T_01": {
+  "moving": [
+   {
+    "at_m": [
+     14.398,
+     -0.0,
+     2.954
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     14.44,
+     -0.45,
+     3.118
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     14.44,
+     0.45,
+     3.118
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    14.8257,
+    -0.1645,
+    3.2999
+   ],
+   "height_m": 0.0373,
+   "pitch_deg": 14,
+   "width_m": 0.11
+  }
+ },
+ "EC135_01": {
+  "moving": [
+   {
+    "at_m": [
+     1.914,
+     -0.323,
+     0.479
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.289,
+     -0.623,
+     0.893
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.914,
+     0.383,
+     0.479
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.289,
+     0.083,
+     0.893
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "Egitim_01": {
+  "hud": [
+   {
+    "at_m": [
+     1.504,
+     0,
+     2.531
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   },
+   {
+    "at_m": [
+     0.034,
+     0,
+     2.631
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    1.161,
+    0.03,
+    1.969
+   ],
+   [
+    -0.339,
+    0.03,
+    2.089
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     0.771,
+     -0.291,
+     1.995
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.211,
+     0,
+     1.549
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     -0.729,
+     -0.291,
+     1.995
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     -0.289,
+     0,
+     1.669
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "Egitim_02": {
+  "hud": [
+   {
+    "at_m": [
+     3.352,
+     0,
+     2.359
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   },
+   {
+    "at_m": [
+     1.832,
+     0,
+     2.449
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    2.94,
+    0.03,
+    1.852
+   ],
+   [
+    1.456,
+    0.03,
+    1.942
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.521,
+     -0.313,
+     1.78
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.99,
+     0,
+     1.432
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.045,
+     -0.306,
+     1.78
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     1.506,
+     0,
+     1.522
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "F16_01": {
+  "hud": [
+   {
+    "at_m": [
+     3.912,
+     0,
+     2.62
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.998,
+     -0.32,
+     2.04
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.06,
+     0.308,
+     2.097
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "F22_01": {
+  "hud": [
+   {
+    "at_m": [
+     4.832,
+     0,
+     2.891
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "moving": [
+   {
+    "at_m": [
+     3.989,
+     -0.272,
+     2.369
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     4.046,
+     0.476,
+     2.426
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "FA18_01": {
+  "hud": [
+   {
+    "at_m": [
+     4.797,
+     0,
+     3.067
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   },
+   {
+    "at_m": [
+     3.521,
+     0,
+     3.12
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    4.394,
+    0.03,
+    2.597
+   ],
+   [
+    3.162,
+    0.03,
+    2.649
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     4.016,
+     -0.281,
+     2.529
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     4.444,
+     0,
+     2.177
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.784,
+     -0.281,
+     2.529
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     3.212,
+     0,
+     2.229
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "GRIPEN_01": {
+  "hud": [
+   {
+    "at_m": [
+     3.347,
+     0,
+     2.423
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    2.91,
+    0.03,
+    1.947
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.524,
+     -0.288,
+     1.882
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.96,
+     0,
+     1.527
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "HURJET_01": {
+  "hud": [
+   {
+    "at_m": [
+     4.139,
+     0,
+     2.478
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   },
+   {
+    "at_m": [
+     2.703,
+     0,
+     2.653
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    3.694,
+    0.03,
+    1.98
+   ],
+   [
+    2.321,
+    0.03,
+    2.155
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     3.295,
+     -0.297,
+     2.012
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.744,
+     0,
+     1.56
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.932,
+     -0.29,
+     2.012
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     2.371,
+     0,
+     1.735
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "Hafif_01": {
+  "moving": [
+   {
+    "at_m": [
+     0.722,
+     -0.27,
+     1.383
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     0.722,
+     0.27,
+     1.383
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ]
+ },
+ "HavaYolu_DLH": {
+  "moving": [
+   {
+    "at_m": [
+     29.706,
+     0.045,
+     8.017
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.706,
+     0.015,
+     8.017
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.706,
+     -0.015,
+     8.017
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.706,
+     -0.045,
+     8.017
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.699,
+     -0.519,
+     8.204
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     29.699,
+     0.519,
+     8.204
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    30.144,
+    -0.1875,
+    8.3983
+   ],
+   "height_m": 0.0449,
+   "pitch_deg": 14,
+   "width_m": 0.132
+  }
+ },
+ "HavaYolu_KLM": {
+  "moving": [
+   {
+    "at_m": [
+     17.448,
+     -0.0,
+     2.954
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     17.49,
+     -0.45,
+     3.118
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     17.49,
+     0.45,
+     3.118
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    17.8757,
+    -0.1645,
+    3.2999
+   ],
+   "height_m": 0.0373,
+   "pitch_deg": 14,
+   "width_m": 0.11
+  }
+ },
+ "HavaYolu_PGS": {
+  "moving": [
+   {
+    "at_m": [
+     16.506,
+     -0.0,
+     3.777
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     16.336,
+     -1.038,
+     4.029
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     16.336,
+     1.038,
+     4.029
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   16.336,
+   1.038,
+   4.109
+  ],
+  "yedek": {
+   "at_m": [
+    16.944,
+    -0.1875,
+    4.1583
+   ],
+   "height_m": 0.0449,
+   "pitch_deg": 14,
+   "width_m": 0.132
+  }
+ },
+ "HavaYolu_THY": {
+  "moving": [
+   {
+    "at_m": [
+     34.697,
+     -0.0,
+     5.785
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     34.715,
+     -0.488,
+     5.961
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     34.715,
+     0.488,
+     5.961
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    35.1299,
+    -0.176,
+    6.1491
+   ],
+   "height_m": 0.0411,
+   "pitch_deg": 14,
+   "width_m": 0.121
+  }
+ },
+ "HavaYolu_UAE": {
+  "moving": [
+   {
+    "at_m": [
+     33.843,
+     0.045,
+     6.411
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.843,
+     0.015,
+     6.411
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.843,
+     -0.015,
+     6.411
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.843,
+     -0.045,
+     6.411
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.653,
+     -1.058,
+     6.67
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.653,
+     1.058,
+     6.67
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   33.653,
+   1.058,
+   6.75
+  ],
+  "yedek": {
+   "at_m": [
+    34.2821,
+    -0.1913,
+    6.798
+   ],
+   "height_m": 0.0462,
+   "pitch_deg": 14,
+   "width_m": 0.136
+  }
+ },
+ "KA27_01": {
+  "moving": [
+   {
+    "at_m": [
+     2.881,
+     -0.364,
+     0.843
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.261,
+     -0.664,
+     1.257
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.881,
+     0.424,
+     0.843
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.261,
+     0.124,
+     1.257
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "Kargo_01": {
+  "moving": [
+   {
+    "at_m": [
+     12.113,
+     0.045,
+     3.216
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.113,
+     0.015,
+     3.216
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.113,
+     -0.015,
+     3.216
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.113,
+     -0.045,
+     3.216
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.049,
+     -0.583,
+     3.424
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     12.049,
+     0.583,
+     3.424
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    12.5518,
+    -0.2104,
+    3.6316
+   ],
+   "height_m": 0.051,
+   "pitch_deg": 14,
+   "width_m": 0.15
+  }
+ },
+ "Kargo_02": {
+  "moving": [
+   {
+    "at_m": [
+     22.574,
+     0.045,
+     5.298
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     22.574,
+     0.015,
+     5.298
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     22.574,
+     -0.015,
+     5.298
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     22.574,
+     -0.045,
+     5.298
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     22.439,
+     -0.662,
+     5.533
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     22.439,
+     0.662,
+     5.533
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    23.0138,
+    -0.2391,
+    5.7571
+   ],
+   "height_m": 0.051,
+   "pitch_deg": 14,
+   "width_m": 0.15
+  }
+ },
+ "Kargo_03": {
+  "moving": [
+   {
+    "at_m": [
+     10.128,
+     -0.0,
+     2.188
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     10.113,
+     -0.53,
+     2.377
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     10.113,
+     0.53,
+     2.377
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    10.5673,
+    -0.1913,
+    2.5745
+   ],
+   "height_m": 0.0462,
+   "pitch_deg": 14,
+   "width_m": 0.136
+  }
+ },
+ "L39_01": {
+  "hud": [
+   {
+    "at_m": [
+     3.277,
+     0,
+     2.429
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   },
+   {
+    "at_m": [
+     1.909,
+     0,
+     2.51
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    2.899,
+    0.03,
+    1.952
+   ],
+   [
+    1.562,
+    0.03,
+    2.033
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.52,
+     -0.282,
+     1.887
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.949,
+     0,
+     1.532
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.191,
+     -0.276,
+     1.887
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     1.612,
+     0,
+     1.613
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "MIG21_01": {
+  "lovye": [
+   [
+    2.651,
+    0.03,
+    2.063
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.323,
+     -0.243,
+     2.02
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.701,
+     0,
+     1.643
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "MIRAGE_01": {
+  "hud": [
+   {
+    "at_m": [
+     3.651,
+     0,
+     2.582
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   },
+   {
+    "at_m": [
+     2.447,
+     0,
+     2.634
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    3.281,
+    0.03,
+    2.118
+   ],
+   [
+    2.125,
+    0.03,
+    2.169
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.911,
+     -0.275,
+     2.056
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.331,
+     0,
+     1.698
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.763,
+     -0.269,
+     2.056
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     2.175,
+     0,
+     1.749
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "OzelGorev_02": {
+  "moving": [
+   {
+    "at_m": [
+     26.037,
+     -0.0,
+     5.43
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     25.69,
+     -1.208,
+     5.743
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     25.69,
+     1.208,
+     5.743
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   25.69,
+   1.208,
+   5.823
+  ],
+  "yedek": {
+   "at_m": [
+    26.4761,
+    -0.22,
+    5.8599
+   ],
+   "height_m": 0.051,
+   "pitch_deg": 14,
+   "width_m": 0.15
+  }
+ },
+ "PC12_01": {
+  "moving": [
+   {
+    "at_m": [
+     4.381,
+     0,
+     1.713
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     4.266,
+     -0.36,
+     1.866
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     4.266,
+     0.36,
+     1.866
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    4.5767,
+    -0.1343,
+    2.0136
+   ],
+   "height_m": 0.0282,
+   "pitch_deg": 14,
+   "width_m": 0.083
+  }
+ },
+ "SU35_01": {
+  "hud": [
+   {
+    "at_m": [
+     5.772,
+     0,
+     3.512
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    5.316,
+    0.03,
+    3.042
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     4.938,
+     -0.281,
+     2.974
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     5.366,
+     0,
+     2.622
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "Savas_01": {
+  "hud": [
+   {
+    "at_m": [
+     3.912,
+     0,
+     2.62
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.998,
+     -0.32,
+     2.04
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.06,
+     0.308,
+     2.097
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "Savas_02": {
+  "hud": [
+   {
+    "at_m": [
+     3.632,
+     0,
+     2.52
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    3.156,
+    0.03,
+    2.013
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.728,
+     -0.32,
+     1.94
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.206,
+     0,
+     1.593
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "Savas_03": {
+  "hud": [
+   {
+    "at_m": [
+     3.912,
+     0,
+     2.97
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    3.426,
+    0.03,
+    2.463
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.998,
+     -0.32,
+     2.39
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.476,
+     0,
+     2.043
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "Savas_04": {
+  "hud": [
+   {
+    "at_m": [
+     5.252,
+     0,
+     3.03
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "moving": [
+   {
+    "at_m": [
+     4.278,
+     -0.32,
+     2.45
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     4.34,
+     0.575,
+     2.507
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "Savas_06": {
+  "hud": [
+   {
+    "at_m": [
+     5.832,
+     0,
+     3.62
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    5.326,
+    0.03,
+    3.113
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     4.898,
+     -0.32,
+     3.035
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     5.376,
+     0,
+     2.693
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "Savas_07": {
+  "hud": [
+   {
+    "at_m": [
+     4.172,
+     0,
+     2.64
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   },
+   {
+    "at_m": [
+     2.772,
+     0,
+     2.7
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    3.756,
+    0.03,
+    2.133
+   ],
+   [
+    2.41,
+    0.03,
+    2.193
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     3.328,
+     -0.32,
+     2.06
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.806,
+     0,
+     1.713
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.991,
+     -0.313,
+     2.06
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     2.46,
+     0,
+     1.773
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "Savas_08": {
+  "hud": [
+   {
+    "at_m": [
+     4.802,
+     0,
+     3.13
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   },
+   {
+    "at_m": [
+     3.352,
+     0,
+     3.19
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    4.356,
+    0.03,
+    2.623
+   ],
+   [
+    2.956,
+    0.03,
+    2.683
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     3.928,
+     -0.32,
+     2.545
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     4.406,
+     0,
+     2.203
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.528,
+     -0.32,
+     2.545
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     3.006,
+     0,
+     2.263
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "Savas_09": {
+  "hud": [
+   {
+    "at_m": [
+     5.252,
+     0,
+     3.16
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    4.756,
+    0.03,
+    2.653
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     4.328,
+     -0.32,
+     2.575
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     4.806,
+     0,
+     2.233
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "Savas_10": {
+  "lovye": [
+   [
+    3.145,
+    0.03,
+    2.112
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     2.752,
+     -0.292,
+     2.059
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.195,
+     0,
+     1.692
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "T129_01": {
+  "moving": [
+   {
+    "at_m": [
+     1.889,
+     0.017,
+     1.339
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.194,
+     -0.257,
+     1.71
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "T625_01": {
+  "moving": [
+   {
+    "at_m": [
+     3.268,
+     -0.436,
+     0.937
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.623,
+     -0.736,
+     1.353
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.268,
+     0.496,
+     0.937
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.623,
+     0.196,
+     1.353
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "T6_01": {
+  "lovye": [
+   [
+    1.142,
+    0.03,
+    1.811
+   ],
+   [
+    -0.328,
+    0.03,
+    1.928
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     0.759,
+     -0.285,
+     1.835
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     1.192,
+     0,
+     1.391
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     -0.711,
+     -0.285,
+     1.835
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 1
+   },
+   {
+    "at_m": [
+     -0.278,
+     0,
+     1.508
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 1
+   }
+  ]
+ },
+ "TYPHOON_01": {
+  "hud": [
+   {
+    "at_m": [
+     3.836,
+     0,
+     3.103
+    ],
+    "height_m": 0.165,
+    "pitch_deg": 24,
+    "width_m": 0.215
+   }
+  ],
+  "lovye": [
+   [
+    3.39,
+    0.03,
+    2.627
+   ]
+  ],
+  "moving": [
+   {
+    "at_m": [
+     3.004,
+     -0.288,
+     2.562
+    ],
+    "mesh": "GazKolu",
+    "role": "gaz",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.44,
+     0,
+     2.207
+    ],
+    "mesh": "Lovye",
+    "role": "lovye",
+    "row": 0
+   }
+  ]
+ },
+ "Turboprop_01": {
+  "moving": [
+   {
+    "at_m": [
+     11.516,
+     -0.0,
+     2.658
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     11.525,
+     -0.504,
+     2.839
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     11.525,
+     0.504,
+     2.839
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    11.9555,
+    -0.1817,
+    3.0304
+   ],
+   "height_m": 0.0432,
+   "pitch_deg": 14,
+   "width_m": 0.127
+  }
+ },
+ "Turboprop_04": {
+  "moving": [
+   {
+    "at_m": [
+     3.37,
+     0,
+     1.742
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.227,
+     -0.36,
+     1.911
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.227,
+     0.36,
+     1.911
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    3.5747,
+    -0.1492,
+    2.0651
+   ],
+   "height_m": 0.0332,
+   "pitch_deg": 14,
+   "width_m": 0.098
+  }
+ },
+ "UH60M_01": {
+  "moving": [
+   {
+    "at_m": [
+     3.024,
+     -0.45,
+     0.662
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.362,
+     -0.75,
+     1.078
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   },
+   {
+    "at_m": [
+     3.024,
+     0.51,
+     0.662
+    ],
+    "mesh": "Siklik",
+    "role": "siklik",
+    "row": 0
+   },
+   {
+    "at_m": [
+     2.362,
+     0.21,
+     1.078
+    ],
+    "mesh": "Kolektif",
+    "role": "kolektif",
+    "row": 0
+   }
+  ]
+ },
+ "Yangin_01": {
+  "moving": [
+   {
+    "at_m": [
+     6.85,
+     -0.0,
+     2.309
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     6.873,
+     -0.488,
+     2.484
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     6.873,
+     0.488,
+     2.484
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    7.2889,
+    -0.176,
+    2.6722
+   ],
+   "height_m": 0.0414,
+   "pitch_deg": 14,
+   "width_m": 0.122
+  }
+ },
+ "Yolcu_01": {
+  "moving": [
+   {
+    "at_m": [
+     16.145,
+     -0.0,
+     4.071
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     15.955,
+     -1.058,
+     4.33
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     15.955,
+     1.058,
+     4.33
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   15.955,
+   1.058,
+   4.41
+  ],
+  "yedek": {
+   "at_m": [
+    16.5841,
+    -0.1913,
+    4.458
+   ],
+   "height_m": 0.0462,
+   "pitch_deg": 14,
+   "width_m": 0.136
+  }
+ },
+ "Yolcu_02": {
+  "moving": [
+   {
+    "at_m": [
+     17.151,
+     -0.0,
+     3.928
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     17.136,
+     -0.53,
+     4.118
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     17.136,
+     0.53,
+     4.118
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    17.59,
+    -0.1913,
+    4.3153
+   ],
+   "height_m": 0.0462,
+   "pitch_deg": 14,
+   "width_m": 0.136
+  }
+ },
+ "Yolcu_05": {
+  "moving": [
+   {
+    "at_m": [
+     33.325,
+     -0.0,
+     6.125
+    ],
+    "mesh": "GucKoluCift",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.214,
+     -0.636,
+     6.352
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     33.214,
+     0.636,
+     6.352
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    33.7643,
+    -0.2296,
+    6.5699
+   ],
+   "height_m": 0.051,
+   "pitch_deg": 14,
+   "width_m": 0.15
+  }
+ },
+ "Yolcu_07": {
+  "moving": [
+   {
+    "at_m": [
+     31.779,
+     0.045,
+     6.959
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     31.779,
+     0.015,
+     6.959
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     31.779,
+     -0.015,
+     6.959
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     31.779,
+     -0.045,
+     6.959
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     31.38,
+     -1.258,
+     7.291
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   },
+   {
+    "at_m": [
+     31.38,
+     1.258,
+     7.291
+    ],
+    "mesh": "YanKol",
+    "role": "lovye",
+    "row": 0
+   }
+  ],
+  "yan_kol": [
+   31.38,
+   1.258,
+   7.371
+  ],
+  "yedek": {
+   "at_m": [
+    32.2183,
+    -0.2296,
+    7.4043
+   ],
+   "height_m": 0.051,
+   "pitch_deg": 14,
+   "width_m": 0.15
+  }
+ },
+ "Yolcu_08": {
+  "moving": [
+   {
+    "at_m": [
+     27.781,
+     0.045,
+     8.054
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     27.781,
+     0.015,
+     8.054
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     27.781,
+     -0.015,
+     8.054
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     27.781,
+     -0.045,
+     8.054
+    ],
+    "mesh": "GucKolu",
+    "role": "guc",
+    "row": 0
+   },
+   {
+    "at_m": [
+     27.67,
+     -0.636,
+     8.281
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   },
+   {
+    "at_m": [
+     27.67,
+     0.636,
+     8.281
+    ],
+    "mesh": "Simit",
+    "role": "simit",
+    "row": 0
+   }
+  ],
+  "yedek": {
+   "at_m": [
+    28.2203,
+    -0.2296,
+    8.4993
+   ],
+   "height_m": 0.051,
+   "pitch_deg": 14,
+   "width_m": 0.15
+  }
+ }
+}
