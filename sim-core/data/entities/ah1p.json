@@ -70,7 +70,12 @@
     { "name": "kanat_ic_sag", "at_m": [0.2, -1.08, -0.65], "max_mass_kg": 320, "accepts": ["store", "tank", "pod"] },
     { "name": "kanat_dis_sag", "at_m": [0.2, -1.52, -0.65], "max_mass_kg": 320, "accepts": ["store", "tank", "pod"] }
   ],
+  "decoys": [
+    { "name": "flare", "count": 30, "salvo": 4, "together": 2, "interval_s": 0.4 },
+    { "name": "chaff", "count": 30, "salvo": 4, "together": 2, "interval_s": 0.4 }
+  ],
   "sources": {
+    "decoys": { "status": "estimated", "source": "Yer tutucu: sayısı ve dizisi gerçek değer değildir" },
     "seats.pilot.entry_m": { "status": "estimated", "source": "Kanopi kapısının yanı; süre tahmin" },
     "seats.pilot.entry_s": { "status": "estimated", "source": "Kanopi kapısının yanı; süre tahmin" },
     "seats.nisanci.entry_m": { "status": "estimated", "source": "Kanopi kapısının yanı; süre tahmin" },

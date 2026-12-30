@@ -265,6 +265,7 @@ struct ScenarioRun::Reader {
                 t.kind = node.Choice<K>("manoeuvre", {{"sert_donus", K::Break}, {"zikzak", K::Weave}, {"dalis", K::Dive}, {"uzaklas", K::Extend}}, "sert_donus");
                 if (node.Has("from")) t.from = Other(node, "from");
                 t.seconds = node.Number("seconds", 1, 600, 12);
+                t.decoys = node.Flag("decoys", true);
                 out = t;
                 break;
             }
@@ -373,6 +374,21 @@ struct ScenarioRun::Reader {
         const WeatherSample general = Weather(node);
         node.Close();
         run.world_.SetWeather(std::make_shared<ZonedWeather>(general, std::move(zones)));
+    }
+
+    void ReadEvents(Node& root) {
+        for (Node& node : root.List("events")) {
+            Happening h;
+            node.Choice<int>("type", {{"patlama", 0}});
+            node.Ignore("name");
+            h.at = node.Number("at_s", 0, 1e6);
+            h.every = node.Number("every_s", 0, 1e6, 0);
+            h.position = Place(node);
+            h.size = node.Number("size_m", 0.5, 60, 8);
+            h.kind = node.Choice<Burst::Kind>("kind", {{"patlayici", Burst::Kind::Blast}, {"yakit", Burst::Kind::Fuel}, {"carpma", Burst::Kind::Impact}}, "patlayici");
+            node.Close();
+            run.happenings_.push_back(h);
+        }
     }
 
     void ReadEntities(Node& root) {
@@ -494,6 +510,7 @@ ScenarioRun::ScenarioRun(const Json& scenario, const Region& region, std::shared
     reader.ReadClock(root);
     reader.ReadShapes(root);
     reader.ReadWeather(root);
+    reader.ReadEvents(root);
     reader.ReadEntities(root);
     root.Close();
 }
@@ -501,6 +518,11 @@ ScenarioRun::ScenarioRun(const Json& scenario, const Region& region, std::shared
 void ScenarioRun::Step() {
     for (Actor& actor : actors_)
         if (actor.mission) actor.mission->Update();
+    for (Happening& h : happenings_)
+        if (h.at >= 0 && world_.Time() >= h.at) {
+            world_.Explode(h.position, h.size, h.kind);
+            h.at = h.every > 0 ? h.at + h.every : -1;
+        }
     world_.Step();
     if (world_.StepCount() % kLightSteps != 1) return;
     const double sun = SunNow();

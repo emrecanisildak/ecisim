@@ -88,6 +88,7 @@ TUniquePtr<FSimVisualPart> MakeSimWash(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimVapors(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimBlurs(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimTracks(const FSimVisualLoader& Loader);
+TUniquePtr<FSimVisualPart> MakeSimDecoys(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimHeat(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimPerson(const FSimVisualLoader& Loader);
 TUniquePtr<FSimVisualPart> MakeSimCrew(const FSimVisualLoader& Loader);

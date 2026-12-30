@@ -926,6 +926,11 @@ def quad(id, model, blade, hide, eye, distance):
     return visual, {"lamps": lamps, "bones": bones}
 
 
+# Karşı tedbir kovanlarının ağzı, modelin ekseninde (kovanı çizilmiş türler). Yazılmayan uçakta yeri lüleden ve gövdenin boyundan bulunur.
+DECOYS = {"uh60m": [{"at_m": [-5.05, -0.72, 1.32], "way": [-0.1, -0.9, -0.35], "mirror": False}],
+          "t129": [{"at_m": [-4.90, 0.52, 1.78], "way": [-0.1, 0.9, -0.35], "mirror": False}]}
+
+
 def unmanned():
     """offset: çekirdekteki tekerlek noktasının, yay çökmüşken yerde duracağı yükseklik."""
     g = Layout(insansiz.TB2)
@@ -966,6 +971,8 @@ def main():
     more = unmanned()
     types.update(more[0])
     rigs.update(more[1])
+    for id, ports in DECOYS.items():
+        types[id]["decoys"] = ports
     people = {"yardimci_pilot": {"source": "07_Karakterler/Sivil_Pilotlar/FBX/SK_SivilPilot_02.fbx", "mesh": CIVIL[1], "animated": True, "dirt": 0}}
     note = "Araclar/gorsel_uret.py üretir, elle değiştirilmez. Alanların anlamı visuals.json'dadır. bone_offsets_m: modelde yanlış yerde duran kemiğin üst kemiğe göre kaydırılması (m). tracks: paletin bir bakla boyu ilerleyişini çizen biçim hedefi."
     with open(os.path.join(HERE, "..", "Data", "visuals_kutuphane.json"), "w", encoding="utf-8", newline="\n") as f:

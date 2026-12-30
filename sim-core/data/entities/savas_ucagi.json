@@ -6,5 +6,10 @@
   "seats": [
     { "name": "pilot", "needs": "savas_ucagi_pilotu" }
   ],
-  "control_law": { "type": "g_command" }
+  "decoys": [
+    { "name": "flare", "count": 60, "salvo": 4, "together": 2, "interval_s": 0.35 },
+    { "name": "chaff", "count": 60, "salvo": 4, "together": 2, "interval_s": 0.25 }
+  ],
+  "control_law": { "type": "g_command" },
+  "sources": { "decoys": { "status": "estimated", "source": "Yer tutucu: sayısı ve dizisi hiçbir uçağın gerçek değeri değildir" } }
 }

@@ -13,6 +13,7 @@
 #include "Misc/Paths.h"
 #include "../SimDemo.h"
 #include "SimEntity.h"
+#include "SimSensor.h"
 #include "SimWorldSubsystem.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -41,12 +42,12 @@ namespace
 			World->DestroyWorld(false);
 		}
 		// Efektler ve kişiler yalnızca bakan biri varken canlanır; kamerayı bu aracın yanına koyar.
-		void Watch(const ASimEntity& Entity) const
+		void Watch(const ASimEntity& Entity, const FVector& From = FVector(-600, -600, 300)) const
 		{
 			auto* Player = World->GetFirstPlayerController();
 			if (!Player) Player = World->SpawnActor<APlayerController>();
 			FMinimalViewInfo View;
-			View.Location = Entity.GetActorLocation() + FVector(-600, -600, 300);
+			View.Location = Entity.GetActorLocation() + From;
 			Player->PlayerCameraManager->SetCameraCachePOV(View);
 		}
 		ASimEntity* Spawn(const FString& Type, double Speed = 0, double Heading = 0) const
@@ -593,6 +594,67 @@ bool FSimEffectsTest::RunTest(const FString&)
 	Drone->Send(TEXT("auto_takeoff"), 1);
 	Test.Run(4);
 	TestEqual(TEXT("dönen dört pervane bulanık"), Shown(*Drone, TEXT("M_Pervane")).Num(), 4);
+	return true;
+}
+
+// Isı kamerasına giden liste, sahnede yanan her şeyin sayımıdır.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimDecoysTest, "EciSim.FisekPatlamaVeSicakIz", Flags)
+bool FSimDecoysTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Jet = Test.SpawnAircraft(600, 180, TEXT("f16_iki_tank"));
+	if (!TestNotNull(TEXT("f16"), Jet)) return false;
+	const auto Follow = [&](double Seconds)
+	{
+		for (double T = 0; T < Seconds; T += 0.1)
+		{
+			Test.Watch(*Jet, FVector(-150000, 0, 5000));  // ileri bakar: arkasında kalan ateş ısı kamerasına verilmez
+			Test.Run(0.1);
+		}
+	};
+	const auto Heat = [&]
+	{
+		FSimSensorFrame Frame;
+		Test.Sim->AddHeat(Frame);
+		return Frame;
+	};
+	const auto Burning = [&] { return Heat().Fires.FilterByPredicate([](const FSimHeatFire& F) { return F.bGlare; }).Num(); };
+	Follow(0.3);
+	TestEqual(TEXT("atılmadan ateş yok"), Heat().Fires.Num(), 0);
+	const double Left = Jet->GetReadout(TEXT("flare_left"));
+	TestTrue(TEXT("fişek atılır"), Jet->Send(TEXT("flare"), 1).IsEmpty());
+	Follow(1.8);
+	const double Fired = Left - Jet->GetReadout(TEXT("flare_left"));
+	AddInfo(FString::Printf(TEXT("atılan %.0f fişek, yanan %d"), Fired, Burning()));
+	TestTrue(TEXT("atılan her fişek yanar"), Fired > 0 && Burning() == FMath::RoundToInt32(Fired));
+	const FSimSensorFrame Flares = Heat();
+	TestTrue(TEXT("fişek uçağın arkasında kalır"), Flares.Fires.Num() > 0 && Jet->GetActorTransform().InverseTransformPosition(Flares.Fires[0].From).X < 0);
+	Follow(4);
+	TestEqual(TEXT("fişek yanıp biter"), Burning(), 0);
+
+	TestEqual(TEXT("iki tank bırakılır"), Jet->Jettison(), 2);
+	int32 Hits = 0;
+	for (double T = 0; T < 16 && Hits < 2; T += 0.1)
+	{
+		Follow(0.1);
+		Hits = FMath::Max(Hits, Heat().Blasts.Num());
+	}
+	TestEqual(TEXT("iki tank yere çarpar"), Hits, 2);
+	TestEqual(TEXT("çarpma sıcak iz bırakmaz"), Heat().Scars.Num(), 0);
+
+	const FVector Place = Jet->GetActorLocation() / 100;
+	GEngine->Exec(Test.World, *FString::Printf(TEXT("sim.patlat yakit 8 %.0f %.0f 0"), Place.X, Place.Y));
+	Follow(0.5);
+	const FSimSensorFrame Early = Heat();
+	const auto Fuel = [](const FSimSensorFrame& Frame) { return Frame.Blasts.FindByPredicate([](const FSimHeatBlast& B) { return B.SootRise > 0; }); };
+	if (!TestNotNull(TEXT("patlama görünür"), Fuel(Early))) return false;
+	TestTrue(TEXT("ateş topu yanar"), Fuel(Early)->Fire > 0.5f && Fuel(Early)->SootRise > 100);
+	TestEqual(TEXT("yerde sıcak iz kalır"), Early.Scars.Num(), 1);
+	Follow(12);
+	const FSimSensorFrame Late = Heat();
+	if (!TestNotNull(TEXT("bulut durur"), Fuel(Late))) return false;
+	TestTrue(TEXT("ateş söner, bulut soğur ve yükselir"), Fuel(Late)->Fire == 0 && Fuel(Late)->SootRise < 0.4f * Fuel(Early)->SootRise && Fuel(Late)->Top.Z > Fuel(Early)->Top.Z + 10);
+	TestTrue(TEXT("iz yavaş soğur"), Late.Scars[0].Rise > 0.5f * Early.Scars[0].Rise && Late.Scars[0].Rise < Early.Scars[0].Rise);
 	return true;
 }
 

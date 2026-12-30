@@ -411,6 +411,10 @@ struct EvadeRunner : Mission::Runner {
         const Reach& can = mover.Can();
         const double speed = std::max(can.fastest, can.slowest);
         double course = goal, height = altitude, load = can.load;
+        if (task.decoys && Elapsed() >= next_decoy) {
+            next_decoy += kDecoyEvery;
+            for (const char* name : {"flare", "chaff"}) world.Get(id).Send({name, 1, ""});  // taşımayan araç reddeder
+        }
         switch (task.kind) {
             case EvadeTask::Kind::Break: break;
             case EvadeTask::Kind::Weave: {
@@ -425,7 +429,8 @@ struct EvadeRunner : Mission::Runner {
         return false;
     }
     EvadeTask task;
-    double base = 0, goal = 0, altitude = 0;
+    double base = 0, goal = 0, altitude = 0, next_decoy = 0;
+    static constexpr double kDecoyEvery = 3;  // s
 };
 
 struct TakeoffRunner : Mission::Runner {

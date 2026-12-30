@@ -7,6 +7,7 @@ import sys
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ates_malzemesi
 import isik_profili
 import lod
 import malzemeler
@@ -150,6 +151,7 @@ def main():
                 raise RuntimeError(f"{name}: {clip['anim']} klip olarak alınamadı ({anim})")
     for kind in ("Alev", "Hud", "Ekran", "Ayna", "Duman", "Pervane", "Hale", "SuIzi", "Buhar", "Zemin", "Vizor"):
         masters.get(kind)
+    ates_malzemesi.kur()
     malzemeler.panel(masters)
     isik_profili.build(scratch)
     unreal.log("AKTARILDI hepsi")

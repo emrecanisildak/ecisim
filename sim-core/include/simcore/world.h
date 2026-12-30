@@ -25,6 +25,23 @@ struct SeatStatus {
     std::string cancelled;  // son biniş yarıda kaldıysa nedeni
 };
 
+// Havada bırakılmış, düşmekte olan yük.
+struct FallingStore {
+    std::uint32_t number = 0;
+    ReleasedStore store;
+};
+
+// Patlama veya sert çarpma. Yalnızca olayı bildirir: hasar hesaplanmaz, hiçbir varlık bundan etkilenmez.
+struct Burst {
+    enum class Kind { Blast, Fuel, Impact };  // patlayıcı, yanan yakıt, yalnızca toz kaldıran çarpma
+    std::uint32_t number = 0;  // olay sırası, 1'den
+    double time = 0;           // s
+    Vec3 position;             // dünya
+    double size = 0;           // m, ateş topunun yarıçapı; çarpmada toz bulutununki
+    Kind kind = Kind::Blast;
+    bool on_ground = true;
+};
+
 class World {
 public:
     static constexpr double kStep = 1.0 / 120.0;  // s
@@ -46,6 +63,11 @@ public:
     void SetThreads(int count);
     std::int64_t StepCount() const { return step_; }
     double Time() const { return static_cast<double>(step_) * kStep; }
+
+    // Size sıfırdan büyük olmalıdır; yerin altındaki nokta zemine çekilir.
+    void Explode(const Vec3& position, double size, Burst::Kind kind);
+    const std::vector<Burst>& Bursts() const { return bursts_; }        // son 64'ü, eskiden yeniye
+    const std::vector<FallingStore>& Falling() const { return falling_; }
 
     // Koltuk: ayır, biniş noktasına yürü, bin. Araç kalkarsa veya biri silinirse biniş yarıda kalır ve koltuk boşalır.
     CommandResult ReserveSeat(EntityId person, EntityId vehicle, const std::string& seat);
@@ -82,6 +104,7 @@ private:
     void SetAround(Environment& around, const Vec3& position) const;
     void RefreshAround();  // ortam değişince: kişinin komutu bir sonraki adımı beklemeden merdiveni ve engeli görür
     void UpdateSeats();
+    void UpdateFalling();
     State SeatState(const Entity& vehicle, const SeatInfo& seat) const;
     void PutOut(EntityId person, const std::string& why);  // koltuğu boşaltır, kişiyi biniş noktasına bırakır
 
@@ -96,6 +119,9 @@ private:
     std::vector<Slot> order_;                               // entities_ sırası
     std::unique_ptr<Workers> workers_;
     std::map<EntityId, SeatStatus> seats_;                  // kişi -> koltuk
+    std::vector<FallingStore> falling_;
+    std::vector<Burst> bursts_;
+    std::uint32_t falling_count_ = 0, burst_count_ = 0;
     EntityId next_id_ = 1;
     std::int64_t step_ = 0;
 };

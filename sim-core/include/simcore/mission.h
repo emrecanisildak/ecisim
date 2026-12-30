@@ -54,6 +54,7 @@ struct EvadeTask {
     Kind kind = Kind::Break;
     EntityId from = 0;   // 0: belli bir kaynak yok
     double seconds = 12;
+    bool decoys = true;  // taşıyan araç manevra boyunca aldatıcı atar
 };
 
 struct TakeoffTask {

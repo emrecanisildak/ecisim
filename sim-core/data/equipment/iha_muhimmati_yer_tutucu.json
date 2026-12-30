@@ -2,8 +2,9 @@
   "id": "iha_muhimmati_yer_tutucu",
   "type": "store",
   "display_name": "İHA mühimmatı yer tutucusu",
-  "note": "İşlevi yoktur: kütle, sürükleme ve güç. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
+  "note": "Kütle, sürükleme ve bırakılınca yere çarptığında görünen patlama; güdümü ve hasarı yoktur. Değerler deneme amaçlıdır, gerçek ürün verisi değildir.",
   "mass_kg": 50,
   "cda_m2": 0.022,
-  "releasable": true
+  "releasable": true,
+  "burst_m": 6
 }

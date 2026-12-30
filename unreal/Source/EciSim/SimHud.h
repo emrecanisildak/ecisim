@@ -23,6 +23,7 @@ private:
 	void DrawPerson(const ASimEntity& Person, const AEciSimPlayerController& Player);
 	void DrawList(const AEciSimPlayerController& Player);
 	void DrawEquipment(const ASimEntity& Vehicle, double Y);
+	static FString Decoys(const ASimEntity& Vehicle);  // kalan fişek ve folyo; yoksa boş
 	/** Alt kenardaki tuş listesi; gizliyken yalnızca F1 yazar. */
 	void Help(const AEciSimPlayerController& Player, const FString& First, const FString& Second);
 	void Box(double Alpha, double X, double Y, double Width, double Height);

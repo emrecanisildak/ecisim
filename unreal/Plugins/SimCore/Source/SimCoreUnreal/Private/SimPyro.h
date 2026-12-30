@@ -1,0 +1,117 @@
+// Atılan fişek ve folyo, bırakılan yük, patlama. Hepsi dünyanındır: atan uçak uzaklaşsa da dumanı yerinde kalır.
+// Ne zaman, nerede ve ne büyüklükte olduğunu çekirdek söyler; biçimler, parlaklıklar ve süreler görsel tahmindir.
+#pragma once
+
+#include "SimSensor.h"
+#include "SimSprites.h"
+
+class UDecalComponent;
+class UPointLightComponent;
+class UStaticMeshComponent;
+
+class FSimPyro
+{
+public:
+	/** Atıldığı an; cm, cm/s, sahnenin ekseninde. */
+	struct FLaunch
+	{
+		FVector At, Velocity, Wind;
+		double Floor = -UE_BIG_NUMBER;  // altındaki zeminin yüksekliği, biliniyorsa
+		uint32 Owner = 0;
+	};
+	void Flare(const FLaunch& From);
+	void Chaff(const FLaunch& From);
+	/** Uçağın arkasında dönen hava dumanı ve folyoyu kıvırır. Span: kanat açıklığı, cm; Power: dönen havanın gücü, cm²/s. */
+	void Trace(uint32 Owner, const FVector& At, const FVector& Right, const FVector& Up, double Span, double Power);
+	/** Alpha: çekirdeğin son iki adımı arasındaki yer; Flow: bu karede geçen simülasyon süresi, s; Dark: 0 gündüz, 1 gece. */
+	void Update(UWorld& World, const FSimWorldState& State, double Alpha, double Flow, double Dark);
+	/** State verilirse eski patlamalar yeniden başlamaz. */
+	void Clear(const FSimWorldState* State);
+
+	/** Isı kamerasına yanan parçaları, patlama bulutlarını ve ısınmış yerleri ekler. */
+	void AddHeat(FSimSensorFrame& Frame) const;
+
+	struct FCounts { int32 Flares = 0, Clouds = 0, Blasts = 0, Stores = 0, Scars = 0, Sprites = 0; };
+	FCounts Count() const;
+
+private:
+	struct FPoint
+	{
+		FVector At, Drift;
+		double Age, Strength, Along;  // Along: iz boyunca yer, m
+	};
+	struct FBody  // yanan veya savrulan parça, arkasında dumanıyla
+	{
+		FVector At, Velocity, Wind, Drift = FVector::ZeroVector;
+		double Floor = 0, Slow = 0;   // Slow: havanın yavaşlatması, 1/cm
+		double Age = 0, Burn = 4;     // s
+		double Candela = 0, Glow = 0;
+		double Tone = 0.8, Width = 20, Grow = 70, Opacity = 0.9, Last = 14;  // dumanın aklığı, cm, cm/√s, koyuluk, süre
+		double Along = 0, Seed = 0, Tidied = 0;
+		uint32 Owner = 0;
+		bool bFlare = true;
+		TArray<FPoint> Points;
+	};
+	struct FPuff
+	{
+		FVector At, Velocity, Wind;
+		double Age, Life, From, To, Opacity, Tone, Glow, Seed;  // From, To: cm
+	};
+	struct FCloud
+	{
+		FVector At, Velocity, Wind;
+		double Age, Life, Seed;
+		uint32 Owner;
+	};
+	struct FSpark { FVector At, Velocity; double Age, Life, Candela; };
+	struct FSlice { FVector At, Right, Up; double Age; };
+	struct FWake { double Span = 0, Power = 0; TArray<FSlice> Slices; };
+	struct FBlast
+	{
+		FVector At, Wind;
+		double Start = 0, Size = 1, Seed = 0, Dust = 1;
+		int32 Kind = 0;
+		bool bGround = true, bWater = false;
+	};
+	struct FScar  // patlamanın yerde bıraktığı is; bir süre sıcak kalır
+	{
+		FVector At;
+		double Start, Size, Seed;
+		int32 Kind;
+		UDecalComponent* Mark = nullptr;
+	};
+	struct FLit { FVector At; double Candela, Range; FLinearColor Color; };
+
+	bool Prepare(UWorld& World);
+	FVector Turn(uint32 Owner, const FVector& At) const;  // dönen havanın hızı, cm/s
+	void Step(FBody& Body, double Flow, double EyeDistance);
+	void Start(const FSimWorldState& State, double Now);
+	void DrawBlast(int32 Slot, const FBlast& Blast, double Age, double Dark);
+	void DrawStores(const FSimWorldState& State, double Alpha);
+	void DrawTrail(const FBody& Body, const FVector& Eye, double Pixel, TArray<FSimSprite>& Out) const;
+	void Light(const FVector& Eye, double Dark);
+
+	TWeakObjectPtr<AActor> Holder;
+	FSimSprites Smoke, Halos, Foil;
+	TArray<UStaticMeshComponent*> Volumes, Movers;
+	TArray<UPointLightComponent*> Lights;
+	TMap<uint32, TArray<UStaticMeshComponent*>> Stores;
+	UMaterialInterface *BlastLook = nullptr, *MoverLook = nullptr, *ScarLook = nullptr;
+
+	TArray<FBody> Bodies;
+	TArray<FPuff> Puffs;
+	TArray<FCloud> Clouds;
+	TArray<FSpark> Sparks;
+	TArray<FBlast> Blasts;
+	TArray<FSimHeatBlast> Shapes;  // bu karedeki biçimleri
+	TArray<FScar> Scars;
+	TArray<FLit> Lit;
+	TMap<uint32, FWake> Wakes;
+	uint32 LastBurst = 0;
+	int32 Drawn = 0;
+	double Clock = 0;    // s, çekirdeğin saati
+	bool bHeat = false;  // ısı kamerası bakıyor: bulutu o çizer
+	bool bDay = true;    // gündüz kamerası
+	bool bMissing = false;
+	FRandomStream Random{4711};
+};

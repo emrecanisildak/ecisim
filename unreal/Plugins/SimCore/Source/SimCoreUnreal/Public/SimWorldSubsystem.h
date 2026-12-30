@@ -6,6 +6,8 @@
 #include "SimWorldSubsystem.generated.h"
 
 class ASimEntity;
+class FSimPyro;
+struct FSimSensorFrame;
 class UTexture2D;
 struct FSimWorldState;
 
@@ -178,6 +180,10 @@ public:
 	void SetMap(const FSimMap& InMap) { Map = InMap; }
 	const FSimMap& GetMap() const { return Map; }
 	FSimWorldState* GetState() const { return State.Get(); }
+	/** Fişek, folyo, düşen yük ve patlamaların çizicisi. */
+	/** Isı kamerası için: yanan fişekler, patlamalar ve ısınmış yerler. */
+	void AddHeat(FSimSensorFrame& Frame) const;
+	FSimPyro* GetPyro() const { return Pyro.Get(); }
 	void Unregister(ASimEntity* Entity);
 
 protected:
@@ -185,6 +191,7 @@ protected:
 
 private:
 	TPimplPtr<FSimWorldState> State;
+	TPimplPtr<FSimPyro> Pyro;
 	UPROPERTY(Transient) TArray<TObjectPtr<ASimEntity>> Entities;
 	/** Kokpit ve araç haritası bölgenin klasöründen. */
 	void LoadMap();

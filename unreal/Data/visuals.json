@@ -1,6 +1,7 @@
 {
   "display_note": "displays: göstergeler. pages sayfaların adıdır (SimPages.cpp), malzemenin dokusunda soldan sağa eşit paylara çizilir; material yazılmazsa at_m konumuna yeni bir pano konur. mirrors: material modelin ayna camıdır, at_m yazılırsa iki yana cam eklenir. parts: modelde olmayan küçük parçalar, drives ile kumandayı izler. Kumandaların oynama açıları tahmindir, yalnızca görüntüdür.",
   "cockpit_note": "trimmed: betiğin (Araclar/kokpit_uret.py) eski panelini söktüğü model kopyası, source yerine alınır. extras: modelle birlikte alınan sabit parçalar; parts içinde mesh yoluyla yerine konur. looks: yalnızca bu türün malzemelerine yazılan değerler. displays içinde visor: kaska yansıyan gösterge, eye_m gözün modeldeki yeri, wide_deg ve high_deg kapladığı açı; yalnızca kamera pilotun gözündeyken çizilir. pitch_deg ekranın geriye yatması, roughness camının pürüzü. mirrors: shape camın biçimi, yaw_deg pilota dönüşü. Kokpitin yerleşimi görsel tahmindir.",
+  "decoy_note": "decoys: karşı tedbir kovanlarının ağzı. at_m ağız, way attığı yön, speed_mps atış hızı, mirror (varsayılan açık) öbür yandaki aynası; modelin ekseninde. Yazılmazsa yeri lüleden ve gövdenin boyundan bulunur. Yerler modelden, yön ve hız görsel tahmindir.",
   "vapor_note": "vapors: yük altında yoğuşan buhar. root_m ve tip_m ön kenarının sağ yandaki iki ucu (sol yan aynasıdır), length_m ve tip_length_m bu uçlarda önden arkaya uzunluk, thick_m kalınlık, core_m girdap çekirdeğinin yarıçapı, spread arkaya doğru genişleme, strength koyuluk; when paylarının çarpımı yoğunluğu verir. Kenarlar modelden ölçüldü, gerisi görsel tahmindir; fiziği etkilemez.",
   "wash_note": "wash: rotorun (radius_m, itki okuması) ve alçaktan geçen kanadın (span_m, kütle okuması) yere bastırdığı hava. Toprakta toz, suda serpinti ve köpük, karda savrulan kar çıkar; hızı bu değerlerden hesaplanır (SimWash.cpp). share: itkinin bu rotora düşen payı. Sayı, boy ve koyuluk görsel tahmindir.",
   "burner_note": "readout yazılmayan motorda alev yoktur, yalnızca heat ile arkasındaki hava dalgalanır. burners: jet motorunun arkası. at_m lülenin çıkış ağzının ortası, inside_m alevin lülenin içinde başladığı derinlik, radius_m ağzın art yakıcıdaki, radius_dry_m kapalı hâlindeki yarıçapı, length_m tam güçte alev boyu, cell_m şok halkalarının aralığı. Alevin boyu, halka aralığı ve candela görsel tahmindir, ölçüm değildir; fiziği etkilemez.",
@@ -96,6 +97,7 @@
         {"light": "kokpit", "part_materials": ["M_Yazi"]},
         {"readout": "engine_running", "part_materials": ["M_Rakam", "M_RakamYesil"]}
       ],
+      "decoys": [{ "at_m": [-4.95, 0.95, 1.25], "way": [-0.05, 0.62, -0.78] }, { "at_m": [-5.22, 0.93, 1.25], "way": [-0.05, 0.62, -0.78] }],
       "burners": [
         { "readout": "engine_power", "from": 50, "to": 100, "heat": [{ "readout": "engine_power", "from": 0, "to": 50 }], "at_m": [-7.38, 0, 1.78], "inside_m": 1.75, "radius_m": 0.47, "radius_dry_m": 0.38, "length_m": 7.5, "cell_m": 1.1, "candela": 14000, "range_m": 45 }
       ],

@@ -44,6 +44,8 @@
     "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Lockheed Martin C-130J Super Hercules: boş ve azami kalkış kütlesi (ikincil kaynak)"},
     "propeller_engines": {"status": "published", "source": "Wikipedia, Lockheed Martin C-130J Super Hercules: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
     "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
-    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"}
-  }
+    "control_law": {"status": "estimated", "source": "Kumandalar yüzeylere bağlıdır; hızla ağırlaşması tahmin"},
+    "decoys": {"status": "estimated", "source": "Yer tutucu: sayısı ve dizisi hiçbir uçağın gerçek değeri değildir"}
+  },
+  "decoys": [{"name": "flare", "count": 120, "salvo": 12, "together": 2, "interval_s": 0.16}, {"name": "chaff", "count": 120, "salvo": 12, "together": 2, "interval_s": 0.16}]
 }

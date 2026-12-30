@@ -82,6 +82,7 @@ private:
 	/** Anahtarı bir sonraki konumuna, sonuncudaysa ilkine alır. */
 	void Turn(ASimEntity& Vehicle, const TCHAR* Switch);
 	void SwitchLights(ASimEntity& Vehicle);
+	void Dispense(ASimEntity& Vehicle);  // fişek ve folyo
 	void SetSun(double HeightDeg);
 	void StartShot();
 	void StepShots();

@@ -60,6 +60,16 @@
         "blink_s": { "type": "numbers", "unit": "s", "min": 0.01, "max": 60, "doc": "Yanıp sönme: yanık, sönük, yanık... süreleri" }
       }
     },
+    "decoys": {
+      "type": "list", "key": "name", "doc": "Aldatıcı atıcıları; her biri aynı adlı kumandadır, değeri kaç dizi atılacağıdır. Kalan <ad>_left, atılan <ad>_fired olarak yayınlanır. Yalnızca uçarken atar",
+      "fields": {
+        "name": { "type": "text", "options": ["flare", "chaff"], "required": true, "doc": "flare ışıldak fişeği, chaff folyo" },
+        "count": { "type": "number", "min": 0, "max": 1000, "required": true, "doc": "Dolu atıcıdaki sayı" },
+        "salvo": { "type": "number", "min": 1, "max": 100, "default": 4, "doc": "Bir dizide atılan" },
+        "together": { "type": "number", "min": 1, "max": 8, "default": 2, "doc": "Aynı anda çıkan" },
+        "interval_s": { "type": "number", "unit": "s", "min": 0.02, "max": 10, "default": 0.35, "doc": "Dizinin iki atışı arasındaki süre" }
+      }
+    },
     "max_payload_kg": { "type": "number", "unit": "kg", "min": 0, "max": 500000, "doc": "Takılı ekipmanın toplam sınırı" },
     "max_takeoff_kg": { "type": "number", "unit": "kg", "min": 1, "max": 1000000, "doc": "Azami kalkış ağırlığı; yakıt dahil. Aşılınca otomatik kalkış reddedilir" },
     "data_links": {

@@ -1,23 +1,19 @@
 // Lambalar: modelin ışıyan parçalarını ve çevreyi aydınlatan ışık demetlerini çekirdeğin light.* değerlerine bağlar.
 // Lambaya bakan göz ayrıca parıltı görür: gücü uzaklığın karesiyle azalan, ekranda birkaç pikselden küçülmeyen bir nokta.
 // Gece kilometrelerce uzaktaki uçağın çakar ışığı da, karşıdan gelen aracın farı da böyle görünür.
-#include "Camera/PlayerCameraManager.h"
-#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/SpotLightComponent.h"
-#include "Engine/StaticMesh.h"
 #include "Engine/TextureLightProfile.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
-#include "SimVisual.h"
+#include "SimSprites.h"
 
 namespace
 {
 	constexpr double GlowRange = 3000000;  // cm; daha uzaktaki lamba görünmez
-	constexpr double GlowAngle = 0.0011;   // rad; noktanın gözdeki yayılması, 75 derecelik görüşte
-
+	
 	class FSimLamps final : public FSimVisualPart
 	{
 	public:
@@ -89,21 +85,7 @@ namespace
 				}
 			});
 			if (!Beams.ContainsByPredicate([](const FBeam& B) { return B.Glow > 0; })) return;
-			UMaterialInterface* Look = Loader.Material(TEXT("/Game/AssetStore/Ana/M_Hale"));
-			if (!Look) return;
-			Halos = NewObject<UInstancedStaticMeshComponent>(&Loader.Owner);
-			Halos->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")));
-			Halos->SetMaterial(0, Look);
-			Halos->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			Halos->SetCastShadow(false);
-			Halos->SetNumCustomDataFloats(5);
-			Halos->SetVisibility(false);
-			Halos->SetupAttachment(&Loader.Mesh);
-			Halos->SetUsingAbsoluteLocation(true);
-			Halos->SetUsingAbsoluteRotation(true);
-			Halos->SetUsingAbsoluteScale(true);
-			Halos->RegisterComponent();
-			Loader.Keep(Halos);
+			bHalos = Halos.Create(Loader, TEXT("/Game/AssetStore/Ana/M_Hale"));
 		}
 		bool IsEmpty() const { return Lamps.IsEmpty() && Beams.IsEmpty(); }
 
@@ -140,7 +122,7 @@ namespace
 				const bool bShadow = Beam.bShadow && Context.Owner.IsPlayerControlled();
 				if (Beam.Light->CastShadows != bShadow) Beam.Light->SetCastShadows(bShadow);
 			}
-			if (Halos) DrawHalos(Context);
+			if (bHalos) DrawHalos(Context);
 		}
 
 	private:
@@ -178,49 +160,23 @@ namespace
 		{
 			const APlayerController* Player = Context.Owner.GetWorld()->GetFirstPlayerController();
 			if (!Player || !Player->PlayerCameraManager) return;
-			const FVector Eye = Player->PlayerCameraManager->GetCameraLocation();
-			TArray<FTransform, TInlineAllocator<24>> Places;
-			TArray<FLinearColor, TInlineAllocator<24>> Colors;
-			TArray<float, TInlineAllocator<24>> Cores;
-			if (FVector::DistSquared(Eye, Context.Mesh.GetComponentLocation()) < FMath::Square(GlowRange))
-			{
-				const double Angle = GlowAngle * FMath::Tan(FMath::DegreesToRadians(Player->PlayerCameraManager->GetFOVAngle() / 2)) / 0.767;
-				const double White = 4000 * FMath::Pow(0.0005, Context.Dark);  // cd/m²; o anki pozlamada beyaz, yaklaşık
+			const FSimGlare Glare(*Player->PlayerCameraManager, Context.Dark);
+			TArray<FSimSprite> Shown;
+			if (FVector::DistSquared(Glare.Eye, Context.Mesh.GetComponentLocation()) < FMath::Square(GlowRange))
 				for (const FBeam& Beam : Beams)
 				{
 					if (Beam.Glow <= 0 || Beam.Lit < 0.02) continue;
-					const FVector At = Beam.Light->GetComponentLocation(), ToEye = Eye - At;
-					const double Distance = ToEye.Size();
-					if (Distance < 50) continue;
-					const double Off = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Beam.Light->GetForwardVector() | (ToEye / Distance), -1.0, 1.0)));
+					const FVector At = Beam.Light->GetComponentLocation();
+					const double Off = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Beam.Light->GetForwardVector() | (Glare.Eye - At).GetSafeNormal(), -1.0, 1.0)));
 					// Demetin dışına mercekten yalnızca biraz ışık sızar.
 					const double Seen = Beam.Cone > 0 ? FMath::Exp(-FMath::Square(Off / (0.22 * Beam.Cone))) + (Off < 95 ? 0.002 : 0) : 1 - FMath::SmoothStep(Beam.Arc - 4, Beam.Arc + 4, Off);
-					const double Lux = Beam.Glow * Beam.Lit * Seen / FMath::Square(Distance / 100);
-					const double Core = Lux / (UE_TWO_PI * Angle * Angle), Excess = Core / White;
-					if (Excess < 0.02) continue;
-					// Güçlü ışık gözde daha geniş yayılır.
-					const double Wide = 3 + 4.5 * FMath::LogX(10.0, 1 + Excess);
-					const FVector Toward = ToEye / Distance;
-					Places.Emplace(FRotationMatrix::MakeFromZ(Toward).ToQuat(), At + Toward * FMath::Min(12.0, Distance * 0.2), FVector(2 * Wide * Angle * Distance / 100));
-					Colors.Add(FLinearColor(Beam.Color.R, Beam.Color.G, Beam.Color.B, Core));
-					Cores.Add(1 / Wide);
+					Glare.Add(Shown, At, Beam.Glow * Beam.Lit * Seen, Beam.Color);
 				}
-			}
-			const bool bAny = !Places.IsEmpty();
-			if (Halos->IsVisible() != bAny) Halos->SetVisibility(bAny);
-			if (!bAny) return;
-			while (Places.Num() < Halos->GetInstanceCount()) Places.Emplace(FQuat::Identity, Places[0].GetTranslation(), FVector::ZeroVector);
-			while (Halos->GetInstanceCount() < Places.Num()) Halos->AddInstance(FTransform(Places[0].GetTranslation()), true);
-			for (int32 I = 0; I < Colors.Num(); ++I)
-			{
-				const float Data[] = {Colors[I].R, Colors[I].G, Colors[I].B, Colors[I].A, Cores[I]};
-				Halos->SetCustomData(I, MakeArrayView(Data), false);
-			}
-			Halos->BatchUpdateInstancesTransforms(0, TArray<FTransform>(Places), true, true, true);
-			Halos->UpdateBounds();
+			Halos.Draw(Shown);
 		}
 
-		UInstancedStaticMeshComponent* Halos = nullptr;
+		FSimSprites Halos;
+		bool bHalos = false;
 		TArray<FGlass> Glasses;
 		TArray<FLamp> Lamps;
 		TArray<FBeam> Beams;

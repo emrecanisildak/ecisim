@@ -54,12 +54,20 @@ public:
 
 private:
     struct Reader;
+    struct Happening {      // dosyadaki "events": zamanı gelince olan
+        double at = 0;      // s; eksi: bitti
+        double every = 0;   // s, yinelenme; 0: bir kez
+        Vec3 position;
+        double size = 0;    // m
+        Burst::Kind kind = Burst::Kind::Blast;
+    };
     std::string name_;
     Region region_;
     World world_;
     Clock start_;
     double duration_ = 0;
     std::vector<Actor> actors_;
+    std::vector<Happening> happenings_;
     CrewLights lights_;
     std::optional<double> held_sun_;
 };

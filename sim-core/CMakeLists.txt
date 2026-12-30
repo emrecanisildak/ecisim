@@ -33,6 +33,7 @@ endif()
 add_library(simcore STATIC
   src/builtins.cpp
   src/core/cockpit_api.cpp
+  src/core/decoys.cpp
   src/core/definition.cpp
   src/core/definition_builder.cpp
   src/core/driver_api.cpp
@@ -111,7 +112,7 @@ target_link_libraries(model PRIVATE simcore simcore_warnings)
 
 if(SIMCORE_BUILD_TESTS)
   enable_testing()
-  foreach(name loader entity lights car heavy aircraft helicopter uav drone human library surroundings scenario)
+  foreach(name loader entity lights car heavy aircraft helicopter uav drone human library surroundings scenario decoys)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE simcore simcore_warnings)
     target_compile_definitions(test_${name} PRIVATE SIMCORE_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")

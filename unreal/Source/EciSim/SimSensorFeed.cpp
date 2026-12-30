@@ -95,7 +95,11 @@ void USimSensorFeed::Step(UWorld* World, ELevelTick Type, float DeltaTime)
 	LookAtSky(Frame);
 	if (const auto* Sim = World->GetSubsystem<USimWorldSubsystem>())
 		for (const ASimEntity* Entity : Sim->GetEntities()) Frame.bGoggles |= Entity && Entity->IsEyeView();
-	if (SimSensor::IsThermal(Mode)) AddBodies(Frame);
+	if (SimSensor::IsThermal(Mode))
+	{
+		AddBodies(Frame);
+		if (const auto* Sim = World->GetSubsystem<USimWorldSubsystem>()) Sim->AddHeat(Frame);
+	}
 	SimSensor::Submit(MoveTemp(Frame));
 }
 

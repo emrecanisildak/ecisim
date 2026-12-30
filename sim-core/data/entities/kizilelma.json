@@ -80,6 +80,8 @@
     },
     "mounts": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"},
     "data_links": {"status": "estimated", "source": "Menzil ve gecikme kaynaksız"},
-    "engines": {"status": "estimated", "source": "Wikipedia, Bayraktar Kızılelma: AI-25TLT, 16,9 kN; yeri 3B modelden"}
-  }
+    "engines": {"status": "estimated", "source": "Wikipedia, Bayraktar Kızılelma: AI-25TLT, 16,9 kN; yeri 3B modelden"},
+    "decoys": {"status": "estimated", "source": "Yer tutucu: sayısı ve dizisi hiçbir uçağın gerçek değeri değildir"}
+  },
+  "decoys": [{"name": "flare", "count": 40, "salvo": 4, "together": 2, "interval_s": 0.35}, {"name": "chaff", "count": 40, "salvo": 4, "together": 2, "interval_s": 0.35}]
 }

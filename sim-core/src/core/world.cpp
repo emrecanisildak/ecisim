@@ -13,6 +13,7 @@ namespace {
 constexpr std::size_t kChunk = 8;     // bir parçada adımlanan entity
 constexpr double kEntryReach = 1.0;   // m, biniş noktasına bundan yakın olan biner
 constexpr double kStopped = 0.2;      // m/s
+constexpr std::size_t kMaxBursts = 64;
 constexpr double kStoppedTurn = 0.05; // rad/s
 
 bool IsStopped(const State& s) { return s.on_ground && Norm(s.velocity) < kStopped && Norm(s.angular_velocity) < kStoppedTurn; }
@@ -134,7 +135,44 @@ void World::Step() {
     else
         for (const Slot& slot : order_) step(slot);
     UpdateSeats();
+    UpdateFalling();
     ++step_;
+}
+
+void World::Explode(const Vec3& position, double size, Burst::Kind kind) {
+    if (!(size > 0)) throw std::invalid_argument("Patlamanın büyüklüğü artı olmalı");
+    Burst burst{++burst_count_, Time(), position, size, kind, false};
+    const double ground = terrain_->Sample(position.x, position.y).height;
+    burst.on_ground = position.z < ground + 0.5 * size;
+    burst.position.z = std::max(position.z, ground);
+    if (bursts_.size() >= kMaxBursts) bursts_.erase(bursts_.begin());
+    bursts_.push_back(burst);
+}
+
+// Bırakılan yük dönmez: yerçekimi ve havanın direnci altındaki bir noktadır.
+void World::UpdateFalling() {
+    for (const Slot& slot : order_)
+        for (ReleasedStore& store : slot.entity->TakeReleased()) falling_.push_back({++falling_count_, std::move(store)});
+    std::erase_if(falling_, [this](FallingStore& item) {
+        ReleasedStore& s = item.store;
+        Environment around;
+        SetAround(around, s.position);
+        const Vec3 air = around.wind - s.velocity;
+        const Vec3 pull = air * (0.5 * around.AirAt(s.position.z).density * s.drag_area * Norm(air) / std::max(s.mass, 0.1));
+        s.velocity += (pull + Vec3{0, 0, -kGravity}) * kStep;
+        const Vec3 next = s.position + s.velocity * kStep;
+        const double ground = terrain_->Sample(next.x, next.y).height;
+        if (next.z > ground) {
+            s.position = next;
+            return false;
+        }
+        const double drop = s.position.z - next.z, share = drop > 1e-6 ? std::clamp((s.position.z - ground) / drop, 0.0, 1.0) : 1;
+        Vec3 hit = s.position + (next - s.position) * share;
+        hit.z = ground;
+        if (s.burst > 0) Explode(hit, s.burst, Burst::Kind::Blast);
+        else Explode(hit, std::clamp(0.5 * std::cbrt(s.mass), 0.5, 6.0), Burst::Kind::Impact);
+        return true;
+    });
 }
 
 SeatStatus World::SeatOf(EntityId person) const {

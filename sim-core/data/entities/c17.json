@@ -70,6 +70,8 @@
     "max_takeoff_kg": {"status": "published", "source": "Wikipedia, Boeing C-17 Globemaster III: boş ve azami kalkış kütlesi (ikincil kaynak)"},
     "engines": {"status": "published", "source": "Wikipedia, Boeing C-17 Globemaster III: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
     "surfaces": {"status": "estimated", "source": "Uçak sınıfının alışılmış açı ve hızları"},
-    "control_law": {"status": "estimated", "source": "Uçuş bilgisayarlı uçak; kazançlar yüzeylerin bu modeldeki etkisinden hesaplandı"}
-  }
+    "control_law": {"status": "estimated", "source": "Uçuş bilgisayarlı uçak; kazançlar yüzeylerin bu modeldeki etkisinden hesaplandı"},
+    "decoys": {"status": "estimated", "source": "Yer tutucu: sayısı ve dizisi hiçbir uçağın gerçek değeri değildir"}
+  },
+  "decoys": [{"name": "flare", "count": 120, "salvo": 12, "together": 2, "interval_s": 0.16}, {"name": "chaff", "count": 120, "salvo": 12, "together": 2, "interval_s": 0.16}]
 }

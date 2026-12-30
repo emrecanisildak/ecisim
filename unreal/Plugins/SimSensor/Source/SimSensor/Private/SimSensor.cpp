@@ -37,6 +37,11 @@ namespace
 			SHADER_PARAMETER_RDG_BUFFER_SRV(StructuredBuffer<float4>, Bodies)
 			SHADER_PARAMETER_RDG_BUFFER_SRV(StructuredBuffer<float4>, Sources)
 			SHADER_PARAMETER_RDG_BUFFER_SRV(StructuredBuffer<float4>, Plumes)
+			SHADER_PARAMETER_RDG_BUFFER_SRV(StructuredBuffer<float4>, Fires)
+			SHADER_PARAMETER_RDG_BUFFER_SRV(StructuredBuffer<float4>, Blasts)
+			SHADER_PARAMETER_RDG_BUFFER_SRV(StructuredBuffer<float4>, Scars)
+			SHADER_PARAMETER_TEXTURE(Texture3D, BlastNoise)
+			SHADER_PARAMETER_SAMPLER(SamplerState, BlastSampler)
 			SHADER_PARAMETER(FVector3f, AirPlace)
 			SHADER_PARAMETER(FVector3f, North)
 			SHADER_PARAMETER(FVector3f, East)
@@ -58,6 +63,9 @@ namespace
 			SHADER_PARAMETER(int32, SharedFrom)
 			SHADER_PARAMETER(int32, SharedTo)
 			SHADER_PARAMETER(int32, PlumeCount)
+			SHADER_PARAMETER(int32, FireCount)
+			SHADER_PARAMETER(int32, BlastCount)
+			SHADER_PARAMETER(int32, ScarCount)
 			SHADER_PARAMETER(int32, bNight)
 			RENDER_TARGET_BINDING_SLOTS()
 		END_SHADER_PARAMETER_STRUCT()
@@ -252,6 +260,34 @@ namespace
 					Plumes.Emplace(P.Rise, P.Speed, static_cast<float>(Plumes.Num() * 3.7), 0);
 				}
 			}
+			TArray<FVector4f> Fires, Blasts, Scars;
+			for (const FSimHeatFire& B : F.Fires)
+			{
+				Fires.Emplace(FVector3f(B.From + Shift), B.FromRadius * 100);
+				Fires.Emplace(FVector3f(B.To + Shift), B.ToRadius * 100);
+				Fires.Emplace(B.FromRise, B.ToRise, B.FromCover, B.bGlare ? -1 - B.ToCover : B.ToCover);
+			}
+			if (F.Noise)
+				for (const FSimHeatBlast& B : F.Blasts)
+				{
+					Blasts.Emplace(FVector3f(B.Middle + Shift), 0.f);
+					for (const FVector4f& V : {B.Half, B.Spot, B.Top, B.State, B.Low, B.Stem, B.Skirt, B.Throw}) Blasts.Add(V);
+					Blasts.Emplace(B.Soot, B.Dust, B.Fire, 0.f);
+					Blasts.Emplace(B.SootRise, B.DustRise, 0.f, 0.f);
+				}
+			for (const FSimHeatScar& B : F.Scars)
+			{
+				Scars.Emplace(FVector3f(B.At + Shift), B.Radius * 100);
+				Scars.Emplace(B.Rise, B.Seed, 0.f, 0.f);
+			}
+			Out.FireCount = Fires.Num() / 3;
+			Out.BlastCount = Blasts.Num() / 11;
+			Out.ScarCount = Scars.Num() / 2;
+			Out.Fires = Upload(Graph, TEXT("SimFires"), Fires);
+			Out.Blasts = Upload(Graph, TEXT("SimBlasts"), Blasts);
+			Out.Scars = Upload(Graph, TEXT("SimScars"), Scars);
+			Out.BlastNoise = Out.BlastCount ? static_cast<FRHITexture*>(F.Noise.GetReference()) : GBlackVolumeTexture->TextureRHI.GetReference();
+			Out.BlastSampler = TStaticSamplerState<SF_Trilinear, AM_Wrap, AM_Wrap, AM_Wrap>::GetRHI();
 			Out.PlumeCount = Plumes.Num() / 3;
 			Out.SingleBodies = Single;
 			Out.SharedFrom = Single;

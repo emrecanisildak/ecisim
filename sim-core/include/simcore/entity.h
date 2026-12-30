@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "simcore/entity_library.h"
@@ -13,6 +14,7 @@
 
 namespace simcore {
 
+class Decoys;
 class Lights;
 using EntityId = std::uint32_t;
 
@@ -48,6 +50,15 @@ struct SeatInfo {
 struct Fitting {
     std::string mount, equipment;  // sökmede equipment boş
     double left = 0, total = 0;    // s
+};
+
+// Uçarken ayrılan yük; bundan sonrasını World yürütür.
+struct ReleasedStore {
+    std::string equipment;
+    Vec3 position, velocity;  // dünya
+    double mass = 0;          // kg
+    double drag_area = 0;     // m²
+    double burst = 0;         // m, yere çarpınca çıkan ateş topunun yarıçapı; 0: patlamaz
 };
 
 // Bir adımın salt okunur sonucu. Unreal ve görüntüleyici yalnızca bunu okur.
@@ -125,6 +136,7 @@ public:
     void Step(const Environment& environment, double dt);
     StatePacket Packet() const;
     std::vector<Event> TakeEvents();
+    std::vector<ReleasedStore> TakeReleased() { return std::exchange(released_, {}); }
 
 private:
     struct Attached {
@@ -157,6 +169,7 @@ private:
     std::shared_ptr<const EntityLibrary> library_;
     std::unique_ptr<MotionModel> motion_;
     std::unique_ptr<Lights> lights_;  // ışığı olmayan türde nullptr
+    std::unique_ptr<Decoys> decoys_;  // aldatıcısı olmayan türde nullptr
     ControlList motion_controls_;
     std::vector<std::size_t> continuous_;  // commands_ sırası -> motion_controls_ sırası
     std::vector<double> commands_;
@@ -166,6 +179,7 @@ private:
     std::vector<SeatSlot> seats_;
     std::vector<Resource> resources_;
     std::vector<Event> events_;
+    std::vector<ReleasedStore> released_;
     std::optional<Fitting> fitting_;
     std::int64_t step_ = 0;
 };

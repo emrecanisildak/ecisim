@@ -12,6 +12,7 @@
 #include "Modules/ModuleManager.h"
 #include "SimCoreBridge.h"
 #include "SimEntity.h"
+#include "SimPyro.h"
 
 DEFINE_LOG_CATEGORY(LogSimCore);
 IMPLEMENT_MODULE(FDefaultModuleImpl, SimCoreUnreal);
@@ -41,6 +42,17 @@ namespace
 		}
 	}
 
+	// Senaryo yazmadan denemek için: sim.patlat yakit 8 300 0 0
+	FAutoConsoleCommandWithWorldAndArgs CmdBurst(TEXT("sim.patlat"), TEXT("patlayici, yakit veya carpma; yarıçap (m); x y z (m, sahnenin ekseninde). sil: görünenleri kaldırır."), FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		const auto* Sim = World ? World->GetSubsystem<USimWorldSubsystem>() : nullptr;
+		if (!Sim || !Sim->GetState() || Args.IsEmpty()) return;
+		if (Args[0] == TEXT("sil")) return Sim->GetPyro()->Clear(Sim->GetState());
+		if (Args.Num() < 5) return;
+		const simcore::Burst::Kind Kind = Args[0] == TEXT("yakit") ? simcore::Burst::Kind::Fuel : Args[0] == TEXT("carpma") ? simcore::Burst::Kind::Impact : simcore::Burst::Kind::Blast;
+		Sim->GetState()->World->Explode(ToCore(FVector(FCString::Atod(*Args[2]), FCString::Atod(*Args[3]), FCString::Atod(*Args[4])) * 100), FMath::Clamp(FCString::Atod(*Args[1]), 0.5, 60.0), Kind);
+	}));
+
 	int32 Threads() { return FMath::Clamp(FPlatformMisc::NumberOfCores() - 2, 1, 8); }
 }
 
@@ -52,6 +64,7 @@ bool USimWorldSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) 
 void USimWorldSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
+	Pyro = MakePimpl<FSimPyro>();
 	const FString Data = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../sim-core/data"));
 	// Model düzenleyicinin yazdıkları ayrı köktedir; hazır türlerin üstüne yazamazlar.
 	const FString Own = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../models"));
@@ -75,6 +88,7 @@ void USimWorldSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 void USimWorldSubsystem::Deinitialize()
 {
 	Entities.Empty();
+	Pyro.Reset();
 	State.Reset();
 	Super::Deinitialize();
 }
@@ -136,6 +150,7 @@ void USimWorldSubsystem::Tick(float DeltaTime)
 	TRACE_CPUPROFILER_EVENT_SCOPE(SimVisuals);
 	const double Alpha = Pending / simcore::World::kStep;
 	for (ASimEntity* Entity : Entities) Entity->ApplyVisual(Alpha);
+	Pyro->Update(*GetWorld(), *State, Alpha, bHeld ? 0 : DeltaTime * Rate, FMath::Clamp((2 - GetSunHeight()) / 8, 0.0, 1.0));
 	if (CVarSolids.GetValueOnGameThread() != 0) DrawSolids(*GetWorld(), *State);
 }
 
@@ -215,6 +230,7 @@ FString USimWorldSubsystem::LoadScenario(const FString& File, const FSimGlobe& G
 		New->World = &New->Run->GetWorld();
 		New->World->SetThreads(Threads());
 		New->Globe = Globe;
+		Pyro->Clear(nullptr);
 		State = MoveTemp(New);
 		RegionDir = Region;
 	}
@@ -401,6 +417,11 @@ FVector USimWorldSubsystem::OnGround(const FVector& Location, double Above) cons
 {
 	const simcore::Vec3 At = ToCore(Location);
 	return FVector(Location.X, Location.Y, ((State && State->Run ? State->Run->Where().Ground(At.x, At.y) : 0) + Above) * 100);
+}
+
+void USimWorldSubsystem::AddHeat(FSimSensorFrame& Frame) const
+{
+	if (State && Pyro) Pyro->AddHeat(Frame);
 }
 
 FTransform USimWorldSubsystem::Place(const FVector& Location, double Heading) const

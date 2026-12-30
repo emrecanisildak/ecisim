@@ -1,0 +1,107 @@
+// Patlamanın biçimi: bulut, sütun, yayılan toz ve fırlayan toprak. Görünen patlama (M_Patlama, ates_malzemesi.py) ile ısı kamerası (SimThermal.usf) aynı biçimi buradan okur.
+// Uzunluklar metre, sıfır noktası patlamanın yeridir. Değerlerin anlamı ates_malzemesi.py içinde yazılıdır.
+#pragma once
+
+struct FSimBlast
+{
+    Texture3D tex; SamplerState smp;
+    float3 tepe; float a, don, asin, tohum, r0;
+    float2 alt, sutun; float4 sap, etek, fis;
+    float g(float3 q, float l) { return saturate((tex.SampleLevel(smp, q, l).r - 0.80) / 0.15); }
+    // x: is, y: toz, z: ısının payı, w: yüzeye uzaklığın ölçüsü (dışarıda eksi). ince = 0 iken yalnızca iri biçim: gölge hesabı için.
+    float4 at(float3 q, int ince)
+    {
+        float4 cik = float4(0, 0, 0, -1);
+        float yuk = saturate(q.z / max(tepe.z, 1));
+        float3 s = float3(q.xy - lerp(alt, tepe.xy, yuk * yuk * (3 - 2 * yuk)), q.z);   // rüzgâr yukarıda daha hızlı sürükler
+        float rr = length(s.xy);
+        // Tepedeki bulut: ortası yükselir, dışı iner; doku bu dönüşle birlikte kıvrılır.
+        float3 c = float3(q.xy - tepe.xy, q.z - tepe.z);
+        float cr = length(c.xy), e = length(c) / a;
+        [branch] if (e < 1.45)
+        {
+            // Tek küre değil, büyüdükçe birbirinden ayrılan üç küme: yandaki ikisi geride kalır.
+            float yon = tohum * 41, ac = saturate(don * 0.9);
+            float3 b1 = float3(cos(yon), sin(yon), -0.45) * 0.50 * a * ac, b2 = float3(cos(yon + 2.5), sin(yon + 2.5), 0.10 + 0.5 * sin(yon * 3)) * 0.55 * a * ac;
+            float3 eu = float3(length((c - float3(0, 0, 0.12 * a * ac)) * float3(1, 1, c.z < 0 ? 1.3 : 1.05)) / (1 - 0.20 * ac), length(c - b1) / (1 - 0.36 * ac), length(c - b2) / (1 - 0.42 * ac)) / a;
+            e = 0.16 - log(dot(exp(-7 * eu), 1)) / 7;
+            float2 m = float2(cr - 0.55 * a, c.z);
+            float tur = don * exp(-dot(m, m) / (0.34 * a * a)), cs = cos(tur), sn = sin(tur);
+            m = float2(cs * m.x - sn * m.y, sn * m.x + cs * m.y);
+            float3 k = float3(c.xy / max(cr, 0.01) * (m.x + 0.55 * a), m.y) / a + tohum;
+            float3 y = c / a + tohum + float3(0, 0, don * 0.25);  // ince doku kıvrılmaz: çok gerilince saç teline benzer
+            float l = ince ? 0 : 2, n1 = g(k * 0.36, l), n2 = g(k * 0.95 + 0.37, l);
+            float d = 1 - e + (n1 - 0.60) * 0.85 + (n2 - 0.55) * 0.55 - asin - 0.7 * smoothstep(1.05, 1.38, e);
+            [branch] if (ince && d > -0.2 && d < 0.5)
+            {
+                float n3 = g(y * 2.6 + 0.71, 0), n4 = g(y * 6.9 + 0.13, 0);
+                d += (n3 - 0.5) * 0.26 + (n4 - 0.5) * 0.10;
+                cik.z = 0.45 * (0.5 - n3);
+            }
+            cik.w = d;
+            cik.x = smoothstep(0.0, ince ? 0.16 : 0.30, d);
+            cik.z = saturate(cik.z + 0.02 + 0.62 * (1.25 - e) + 0.75 * (0.62 - n2) + 0.25 * (0.5 - n1));  // yarıklardan içerideki ateş görünür
+        }
+        [branch] if (sap.x > 0 && q.z < tepe.z && rr < sap.x * 3.2)
+        {
+            float3 k = float3(s.xy, s.z - sap.z) / (sap.x * 2.6) + tohum * 1.3;
+            float n2 = g(k * 0.8, ince ? 0 : 2), n3 = ince ? g(k * 2.3 + 0.41, 0) : 0.5;
+            float en = sap.x * lerp(1.25, 0.75, smoothstep(0, 0.5, yuk)) * lerp(1, 2.1, smoothstep(0.55, 1, yuk));
+            float d = 1 - rr / en + (n2 - 0.55) * 1.0 + (n3 - 0.5) * 0.45 - asin * 1.5, y = sap.y * smoothstep(0, 0.35, d);
+            cik.xyw = max(cik.xyw, float3(y * float2(yuk, 1 - yuk * 0.75), d));
+        }
+        [branch] if (etek.x > 0 && q.z < etek.y * 2)
+        {
+            float3 k = float3(q.xy - alt, q.z * 1.6) / (etek.y * 3.2) + tohum * 2.1;
+            float r = length(q.xy - alt), n1 = g(float3((q.xy - alt) / etek.x * 0.45, tohum), 0), n2 = g(k * 0.7, 0), n3 = ince ? g(k * 2.1 + 0.2, 0) : 0.5;
+            r *= 1.35 - 0.7 * n1;  // toz her yöne aynı uzağa gitmez
+            float2 m = float2((r - etek.x * 0.62) / (etek.x * 0.52), q.z / etek.y);
+            float d = 1 - length(m) + (n1 - 0.55) * 0.9 + (n2 - 0.55) * 1.5 + (n3 - 0.5) * 0.6 - asin * 1.2;
+            cik.yw = max(cik.yw, float2(etek.z * smoothstep(0, 0.9, d), d));
+        }
+        // Fırlayan toprak: her parça kendi hızıyla gider, hızı en yüksek olanlar önde; düşüş (fis.w) geri alınınca yönler ışınsal kalır.
+        [branch] if (fis.x > 0)
+        {
+            float3 v = (q + float3(0, 0, fis.w)) / fis.z;
+            float hiz = length(v);
+            if (hiz < fis.x * 1.3)
+            {
+                float3 y = v / max(hiz, 1e-3);
+                float k = g(y * 0.52 + tohum, 0);
+                k = ince ? k * 0.55 + g(y * 1.7 + tohum * 1.7, 0) * 0.45 : k * 0.8 + 0.1;
+                float en = fis.x * (0.22 + 1.05 * smoothstep(0.30, 0.85, k)) * lerp(0.35, 1, smoothstep(0.15, 0.7, y.z));
+                float ic = hiz / en, tane = ince ? g(float3(q * 0.9 / r0) + tohum, 0) : 0.5;
+                cik.w = max(cik.w, 0.8 - ic);
+                cik.y = max(cik.y, fis.y * smoothstep(1.0, 0.55, ic) * smoothstep(0.28, 0.75, k * 0.75 + tane * 0.35 + 0.2 * (1 - ic)));
+            }
+        }
+        return cik;
+    }
+
+    void kur(float4 Tepe, float4 Durum, float4 Alt, float4 Sap, float4 Etek, float4 Fis)
+    {
+        tepe = Tepe.xyz; a = max(Tepe.w, 0.05); don = Durum.x; asin = Durum.y; tohum = Durum.z; r0 = max(Durum.w, 0.1);
+        alt = Alt.xy; sutun = Alt.zw; sap = Sap; etek = Etek; fis = Fis;
+    }
+    // Işın yalnızca bulutun küresinde ve altındaki sütunda adımlanır. o: göz, r: yön, uzak: görünen yüzeyin uzaklığı; kutu: ortası ve yarı ölçüsü.
+    bool aralik(float3 o, float3 r, float uzak, float3 orta, float3 yari, out float t0, out float t1)
+    {
+        float3 ir = 1.0 / (r + 2e-6 * (step(0, r) * 2 - 1)), l0 = (orta - yari - o) * ir, l1 = (orta + yari - o) * ir, lo = min(l0, l1), hi = max(l0, l1);
+        t0 = max(max(lo.x, lo.y), max(lo.z, 0)); t1 = min(min(hi.x, hi.y), min(hi.z, uzak));
+        if (t1 <= t0) return false;
+        float3 oc = o - tepe; float ob = dot(oc, r), od = ob * ob - dot(oc, oc) + 1.95 * a * a;
+        float b0 = 1e9, b1 = -1e9;
+        if (od > 0) { od = sqrt(od); b0 = -ob - od; b1 = -ob + od; }
+        if (sutun.x > 0)
+        {
+            // Yerden sutun.x yüksekliğe, sutun.y yarıçapında kutu
+            float3 a0 = (float3(min(alt, tepe.xy) - sutun.y, -3) - o) * ir, a1 = (float3(max(alt, tepe.xy) + sutun.y, sutun.x) - o) * ir, an = min(a0, a1), ax = max(a0, a1);
+            float s0 = max(an.x, max(an.y, an.z)), s1 = min(ax.x, min(ax.y, ax.z));
+            if (s1 > s0) { b0 = min(b0, s0); b1 = max(b1, s1); }
+        }
+        t0 = max(t0, b0); t1 = min(t1, b1);
+        return t1 > t0;
+    }
+    // Ateşin payı: 0 yok, 1 en sıcak. yayilma, gecis: Ates.x, Ates.z
+    float ates(float4 d, float yayilma, float gecis) { return saturate((d.z + yayilma - 1) / max(gecis, 0.05)) * saturate(d.x * 1.6) * step(1e-3, yayilma); }
+};

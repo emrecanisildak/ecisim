@@ -121,6 +121,8 @@
     "limits.max_mass_kg": {"status": "published", "source": "TUSAŞ T129 ATAK teknik föyü: azami kalkış 5065 kg; boş kütle kaynaklarda 2350-2900 kg arasında"},
     "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"},
     "mounts": {"status": "estimated", "source": "Yer tutucu"},
-    "tail_rotor": {"status": "estimated", "source": "Ölçüleri kaynakla doğrulanmadı; yeri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
-  }
+    "tail_rotor": {"status": "estimated", "source": "Ölçüleri kaynakla doğrulanmadı; yeri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"},
+    "decoys": {"status": "estimated", "source": "Yer tutucu: sayısı ve dizisi hiçbir uçağın gerçek değeri değildir"}
+  },
+  "decoys": [{"name": "flare", "count": 60, "salvo": 4, "together": 2, "interval_s": 0.4}, {"name": "chaff", "count": 30, "salvo": 4, "together": 2, "interval_s": 0.4}]
 }

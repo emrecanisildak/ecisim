@@ -411,6 +411,6 @@ void ASimEntity::LoadVisual()
 				if (const int32 Index = Loader.MaterialSlot(Name->AsString()); Index != INDEX_NONE) Indices.Add(Index);
 		}
 	UpdateMountedParts();
-	for (const auto Make : {&MakeSimParts, &MakeSimLamps, &MakeSimDisplays, &MakeSimMirrors, &MakeSimBurners, &MakeSimEffects, &MakeSimWash, &MakeSimVapors, &MakeSimBlurs, &MakeSimTracks, &MakeSimHeat, &MakeSimPerson, &MakeSimCrew})
+	for (const auto Make : {&MakeSimParts, &MakeSimLamps, &MakeSimDisplays, &MakeSimMirrors, &MakeSimBurners, &MakeSimEffects, &MakeSimWash, &MakeSimVapors, &MakeSimBlurs, &MakeSimTracks, &MakeSimDecoys, &MakeSimHeat, &MakeSimPerson, &MakeSimCrew})
 		if (TUniquePtr<FSimVisualPart> Part = Make(Loader)) State->Parts.Add(MoveTemp(Part));
 }

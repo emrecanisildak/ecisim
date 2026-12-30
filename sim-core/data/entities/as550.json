@@ -119,6 +119,8 @@
     "limits.max_mass_kg": {"status": "published", "source": "Wikipedia, Eurocopter Fennec: boş ve azami kalkış kütlesi (ikincil kaynak)"},
     "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"},
     "mounts": {"status": "estimated", "source": "Yer tutucu"},
-    "tail_rotor": {"status": "estimated", "source": "Ölçüleri kaynakla doğrulanmadı; yeri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
-  }
+    "tail_rotor": {"status": "estimated", "source": "Ölçüleri kaynakla doğrulanmadı; yeri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"},
+    "decoys": {"status": "estimated", "source": "Yer tutucu: sayısı ve dizisi hiçbir uçağın gerçek değeri değildir"}
+  },
+  "decoys": [{"name": "flare", "count": 60, "salvo": 4, "together": 2, "interval_s": 0.4}, {"name": "chaff", "count": 30, "salvo": 4, "together": 2, "interval_s": 0.4}]
 }

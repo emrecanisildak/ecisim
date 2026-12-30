@@ -129,6 +129,11 @@ void ASimHud::DrawEquipment(const ASimEntity& Vehicle, double Y)
 	if (Fitted.Num() > 3) Write(FString::Printf(TEXT("ve %d ekipman daha"), Fitted.Num() - 3), 30, Y, 11);
 }
 
+FString ASimHud::Decoys(const ASimEntity& Vehicle)
+{
+	return Vehicle.HasReadout(TEXT("flare_left")) ? FString::Printf(TEXT("fişek %.0f   folyo %.0f"), Vehicle.GetReadout(TEXT("flare_left")), Vehicle.GetReadout(TEXT("chaff_left"))) : FString();
+}
+
 void ASimHud::DrawPerson(const ASimEntity& Person, const AEciSimPlayerController& Player)
 {
 	const FLinearColor Label(0.55f, 0.6f, 0.66f);
@@ -206,11 +211,13 @@ void ASimHud::DrawHelicopter(const ASimEntity& Helicopter, const AEciSimPlayerCo
 	else if (Value(TEXT("vortex_ring")) > 0.3) Write(TEXT("Kendi aşağı akımına çöküyor: ileri hızlan"), 30, 286, 12, Gold);
 
 	DrawEquipment(Helicopter, 306);
+	Write(Decoys(Helicopter), 250, 366, 11);
 	Write(Player.Message, 30, 366, 11, FLinearColor(1, 0.3f, 0.2f));
 
+	const FString Throw = Decoys(Helicopter).IsEmpty() ? FString() : FString(TEXT("    X fişek    Z folyo"));
 	Help(Player, Player.IsAssisted()
 			? TEXT("W/S hız    A/D yana veya dönüş    Q/E burnu çevir    R/F tırman, alçal (Shift hızlı)    Boşluk dur    L in    O motorsuz in    M kumandaları al")
-			: TEXT("Ok/WASD saykılik (aşağı = çek, Shift çok)    Q/E pedal    R/F kolektif    Boşluk trim    M yardımcı pilota ver"), TEXT("I motor kolu    K SAS    1-4 ışıklar    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace alana dön    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı"));
+			: TEXT("Ok/WASD saykılik (aşağı = çek, Shift çok)    Q/E pedal    R/F kolektif    Boşluk trim    M yardımcı pilota ver"), TEXT("I motor kolu    K SAS    1-4 ışıklar    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace alana dön    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı") + Throw);
 }
 
 void ASimHud::DrawAircraft(const ASimEntity& Aircraft, const AEciSimPlayerController& Player)
@@ -252,7 +259,8 @@ void ASimHud::DrawAircraft(const ASimEntity& Aircraft, const AEciSimPlayerContro
 	else if (Value(TEXT("data_valid")) == 0) Write(TEXT("Mach 0,6 üstü veya veri dışı: değerler tahmin"), 30, 268, 11, Gold);
 
 	DrawEquipment(Aircraft, 290);
+	Write(Decoys(Aircraft), 250, 364, 11);
 	Write(Player.Message, 30, 364, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	Help(Player, FString(TEXT("Ok/WASD lövye (aşağı = çek)    Shift tam lövye    Q/E pedal    R/F gaz    Boşluk fren    G takım    B hava freni    P park freni    N burun tekeri")) + FString(Aircraft.HasControl(TEXT("flaps")) ? TEXT("    V flap") : TEXT("")), FString(Aircraft.HasControl(TEXT("flight_mode")) ? TEXT("M otomatik pilot    ") : TEXT("")) + TEXT("I motor    1-4 ışıklar (iniş, seyir, çakar, kokpit)    J yükleri bırak    T donanım değiştir    H havada başlat    Backspace piste dön    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı    U gün"));
+	Help(Player, FString(TEXT("Ok/WASD lövye (aşağı = çek)    Shift tam lövye    Q/E pedal    R/F gaz    Boşluk fren    G takım    B hava freni    P park freni    N burun tekeri")) + FString(Aircraft.HasControl(TEXT("flaps")) ? TEXT("    V flap") : TEXT("")), FString(Aircraft.HasControl(TEXT("flight_mode")) ? TEXT("M otomatik pilot    ") : TEXT("")) + TEXT("I motor    1-4 ışıklar (iniş, seyir, çakar, kokpit)    J yükleri bırak") + (Decoys(Aircraft).IsEmpty() ? FString() : FString(TEXT("    X fişek    Z folyo"))) + TEXT("    T donanım değiştir    H havada başlat    Backspace piste dön    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı    U gün"));
 }

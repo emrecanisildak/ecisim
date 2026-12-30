@@ -12,6 +12,16 @@ G = 9.80665
 WRITTEN = []
 
 
+def launchers(flares, chaff, salvo, together, interval):
+    return [{"name": n, "count": c, "salvo": salvo, "together": together, "interval_s": interval} for n, c in (("flare", flares), ("chaff", chaff)) if c]
+
+
+# Aldatıcı atıcısı taşıyan türler; savaş uçaklarınınki savas_ucagi.json şablonundadır. Sayılar yer tutucudur, gerçek donanım değildir.
+DECOYS = {**{id: launchers(120, 120, 12, 2, 0.16) for id in ("c130j", "c17", "c295", "a330_mrtt", "e7t")},
+          **{id: launchers(60, 30, 4, 2, 0.4) for id in ("ah64d", "t129", "uh60m", "ch47f", "ka27", "gokbey", "as550", "u28a")},
+          "a10": launchers(120, 120, 6, 2, 0.3), "kizilelma": launchers(40, 40, 4, 2, 0.35), "anka3": launchers(40, 40, 4, 2, 0.35)}
+
+
 def wiki(page, what=""):
     return {"status": "published", "source": f"Wikipedia, {page}" + (f": {what}" if what else "") + " (ikincil kaynak)"}
 
@@ -47,6 +57,9 @@ def rounded(value, digits=6):
 
 
 def save(data, kind, body):
+    if kind == "entities" and body["id"] in DECOYS:
+        body["decoys"] = DECOYS[body["id"]]
+        body["sources"]["decoys"] = guess("Yer tutucu: sayısı ve dizisi hiçbir uçağın gerçek değeri değildir")
     path = os.path.join(data, kind, body["id"] + ".json")
     with open(path, "w", encoding="utf8", newline="\n") as f:
         f.write(compact(rounded(body)) + "\n")

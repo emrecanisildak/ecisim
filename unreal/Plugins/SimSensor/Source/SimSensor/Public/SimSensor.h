@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "RHIResources.h"
 #include "SimSurfaceHeat.h"
 
 enum class ESimSensor : uint8
@@ -46,6 +47,33 @@ struct FSimHeatBody
 	TArray<FSimHeatPlume, TInlineAllocator<4>> Plumes;
 };
 
+/** Yanan parça ya da arkasındaki sıcak duman: iki ucu ayrı kalınlıkta ve sıcaklıkta şerit. Konumlar sahnenin ekseninde, cm. */
+struct FSimHeatFire
+{
+	FVector From = FVector::ZeroVector, To = FVector::ZeroVector;
+	float FromRadius = 0.3f, ToRadius = 0.3f;  // m
+	float FromRise = 0, ToRise = 0;            // K, havaya göre
+	float FromCover = 1, ToCover = 1;          // arkasını kapatma payı
+	bool bGlare = false;                       // merceğe pus yayacak kadar sıcak
+};
+
+/** Patlamanın bulutu; biçimi görünen patlamayla aynıdır (SimBlast.ush). */
+struct FSimHeatBlast
+{
+	FVector Middle = FVector::ZeroVector;  // saran kutunun ortası, cm
+	FVector4f Half, Spot, Top, State, Low, Stem, Skirt, Throw;
+	float Soot = 1, Dust = 1;              // isin ve tozun ışığı kesme gücü, 1/m
+	float Fire = 0;                        // ateşin yayılması
+	float SootRise = 0, DustRise = 0;      // K, havaya göre
+};
+
+/** Isınmış yer. */
+struct FSimHeatScar
+{
+	FVector At = FVector::ZeroVector;  // cm
+	float Radius = 1, Rise = 0, Seed = 0;  // m, K
+};
+
 /** Bir karenin bütün girdisi. Konumlar sahnenin ekseninde, cm. */
 struct FSimSensorFrame
 {
@@ -61,6 +89,10 @@ struct FSimSensorFrame
 	float NightGlow = 0.0006f;  // gece göğünün yakın kızılötesi aydınlatması, lüks karşılığı
 	double Time = 0;            // s
 	TArray<FSimHeatBody> Bodies;
+	TArray<FSimHeatFire> Fires;
+	TArray<FSimHeatBlast> Blasts;
+	TArray<FSimHeatScar> Scars;
+	FTextureReferenceRHIRef Noise;  // patlamanın gürültü dokusu; yoksa bulut çizilmez
 };
 
 /** Ortak çizim numaraları (özel derinlik); tek tek gövdeler 1'den başlar. */

@@ -186,6 +186,12 @@ void AEciSimPlayerController::SwitchLights(ASimEntity& Vehicle)
 		if (WasInputKeyJustPressed(Key) && Vehicle.HasControl(Name)) Turn(Vehicle, Name);
 }
 
+void AEciSimPlayerController::Dispense(ASimEntity& Vehicle)
+{
+	for (const auto& [Key, Name] : {TPair<FKey, const TCHAR*>(EKeys::X, TEXT("flare")), TPair<FKey, const TCHAR*>(EKeys::Z, TEXT("chaff"))})
+		if (WasInputKeyJustPressed(Key)) Message = Vehicle.HasControl(Name) ? Vehicle.Send(Name, 1) : FString(TEXT("bu araçta aldatıcı yok"));
+}
+
 void AEciSimPlayerController::StartShot()
 {
 	const FSimShot& Shot = Shots[ShotIndex];
@@ -600,6 +606,7 @@ void AEciSimPlayerController::Fly(ASimEntity& Aircraft, float DeltaTime)
 	}
 	if (WasInputKeyJustPressed(EKeys::I)) Message = Aircraft.SendEngines(TEXT("engine"), Aircraft.GetEngines(TEXT("engine_running")) != 0 ? 0 : 1);
 	if (WasInputKeyJustPressed(EKeys::J)) Message = FString::Printf(TEXT("%d yük bırakıldı"), Aircraft.Jettison());
+	Dispense(Aircraft);
 	if (WasInputKeyJustPressed(EKeys::H)) StartInAir(Aircraft);
 }
 
@@ -662,6 +669,7 @@ void AEciSimPlayerController::FlyHelicopter(ASimEntity& Helicopter, float DeltaT
 		Message = Helicopter.Send(Lever, Helicopter.GetReadout(Lever) != 0 ? 0 : 2);
 	}
 	if (WasInputKeyJustPressed(EKeys::J)) Message = FString::Printf(TEXT("%d yük bırakıldı"), Helicopter.Jettison());
+	Dispense(Helicopter);
 	if (WasInputKeyJustPressed(EKeys::H)) StartInAir(Helicopter);
 }
 
