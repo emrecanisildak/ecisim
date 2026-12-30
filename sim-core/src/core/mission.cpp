@@ -191,7 +191,7 @@ public:
         }
         Step out;
         double left = 0, along = 0;
-        for (;;) {
+        for (std::size_t passed = 0;; ++passed) {
             const Vec3 a = points_[at_].position, b = points_[at_ + 1].position;
             const double length = std::max(Flat(b - a), 0.01);
             const Vec3 way{(b.x - a.x) / length, (b.y - a.y) / length, 0};
@@ -202,7 +202,8 @@ public:
             // Keskin köşede kovalanan nokta sonraki parçadadır; ona varan, köşenin hizasını geçmese de köşeyi dönmüştür.
             const bool turned = can.stops && left < look && Flat(Ahead(std::clamp(along, 0.0, length) + look) - s.position) < 0.6 * look;
             const bool near_end = turned || left < early + 0.3 * look;
-            if (!near_end) break;
+            // Hızına göre kısa kalan döngüde her parçanın sonu yakın sayılır: bir turdan çok ilerlenmez.
+            if (!near_end || passed >= points_.size()) break;
             if (!Advance()) {
                 out.finished = true;
                 break;

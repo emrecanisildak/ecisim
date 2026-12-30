@@ -135,6 +135,23 @@ TEST_CASE("Rota: keskin köşede takılıp kalmaz") {
         }
 }
 
+TEST_CASE("Rota: hızına göre kısa kalan döngü simülasyonu kilitlemez") {
+    // İki noktalı kısa döngüde her parçanın sonu uçağa yakın sayılır; noktalar arasında durmadan ileri geri sayılmamalı.
+    for (const double leg : {200.0, 1500.0, 5000.0, 7400.0}) {
+        CAPTURE(leg);
+        Stage stage;
+        const EntityId id = stage.Add("f16", Air(1000, 200));
+        RouteTask route;
+        route.points = {{{leg, 0, 1000}, 0}, {{0, 0, 1000}, 0}};
+        route.loop = true;
+        const Mission& mission = stage.Give(id, {route});
+        stage.Run(90);
+        CHECK(mission.Problem().empty());
+        CHECK(!mission.Done());
+        CHECK(stage.At(id).position.z > 700);
+    }
+}
+
 TEST_CASE("Bekleme: duramayan uçak daire çizer, helikopter noktada asılı kalır") {
     Stage stage;
     const EntityId plane = stage.Add("cessna172", Air(1500, 50)), heli = stage.Add("ec135", {{2000, 2000, 200}, 0, 0, true, 0.6});
