@@ -278,11 +278,22 @@ void UAISimNightSubsystem::Tick(float DeltaTime)
 			C->SetSkyAndAerialPerspectiveLuminanceFactor(FLinearColor(DaySky, DaySky, DaySky));
 		FVector2f& M = MieValues.FindOrAdd(C);
 		if (M.X == 0.f) M = FVector2f(C->MieScatteringScale, C->MieAbsorptionScale);
-		const float MieWant = M.X * CVarDayMie.GetValueOnGameThread();
+		float MieWant = M.X * CVarDayMie.GetValueOnGameThread(), MieShare = M.X > 0.f ? M.Y / M.X : 0.1f;
+		if (AirSeen > 0.0)
+		{
+			// Görüş uzaklığında kontrast %2'ye iner: toplam 3,912 / V. Gazın yeşildeki payı (0,0136/km) düşülür, kalanı parçacıkların saçması ve soğurmasıdır.
+			const double Up = FMath::Clamp(AirGround / 1000.0, 0.0, 4.0), Gas = 0.0136 * FMath::Exp(-Up / 8.0);
+			const double Aim = FMath::Clamp((3912.0 / AirSeen - Gas) / (1.0 + MieShare) * FMath::Exp(Up / C->MieExponentialDistribution), 0.004, 2.0);
+			AirMie = AirMie <= 0.0 ? Aim : FMath::Lerp(AirMie, Aim, 1.0 - FMath::Exp(-DeltaTime / 1.5));
+			MieWant = float(AirMie);
+		}
+		else AirMie = 0.0;
 		if (FMath::Abs(C->MieScatteringScale - MieWant) > 0.005f * M.X)
 		{
 			C->SetMieScatteringScale(MieWant);
-			C->SetMieAbsorptionScale(M.Y * CVarDayMie.GetValueOnGameThread());
+			C->SetMieAbsorptionScale(MieWant * MieShare);
+			// Yaz havasının ince tozu maviyi kırmızıdan çok saçar (dalga boyunun -1 kuvveti): uzaklar mor-gri değil, açık mavi-beyaz solar.
+			C->SetMieScattering(AirSeen > 0.0 ? FLinearColor(0.85f, 1.f, 1.22f) : FLinearColor::White);
 		}
 	}
 

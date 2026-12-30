@@ -22,6 +22,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "AISim") float GetNight() const { return Night; }
 	/** Kendi gunesin (UDS disi) yuksekligi, derece; gunes yoksa 90. */
 	float GetSunElevation() const { return SunElev; }
+	/**
+	 * Açık havanın pusu: görüş (m) ve o görüşün geçerli olduğu yerin deniz seviyesinden yüksekliği (m). Atmosferin parçacıkları
+	 * 1,2 km'de e kat seyrelir: yükseltisi hesaba katılmazsa Konya ovasının havası istenenin iki katı berrak olur. 0: seviyenin değeri.
+	 */
+	void SetAir(double SeenMeters, double GroundMeters) { AirSeen = SeenMeters; AirGround = GroundMeters; }
 
 private:
 	float SunElevationDeg(bool& bFound) const;
@@ -37,6 +42,7 @@ private:
 	TWeakObjectPtr<class UMaterialInstanceDynamic> CloudMid;
 	TMap<TWeakObjectPtr<class USkyAtmosphereComponent>, FVector2f> OzoneValues;
 	TMap<TWeakObjectPtr<class USkyAtmosphereComponent>, FVector2f> MieValues;   // X sacilim, Y emilim (seviye degeri)
+	double AirSeen = 0.0, AirGround = 0.0, AirMie = 0.0;
 	float CloudBase = 0.f;
 	float CloudNow = -99.f;
 	float Smoothed = -1.f;

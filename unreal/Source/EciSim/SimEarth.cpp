@@ -10,6 +10,7 @@
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "AISimNight.h"
 #include "SimEntity.h"
 #include "SimWorldSubsystem.h"
 #include "TRActors.h"
@@ -221,8 +222,15 @@ void FSimEarth::Tick()
 		Here.Dust *= 1 - Clear;
 		Here.Visibility = FMath::Lerp(Here.Visibility, FMath::Max(Here.Visibility, 40000.0), Clear);
 	}
-	// Görüş 12 km'den kısaysa sis tam o uzaklığa göre kurulur; açık havada gökyüzünün kendi pusu yeter.
+	// Görüş 12 km'den kısaysa sis tam o uzaklığa göre kurulur. Açık havanın pusu sim.haze ile açılır: 1 senaryonun görüşü, daha büyüğü metre olarak görüş.
+	static TAutoConsoleVariable<float> Haze(TEXT("sim.haze"), 0.f, TEXT("Açık havada pus: 0 gökyüzünün kendi pusu, 1 senaryonun görüşü, 1000 ve üstü görüş (m)"), ECVF_Default);
+	const double Asked = Haze.GetValueOnGameThread(), Seen = Asked >= 1000 ? FMath::Min(Here.Visibility, Asked) : Here.Visibility;
 	Weather->SetVisibility(Here.Visibility < 12000 ? Here.Visibility : 0, Here.Dust > 0.1 ? 350 + 500 * Here.Dust : Here.Rain + Here.Snow > 0.05 ? 1500 : 130, Here.Dust);
+	if (auto* Night = World->GetSubsystem<UAISimNightSubsystem>())
+	{
+		const FVector2D Middle = Sim->GetCenter();  // bölgenin tabanı: tepelerin üstünden geçerken pus değişmesin
+		Night->SetAir(Asked > 0 && Here.Visibility >= 12000 ? Seen : 0, Sim->Locate(Middle.X, Middle.Y, 0).Z / 100);
+	}
 	Weather->SetSnowCover(Here.SnowCover);
 	const FString Wanted = SkyFor(Here);
 	if (Wanted != NextSky) NextSky = Wanted, NextSkySince = Now;
