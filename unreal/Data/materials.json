@@ -4,6 +4,7 @@
     "M_Boya*|M_Kasa*|M_Branda*|M_Canta*|M_Tahta": { "dust": 0.22, "dust_height_m": 0.7 },
     "M_Lastik*": { "dust": 0.3, "dust_height_m": 0.9, "dirt": 1.5, "roughness": 0.86 },
     "M_AltKaplama|M_Sasi*|M_Celik|M_Palet": { "dust": 0.45, "dust_height_m": 1.0, "dirt": 1.5 },
+    "M_Palet|M_PaletLastik|M_TekerKaucuk": { "dust": 0.7, "dust_height_m": 1.3, "dirt": 1.6 },
     "M_PlastikSiyah": { "color": [0.022, 0.022, 0.023], "dust": 0.12, "dust_height_m": 0.6 },
     "M_Torpido|M_Deri": { "color": [0.032, 0.032, 0.034], "dirt": 0.7 },
     "M_KokpitSiyah": { "color": [0.03, 0.031, 0.033] },

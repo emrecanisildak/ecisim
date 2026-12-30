@@ -713,7 +713,7 @@ FRONT = {"kisa_far": dict(yaw_deg=1.5, candela=22000, inner_deg=50, outer_deg=60
 
 # Askerî boya (malzemeler.py "Saha"). Renkler doğrusal: NATO yeşili, kahverengisi, siyahı; çöl; Rus yeşili ve kumu.
 PAINT_GREEN, PAINT_BROWN, PAINT_BLACK = [0.067, 0.080, 0.047], [0.086, 0.058, 0.037], [0.021, 0.022, 0.022]
-PAINT_DESERT, PAINT_RUSSIAN, PAINT_SAND = [0.36, 0.27, 0.165], [0.056, 0.066, 0.036], [0.19, 0.15, 0.085]
+PAINT_DESERT, PAINT_RUSSIAN, PAINT_SAND = [0.275, 0.212, 0.138], [0.056, 0.066, 0.036], [0.19, 0.15, 0.085]
 
 
 def field(color, camo=(), **more):
@@ -722,9 +722,15 @@ def field(color, camo=(), **more):
 
 
 NATO = (PAINT_BROWN, PAINT_BLACK)
+# Çöl boyasıyla aynı renkte toz seçilmez: Konya'nın açık, boz tozu. Paletlinin çamuru yan eteğe kadar çıkar.
+DUST = [0.32, 0.28, 0.222]
+TRACKED, WHEELED = dict(dust=0.55, dust_height_m=1.25, mud=0.85, wear=0.65, streaks=0.65), dict(dust=0.5, dust_height_m=1.0, mud=0.75, wear=0.55, streaks=0.6)
 FIELD = {"m60t": field(PAINT_GREEN, NATO), "m113": field(PAINT_GREEN, NATO, pattern_per_m=0.75), "m142": field(PAINT_GREEN, NATO), "m1126": field(PAINT_GREEN, mud=0.8),
          "m1083": {**field(PAINT_GREEN, NATO, pattern_per_m=0.75), "M_Branda": {"field": True, "color": PAINT_GREEN, "camo": list(NATO), "pattern_per_m": 0.75, "roughness": 0.92, "wear": 0, "mud": 0.2, "streaks": 0.6, "dust": 0.45}},
-         "m1a2": field(PAINT_DESERT, dust=0.55, wear=0.7, streaks=0.65), "m2a2": field(PAINT_DESERT, dust=0.55, wear=0.7, streaks=0.65), "m1025": field(PAINT_DESERT, dust=0.5, dust_height_m=0.7), "cougar": field(PAINT_DESERT, dust=0.5),
+         "m1a2": field(PAINT_DESERT, dust_color=DUST, **TRACKED), "m2a2": field(PAINT_DESERT, dust_color=DUST, **TRACKED), "m1025": field(PAINT_DESERT, dust_color=DUST, dust=0.5, dust_height_m=0.8), "cougar": field(PAINT_DESERT, dust_color=DUST, **WHEELED),
+         # Rengi dokusunda olan yerli modeller: yıpranma dokunun üstüne gelir.
+         **{id: {"M_Boya": {"field": True, **TRACKED}} for id in ("altay", "leopard2a4", "m60a3", "t155", "zma15", "hisar_a", "kaplan_sta")},
+         **{id: {"M_Boya": {"field": True, **WHEELED}} for id in ("kirpi2", "vuran", "cobra2", "pars_alpha", "t122")},
          "t72": field(PAINT_RUSSIAN, (PAINT_SAND, PAINT_BLACK)), "t90m": field(PAINT_RUSSIAN, (PAINT_SAND,), pattern_per_m=0.7), "bmp2": field(PAINT_RUSSIAN), "btr80": field(PAINT_RUSSIAN, mud=0.85)}
 FEET = {"m1025": ([-1.18, -0.57, 0.44], [-1.2, -0.78, 0.44])}  # tabanı tünelin yanında alçak olan araç: sağ ve sol ayak
 
@@ -734,7 +740,10 @@ def ground(id, t, model):
     made = model in MADE.values() or model in TSK.values()
     visual.update(rig=id, offset_m=[-1.55, 0, 0] if id == "pikap" else [0, 0, 0])
     if id in FIELD:
-        visual["looks"] = {**visual.get("looks", {}), **FIELD[id]}
+        # Egzozun çevresi islenir; paletlinin arka ızgarası geniş, tekerleklinin borusu dar iz bırakır (cm).
+        soot = [round(100 * v) for v in PIPES[id][0]] + [75 if t["tracked"] else 45] if id in PIPES else None
+        looks = {slot: {**look, "soot": soot} if soot else look for slot, look in FIELD[id].items()}
+        visual["looks"] = {**visual.get("looks", {}), **looks}
     shift = visual["offset_m"][0]
     bones, effects, look = [], [], m["look"]
     e = load(CORE, "data", "entities", id + ".json")

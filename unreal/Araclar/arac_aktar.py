@@ -19,6 +19,39 @@ PLAKA = "/Game/AISim/Assets/civil/T_CivilPlates"
 kaynak = os.path.join(malzemeler.project, "Saved", "Uretilen", "Arac").replace("\\", "/")
 YAKIN_CAM = (4500, 6000)  # cm; bu aralıkta saydam cam yerini koyu, örtülü cama bırakır (TRTraffic.cpp kCamUzaklik)
 
+# Aracın üstündeki toz, 0-1. Çatı ve kaputta öbek öbek film, etekte ve arkada yoğun, yanlarda ince akıntı; araçtan araca değişir.
+# Oranlar görsel seçimdir.
+TOZ = """
+struct F
+{
+    float h(float3 p) { p = frac(p * 0.1031); p += dot(p, p.zyx + 31.32); return frac((p.x + p.y) * p.z); }
+    float n(float3 x)
+    {
+        float3 i = floor(x), f = frac(x); f = f * f * (3 - 2 * f);
+        return lerp(lerp(lerp(h(i), h(i + float3(1,0,0)), f.x), lerp(h(i + float3(0,1,0)), h(i + float3(1,1,0)), f.x), f.y),
+                    lerp(lerp(h(i + float3(0,0,1)), h(i + float3(1,0,1)), f.x), lerp(h(i + float3(0,1,1)), h(i + float3(1,1,1)), f.x), f.y), f.z);
+    }
+} f;
+float S = frac(V), pis = lerp(0.22, 1.0, pow(frac(S * 17.0), 1.4));
+float3 q = L * 0.01 + 20.0 + S * 37.0;
+float ust = saturate((NZ - 0.35) / 0.5), iri = f.n(q * 1.3) * 0.6 + f.n(q * 3.9) * 0.4;
+float cati = ust * (0.10 + 0.36 * smoothstep(0.30, 0.75, iri));
+float etek = pow(saturate((78.0 - L.z) / 62.0), 1.3) * (0.45 + 0.6 * iri);
+float arka = saturate((-L.x - 130.0) / 90.0) * (1.0 - ust) * 0.30 * iri;
+float iz = (1.0 - ust) * 0.13 * smoothstep(0.50, 0.85, f.n(float3(q.x * 7.0 + q.y * 7.0, q.z * 0.7, 3.0)));
+return saturate((cati + 0.85 * etek + arka + iz) * pis * 1.3 * Kir * (1.0 - 0.6 * saturate(Islak)));
+"""
+# Boyanın metal pulu, 0-1; RENK'teki tabloyla aynı sıra.
+PUL = """
+static const float A[24] = { 0, 0.3, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0.6, 0.6, 1, 0, 1, 1, 1, 0, 1 };
+static const float T[24] = { 0.180, 0.225, 0.320, 0.395, 0.470, 0.525, 0.585, 0.615, 0.675, 0.710, 0.725, 0.735,
+    0.745, 0.795, 0.845, 0.870, 0.880, 0.900, 0.910, 0.935, 0.955, 0.970, 0.990, 1.01 };
+if ((int)floor(U1.x) != 0) return 0.0;
+float S = frac(V);
+int i = 0;
+[loop] for (int k = 0; k < 23; k++) { if (S > T[k]) i = k + 1; }
+return A[i];
+"""
 RENK = """
 int c = (int)floor(U1.x);
 float rm = 1.0 - U1.y;
@@ -30,7 +63,7 @@ if (c == 0)
     static const float4 K[24] = { float4(0.68,0.68,0.665,0), float4(0.62,0.61,0.57,0.3), float4(0.42,0.43,0.44,1), float4(0.25,0.26,0.27,1),
         float4(0.115,0.12,0.125,1), float4(0.045,0.048,0.052,1), float4(0.010,0.010,0.011,0), float4(0.012,0.013,0.018,1),
         float4(0.42,0.010,0.012,0), float4(0.20,0.008,0.012,1), float4(0.40,0.045,0.010,0), float4(0.50,0.13,0.012,1),
-        float4(0.60,0.36,0.020,0), float4(0.012,0.028,0.095,1), float4(0.020,0.085,0.33,1), float4(0.10,0.24,0.42,0.6),
+        float4(0.56,0.33,0.030,0), float4(0.014,0.027,0.075,1), float4(0.026,0.080,0.235,1), float4(0.10,0.24,0.42,0.6),
         float4(0.030,0.20,0.24,0.6), float4(0.012,0.055,0.032,1), float4(0.11,0.16,0.085,0), float4(0.36,0.29,0.19,1),
         float4(0.17,0.105,0.060,1), float4(0.070,0.038,0.024,1), float4(0.46,0.42,0.33,0), float4(0.10,0.030,0.080,1) };
     static const float T[24] = { 0.180, 0.225, 0.320, 0.395, 0.470, 0.525, 0.585, 0.615, 0.675, 0.710, 0.725, 0.735,
@@ -39,19 +72,18 @@ if (c == 0)
     [loop] for (int k = 0; k < 23; k++) { if (S > T[k]) i = k + 1; }
     float solma = saturate(frac(S * 71.0) * 2.4 - 1.7);
     o = lerp(K[i].rgb, dot(K[i].rgb, float3(0.3, 0.59, 0.11)).xxx * 1.15 + 0.02, solma * 0.3) * (0.92 + 0.16 * frac(S * 37.0));
-    o *= lerp(1.0, lerp(0.6, 1.35, NoV * NoV), K[i].a * (1.0 - 0.5 * solma));  // metalik boya karşıdan parlak, sıyırarak koyu
-    r = 0.09 + 0.05 * frac(S * 53.0) + 0.14 * solma;
+    o *= lerp(1.0, lerp(0.9, 1.45, NoV * NoV), K[i].a * (1.0 - 0.5 * solma));  // metal pul karşıdan parlak; parlamanın kendisini cila katmanının altındaki metal verir
+    r = lerp(0.55, 0.40, K[i].a) + 0.12 * solma;
 }
 else if (c == 2) { o = Lastik * 0.55; r = 0.82; }
 else if (c == 3) { o = Plaka; r = 0.42; }
-if (c != 9 && c != 10)
+if (c != 10)
 {
-    // yol tozu: eteklerde çok, yukarıda az; araçtan araca değişir
-    float n = 0.5 + 0.5 * sin(L.x * 0.09 + S * 40.0) * sin(L.x * 0.23 + L.z * 0.17 + L.y * 0.05);
-    float toz = saturate((0.10 + 0.8 * saturate((62.0 - L.z) / 45.0) * (0.55 + 0.45 * n)) * lerp(0.2, 1.0, frac(S * 17.0)) * Kir);
-    if (c == 3) toz *= 0.4;
-    o = lerp(o, float3(0.20, 0.175, 0.145), toz * 0.5);
-    r = lerp(r, 0.78, toz);
+    float toz = Toz * (c == 3 ? 0.4 : c == 9 ? 0.45 : 1.0);
+    // Uzaktan camın ardındaki koltuk ve döşeme koyu gri seçilir; düz siyah cam oyuncak gösterir.
+    if (c == 9) o += float3(0.020, 0.021, 0.022) * (0.5 + frac(S * 29.0));
+    o = lerp(o, float3(0.27, 0.235, 0.19), toz * 0.72);
+    r = lerp(r, 0.80, toz);
 }
 float yatay = saturate((NZ - 0.55) / 0.3), kar = saturate(Kar) * lerp(0.05, 1.0, yatay) * (c == 9 ? 0.4 : 1.0);
 r = lerp(r, lerp(r * 0.7, 0.07, yatay), saturate(Islak) * 0.8);
@@ -86,21 +118,32 @@ def doku(ad, tur): return dokular([(f"{kaynak}/{ad}.png", f"{KLASOR}/T_{ad}", tu
 def ornek(g, sira, yoksa): return g.node("PerInstanceCustomData", data_index=sira, const_default_value=yoksa)
 
 
+def toz(g, tohum, yerel, normal): return g.code(TOZ, 1, V=tohum, L=yerel, NZ=g.code("return N.z;", 1, N=normal), Kir=g.scalar("Kir", 0.8), Islak=olcu(g, HAVA, "Wet"))
+
+
 def yuzey(ad, tur):
     """tur: govde, teker (döner), surucu (yalnızca trafikte), cam (uzaktan görünen)."""
-    m, g = malzeme(f"{KLASOR}/{ad}", used_with_instanced_static_meshes=True, used_with_nanite=True)
+    m, g = malzeme(f"{KLASOR}/{ad}", used_with_instanced_static_meshes=True, used_with_nanite=True,
+                   shading_model=unreal.MaterialShadingModel.MSM_CLEAR_COAT if tur == "govde" else unreal.MaterialShadingModel.MSM_DEFAULT_LIT, use_material_attributes=False)
+    if tur == "govde": g.attributes = {}  # cilanın girişleri yalnızca özellik düğümünde açıktır (malzemeler.py ATTRIBUTES)
     kose, u1, yerel, normal = g.node("VertexColor"), uv(g, 1), g.node("LocalPosition"), g.node("VertexNormalWS")
     tohum = ornek(g, 0, 0.6)
     bos = g.code("return float3(0.03, 0.03, 0.03);", 3)
     lastik = (g.texture("Lastik", doku("tex_tyre_c", "renk"), "renk"), "RGB") if tur == "teker" else bos
     plaka = g.code(PLAKA_KODU, 3, UV=uv(g, 0), V=tohum, PT=g.node("TextureObjectParameter", parameter_name="Plaka", texture=unreal.load_asset(PLAKA))) if tur == "govde" else bos
     bakis = g.code("return saturate(dot(N, C));", 1, N=normal, C=g.node("CameraVectorWS"))
-    renk = g.code(RENK, 4, C=(kose, ""), U1=u1, V=tohum, L=yerel, NoV=bakis, Lastik=lastik, Plaka=plaka, Kir=g.scalar("Kir", 0.8),
+    kir = toz(g, tohum, yerel, normal)
+    renk = g.code(RENK, 4, C=(kose, ""), U1=u1, V=tohum, L=yerel, NoV=bakis, Lastik=lastik, Plaka=plaka, Toz=kir,
                   NZ=g.code("return N.z;", 1, N=normal), Islak=olcu(g, HAVA, "Wet"), Kar=olcu(g, HAVA, "Snowy"))
     g.out(g.code("return R.rgb;", 3, R=renk), P.MP_BASE_COLOR)
     g.out(g.code("return R.a;", 1, R=renk), P.MP_ROUGHNESS)
-    g.out(g.code("int c = (int)floor(U1.x); return c >= 9 || c == 0 ? 0.0 : saturate(floor(1.0 - U1.y) / 15.0);", 1, U1=u1), P.MP_METALLIC)
-    g.out(g.code("int c = (int)floor(U1.x); return c == 0 || c == 9 ? 0.6 : (c == 2 ? 0.3 : 0.5);", 1, U1=u1), P.MP_SPECULAR)
+    pul = g.code(PUL, 1, U1=u1, V=tohum) if tur == "govde" else g.scalar("Pul", 0)
+    g.out(g.code("int c = (int)floor(U1.x); return (c >= 9 ? 0.0 : c == 0 ? 0.62 * Pul : saturate(floor(1.0 - U1.y) / 15.0)) * (1.0 - Toz);", 1, U1=u1, Pul=pul, Toz=kir), P.MP_METALLIC)
+    # Cam iki yüzünden de yansıtır: dik bakışta %8.
+    g.out(g.code("int c = (int)floor(U1.x); return c == 9 ? 1.0 : (c == 2 ? 0.3 : 0.5);", 1, U1=u1), P.MP_SPECULAR)
+    if tur == "govde":
+        g.out(g.code("return (int)floor(U1.x) == 0 ? (1.0 - Toz) * (1.0 - saturate(Kar)) : 0.0;", 1, U1=u1, Toz=kir, Kar=olcu(g, HAVA, "Snowy")), "ClearCoat")
+        g.out(g.code("float S = frac(V); return saturate(0.03 + 0.05 * frac(S * 53.0) + 0.16 * saturate(frac(S * 71.0) * 2.4 - 1.7) + 0.45 * Toz);", 1, V=tohum, Toz=kir), "ClearCoatRoughness")
     if tur in ("govde", "cam"):
         g.out(g.code(ISIK, 3, C=(kose, ""), U1=u1, I=ornek(g, 1, 0), Var=ornek(g, 2, 0), Gece=olcu(g, GECE, "Night"), Uzak=uzakta(g), R=renk, NZ=g.code("return N.z;", 1, N=normal)), P.MP_EMISSIVE_COLOR)
     if tur == "teker":
@@ -131,11 +174,12 @@ def saydam_cam():
     m, g = malzeme(KLASOR + "/M_AracCam", used_with_instanced_static_meshes=True, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT,
                    shading_model=unreal.MaterialShadingModel.MSM_THIN_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
     kose, u1 = g.node("VertexColor"), uv(g, 1)
-    g.out(g.code("return float3(0.02, 0.02, 0.02);", 3), P.MP_BASE_COLOR)
-    g.out(g.scalar("Puruz", 0.04), P.MP_ROUGHNESS)
-    g.out(g.scalar("Yansima", 0.5), P.MP_SPECULAR)
+    kir = toz(g, ornek(g, 0, 0.6), g.node("LocalPosition"), g.node("VertexNormalWS"))
+    g.out(g.code("return lerp(float3(0.02, 0.02, 0.02), float3(0.27, 0.235, 0.19), saturate(Toz * 4.0));", 3, Toz=kir), P.MP_BASE_COLOR)
+    g.out(g.code("return R + 0.2 * Toz;", 1, R=g.scalar("Puruz", 0.04), Toz=kir), P.MP_ROUGHNESS)
+    g.out(g.scalar("Yansima", 1.0), P.MP_SPECULAR)
     solma = g.code("return 1.0 - saturate((length(W - K) - %d.0) / %d.0);" % (YAKIN_CAM[0], YAKIN_CAM[1] - YAKIN_CAM[0]), 1, W=g.node("WorldPosition"), K=g.node("CameraPositionWS"))
-    g.out(g.code("return 0.04 * F;", 1, F=solma), P.MP_OPACITY)
+    g.out(g.code("return (0.04 + 0.22 * Toz) * F;", 1, F=solma, Toz=kir), P.MP_OPACITY)
     g.node("ThinTranslucentMaterialOutput", {"TransmittanceColor": g.code("""float ortme = floor(1.0 - U1.y) / 15.0;
 float3 c = pow(max(C, 0.0), 2.2), t = c / max(max(c.r, c.g), max(c.b, 1e-4));
 return lerp(1.0, t * (1.0 - ortme * 0.85), F);""", 3, C=(kose, ""), U1=u1, F=solma)})

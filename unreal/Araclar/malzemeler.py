@@ -186,10 +186,10 @@ class Masters:
         self.morphs = False  # giydirilen modelin biçimi değişiyor (palet)
 
     def get(self, kind, features=()):
-        morphs = self.morphs and kind in ("Yuzey", "Saha")
+        morphs = self.morphs and kind in ("Yuzey", "Saha", "SahaDoku")
         name = "M_" + ("ArtYakici" if kind == "Alev" else kind) + "".join("_" + f for f in sorted(features)) + ("_Bicim" if morphs else "")
         if name not in self.made:
-            how = self.build_effect if kind in ("Duman", "Pervane", "Hale", "SuIzi") else self.build_scene if kind in ("Buhar", "Zemin", "Vizor") else self.build_field if kind in ("Saha", "Kanal") else None
+            how = self.build_effect if kind in ("Duman", "Pervane", "Hale", "SuIzi") else self.build_scene if kind in ("Buhar", "Zemin", "Vizor") else self.build_field if kind in ("Saha", "SahaDoku", "Kanal") else None
             made = self.made[name] = how(name, kind) if how else self.build(name, kind, set(features))
             # Biçimi değişen bölümün malzemesi bunu ister, yoksa dama desenli görünür.
             if morphs and not edit.has_material_usage(made, unreal.MaterialUsage.MATUSAGE_MORPH_TARGETS):
@@ -567,8 +567,8 @@ return saturate(a * Koyuluk) * saturate((1 - r) / max(pixel, 0.01)) * saturate((
         g.finish()
 
     def build_field(self, name, kind):
-        builder = {"Saha": self.field, "Kanal": self.duct}[kind]
-        digest = signature(SURFACE, STAIN, [inspect.getsource(part) for part in (Graph, Masters.build_field, Masters.position, builder)])
+        builder = {"Saha": self.field, "SahaDoku": self.field_textured, "Kanal": self.duct}[kind]
+        digest = signature(SURFACE, STAIN, [inspect.getsource(part) for part in (Graph, Masters.build_field, Masters.position, builder)], inspect.getsource(Masters.field) if kind == "SahaDoku" else "")
         if unchanged(f"{MASTERS}/{name}", digest):
             return unreal.load_asset(f"{MASTERS}/{name}")
         material = make(name, MASTERS, unreal.Material, unreal.MaterialFactoryNew())
@@ -591,8 +591,13 @@ return saturate(a * Koyuluk) * saturate((1 - r) / max(pixel, 0.01)) * saturate((
         g.out(g.code("return 0.4 * exp(-5 * D);", 1, D=deep), P.MP_SPECULAR)
         g.out(g.code("return exp(-4 * D);", 1, D=deep), P.MP_AMBIENT_OCCLUSION)
 
-    def field(self, material, g):
+    def field_textured(self, material, g):
+        """Rengi, pürüzü ve kabartması dokudan gelen askerî boya; yıpranması field ile aynıdır."""
+        self.field(material, g, True)
+
+    def field(self, material, g, textured=False):
         """Arazide kullanılmış askerî boya: fırçayla atılmış üç renk, güneşte solma, üstte toz, etekte çamur, düşey akıntı, kenarlarda aşınma.
+        Lekeler iki boydadır: santimetrelik olanlar yakında, yarım metreden büyük olanlar uzaktan seçilir; yalnız küçükler olunca araç uzaktan tek renk, oyuncak gibi görünür.
         Hepsi gövdenin kendi konumundan hesaplanır, modelin doku koordinatı gerekmez. Oranlar görsel seçimdir."""
         place, facing = self.position(g)
         stain = g.code(STAIN, 2, P=place, N=facing, Leke=g.texture_object("Leke", self.shared["T_Leke"], "veri"))
@@ -612,45 +617,61 @@ struct F
 } f;
 float3 p = P * 0.01 + 40;  // m; karma işlevi artı bölgede kalsın
 """
+        egzoz = g.vector("Egzoz", (0, 0, -10000, 1))
         # x: toz, y: çamur, z: çıplak metal, w: akıntı
         marks = g.code(noise + """
 float z = P.z * 0.01, up = saturate(N.z), side = saturate(1 - abs(N.z) * 1.3), mix = L.x * 0.6 + L.y * 0.4;
 float low = saturate(1 - z / max(Yukseklik, 0.01));
 float nook = 1 - A.y;  // köşelerde toz ve çamur birikir
-float dust = saturate(Toz * (up * up * smoothstep(0.25, 0.7, mix) * 1.3 + low * 0.9 + 0.22 * f.n(p * 1.3) + nook * (0.25 + 0.9 * up) * (0.5 + mix)));
-float mud = Camur * smoothstep(0.02, 0.22, mix * 0.75 + f.n(p * 6) * 0.25 - 0.22 - 0.62 * saturate(z / max(Yukseklik, 0.01)));
+float big = f.n(p * 0.9 + 5) * 0.6 + f.n(p * 2.4 + 9) * 0.4;                                    // uzaktan seçilen öbek
+float dust = saturate(Toz * (up * up * smoothstep(0.28, 0.68, mix * 0.5 + big * 0.5) * 1.5 + low * 0.9 + 0.30 * big + nook * (0.25 + 0.9 * up) * (0.5 + mix)));
+float mud = Camur * smoothstep(0.02, 0.22, mix * 0.55 + big * 0.35 + f.n(p * 6) * 0.2 - 0.20 - 0.40 * saturate(z / max(Yukseklik, 0.01)));
 // Kenar: normalin birim uzunlukta ne kadar döndüğü (1/cm). Kırılmış kenarda yüksek, namlu gibi iri silindirde düşüktür.
 float bend = length(fwidth(V)) / max(length(fwidth(W)), 1e-4);
 float edge = smoothstep(0.16, 0.6, bend) * smoothstep(0.35, 0.02, length(fwidth(W)) * 0.12);
 float chip = edge * smoothstep(0.50, 0.66, L.y * 0.5 + f.n(p * 38) * 0.5) * Asinma + smoothstep(0.83, 0.9, f.n(p * 23) * 0.6 + L.y * 0.4) * Asinma * 0.6;
 float along = abs(N.x) > abs(N.y) ? p.y : p.x;
 float run = f.n(float3(along * 13, z * 1.1, 3)) * 0.6 + f.n(float3(along * 47, z * 2.3, 9)) * 0.4;
-float streak = Akinti * side * smoothstep(0.5, 0.82, run) * smoothstep(0.2, 0.6, f.n(p * float3(2, 2, 0.8)));
+float wide = f.n(float3(along * 3.3, z * 0.55, 17)) * 0.7 + f.n(float3(along * 8.1, z * 0.8, 23)) * 0.3;
+float streak = Akinti * side * max(smoothstep(0.5, 0.82, run) * smoothstep(0.2, 0.6, f.n(p * float3(2, 2, 0.8))), 0.75 * smoothstep(0.50, 0.80, wide));
 return float4(dust, saturate(mud), saturate(chip * (1 - mud)), saturate(streak));""", 4, P=place, N=facing, L=stain, A=shut, V=g.node("VertexNormalWS"), W=g.node("WorldPosition"), Yukseklik=g.scalar("TozYuksekligi", 0.8),
                        Toz=g.scalar("Toz", 0.4), Camur=g.scalar("Camur", 0.7), Asinma=g.scalar("Asinma", 0.6), Akinti=g.scalar("Akinti", 0.5))
-        second, third = g.vector("Renk2", (0.084, 0.058, 0.037, 1)), g.vector("Renk3", (0.020, 0.022, 0.022, 1))
-        g.out(g.code(noise + """
+        if textured:
+            base = g.code("return T * C.rgb;", 3, T=(g.texture("RenkDoku", self.shared["T_Leke_renk"], "renk"), "RGB"), C=g.vector("Renk", (1, 1, 1, 1)))
+            paint, inputs = "float3 c = A.rgb;", {"A": base}
+        else:
+            second, third = g.vector("Renk2", (0.084, 0.058, 0.037, 1)), g.vector("Renk3", (0.020, 0.022, 0.022, 1))
+            paint, inputs = """
 float3 q = p * Desen, w = float3(f.n(q * 2.1 + 7), f.n(q * 2.1 + 19), f.n(q * 2.1 + 43)) - 0.5;
 q += w * 0.55;
 float a = f.n(q) * 0.72 + f.n(q * 2.2 + 5) * 0.28, b = f.n(q + 61.7) * 0.72 + f.n(q * 2.3 + 27) * 0.28;
 float3 c = lerp(A.rgb, B.rgb, smoothstep(0.525, 0.555, a) * BA);
-c = lerp(c, K.rgb, smoothstep(0.600, 0.630, b) * KA);
+c = lerp(c, K.rgb, smoothstep(0.600, 0.630, b) * KA);""", {"A": g.vector("Renk", (0.067, 0.080, 0.047, 1)), "B": second, "BA": (second, "A"), "KA": (third, "A"), "K": third, "Desen": g.scalar("Desen", 0.62)}
+        g.out(g.code(noise + paint + """
 // Güneş ve yıkama boyayı yer yer soldurur.
 float fade = f.n(p * 0.8) * 0.45 + f.n(p * 3.1) * 0.3 + L.y * 0.25, grey = dot(c, float3(0.3, 0.59, 0.11));
 c = lerp(c, lerp(c, grey.xxx, 0.35) * 1.45 + 0.006, smoothstep(0.35, 0.8, fade) * (0.35 + 0.35 * saturate(N.z)));
-c *= lerp(0.80, 1.10, L.x);
-c = lerp(c, c * 0.55 + Pas.rgb * 0.16, M.w * 0.75);
+c *= lerp(0.80, 1.10, L.x) * lerp(0.70, 1.18, f.n(p * 0.55 + 31));
+// Yağ, is ve ayak izi: üst yüzeylerde yarım metrelik koyu öbekler.
+c *= 1 - 0.55 * saturate(N.z * 1.6 - 0.5) * smoothstep(0.52, 0.76, f.n(p * 1.6 + 11) * 0.6 + f.n(p * 4.7 + 3) * 0.25 + L.x * 0.15);
+c = lerp(c, c * 0.45 + Pas.rgb * 0.10, M.w * 0.85);
 c = lerp(c, float3(0.085, 0.072, 0.062), M.z);
-c = lerp(c, T.rgb * (0.75 + 0.45 * L.y), M.x * 0.8);
-c = lerp(c, T.rgb * lerp(0.42, 0.72, L.y), M.y * 0.92);
-return c * lerp(0.58, 1, S.x) * lerp(0.68, 1, S.y);""", 3, P=place, N=facing, L=stain, M=marks, S=shut, A=g.vector("Renk", (0.067, 0.080, 0.047, 1)), B=second, BA=(second, "A"), KA=(third, "A"),
-                     K=third, T=g.vector("TozRengi", (0.24, 0.19, 0.13, 1)), Pas=g.vector("Pas", (0.20, 0.085, 0.035, 1)), Desen=g.scalar("Desen", 0.62)), P.MP_BASE_COLOR)
-        g.out(g.code("return saturate(lerp(lerp(R + (L.x - 0.5) * 0.22 - M.w * 0.08, 0.40, M.z), 0.93, max(M.x * 0.85, M.y)));", 1, R=g.scalar("Puruz", 0.62), L=stain, M=marks), P.MP_ROUGHNESS)
+c = lerp(c, T.rgb * (0.80 + 0.45 * L.y), M.x * 0.8);
+c = lerp(c, T.rgb * lerp(0.34, 0.66, L.y), M.y * 0.92);
+// Egzozun çevresindeki is: yeri xyz, yayılması w (cm).
+c = lerp(c, 0.018, 0.85 * exp(-dot(P - E.xyz, P - E.xyz) / (E.w * E.w)) * (0.55 + 0.45 * L.x));
+return c * lerp(0.42, 1, S.x) * lerp(0.55, 1, S.y);""", 3, P=place, N=facing, L=stain, M=marks, S=shut, T=g.vector("TozRengi", (0.24, 0.19, 0.13, 1)), E=(egzoz, "RGBA"), Pas=g.vector("Pas", (0.20, 0.085, 0.035, 1)), **inputs), P.MP_BASE_COLOR)
+        rough = (g.texture("PuruzDoku", self.shared["T_Leke"], "veri"), "R") if textured else g.scalar("Puruz", 0.62)
+        g.out(g.code("return saturate(lerp(lerp(R + (L.x - 0.5) * 0.22 - M.w * 0.08, 0.40, M.z), 0.93, max(M.x * 0.85, M.y)));", 1, R=rough, L=stain, M=marks), P.MP_ROUGHNESS)
         g.out(g.code("return M.z * 0.75 * (1 - M.x);", 1, M=marks), P.MP_METALLIC)
         g.out(g.code("return R * S.x;", 1, R=g.scalar("Yansima", 0.4), S=shut), P.MP_SPECULAR)
         g.out(g.code("return S.x * S.y;", 1, S=shut), P.MP_AMBIENT_OCCLUSION)
         # Kuru çamur kabarıktır: tanenin gücü çamurla artar. Üstte basılan yüzey kaymaz kaplamadır.
-        g.out(g.code(SURFACE.replace("g * Guc", "g * Guc * (1 + 5 * M.y + M.x + 1.6 * smoothstep(0.8, 0.95, N.z))"), 3, P=place, N=facing, M=marks, Tane=g.texture_object("Tane", self.shared["T_Tane"], "normal"),
+        grain, own = SURFACE.replace("g * Guc", "g * Guc * (1 + 5 * M.y + M.x + 1.6 * smoothstep(0.8, 0.95, N.z))"), {}
+        if textured:
+            grain = grain.replace("return float3(", "return normalize(float3(D.xy * DG * (1 - 0.6 * M.y) + ").replace(", 1);", ", D.z));")
+            own = {"D": (g.texture("NormalDoku", self.shared["T_Tane"], "normal"), "RGB"), "DG": g.scalar("NormalGuc", 1)}
+        g.out(g.code(grain, 3, P=place, N=facing, M=marks, **own, Tane=g.texture_object("Tane", self.shared["T_Tane"], "normal"),
                      Sik=g.scalar("TaneSiklik", 10), Guc=g.scalar("TaneGuc", 0.3)), P.MP_NORMAL)
 
     def glass(self, material, g, kind, features):
@@ -828,13 +849,23 @@ def build_instance(folder, slot, data, textures, masters, dirt):
         scalars = {"Agiz": data["duct"][0], "Boy": data["duct"][1], "Puruz": data["roughness"]}
     elif data.get("field"):
         # field: sahada kullanılmış askerî boya; camo: ikinci ve üçüncü renk, pattern_per_m: desenin sıklığı.
-        kind, features, per_m = "Saha", (), data.get("grain_per_m") or 420
+        kind, features, per_m = "SahaDoku" if data["color_texture"] else "Saha", (), data.get("grain_per_m") or 420
         camo = data.get("camo", [])
-        vectors |= {"Renk": data["color"], "TozRengi": data.get("dust_color", [0.24, 0.19, 0.13])}
+        vectors |= {"Renk": data["color"], "TozRengi": data.get("dust_color", [0.24, 0.19, 0.13]), "Egzoz": data.get("soot", [0, 0, -10000, 1])}
         for slot_name, index in (("Renk2", 0), ("Renk3", 1)):
             vectors[slot_name] = [*camo[index], 1] if len(camo) > index else [0, 0, 0, 0]
         scalars = {"Puruz": data["roughness"], "Toz": data.get("dust", 0.4), "TozYuksekligi": data.get("dust_height_m", 0.8), "Camur": data.get("mud", 0.7), "Asinma": data.get("wear", 0.6),
                    "Akinti": data.get("streaks", 0.5), "Desen": data.get("pattern_per_m", 0.62), "TaneSiklik": per_m / 50, "TaneGuc": min(1.2, data.get("grain_strength", 0.12) * 1.1)}
+        if data["color_texture"]:
+            vectors = {"Renk": data.get("tint", [1, 1, 1]), "TozRengi": vectors["TozRengi"], "Egzoz": vectors["Egzoz"]}
+            images["RenkDoku"] = textures[data["color_texture"], "renk"]
+            if data["roughness_texture"]:
+                images["PuruzDoku"] = textures[data["roughness_texture"], "veri"]
+            if data.get("normal_texture"):
+                images["NormalDoku"] = textures[data["normal_texture"], "normal"]
+                scalars["NormalGuc"] = data.get("normal_strength", 1)
+            for unused in ("Puruz", "Desen"):
+                scalars.pop(unused)
     else:
         kind = "Ten" if data["skin"] else "Cila" if data["coat"] >= 0.2 else "Yuzey"
         grain = data.get("grain_per_m") and not data.get("normal_texture")
