@@ -30,6 +30,9 @@ public:
 	/** Araçlar özel derinliğe bu numarayla çizilir ve HeatCars dolar; 0 kapatır. */
 	void MarkForSensor(uint8 Stencil);
 
+	/** Senaryonun hizi: 0 durur, 2 iki kat. Trafik ayni saatle akmazsa kol, kendinden yavas kalan araclarin icinden gecer. */
+	void SetRate(double InRate) { Rate = InRate; }
+
 	/** Arac filosu (TRTrafficFleet.inl): sira = nokta dosyasi tur kodu. Park eden araclar (AISimGroundCover) da kullanir. */
 	static TArray<FString> FleetNames();
 	static FString FleetMeshPath(const FString& Name);
@@ -60,7 +63,10 @@ private:
 		FLink Link;
 		bool bActive = false, bOnLink = false;
 		float S = 0.f, V = 0.f, A = 0.f, Factor = 1.f, Wait = 0.f, Seed = 0.f, Light = -1.f, Roll = 0.f;
+		bool bHold = false;                           // kol kavsaktan geciyor: cizgide bekler
+		float Push = 0.f;                             // arkadan gelen kol aracinin hizi; 0: yok
 		FVector Front, Rear, PrevFront, PrevRear;     // aks noktalari, ECEF
+		FVector Shift = FVector::ZeroVector;          // seridinden ne kadar kenara cekildi (m)
 	};
 	struct FBody { TObjectPtr<UInstancedStaticMeshComponent> Comp, Glass; float Len, Base, Front, Wheel, Half = 0.95f; int32 First, Num; };   // Half: yarim genislik
 	int32 PlateIl = 34;                          // bulunulan il (plaka kodu)
@@ -70,6 +76,10 @@ private:
 	void Parse(const FIntPoint& Tile, const TArray<uint8>& B);
 	void Populate(const FVector& Cam, const FVector& View, float Dt);
 	void Drive(float Dt);
+	/** Kolun onundeki araclar yol acar (Push), kavsaklari kola acilir. */
+	void MakeWay(float Dt);
+	/** Kola degecek araci seridinden bos yana ceker, kol gecince geri getirir. */
+	void StepAside(int32 Idx, float Dt);
 	/** Yoldaki araclar, gecen yayalar ve kamera; yeni konan aracin yerindeki trafigi kaldirir. */
 	void FindObstacles(const FVector& Cam);
 	bool IsTaken(const FVector& Front, const FVector& Rear, const FVector& Up, int32 First, double Margin) const;
@@ -96,11 +106,22 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Comps;
 	TWeakObjectPtr<AActor> Geo;
 	FRandomStream Rng{20261222};
-	double Clock = 0.0, NextPopulate = 0.0;
+	double Clock = 0.0, NextPopulate = 0.0, Rate = 1.0;
+	float Step = 0.f;                             // bu karede trafigin ilerleyecegi sure (s)
 	int32 Active = 0, Target = 0;
-	struct FKnown { FBox Box = FBox(ForceInit); FVector Last = FVector::ZeroVector; };
+	struct FKnown { FBox Box = FBox(ForceInit); FVector Last = FVector::ZeroVector, Vel = FVector::ZeroVector, Dir = FVector::ZeroVector; double Turn = 0.0; int32 Parts = 0; };
 	TMap<TWeakObjectPtr<AActor>, FKnown> Known;
 	TArray<FVector4> Obstacles;        // ECEF m; W: engelin yari genisligi + yandan gecis payi
+	TArray<FVector> Speeds;            // engellerle ayni sirada: hizlari, ECEF m/s
+	/** Yoldaki kol araci: trafik ona yol verir. */
+	struct FMover
+	{
+		FVector At, Dir, Side;         // Side: donmekte oldugu yan
+		float V, Half, Wide, Bend;     // Bend: yolunun egriligi, 1/m
+		/** Noktanin aracin gidecegi yola gore yeri: yol boyunca ileri, yoldan yana (m). */
+		FVector2D See(const FVector& P, const FVector& Up) const;
+	};
+	TArray<FMover> Movers;
 	bool bTried = false, bFirstFill = true, bHidden = false;
 	float Night = 0.f, DriveMs = 0.f;
 	TArray<FTransform> Beams;

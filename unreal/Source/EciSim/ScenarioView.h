@@ -38,6 +38,7 @@ struct FScenarioShot
 	double Around = 150, Above = 12, Distance = 0;        // derece, derece, m; 0: varlığın boyuna göre
 	double Fov = 60;
 	double Measure = 0;                                   // s; çekimden sonra senaryo bu kadar oynatılıp kare süresi ölçülür
+	double Rate = 1;                                      // ölçerken oynatma hızı
 	bool bEye = false, bHud = true;
 	bool bPod = false;                                    // hedefleme kamerası; Target: kilitlendiği varlık, boşsa Aim (ileri, sağa, yerden yukarı, m)
 	FString Target;

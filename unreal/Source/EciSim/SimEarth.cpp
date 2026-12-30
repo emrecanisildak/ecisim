@@ -16,6 +16,7 @@
 #include "TRFlora.h"
 #include "TRGeo.h"
 #include "TRStreamingSubsystem.h"
+#include "TRTraffic.h"
 #include "TRWeather.h"
 
 namespace
@@ -194,6 +195,7 @@ void FSimEarth::Tick()
 	const double Now = World->GetTimeSeconds();
 	FDateTime Clock;
 	if (Sim) Fronts.Tick(*World, *Georeference.Get(), *Sim);
+	if (auto* Traffic = World->GetSubsystem<UTRTrafficSubsystem>(); Traffic && Sim) Traffic->SetRate(HeldSince >= 0 ? 0 : Sim->GetRate());
 	if (!Sim || !Weather || !Player || !Player->PlayerCameraManager || Now < NextLook || !Sim->GetClock(Clock)) return;
 	NextLook = Now + 0.5;
 

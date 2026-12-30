@@ -151,6 +151,7 @@ void AScenarioPlayer::BeginPlay()
 		Item.TryGetNumberField(TEXT("uzaklik"), Shot.Distance);
 		Item.TryGetNumberField(TEXT("aci"), Shot.Fov);
 		Item.TryGetNumberField(TEXT("olc"), Shot.Measure);
+		Item.TryGetNumberField(TEXT("hizla"), Shot.Rate);
 		Item.TryGetStringField(TEXT("komut"), Shot.Commands);
 		Item.TryGetBoolField(TEXT("goz"), Shot.bEye);
 		Item.TryGetBoolField(TEXT("hedefleme"), Shot.bPod);
@@ -260,7 +261,7 @@ void AScenarioPlayer::StepShots()
 	if (FramesAfter >= 0)
 	{
 		if (++FramesAfter <= 2) return;
-		if (Shot->Measure > 0) Sim->SetRate(1);
+		if (Shot->Measure > 0) Sim->SetRate(Shot->Rate);
 		if (!Meter.Step(*GetWorld(), Shot->Measure, FPaths::GetBaseFilename(Shot->File))) return;
 		++ShotIndex;
 		FramesAfter = -1;
