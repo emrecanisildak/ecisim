@@ -69,7 +69,8 @@ h2:first-child { margin-top: 2px; }
 #hint:empty, #preview:empty { display: none; }
 #hint b { font-weight: 600; font-variant-numeric: tabular-nums; }
 #coords { white-space: pre; position: absolute; right: 10px; top: 14px; color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000; font-variant-numeric: tabular-nums; pointer-events: none; text-align: right; }
-#credit { position: absolute; right: 8px; bottom: 5px; font-size: 10px; color: rgba(255, 255, 255, .75); text-shadow: 0 0 3px #000; pointer-events: none; }
+#credit { position: absolute; right: 8px; bottom: 5px; font-size: 10px; color: rgba(255, 255, 255, .75); text-shadow: 0 0 3px #000; pointer-events: none; max-width: calc(100% - 16px); text-align: right; }
+#credit a { color: inherit; pointer-events: auto; }
 
 /* Zaman çizelgesi. Ad sütununun genişliği imlecin yerini de belirler. */
 #preview { --who: 148px; flex: none; background: var(--panel); border-top: 1px solid var(--line); padding: 8px 12px 10px; }
