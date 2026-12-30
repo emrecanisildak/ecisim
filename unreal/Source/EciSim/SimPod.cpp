@@ -31,16 +31,25 @@ namespace
 	}
 
 	/**
-	 * Motor gölge payını görüş açısıyla küçültür, gölge haritasının inceliği ise uzaklığa bağlı kalır: dar açıda yüzey kendini
-	 * çizgi çizgi gölgeler. Pay, haritanın inceliğine denk tutulur. Fov 0: olağan değer.
+	 * Motor gölge payını görüş açısıyla küçültür, gölge haritasının inceliği ise uzaklığa bağlı kalır: dar açıda yüzey kendini çizgi çizgi
+	 * gölgeler, gölgenin kenarı basamaklanır. Pay haritanın inceliğine denk tutulur, kenar bir iki göz genişliğinde yayılır. Fov 0: olağan değerler.
 	 */
 	void SetShadowRoom(double Fov)
 	{
-		static IConsoleVariable* const Setting = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.Virtual.NormalBias"));
-		if (!Setting) return;
-		static const float Usual = Setting->GetFloat();
-		const float Wanted = Fov > 0 ? FMath::Max(Usual, float(0.17 / FMath::Tan(FMath::DegreesToRadians(Fov / 2)))) : Usual;
-		if (!FMath::IsNearlyEqual(Setting->GetFloat(), Wanted, Wanted * 0.01f)) Setting->Set(Wanted, ECVF_SetByCode);
+		struct FKnob { const TCHAR* Name; float Most; IConsoleVariable* Setting = nullptr; float Usual = 0; };
+		static FKnob Knobs[] = {{TEXT("r.Shadow.Virtual.NormalBias"), 0}, {TEXT("r.Shadow.Virtual.SMRT.TexelDitherScaleDirectional"), 5}, {TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"), 12}};
+		static bool bHeld = false;
+		if (!bHeld && Fov <= 0) return;
+		const double Narrow = FMath::Tan(FMath::DegreesToRadians(FMath::Max(Fov, 0.1) / 2)), Zoomed = FMath::Clamp((FMath::Log2(0.577 / Narrow) - 2) / 2.5, 0.0, 1.0);
+		for (FKnob& Knob : Knobs)
+		{
+			if (!Knob.Setting) Knob.Setting = IConsoleManager::Get().FindConsoleVariable(Knob.Name);
+			if (!Knob.Setting) continue;
+			if (!bHeld) Knob.Usual = Knob.Setting->GetFloat();  // görüntü kalitesi değişince bunlar da değişir
+			const float Wanted = Fov <= 0 ? Knob.Usual : Knob.Most > 0 ? FMath::Max(Knob.Usual, float(FMath::RoundToInt(FMath::Lerp(double(Knob.Usual), double(Knob.Most), Zoomed)))) : FMath::Max(Knob.Usual, float(0.17 / Narrow));
+			if (!FMath::IsNearlyEqual(Knob.Setting->GetFloat(), Wanted, 0.02f)) Knob.Setting->Set(Wanted, ECVF_SetByCode);
+		}
+		bHeld = Fov > 0;
 	}
 
 	AActor* Globe(UWorld& World)

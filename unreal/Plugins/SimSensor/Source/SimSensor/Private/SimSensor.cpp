@@ -168,8 +168,12 @@ namespace
 
 		virtual void SetupView(FSceneViewFamily& Family, FSceneView& View) override
 		{
-			if (!Next || Next->Mode == ESimSensor::Day || View.bIsSceneCapture) return;
+			if (!Next || View.bIsSceneCapture) return;
 			FFinalPostProcessSettings& Look = View.FinalPostProcessSettings;
+			const double Moment = FPlatformTime::Seconds();
+			if (SimSensor::IsThermal(Next->Mode)) HeldAt = Moment;
+			else if (Moment - HeldAt < 1.5) Look.AutoExposureSpeedUp = Look.AutoExposureSpeedDown = 40;  // sabit duran pozlama gece birkaç saniye kapkara bırakıyordu
+			if (Next->Mode == ESimSensor::Day) return;
 			Look.BloomIntensity = 0;
 			Look.MotionBlurAmount = 0;
 			if (!SimSensor::IsThermal(Next->Mode)) return;
@@ -198,6 +202,7 @@ namespace
 		TRefCountPtr<FRDGPooledBuffer> Kept;                          // otomatik kazancın önceki eğrisi
 		ESimSensor KeptMode = ESimSensor::Day;
 		double KeptAt = 0;
+		double HeldAt = -100;                                          // ısı kamerasının pozlamayı sabit tuttuğu son an (oyun iş parçacığı)
 		FRDGTextureRef Heat = nullptr;                                 // bu karenin ısı görüntüsü, saydam katman onunla karışır
 		const FRDGBuilder* HeatOf = nullptr;
 

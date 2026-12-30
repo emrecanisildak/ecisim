@@ -188,7 +188,8 @@ void USimSensorFeed::LookAtSky(FSimSensorFrame& Frame)
 	Frame.ToSun = ToSun;
 	Frame.SunLux = Sun.IsValid() && Height > -0.8 ? Sun->Intensity * Sun->GetLightColor().GetLuminance() : 0;
 
-	Frame.NightGlow = 0.0006 + 0.2 * MoonLux;  // ay ışığı havada da saçılır, göğü aydınlatır
+	// Ay ışığı havada da saçılır, göğü aydınlatır. Kar ışığı göğe geri verir; bulut varsa ikisi arasında gidip gelir.
+	Frame.NightGlow = (0.0006 + 0.2 * MoonLux) * (1 + SnowCover * (0.8 + 3.0 * Cloud));
 
 	double Month = 6.5, Declination = 0;
 	bool bDate = bClock;
@@ -223,6 +224,8 @@ void USimSensorFeed::LookAtSky(FSimSensorFrame& Frame)
 	In.Cloud = Cloud;
 	In.Wind = Wind;
 	In.Wet = Frame.Wet;
+	In.Snow = SnowCover;
+	In.Deep = FMath::Clamp(0.6 * (MeanAir(Month - 1.2) - In.AirMean) + 0.4 * (273.15 + 11.7 - In.AirMean), -12.0, 14.0);
 	if (!bSolved || !In.IsNear(Solved))
 	{
 		Table = SolveSurfaceHeat(In);
@@ -329,7 +332,11 @@ void USimSensorFeed::AddBodies(FSimSensorFrame& Frame)
 		Body.Travel = FVector3f(Car.Speed, 0, 0);
 		const float Front = Car.Base / 2, Side = Car.Half * 0.82f, Tyre = 0.62f * FMath::Pow(Car.Speed, 1.05f), Stop = Car.Speed < 1 ? 9 : 3;
 		const bool bLong = Car.Length > 7;
-		Body.Sources.Add({FVector3f(Front + 0.15f, -0.4f, bLong ? 0.95f : 0.75f), FVector3f(Front + 0.15f, 0.4f, bLong ? 0.95f : 0.75f), bLong ? 0.8f : 0.58f, 12.f + Stop});
+		// Gerçek görüntülerde kaputun üstü az ısınır; asıl sıcak olan ızgara, tampon altı ve lastiklerdir.
+		Body.Sources.Add({FVector3f(Front + 0.15f, -0.4f, bLong ? 0.95f : 0.75f), FVector3f(Front + 0.15f, 0.4f, bLong ? 0.95f : 0.75f), bLong ? 0.8f : 0.55f, 4.f + Stop});
+		Body.Sources.Add({FVector3f(Front + 0.75f, -0.45f, 0.42f), FVector3f(Front + 0.75f, 0.45f, 0.42f), bLong ? 0.55f : 0.36f, 7.f + Stop});
+		if (Frame.SunLux < 1)
+			for (const float Y : {-0.78f, 0.78f}) Body.Sources.Add({FVector3f(Front + 0.75f, Y * Car.Half, bLong ? 0.9f : 0.66f), FVector3f(Front + 0.75f, Y * Car.Half, bLong ? 0.9f : 0.66f), 0.15f, 9});
 		Body.Sources.Add({FVector3f(Front - 0.7f, 0.2f, 0.22f), FVector3f(-Car.Length / 2, 0.45f, 0.24f), 0.17f, 48});
 		for (const float X : {Front, -Front})
 			for (const float Y : {-Side, Side}) Body.Sources.Add({FVector3f(X, Y, 0.33f), FVector3f(X, Y, 0.33f), 0.34f, Tyre + 3});

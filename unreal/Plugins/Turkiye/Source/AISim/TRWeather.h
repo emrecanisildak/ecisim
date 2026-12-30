@@ -47,6 +47,10 @@ public:
 	float GetExposureBoost() const;
 	/** Sisin yoğunluğunu görüş uzaklığından kurar; TopMeters: pusun yüksekliği (yarıya indiği kat). 0: gökyüzünün kendi sisi kalır. */
 	void SetVisibility(double Meters, double TopMeters, double InDust = 0) { SeenFar = Meters; HazeTop = TopMeters; Dust = InDust; }
+	/** Yerdeki kar örtüsü, 0-1. Gökyüzü yalnızca yağan karı bilir; yerdeki kar açık havada da durur ve bütün malzemelere buradan ulaşır. */
+	void SetSnowCover(double Cover) { SnowCover = FMath::Clamp(static_cast<float>(Cover), 0.f, 1.f); }
+	/** Işıkölçer karı gri sanıp görüntüyü karartır: fotoğrafçının karda yaptığı gibi açılacak pozlama, EV. */
+	float GetSnowLift() const { return 0.7f * FMath::Max(LaidSnow, 0.f); }
 	/** Kapalı ve yağışlı gündüzün beyaz dengesi, 0-1: gözün alıştığı gibi mavi bulut ışığı griye çekilir. */
 	void ToneDay(float Share);
 	/** Havadaki toz ışığı kendi rengine boyar: parlaklık kalır, renk toza döner. */
@@ -56,6 +60,8 @@ private:
 	void ApplySky(bool bUds);
 	void UpdateFogHeight();
 	void HoldVisibility(float DeltaTime);
+	void LaySnow();
+	float SnowCover = 0.f, OwnSnow = 0.f, LaidSnow = -1.f;  // senaryonunki, gökyüzünün kendi hesabı, malzemelere en son yazılan
 	double SeenFar = 0.0, HazeTop = 300.0, HeldFar = 0.0, HeldTop = 300.0, Dust = 0.0;
 	float HeldDust = 0.f;
 	TMap<TWeakObjectPtr<class UExponentialHeightFogComponent>, TStaticArray<FLinearColor, 3>> FogColors;  // toz boyamadan önceki renkler

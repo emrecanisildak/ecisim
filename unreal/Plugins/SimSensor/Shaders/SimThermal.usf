@@ -69,7 +69,7 @@ FHeat Material(int Row, float3 N, float Facing, float Lit, float Open, float Bri
 	const float4 A = Surfaces[Row * 3], B = Surfaces[Row * 3 + 1], C = Surfaces[Row * 3 + 2];
 	const float3 Side = float3(dot(N, Up), dot(N, North), dot(N, East)), Square = Side * Side;
 	const float Stored = Square.x * (Side.x > 0 ? B.y : 0) + Square.y * (Side.y > 0 ? B.z : C.x) + Square.z * (Side.z > 0 ? B.w : C.y);
-	const float Taken = clamp((1.0 - 1.25 * Bright) / (1.0 - 1.25 * A.w), 0.35, 1.45);
+	const float Taken = clamp(max(1.0 - 1.25 * Bright, 0.05) / max(1.0 - 1.25 * A.w, 0.05), 0.35, 1.45);
 	FHeat Out;
 	// Şimdi gölgede olan yer daha önce de kısmen gölgededir: birikmiş ısının bir bölümü eksilir.
 	Out.Kelvin = A.x + AirShift + Airflow * (A.y * Open + Taken * (B.x * Facing * Lit + Stored * (Facing > 0 ? lerp(0.45, 1.0, Lit) : 1.0)));
@@ -127,6 +127,20 @@ float Noise(float3 P)
 		V[K] = Hash(Q.xy, Q.z);
 	}
 	return lerp(lerp(lerp(V[0], V[1], F.x), lerp(V[2], V[3], F.x), F.y), lerp(lerp(V[4], V[5], F.x), lerp(V[6], V[7], F.x), F.y), F.z);
+}
+
+// Aracın altındaki zemin: motor ve egzoz üstünden ışır, araç soğuk göğü kapatır. Yolda parlak bir leke olarak görünür.
+float Beneath(float3 P)
+{
+	float Most = 0;
+	for (int I = SharedFrom; I < SharedTo; ++I)
+	{
+		const float3 L = ToBody(I, P), Half = Bodies[I * 6 + 4].xyz - float3(0.5, 0.35, 0);
+		if (abs(L.z) > 0.5) continue;
+		const float2 Out = max(abs(L.xy) - Half.xy, 0);
+		Most = max(Most, exp(-dot(Out, Out) / 0.09) * lerp(0.45, 1.0, saturate(0.5 + 0.6 * L.x / Half.x)));
+	}
+	return Most;
 }
 
 // Egzozun ışın boyunca toplamı. Karbondioksit bu bantta ışır: gaz ince olduğundan arkası kısmen görünür.
@@ -257,25 +271,42 @@ float4 ThermalPS(float4 SvPosition : SV_POSITION) : SV_Target0
 	}
 
 	// Yalnızca güneşin doğrudan ışığı çizilir: renge bölününce gölge payı kalır.
-	const float3 N = G.WorldNormal;
+	const float3 Fine = G.WorldNormal;
 	const bool bUnlit = G.ShadingModelID == SHADINGMODELID_UNLIT;
 	const bool bLeaf = G.ShadingModelID == SHADINGMODELID_TWOSIDED_FOLIAGE || G.ShadingModelID == SHADINGMODELID_SUBSURFACE;
 	const float3 C = bUnlit ? 0.18 : max(Paint(int2(SvPosition.xy), G.BaseColor, Depth), 0.004);
 	const float Bright = dot(C, float3(0.2126, 0.7152, 0.0722));
-	const float Facing = saturate(bLeaf ? 0.35 + 0.65 * abs(dot(N, ToSun)) : dot(N, ToSun));
-	const float Whole = SunLux * Facing * (Bright * (1 - G.Metallic) + 0.03) / 3.14159;
+	const float Struck = saturate(bLeaf ? 0.35 + 0.65 * abs(dot(Fine, ToSun)) : dot(Fine, ToSun));
+	const float Whole = SunLux * Struck * (Bright * (1 - G.Metallic) + 0.03) / 3.14159;
 	float Lit = SunLux > 1 ? saturate(SeenLight / max(Whole, 1e-3)) : 0;
 	Lit = G.Metallic > 0.6 ? saturate(Lit * 0.6 + 0.4 * step(0.02, Lit)) : Lit;
+	// Isı iletimi santimlik pürüzleri siler: sıcaklık dokunun çizdiği normale değil yüzeyin gerçek eğimine bakar.
+	const float3 Slope = cross(ddy(P), ddx(P));
+	const float3 Plane = normalize(Slope * (dot(Slope, Fine) < 0 ? -1.0 : 1.0) + 1e-6);
+	const float3 N = bLeaf || dot(Plane, Fine) < 0.75 ? Fine : normalize(lerp(Fine, Plane, 0.7));
+	const float Facing = bLeaf ? Struck : saturate(dot(N, ToSun));
 	const float Flat = dot(N, Up), Open = saturate(0.5 + 0.5 * Flat) * lerp(0.4, 1.0, G.GBufferAO) * (bLeaf ? 0.65 : 1);
 
 	const uint Stencil = SceneTexturesStruct.CustomStencilTexture.Load(int3(SvPosition.xy, 0)) STENCIL_COMPONENT_SWIZZLE;
 	const float Marked = ConvertFromDeviceZ(max(SceneTexturesStruct.CustomDepthTexture.Load(int3(SvPosition.xy, 0)).r, 1e-9));
-	const uint Number = abs(Marked - Depth) < 3.0 + 0.00012 * Depth ? Stencil : 0;  // duvarın arkasındaki görünmez
+	uint Number = abs(Marked - Depth) < 3.0 + 0.00012 * Depth ? Stencil : 0;  // duvarın arkasındaki görünmez
+	// İşaret katmanı kenarda bir göz eksik kalabilir: komşusu aynı derinlikteyse göz de o varlığındır, yoksa kenar yer gibi sıcak nokta olur.
+	for (int K = 0; K < 4 && Number == 0; ++K)
+	{
+		const int3 Q = int3(int2(SvPosition.xy) + int2(K == 0 ? 1 : K == 1 ? -1 : 0, K == 2 ? 1 : K == 3 ? -1 : 0), 0);
+		const uint Beside = SceneTexturesStruct.CustomStencilTexture.Load(Q) STENCIL_COMPONENT_SWIZZLE;
+		if (Beside != 0 && abs(ConvertFromDeviceZ(max(SceneTexturesStruct.CustomDepthTexture.Load(Q).r, 1e-9)) - Depth) < 6.0 + 0.0002 * Depth) Number = Beside;
+	}
 	float3 Local;
 	const int Body = FindBody(Number, P, Local);
 	const float AirHere = AirAt(Height), Shift = AirHere - AirKelvin;
 	const float Polish = saturate(1.0 - G.Roughness * 1.6);
 	const bool bGlass = G.Roughness < 0.16 && G.Metallic < 0.5 && Bright < 0.12;
+
+	// Kar: beyaz, mavimsi ve üst yüzde. Isıyı az alır, iyi ışır, donma noktasını geçemez.
+	const float Most = max(C.r, max(C.g, C.b)), Least = min(C.r, min(C.g, C.b)), Colorful = (Most - Least) / Most;
+	const float White = SnowCover > 0.01 ? smoothstep(0.30, 0.72, Bright) * smoothstep(0.22, 0.10, Colorful) * smoothstep(-0.06, 0.01, (C.b - C.r) / Most) * smoothstep(0.15, 0.45, Flat) * saturate(SnowCover * 4) : 0;
+	const float3 World = (P - DFHackToFloat(PrimaryView.PreViewTranslation)) * 0.01;  // m
 
 	FHeat H;
 	float Spread = 0.1;  // güneşi dağıtarak yansıtan pay
@@ -322,7 +353,6 @@ float4 ThermalPS(float4 SvPosition : SV_POSITION) : SV_Target0
 	else
 	{
 		// Doğal yüzeyler rengine ve duruşuna göre karışır.
-		const float Most = max(C.r, max(C.g, C.b)), Least = min(C.r, min(C.g, C.b)), Colorful = (Most - Least) / Most;
 		const float Green = (2 * C.g - C.r - C.b) / max(dot(C, 1), 0.02);
 		const float Plant = bLeaf ? 1 : smoothstep(0.04, 0.36, Green);  // seyrek ve kuruyan ot toprağın sıcaklığına yaklaşır
 		const float Wall = smoothstep(0.55, 0.3, abs(Flat));
@@ -335,6 +365,10 @@ float4 ThermalPS(float4 SvPosition : SV_POSITION) : SV_Target0
 		float4 Share = float4(1 - Plant, Plant, 0, 0) * (1 - Built);
 		Share += float4(0, 0, Dark, 1 - Dark) * Built;
 		Share *= 1 - Roof;
+		// Asfalt kendini ve tekerlek izini yansıtma değeriyle bildirir (yol_malzemesi.py): lastiğin sürtünmesi izi ısıtır.
+		const float Track = (G.Specular - 0.42) / 0.06;
+		const bool bRoad = Track > -0.1 && Track < 1.1 && Flat > 0.5;
+		if (bRoad) Share = float4(0, 0, 1, 0);
 		H.Kelvin = dot(Share, float4(A.Kelvin, B.Kelvin, D.Kelvin, E.Kelvin)) + Roof * R.Kelvin;
 		H.Emit = dot(Share, float4(A.Emit, B.Emit, D.Emit, E.Emit)) + Roof * R.Emit;
 		H.Gloss = 0;
@@ -343,20 +377,31 @@ float4 ThermalPS(float4 SvPosition : SV_POSITION) : SV_Target0
 		{
 			// Pencere: içerinin ısısı camdan sızar, parlak yüzeyi soğuk göğü yansıtır.
 			const FHeat W = Material(GLASS, N, Facing, Lit, Open, Bright, 1, Shift);
-			H.Kelvin = W.Kelvin + 0.22 * max(294.0 - AirHere, 0.0);
+			// Her odanın ısısı ve perdesi ayrıdır.
+			const uint3 Room = uint3(int3(floor(World / float3(3.4, 3.4, 3.0))) + 100000);
+			H.Kelvin = W.Kelvin + lerp(0.10, 0.36, Hash(Room.xy, Room.z)) * max(294.0 - AirHere, 0.0);
 			H.Emit = W.Emit;
 			H.Gloss = 0.8;
 		}
-		else H.Kelvin += Wall * Built * 0.05 * max(294.0 - AirHere, 0.0);
-		// Kar: beyaz ve donma noktasını geçemez.
-		const float White = smoothstep(0.5, 0.7, Bright) * smoothstep(0.14, 0.07, Colorful) * step(0.3, Flat) * saturate(SnowCover * 3);
-		if (White > 0)
+		else
 		{
-			const FHeat W = Material(SNOW, N, Facing, Lit, Open, Bright, 1, Shift);
-			H.Kelvin = lerp(H.Kelvin, min(W.Kelvin, 273.2), White);
-			H.Emit = lerp(H.Emit, 0.98, White);
+			// Isıtılan yapının duvarı ve çatısı ısı kaçırır; yalıtımı bilinmediğinden yapıdan yapıya değişir.
+			const float Leak = Noise(World / float3(17, 17, 40) + 7.0);
+			H.Kelvin += Built * (1 - bRoad) * (Wall * lerp(0.015, 0.11, Leak) + (1 - Wall) * lerp(-0.01, 0.05, Leak) * smoothstep(3.0, 6.0, Height)) * max(294.0 - AirHere, 0.0);
 		}
+		if (bRoad) H.Kelvin += 1.5 * saturate(Track);
 	}
+	if (White > 0)
+	{
+		const FHeat W = Material(SNOW, N, Facing, Lit, Open, Bright, 1, Shift);
+		// Yalıtımı kötü çatıda kar alttan ısınır.
+		const bool bLand = G.Specular > 0.2 && G.Specular < 0.36;  // arazinin yansıtma değeri
+		const float Under = Number == 0 && !bLand && Height > 4.0 ? 0.09 * pow(Noise(World / float3(38, 38, 60) + 7.0), 2.0) * max(294.0 - AirHere, 0.0) : 0;
+		H.Kelvin = lerp(H.Kelvin, min(W.Kelvin + Under, 273.2), White * (Number != 0 ? 0.6 : 1.0));
+		H.Emit = lerp(H.Emit, 0.98, White);
+		H.Gloss *= 1 - White;
+	}
+	if (Number == 0 && Flat > 0.7 && SharedTo > SharedFrom) H.Kelvin += 3.2 * Beneath(P);
 	// Yanan lamba ve ışıklı tabela gece kendi ısısıyla seçilir.
 	if (SunLux < 1 && G.ShadingModelID == SHADINGMODELID_UNLIT) H.Kelvin += 26.0 * smoothstep(80.0, 3000.0, SeenLight);
 
@@ -388,6 +433,15 @@ float4 VeilPS(float4 SvPosition : SV_POSITION) : SV_Target0
 	const float Added = dot(Seen.rgb, float3(0.2126, 0.7152, 0.0722)) * View.OneOverPreExposure, Cover = (1 - saturate(Seen.a)) * (bNight ? 0.7 : 1.0);
 	if (Cover < 0.003 && (!bNight || Added < 1e-6)) return float4(0, 0, 0, 1);
 	const float3 Behind = Held.SampleLevel(HeldSampler, SvPosition.xy * ColorSize, 0).rgb;
-	const float3 Mixed = bNight ? EncodeLight(DecodeLight(Behind) * (1 - Cover) + Added) : Encode(Apparent(lerp(Radiance(Decode(Behind)), Radiance(AirAt(CameraHeight) + 0.8), 0.75 * Cover)));
-	return float4(Dither(Mixed, uint2(SvPosition.xy), View.StateFrameIndex), 0);
+	// Bulut arkasındaki yerin yüksekliğindedir, kameranınkinde değil: yukarının havası birkaç derece soğuktur, aradaki hava onu da soldurur.
+	const float DeviceZ = SceneTexturesStruct.SceneDepthTexture.Load(int3(SvPosition.xy, 0)).r;
+	const float3 Ray = SvPositionToTranslatedWorld(float4(SvPosition.xy, max(DeviceZ, 1e-9), 1)) - PrimaryView.TranslatedWorldCameraOrigin;
+	const bool bOpen = DeviceZ <= 1e-8 || length(Ray) > 3e6;
+	const float Height = bOpen ? CameraHeight : HeightOf(Ray + PrimaryView.TranslatedWorldCameraOrigin), Middle = 0.5 * (Height + CameraHeight);
+	const float Reach = bOpen ? 1 : exp(-Fade * length(Ray) * 1e-5 * exp(-max(Middle, 0.0) / 3000.0));
+	const float Own = lerp(Radiance(AirAt(Middle)), Radiance(AirAt(Height) + 0.6), Reach);
+	if (bNight) return float4(Dither(EncodeLight(DecodeLight(Behind) * (1 - Cover) + Added), uint2(SvPosition.xy), View.StateFrameIndex), 0);
+	// Arkadaki değer yerinde kalır, yalnızca örtülen payın farkı yazılır: baştan yazmak az örtülen gözü bile yuvarlama kadar kaydırırdı.
+	const float Share = 0.65 * Cover;
+	return float4(max(Encode(Apparent(lerp(Radiance(Decode(Behind)), Own, Share))) - Behind * (1 - Share), 0), 1 - Share);
 }

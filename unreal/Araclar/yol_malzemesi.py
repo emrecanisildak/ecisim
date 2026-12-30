@@ -47,6 +47,7 @@ float2 gy = float2(lx.y * ay.y - ly.y * ax.y, ly.y * ax.x - lx.y * ay.x) / det;
 float2 bl = max(abs(lx) + abs(ly), 1e-4), b0 = max(abs(ax) + abs(ay), 1e-4);
 float3 n = float3(0, 0, 1);
 float pr = 0.85, metal = 0.0, su = 0.0;                                        // pürüz, metallik, su tutma yatkınlığı
+float ana = 1.0 - smoothstep(0.30, 0.62, S), acilan = 0.0, izde = 0.0;         // ana yol payı; karın kalktığı pay; tekerlek izi
 
 // ---- asfalt: güneşte ağarmış ton, tane, kılcal çatlak
 Co *= float3(0.955, 0.945, 1.195);                                             // taranmış beton sarıya kaçıyor
@@ -113,7 +114,13 @@ float3 asN = lerp(float3(0, 0, 1), NAs, NK * saturate(1.0 - D / 6000.0));
         float kir = max(exp(-kb / 0.22) * (0.35 + 0.85 * mic), exp(-kt / 0.30) * (0.25 + 0.6 * mic) * (1.0 - step(kb, 50.0))) * step(0.02, acik);
         o = lerp(o, toz * lerp(0.6, 1.1, ince), saturate(kir) * 0.62); pr = lerp(pr, 0.95, saturate(kir) * 0.6);
         su = 0.30 + 0.30 * teker * acik + 0.65 * exp(-kb / 0.45);
-    } else if (c == 0.0) su = 0.32;
+        // Karda ana yol tuzlanır, iz ve orta açılır; küre kenara yığar. Ara sokakta yalnızca tekerleğin geçtiği iki iz açıktır.
+        float gen = exp(-pow((abs(xm) - 0.86) / 0.46, 2.0)), kiyi = exp(-kt / lerp(0.35, 0.55, ana));
+        acilan = lerp(lerp(0.18, 0.78, gen), lerp(0.80, 1.05, gen), ana);
+        acilan = lerp(lerp(0.55, 0.92, ana), acilan, acik) * (1.0 - 0.9 * kiyi);
+        izde = teker * acik * lerp(0.35, 1.0, ana) * saturate(1.0 - be * 0.8);
+    } else if (c == 0.0) { su = 0.32; acilan = lerp(0.50, 0.90, ana); }
+    if (c == 13.0) acilan = 0.35;
 }
 else if (c == 1.0 || c == 11.0) { o = Co * (c == 1.0 ? 0.82 : 0.9) * lerp(0.9, 1.05, mac); n = NCo; su = 0.25; }
 else if (c == 2.0) { o = Se * lerp(0.80, 1.05, mac) * lerp(0.9, 1.06, mic); n = NSe; pr = 0.72; su = 0.15; }
@@ -231,7 +238,14 @@ else if (c == 24.0) {
 n = normalize(n);
 
 // ---- hava: toz örtüsü, ıslaklık ve su birikintisi, kar (aynı sayıları Ultra Dynamic Weather yazar)
-float islak = saturate(Wet) * (1.0 - saturate(Snowy)), kar = saturate(Snowy), tz = saturate(Dusty), ust = saturate((NZ - 0.55) / 0.3);
+float kar = saturate(Snowy), tz = saturate(Dusty), ust = saturate((NZ - 0.55) / 0.3);
+if (c == 1.0 || c == 2.0 || c == 7.0 || c == 23.0) acilan = 0.50;
+else if (c == 3.0) acilan = 0.42 + 0.35 * exp(-pow((L.x - 1.3) / 0.7, 2.0));   // kaldırımın ortası çiğnenir, bordür yanı yığıntıdır
+else if (c == 9.0 || c == 10.0 || c == 11.0 || c == 12.0 || c == 21.0 || c == 22.0) acilan = 0.86;
+else if (c == 4.0 || c == 5.0 || c == 8.0) acilan = 0.28;
+else if (c == 6.0) acilan = 0.30;
+else if (c == 14.0 || c == 15.0 || c == 16.0) acilan = 0.4;
+float islak = max(saturate(Wet) * (1.0 - kar), 0.62 * kar * saturate(acilan));   // tuzun erittiği kar asfaltı ıslak bırakır
 o = lerp(o, o * 0.55 + float3(0.66, 0.54, 0.38) * 0.45, tz * 0.45);
 [branch] if (islak > 0.001) {
     float gol = su * 0.62 + 0.55 * g.n(UV / 4.2 + 17.0) + 0.22 * g.n(UV / 1.05 + 5.0) - 0.16 * (1.0 - catlak);
@@ -252,9 +266,20 @@ o = lerp(o, o * 0.55 + float3(0.66, 0.54, 0.38) * 0.45, tz * 0.45);
         n = normalize(n + float3(e * damla * 0.9, 0.0));
     }
 }
-float ortu = kar * lerp(0.10, 1.0, ust);
-o = lerp(o, float3(0.86, 0.88, 0.92), ortu); pr = lerp(pr, 0.65, ortu);
+float ortu = 0.0;
+[branch] if (kar > 0.001) {
+    // Kalan kar agreganın arasında ve çatlakta tutunur: kenarı kırıntılıdır, iri lekesi yol boyunca uzar.
+    float pb = max(b0.x, b0.y), yk = saturate(1.5 - pb / 0.12);
+    float yuk = 0.30 * g.n(float2(L.y / 2.6, UV.x + UV.y) + 41.0) + 0.22 * g.n(UV / 0.37 + 13.0) + 0.13 * g.n(UV / 0.10 + 5.0) + 0.30 * g.n(UV / 12.0 + 27.0) + 0.025
+        + yk * clamp((kabart - 0.12) * 1.1 - 0.18 * catlak, -0.22, 0.22), yari = 0.045 + 0.40 * saturate(pb / 1.5);
+    ortu = smoothstep(yuk - yari, yuk + yari, 1.12 * kar - 1.05 * acilan) * lerp(0.08, 1.0, ust);
+    float kirli = saturate(acilan * 1.15) * (0.55 + 0.45 * mic);                // trafiğin çiğnediği kar kum ve kurumla boz olur
+    o = lerp(o, lerp(float3(0.86, 0.885, 0.925), float3(0.40, 0.385, 0.37), kirli * 0.8), ortu);
+    pr = lerp(pr, 0.70, ortu); n = normalize(lerp(n, float3(0, 0, 1), ortu * 0.6));
+}
 Puruz = pr; Metallik = metal * (1.0 - ortu); Normal = n;
+// Isı kamerası asfaltı ve tekerlek izini buradan tanır: hiçbir malzeme bu aralığı kullanmaz, gözle seçilmez.
+Yansi = c == 0.0 ? 0.42 + 0.06 * saturate(izde) : 0.5;
 return o;
 """
 
@@ -324,7 +349,7 @@ return p / 7.0 + 0.15 * sin(UV.yx * (6.2831853 / float2(14.0, 21.0))) + 0.055 * 
     hava = unreal.load_asset(HAVA)
     for ad in ("Wet", "Snowy", "Dusty", "Raining"): girdi[ad] = g.node("CollectionParameter", collection=hava, parameter_name=ad)
     yuzey = g.code(YUZEY_KODU, 3, **girdi)
-    ek_cikis(yuzey, Puruz=1, Metallik=1, Normal=3)
+    ek_cikis(yuzey, Puruz=1, Metallik=1, Normal=3, Yansi=1)
 
     gece = g.node("CollectionParameter", collection=unreal.load_asset(GECE), parameter_name="Night")
     isik = {"UV": uv[0], "K": uv[1], "WP": g.node("WorldPosition"),
@@ -334,7 +359,7 @@ return p / 7.0 + 0.15 * sin(UV.yx * (6.2831853 / float2(14.0, 21.0))) + 0.055 * 
     isik["SC"], isik["LC"] = g.vector("LampSodiumColor", (1.0, 0.62, 0.30, 1.0)), g.vector("LampLedColor", (1.0, 0.88, 0.72, 1.0))
     g.out(g.code(ISIMA, 3, **isik), P.MP_EMISSIVE_COLOR)
     g.out(yuzey, P.MP_BASE_COLOR)
-    for p, ad in ((P.MP_ROUGHNESS, "Puruz"), (P.MP_METALLIC, "Metallik"), (P.MP_NORMAL, "Normal")): g.out(yuzey, p, ad)
+    for p, ad in ((P.MP_ROUGHNESS, "Puruz"), (P.MP_METALLIC, "Metallik"), (P.MP_NORMAL, "Normal"), (P.MP_SPECULAR, "Yansi")): g.out(yuzey, p, ad)
     bitir(m, g)
     unreal.log("ZEMIN yol malzemesi kuruldu")
 

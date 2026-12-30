@@ -187,7 +187,7 @@ void UAISimNightSubsystem::Tick(float DeltaTime)
 		UTRWeatherSubsystem* const Weather = World->GetSubsystem<UTRWeatherSubsystem>();
 		Overcast = FMath::FInterpTo(Overcast, Weather ? Weather->GetExposureBoost() : 0.f, DeltaTime, 0.8f);
 		if (Weather) Weather->ToneDay(FMath::Clamp(Overcast / 1.5f, 0.f, 1.f) * (1.f - Night));
-		const float Want = FMath::Lerp(Overcast, CVarNightExposure.GetValueOnGameThread(), Night);
+		const float Want = FMath::Lerp(Overcast + (Weather && !Weather->IsUdsSky() ? Weather->GetSnowLift() : 0.f), CVarNightExposure.GetValueOnGameThread(), Night);
 		if (ExpOff && FMath::Abs(ExpOff->GetFloat() - Want) > 0.01f) ExpOff->Set(Want, ECVF_SetByCode);
 	}
 	// pozlama: gunduz degerlerini sakla, gece araligina dogru karistir

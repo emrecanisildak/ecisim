@@ -13,6 +13,8 @@ struct FSimSurfaceInput
 	double AirMean = 285, AirSwing = 6;     // K; günün ortalaması ve yarı genliği
 	double Cloud = 0, Wind = 2;             // 0-1, m/s
 	double Wet = 0;                         // yüzeylerin ıslaklığı, 0-1
+	double Snow = 0;                        // yerdeki kar, 0-1: açıkta kalan toprak ıslak ve soğuktur
+	double Deep = 0;                        // K: bir metre derindeki toprağın günün ortalamasından farkı
 
 	/** Havanın o saatteki sıcaklığı, K: en soğuk gün doğumunda, en sıcak öğleden üç saat sonradır. */
 	SIMSENSOR_API double AirAt(double Hour) const;

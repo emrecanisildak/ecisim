@@ -208,7 +208,7 @@ namespace
 		void Wheel(FSource& S, const FSimVisualContext& Context, ESurface Surface, const FVector& Was, double Away)
 		{
 			const FVector Speed = Context.Owner.GetVelocity();
-			const double Fast = Speed.Size() / 100, Loose = Surface == ESurface::Snow ? 1.0 : (0.07 + 0.93 * Context.Ground.Loose) * (1 - Context.Wet);  // asfaltta yalnızca üstündeki ince toz
+			const double Fast = Speed.Size() / 100, Loose = Surface == ESurface::Snow ? 0.12 + 0.88 * Context.Ground.Loose : (0.07 + 0.93 * Context.Ground.Loose) * (1 - Context.Wet);  // asfaltta yalnızca üstündeki ince toz
 			const double Strength = FMath::SmoothStep(0.5, 12.0, Fast) * Loose;
 			if (Strength < 0.02) return;
 			// Tane sayısı gidilen yola bağlıdır: hızlanınca bulut seyrekleşmez. Uzakta az ama iri tane yeter.

@@ -354,7 +354,7 @@ float ham = (pay * 1.12 - 0.06 - n) / yari;                           // > 0 ot,
 float yakin = saturate(1.35 - boy * 1.8);
 float4 ot = float4(0.25, 0.25, 0.25, 0.5), top = ot, oty = float4(0.5, 0.5, 0.95, 1.0), topy = oty;
 [branch] if (yakin > 0.0) {
-    float sira = g2.a * 13.0 + (g3.r - 0.5) * 1.1;                    // ince dalga: 8 bitlik basamaklar çizgi olmasın
+    float sira = g2.a * 6.0 + (g3.r - 0.5) * 3.6;                     // sınırı öbekler çizer: düzgün dalga iç içe halkalar bırakıyordu
     bool canli = yesil > 0.25 + 0.5 * g3.r;
     [branch] if (ham > -1.7) K.Cift(Renk, Yuzey, S, m, canli ? float2(2.0, 2.4) : float2(2.2, 2.7), canli ? float2(4, 5) : float2(0, 0), sira, dx, dy, ot, oty);
     [branch] if (ham < 1.7) K.Cift(Renk, Yuzey, S, m, ekili > 0.5 ? float2(2.6, 3.1) : float2(3.6, 2.3), ekili > 0.5 ? float2(3, 3) : float2(2, 1), sira + 40.0, dx, dy, top, topy);
@@ -368,8 +368,8 @@ float3 ton = lerp(tt, ott, o) / lerp(tt, ott, saturate(pay));
 // uydunun kendi lekesi yakında geri çekilir (yerini öbekler aldı), uzakta belirginleşir
 float duz = pow(max(B.w, 0.1), ekili > 0.5 ? 0.3 : lerp(0.65, -0.45, saturate(1.0 - boy / 3.0)));
 // havadan taramalar: 24-27 m ve 88 m
-float4 a1, bos; K.Cift(Renk, Yuzey, S, q, float2(24.0, 29.0), float2(6, 7), g1.a * 15.0 + (g2.r - 0.5) * 1.3, qx, qy, a1, bos);
-float4 a2; K.Cift(Renk, Yuzey, S, m, float2(83.0, 97.0), float2(6, 6), 20.0 - g1.a * 8.0 + (g2.r - 0.5) * 0.8, dx, dy, a2, bos);
+float4 a1, bos; K.Cift(Renk, Yuzey, S, q, float2(24.0, 29.0), float2(6, 7), g1.a * 9.0 + (g2.r - 0.5) * 3.2, qx, qy, a1, bos);
+float4 a2; K.Cift(Renk, Yuzey, S, m, float2(83.0, 97.0), float2(6, 6), 20.0 - g1.a * 6.0 + (g2.r - 0.5) * 2.0, dx, dy, a2, bos);
 float3 hv = pow(max(a1.rgb * 4.0, 0.02), 0.85) * pow(max(a2.rgb * 4.0, 0.02), 0.7);
 hv = lerp(dot(hv, L).xxx, hv, 0.40) * float3(0.99, 1.005, 0.985);
 // uzakta desenin yinelenmesi ufka doğru çizgi olur: orada yalnızca uydu kalır
@@ -452,10 +452,37 @@ float e = E * 1000.0 + Nth * NorthBonus + (Noise - 0.5) * NoiseM;
 float steep = 1.0 - saturate(N.z);
 float s = smoothstep(Line - Fade, Line + Fade, e);
 s *= 1.0 - smoothstep(0.35, 0.6, steep);            // cok dik yuzde kar tutmaz
-// hava durumu kari (UDW Snowy): yatay yuzeyde, gurultuyle yamali; irtifa kariyla birlesir
-float ws = WS * (1.0 - smoothstep(0.30, 0.55, steep)) * saturate(0.8 + (Noise - 0.5) * 0.7);
-ws *= lerp(0.60, 1.0, saturate(dot(C, float3(0.3, 0.59, 0.11)) * 3.6));      // sürülmüş ve koyu toprakta kar ince kalır, parseller seçilir
-return saturate(max(s, ws));
+Ek = float4(0, 0, 1, 0);
+// Hava durumunun karı düz bir boya değil, dolan bir örtüdür: çukur ve rüzgâr altı önce ağarır; kesek, anız ve ot ucu en son kapanır.
+[branch] if (WS > 0.001) {
+    struct FYigin {
+        float h(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+        float n(float2 p) {
+            float2 i = floor(p), f = frac(p); f = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + float2(1, 1)), f.x), f.y);
+        }
+    } y;
+    const float3 L = float3(0.3, 0.59, 0.11);
+    float2 m = P.xy / 100.0, r = float2(m.x * 0.82 + m.y * 0.57, m.y * 0.82 - m.x * 0.57);   // rüzgâr kuzeybatıdan: yığıntılar o yöne uzar
+    float boy = max(length(ddx(m)), length(ddy(m))), l = dot(C, L);
+    float gor = saturate(1.6 - boy / 5.0), ufak = saturate(1.5 - boy / 0.45);
+    float2 q = float2(r.x / 31.0, r.y / 8.5) + float2(y.n(m / 23.0), y.n(m / 17.0 + 9.0)) * 2.1, u = float2(r.x / 2.6, r.y / 0.62) + y.n(m / 3.1) * 0.9;
+    float yigin = lerp(0.5, y.n(q), gor), dalga = lerp(0.5, y.n(u), ufak);
+    float ince = clamp(dot(F, L) / max(l, 0.01) - 1.0, -0.6, 0.9);                            // toprağın ve otun kendi dokusu
+    float genis = y.n(m / 190.0), yuk = 0.5 + 0.34 * (yigin - 0.5) + 0.42 * (genis - 0.5) + 0.42 * ince + 0.14 * (dalga - 0.5) + 0.24 * (Noise - 0.5);
+    float dolu = lerp(-0.25, 0.93, WS) - 0.20 * (1.0 - saturate(l * 3.4)) - 0.22 * W.a        // koyu sürülmüş toprakta erir, kentte çiğnenir
+        + 0.10 * Nth + 0.40 * saturate(E - 1.12) - 1.5 * smoothstep(0.22, 0.55, steep);
+    float yari = 0.10 + 0.16 * saturate(boy / 4.0), agac = O.b * saturate((D - 15000.0) / 35000.0);
+    float ort = smoothstep(yuk - yari, yuk + yari, dolu);
+    ort = lerp(ort, 0.62 * WS * smoothstep(0.35, 0.95, H.z), agac);                             // uzak ormanda yalnızca tepe dalları ağarır
+    s = max(s, ort);
+    // Rüzgârın oyduğu dalgalar: eğimi ışığa, kalınlığı renge yansır
+    float2 e = float2(y.n(q + float2(0.05, 0)) - y.n(q - float2(0.05, 0)), y.n(q + float2(0, 0.05)) - y.n(q - float2(0, 0.05))) * float2(1.0 / 31.0, 1.0 / 8.5) * 10.0 * 0.34 * gor;
+    e += float2(y.n(u + float2(0.05, 0)) - y.n(u - float2(0.05, 0)), y.n(u + float2(0, 0.05)) - y.n(u - float2(0, 0.05))) * float2(1.0 / 2.6, 1.0 / 0.62) * 10.0 * 0.055 * ufak;
+    e *= ort * (1.0 - agac);
+    Ek = float4(e.x * 0.82 - e.y * 0.57, e.x * 0.57 + e.y * 0.82, lerp(1.0, lerp(0.86, 1.02, saturate(0.5 * genis + 0.5 * yigin + 0.12 * dalga)), WS), agac);
+}
+return saturate(s);
 """
 
 ALPINE = """
@@ -840,7 +867,15 @@ return lerp(1.0 - S, 1.0 + S, a) * lerp(1.0 - S * 0.6, 1.0 + S * 0.6, b);""", ["
     k.link(k.scalar("AlpineRockEndM", 3100.0), "", alp, "End")
     k.link(k.scalar("AlpineRockAmount", 0.75), "", alp, "Amount")
     k.link(k.scalar("AlpineNoiseM", 500.0), "", alp, "NoiseM")
-    snow = k.custom(SNOW, ["E", "Nth", "N", "Noise", "Line", "Fade", "NorthBonus", "NoiseM", "WS", "C"], OT.CMOT_FLOAT1)
+    snow = k.custom(SNOW, ["E", "Nth", "N", "Noise", "Line", "Fade", "NorthBonus", "NoiseM", "WS", "C", "F", "P", "W", "O", "D", "H"], OT.CMOT_FLOAT1)
+    ek_kar = unreal.CustomOutput()
+    ek_kar.set_editor_property("output_name", "Ek")
+    ek_kar.set_editor_property("output_type", OT.CMOT_FLOAT4)
+    snow.set_editor_property("additional_outputs", [ek_kar])
+    k.link(relief_o, "RGB", snow, "O")
+    k.link(k.node(unreal.MaterialExpressionPixelDepth, -1800), "", snow, "D")
+    k.link(wp, "", snow, "P")
+    k.link(w, "", snow, "W")
     k.link(macro0, "", snow, "C")
     k.link(snowy_input(k), "", snow, "WS")
     k.link(elev, "", snow, "E")
@@ -939,7 +974,7 @@ return Kir * W.z + lerp(M, Dc, A) * W.x + lerp(M, kaya, Yakin) * W.w;""", ["Kir"
     # kar: uzakta duz renk, yakinda doku
     snow_near = k.op(unreal.MaterialExpressionMultiply, snow_col, k.scalar("SnowBrightness", 0.95), "RGB", "")
     # Brushify kar dokusunun koyu bolgeleri hava durumu karinda leke gibi gorunuyordu (yer seviyesi): doku agirligi 0.3
-    snow_c = k.lerp(k.vector("SnowFarColor", (0.82, 0.85, 0.9)), snow_near,
+    snow_c = k.lerp(k.vector("SnowFarColor", (0.85, 0.875, 0.915)), snow_near,
                     k.op(unreal.MaterialExpressionMultiply, near, k.scalar("SnowDetailAmount", 0.3)))
     # arazi golgelemesi: vadiler ve kapali alanlar koyu, sirtlar hafif acik (Lumen Cesium karolarini gormez)
     shade = k.custom("""float o = O.r; float ridge = saturate((O.g - 0.5) * 2.0); float valley = saturate((0.5 - O.g) * 2.0);
@@ -1034,12 +1069,22 @@ return lerp(C, litter, f);""", ["C", "O", "D", "Start", "End", "A", "LM", "LC","
     k.link(k.scalar("ForestFloorAmount", 0.85), "", ffac, "A")
     rough0 = k.lerp(rough0, k.scalar("ForestFloorRoughness", 1.0), ffac)
     color1, rough0, _ = weather_apply(k, floor, rough0, nz, "ground", snow=False)
-    color = k.lerp(color1, snow_c, snow)
+    k.link(color0, "", snow, "F")
+    k.link(crownh, "", snow, "H")
+    # kışın uzak ormanın yaprağı dökülür: yeşil çekilir, dalların boz kahvesi kalır
+    color = k.custom("""float3 c = lerp(C, dot(C, float3(0.3, 0.59, 0.11)) * float3(1.30, 1.0, 0.76), 0.7 * EK.w * saturate(WS));
+return lerp(c, K * EK.z, A);""", ["C", "K", "A", "EK", "WS"], OT.CMOT_FLOAT3)
+    k.link(color1, "", color, "C")
+    k.link(snow_c, "", color, "K")
+    k.link(snow, "", color, "A")
+    k.link(snow, "Ek", color, "EK")
+    k.link(snowy_input(k), "", color, "WS")
     # kabartma normali + detay normali (whiteout karisimi)
     rn = k.custom("""float2 m = N.xy * S; m.y *= FlipY;
 float3 d = D;
-float3 gt = TransformWorldVectorToTangent(Parameters.TangentToWorld, float3(KY.xy * KW.z - X.xy - H.xy - Y.xy, 0.0));
-return normalize(float3(m + d.xy + gt.xy, max(N.z, 0.2) * d.z));""", ["N", "D", "S", "FlipY", "X", "H", "Y", "KY", "KW"], OT.CMOT_FLOAT3)
+float3 gt = TransformWorldVectorToTangent(Parameters.TangentToWorld, float3(KY.xy * KW.z - X.xy - H.xy * (1.0 - 0.75 * saturate(WS)) - Y.xy, 0.0));
+return normalize(float3(m + d.xy + gt.xy, max(N.z, 0.2) * d.z));""", ["N", "D", "S", "FlipY", "X", "H", "Y", "KY", "KW", "WS"], OT.CMOT_FLOAT3)  # kışın dökülen yaprakla uzak ormanın kabarığı da iner
+    k.link(snowy_input(k), "", rn, "WS")
     k.link(kir, "Kabart", rn, "KY")
     k.link(payi, "", rn, "KW")
     k.link(yuzey, "", rn, "Y")
@@ -1049,7 +1094,12 @@ return normalize(float3(m + d.xy + gt.xy, max(N.z, 0.2) * d.z));""", ["N", "D", 
     k.link(normal0, "", rn, "D")
     k.link(k.scalar("ReliefNormalStrength", 1.0), "", rn, "S")
     k.link(k.scalar("ReliefNormalFlipY", 1.0), "", rn, "FlipY")
-    normal = k.lerp(rn, snow_nrm, k.op(unreal.MaterialExpressionMultiply, snow, near), "", "RGB", "")
+    normal = k.custom("""float3 g = TransformWorldVectorToTangent(Parameters.TangentToWorld, float3(-EK.xy, 0.0));
+return normalize(lerp(A, B, T) + float3(g.xy, 0.0));""", ["A", "B", "T", "EK"], OT.CMOT_FLOAT3)
+    k.link(rn, "", normal, "A")
+    k.link(snow_nrm, "RGB", normal, "B")
+    k.link(k.op(unreal.MaterialExpressionMultiply, snow, near), "", normal, "T")
+    k.link(snow, "Ek", normal, "EK")
     rough1 = k.lerp(rough0, k.scalar("SnowRoughness", 0.6), snow)
     # okyanus yuzeyi (AISimOcean) 40 km'de biter; otesinde deniz taban arazisi (build_national_base: deniz
     # koseleri -2 m) puruzluluk 0.95 ile gokyuzunu yansitmiyor -> ufukta koyu lacivert serit. Deniz (kot < -0.5 m):

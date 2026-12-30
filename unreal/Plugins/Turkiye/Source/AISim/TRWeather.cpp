@@ -417,6 +417,20 @@ void UTRWeatherSubsystem::Tick(float DeltaTime)
 		DriveNightSky();
 	}
 	HoldVisibility(DeltaTime);
+	LaySnow();
+}
+
+void UTRWeatherSubsystem::LaySnow()
+{
+	static const FName Snowy(TEXT("Snowy"));
+	static TWeakObjectPtr<UMaterialParameterCollection> Shared;
+	if (!Shared.IsValid()) Shared = LoadObject<UMaterialParameterCollection>(nullptr, kMpc);
+	UMaterialParameterCollectionInstance* const Values = Shared.IsValid() ? GetWorld()->GetParameterCollectionInstance(Shared.Get()) : nullptr;
+	float Current = 0.f;
+	if (!Values || !Values->GetScalarParameterValue(Snowy, Current)) return;
+	if (!FMath::IsNearlyEqual(Current, LaidSnow, 1e-4f)) OwnSnow = Current;  // bu arada gökyüzü yazmış
+	LaidSnow = FMath::Max(OwnSnow, SnowCover);
+	if (LaidSnow != Current) Values->SetScalarParameterValue(Snowy, LaidSnow);
 }
 
 void UTRWeatherSubsystem::HoldVisibility(float DeltaTime)

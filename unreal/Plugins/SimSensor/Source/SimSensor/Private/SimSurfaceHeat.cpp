@@ -70,7 +70,7 @@ bool FSimSurfaceInput::IsNear(const FSimSurfaceInput& O) const
 {
 	const double Hours = FMath::Abs(SunHour - O.SunHour);
 	return FMath::Min(Hours, 24 - Hours) < 0.06 && FMath::Abs(Latitude - O.Latitude) < 0.5 && FMath::Abs(Declination - O.Declination) < 0.3 && FMath::Abs(AirMean - O.AirMean) < 0.2
-		&& FMath::Abs(AirSwing - O.AirSwing) < 0.2 && FMath::Abs(Cloud - O.Cloud) < 0.04 && FMath::Abs(Wind - O.Wind) < 0.7 && FMath::Abs(Wet - O.Wet) < 0.05;
+		&& FMath::Abs(AirSwing - O.AirSwing) < 0.2 && FMath::Abs(Cloud - O.Cloud) < 0.04 && FMath::Abs(Wind - O.Wind) < 0.7 && FMath::Abs(Wet - O.Wet) < 0.05 && FMath::Abs(Snow - O.Snow) < 0.05;
 }
 
 FSimSurfaceTable SolveSurfaceHeat(const FSimSurfaceInput& In)
@@ -102,7 +102,9 @@ FSimSurfaceTable SolveSurfaceHeat(const FSimSurfaceInput& In)
 		const FMatter& M = Materials[S];
 		const double Exchange = Vent * M.Vent, Loss = Exchange + M.Emit * Glow;
 		const TArray<double> G = Response(M, Loss);
-		const double Taken = M.Absorb * (1 - M.Evaporate) * (1 - 0.45 * In.Wet);
+		// Karın içinde açık kalan toprak ve asfalt eriyen suyla ıslaktır: güneşin bir bölümü erimeye ve buharlaşmaya gider.
+		const bool bOpen = S <= static_cast<int32>(ESimSurface::Asphalt);
+		const double Taken = M.Absorb * (1 - M.Evaporate) * (1 - 0.45 * In.Wet) * (bOpen ? 1 - 0.45 * In.Snow : 1);
 		double Shade = 0, Sky = 0, Weight = 0, New[5] = {}, Old[5] = {};
 		for (int32 K = 0; K < Steps; ++K)
 		{
@@ -114,6 +116,8 @@ FSimSurfaceTable SolveSurfaceHeat(const FSimSurfaceInput& In)
 		FSimSurfaceTable::FRow& Row = Out.Rows[S];
 		// İki günden eskisi ortalama havadır; ıslak yüzey buharlaşmayla biraz soğur.
 		Row.Shade = Shade + (1 - Weight) * In.AirMean - 1.6 * In.Wet;
+		// Bir metre derindeki toprak mevsimi geriden izler: kışın alttan ısıtır, yazın soğutur. Kar bu ısıyı tutar, asfalt geçirir.
+		if (M.Thick <= 0) Row.Shade += M.Conduct * In.Deep / Loss;
 		Row.Sky = Sky * (1 - 0.5 * In.Wet);
 		Row.Emit = FMath::Lerp(M.Emit, 0.975, 0.7 * In.Wet);
 		Row.Bright = M.Bright;

@@ -107,7 +107,20 @@ float kenar = 0.0, kuru = 0.5;
 }
 """
 
-RENK = ORTAK + """
+# Kar: pist ve taksi yolu küreklenmiştir, rüzgâr üstünden ince şeritler geçirir; omuz yarı, çim ve çatı tam örtülüdür.
+KAR = """
+float acilan = c <= 2.0 ? 0.97 : c == 3.0 ? 0.82 : c == 5.0 || c == 6.0 ? 0.92 : c == 7.0 ? 0.50 : c == 4.0 || c == 11.0 || c == 12.0 ? 0.0 : 0.6, ortu = 0.0;
+[branch] if (Kar > 0.001) {
+    float y1, y2;
+    GURULTU(y1, m / 1.9) GURULTU(y2, float2(m.x * 0.8 + m.y * 0.6, m.y * 0.8 - m.x * 0.6) / float2(24.0, 4.5))
+    acilan *= saturate(0.25 + pay * 1.6);
+    float yuk = 0.45 * y1 + 0.55 * y2, yari = 0.12 + 0.3 * saturate(max(b.x, b.y) / 3.0);
+    ortu = smoothstep(yuk - yari, yuk + yari, 1.12 * Kar - 1.05 * acilan) * lerp(0.05, 1.0, saturate((NZ - 0.55) / 0.3));
+}
+float islak = max(saturate(Islak) * (1.0 - Kar), 0.45 * Kar * acilan * step(c, 7.5));
+"""
+
+RENK = ORTAK + KAR + """
 float ince = lerp(lerp(KARMA(ki), KARMA(ki + float2(1, 0)), kf.x), lerp(KARMA(ki + float2(0, 1)), KARMA(ki + float2(1, 1)), kf.x), kf.y);
 ince = lerp(0.5, ince, saturate(1.5 - max(b.x, b.y)));
 float3 L3 = float3(0.3, 0.59, 0.11);
@@ -143,10 +156,10 @@ if (c < 1.5) {
     col = lerp(col, float3(0.030, 0.029, 0.028), lastik * (1.0 - 0.35 * boya));
 }
 col = lerp(col, lerp(float3(0.255, 0.210, 0.148), float3(0.415, 0.360, 0.260), smoothstep(0.25, 0.75, kuru)) * lerp(1.0, dot(Grs, L3) / 0.194, 0.8), kenar);
-return col * lerp(1.0, c < 9.0 || c == 12.0 ? 0.55 : 0.8, saturate(Islak));
+return lerp(col * lerp(1.0, c < 9.0 || c == 12.0 ? 0.55 : 0.8, islak), lerp(float3(0.86, 0.885, 0.925), float3(0.62, 0.615, 0.61), acilan * 0.6), ortu);
 """
 
-PURUZ = ORTAK + """
+PURUZ = ORTAK + KAR + """
 float r = 0.3;
 if (c <= 3.0 || c == 7.0 || c == 12.0) r = lerp(0.78, 0.96, saturate(R)) - 0.22 * lastik - 0.12 * boya - 0.34 * yag - 0.15 * iz;
 else if (c == 4.0) r = 0.95;
@@ -154,7 +167,7 @@ else if (c == 5.0 || c == 6.0) r = 0.6;
 else if (c == 10.0 || c == 13.0) r = 0.06;
 else if (c == 11.0) r = 0.42;
 r = lerp(r, 0.95, kenar);
-return lerp(r, c < 9.0 ? 0.08 + 0.35 * leke : r * 0.6, saturate(Islak));
+return lerp(lerp(r, c < 9.0 ? 0.08 + 0.35 * leke : r * 0.6, islak), 0.7, ortu);
 """
 
 NORMAL = SINIF + """
@@ -228,9 +241,10 @@ def main():
     puruz = g.node("TextureSampleParameter2D", {"UVs": olcek}, parameter_name="DAspRough", texture=unreal.load_asset(YUZEY + "/yol_asfalt/Asphalt033/T_Asphalt033_Roughness"),
                    sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_MASKS, sampler_source=unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
     islak, gece = olcu(HAVA, "Wet"), olcu(GECE, "Night")
-    renk = g.code(RENK, 3, C=sinif, K=ek, UV=uv, Asp=(doku["AspColor"], "RGB"), Con=(doku["ConColor"], "RGB"), Grs=(doku["GrsColor"], "RGB"), Islak=islak)
+    kar = {"Kar": olcu(HAVA, "Snowy"), "NZ": g.node("ComponentMask", {"": g.node("VertexNormalWS")}, r=False, g=False, b=True, a=False)}
+    renk = g.code(RENK, 3, C=sinif, K=ek, UV=uv, Asp=(doku["AspColor"], "RGB"), Con=(doku["ConColor"], "RGB"), Grs=(doku["GrsColor"], "RGB"), Islak=islak, **kar)
     g.out(renk, P.MP_BASE_COLOR)
-    g.out(g.code(PURUZ, 1, C=sinif, K=ek, UV=uv, R=(puruz, "R"), Islak=islak), P.MP_ROUGHNESS)
+    g.out(g.code(PURUZ, 1, C=sinif, K=ek, UV=uv, R=(puruz, "R"), Islak=islak, **kar), P.MP_ROUGHNESS)
     g.out(g.code("return floor(C + 0.5) == 11.0 ? 0.6 : 0.0;", 1, C=sinif), P.MP_METALLIC)
     normal = g.code(NORMAL, 3, C=sinif, K=ek, NA=(doku["AspNormal"], "RGB"), NC=(doku["ConNormal"], "RGB"), NG=(doku["GrsNormal"], "RGB"), Islak=islak)
     g.out(normal, P.MP_NORMAL)

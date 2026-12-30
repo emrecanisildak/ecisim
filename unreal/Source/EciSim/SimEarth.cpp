@@ -221,6 +221,7 @@ void FSimEarth::Tick()
 	}
 	// Görüş 12 km'den kısaysa sis tam o uzaklığa göre kurulur; açık havada gökyüzünün kendi pusu yeter.
 	Weather->SetVisibility(Here.Visibility < 12000 ? Here.Visibility : 0, Here.Dust > 0.1 ? 350 + 500 * Here.Dust : Here.Rain + Here.Snow > 0.05 ? 1500 : 130, Here.Dust);
+	Weather->SetSnowCover(Here.SnowCover);
 	const FString Wanted = SkyFor(Here);
 	if (Wanted != NextSky) NextSky = Wanted, NextSkySince = Now;
 	if (NextSky == Sky || (!bFirst && Now - NextSkySince < 3)) return;

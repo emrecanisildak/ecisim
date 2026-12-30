@@ -1,8 +1,9 @@
-"""Karolardaki ağaç kartlarının ve minarelerin doku koordinatı (ecisim.ps1 zemin).
+"""Karolardaki hazır malzemelerin eksikleri (ecisim.ps1 zemin): ağaç kartının ve minarenin doku koordinatı, ağacın ve simge yapının karı.
 
 Karo paketleyicisi koordinatı 16 bite sıkıştırır, gerçek değerin ölçeğini ve kaymasını karonun malzemesine yazar; Cesium bunu
 baseColorScaleOffset değişkeniyle verir. Hazır malzemeler ham koordinatı okuyordu: ağaç kartı atlasın başka köşesini, minare
-külahı kurşun yerine taşı gösteriyordu. İkinci çalıştırma bir şey değiştirmez.
+külahı kurşun yerine taşı gösteriyordu. Kar bilmeyen malzemenin rengi karla karışır: ağaçta dala tutunduğu kadar, kubbede üst yüzde.
+İkinci çalıştırma bir şey değiştirmez.
 """
 import os
 import sys
@@ -41,3 +42,34 @@ for yol in ("/Game/Materials/M_Foliage", "/Game/Materials/M_ForestFar", "/Game/M
     edit.recompile_material(m)
     library.save_asset(yol, only_if_is_dirty=False)
     unreal.log(f"ZEMIN {m.get_name()}: {bag} bağlantı gerçek koordinatı okuyor")
+
+HAVA = "/Game/UltraDynamicSky/Materials/Weather/UltraDynamicWeather_Parameters"
+KAR = {
+    # kışın yaprağı dökülen ağacın dalları görünür: yeşil boz kahveye döner, kar üst dallara öbek öbek tutunur
+    "/Game/Materials/M_Foliage": """float k = saturate(Kar), l = dot(C, float3(0.3, 0.59, 0.11));
+float3 q = Yer / 45.0; float n = 0.5 + 0.5 * sin(q.x + 1.7 * sin(q.y * 0.7)) * sin(q.y * 1.1 + 1.3 * sin(q.z)) * sin(q.z * 0.9 + q.x * 0.6);
+C = lerp(C, l * float3(1.25, 0.98, 0.74), 0.75 * k);
+return lerp(C, float3(0.80, 0.82, 0.86), k * Pay * smoothstep(0.35, 0.80, n));""",
+    "/Game/Materials/M_NationalLandmark": "return lerp(C, float3(0.84, 0.865, 0.905), saturate(Kar) * Pay * smoothstep(0.42, 0.78, N.z));"}
+for (yol, kod), pay in zip(KAR.items(), (0.60, 0.92)):
+    m = unreal.load_asset(yol)
+    if "KarPayi" in [str(ad) for ad in edit.get_scalar_parameter_names(m)]:
+        unreal.log(f"ZEMIN {m.get_name()}: karı zaten var")
+        continue
+    renk, cikis = edit.get_material_property_input_node(m, P.MP_BASE_COLOR), edit.get_material_property_input_node_output_name(m, P.MP_BASE_COLOR)
+    g = Graph(m)
+    girdi = {"C": (renk, cikis), "Kar": g.node("CollectionParameter", collection=unreal.load_asset(HAVA), parameter_name="Snowy"), "Pay": g.scalar("KarPayi", pay)}
+    if "Yer" in kod: girdi["Yer"] = g.node("WorldPosition")
+    else: girdi["N"] = g.node("VertexNormalWS")
+    g.out(g.code(kod, 3, **girdi), P.MP_BASE_COLOR)
+    edit.recompile_material(m)
+    library.save_asset(yol, only_if_is_dirty=False)
+    unreal.log(f"ZEMIN {m.get_name()}: kar eklendi")
+m = unreal.load_asset("/Game/Materials/M_ForestFar")
+if edit.get_material_default_scalar_parameter_value(m, "WeatherSnow") > 0.5:  # uzak orman hamur gibi bembeyaz oluyordu: dalların arası görünsün
+    for n in edit.get_material_expressions(m) if hasattr(edit, "get_material_expressions") else unreal.ObjectIterator(unreal.MaterialExpressionScalarParameter):
+        if isinstance(n, unreal.MaterialExpressionScalarParameter) and n.get_outer() == m and str(n.get_editor_property("parameter_name")) == "WeatherSnow":
+            n.set_editor_property("default_value", 0.42)
+    edit.recompile_material(m)
+    library.save_asset(m.get_path_name().split(".")[0], only_if_is_dirty=False)
+    unreal.log("ZEMIN M_ForestFar: karı seyreltildi")
