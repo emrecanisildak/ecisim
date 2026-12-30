@@ -1,6 +1,7 @@
 #include "SimPyro.h"
 
 #include "Components/DecalComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -11,7 +12,7 @@ using namespace SimBridge;
 
 namespace
 {
-	constexpr int32 MaxBodies = 140, MaxClouds = 80, MaxSparks = 220, MaxBlasts = 10, MaxLights = 6, MaxScars = 32;
+	constexpr int32 MaxBodies = 140, MaxClouds = 160, MaxSparks = 220, MaxDusts = 320, MaxBlasts = 10, MaxLights = 6, MaxScars = 32;
 	constexpr double SmokeRange = 900000;  // cm; daha uzaktaki fişeğin dumanı çizilmez, kendisi görünür
 	constexpr double Gravity = 981;        // cm/s²
 
@@ -26,11 +27,21 @@ namespace
 		FLinearColor Soot;
 	};
 	const FStyle Styles[] = {
-		{0.13, 1.7, 0.50, 1.0, 26, FLinearColor(0.160f, 0.142f, 0.122f)},   // patlayıcı: kısa parlama, boz duman, fışkıran toprak
-		{1.10, 6.0, 0.36, 0.45, 44, FLinearColor(0.058f, 0.054f, 0.051f)},  // yakıt: yuvarlanarak yükselen ateş topu, kara is
-		{0.00, 0.0, 0.20, 0.55, 9, FLinearColor(0.300f, 0.260f, 0.200f)}};  // çarpma: yalnızca toz
+		{0.13, 1.7, 0.50, 1.0, 60, FLinearColor(0.160f, 0.142f, 0.122f)},   // patlayıcı: kısa parlama, boz duman, fışkıran toprak
+		{1.10, 6.0, 0.36, 0.45, 75, FLinearColor(0.058f, 0.054f, 0.051f)},  // yakıt: yuvarlanarak yükselen ateş topu, kara is
+		{0.00, 0.0, 0.20, 0.55, 22, FLinearColor(0.300f, 0.260f, 0.200f)}};  // çarpma: yalnızca toz
 
 	double Fade(double From, double To, double At) { return FMath::SmoothStep(From, To, At); }
+
+	/** Şok cephesinin yarıçapı, m: başta sesten hızlıdır, sonra ses hızında yayılır. */
+	double Front(double Size, double T) { return 343 * T + 1.5 * Size * (1 - FMath::Exp(-T / (0.012 * FMath::Sqrt(Size)))); }
+	/** Cephenin verilen uzaklığa vardığı an, s. */
+	double Arrival(double Size, double Radius)
+	{
+		double From = 0, To = Radius / 343;
+		for (int32 I = 0; I < 18; ++I) (Front(Size, (From + To) / 2) < Radius ? From : To) = (From + To) / 2;
+		return To;
+	}
 }
 
 // --- Atış ---
@@ -51,16 +62,23 @@ void FSimPyro::Flare(const FLaunch& From)
 	B.Width = 20;
 	B.Grow = Random.FRandRange(62, 88);
 	B.Opacity = 0.92;
-	B.Last = Random.FRandRange(13, 18);
+	B.Last = Random.FRandRange(17, 24);
 	B.Seed = Random.FRandRange(0.01, 0.99);
 	B.Owner = From.Owner;
-	Puffs.Add({From.At, FMath::Lerp(From.Wind, From.Velocity, 0.25), From.Wind, 0, 0.55, 25, 130, 0.5, 0.8, 4, Random.FRandRange(0.01, 0.99)});
+	// Kovanın ağzındaki duman: ilki parlayıp dağılır, ötekiler izin başında öbek olarak asılı kalır.
+	Puffs.Add({From.At, FMath::Lerp(From.Wind, From.Velocity, 0.25), From.Wind, 0, 0.55, 25, 150, 0.6, 0.8, 7, Random.FRandRange(0.01, 0.99)});
+	for (int32 I = 0; I < 3; ++I)
+		Puffs.Add({From.At, FMath::Lerp(From.Wind, From.Velocity, 0.03 + 0.09 * I) + Random.VRand() * 260, From.Wind, 0, Random.FRandRange(4, 8), 60, Random.FRandRange(320, 560), 0.62, 0.84, 2.2, Random.FRandRange(0.01, 0.99), From.Owner});
 }
 
 void FSimPyro::Chaff(const FLaunch& From)
 {
-	if (Clouds.Num() >= MaxClouds) Clouds.RemoveAt(0);
-	Clouds.Add({From.At, From.Velocity + Random.VRand() * 300, From.Wind, 0, Random.FRandRange(11, 16), Random.FRandRange(0.01, 0.99), From.Owner});
+	// Demet bir anda durmaz: ağır tutamlar biraz daha gider, bulut uçuş yönünde uzar.
+	for (int32 I = 0; I < 3; ++I)
+	{
+		if (Clouds.Num() >= MaxClouds) Clouds.RemoveAt(0);
+		Clouds.Add({From.At, From.Velocity + Random.VRand() * 420, From.Wind, 0, Random.FRandRange(11, 17), Random.FRandRange(0.01, 0.99), From.Owner, 9.5 / (1 + 0.85 * I), Random.FRandRange(0.6, 0.85), (From.Velocity - From.Wind).GetSafeNormal()});
+	}
 	Puffs.Add({From.At, FMath::Lerp(From.Wind, From.Velocity, 0.2), From.Wind, 0, 0.7, 20, 110, 0.35, 0.55, 0, Random.FRandRange(0.01, 0.99)});
 }
 
@@ -167,6 +185,9 @@ bool FSimPyro::Prepare(UWorld& World)
 	BlastLook = Load(TEXT("/Game/AssetStore/Ana/M_Patlama.M_Patlama"));
 	ScarLook = Load(TEXT("/Game/AssetStore/Ana/M_Yanik.M_Yanik"));
 	MoverLook = Load(TEXT("/Game/AssetStore/Ana/M_DumanHizi.M_DumanHizi"));
+	WaveLook = Load(TEXT("/Game/AssetStore/Ana/M_Sok.M_Sok"));
+	ClodLook = Load(TEXT("/Game/AssetStore/Ana/M_Kesek.M_Kesek"));
+	ClodShape = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Bitki/SM_tas_a.SM_tas_a"), nullptr, LOAD_NoWarn | LOAD_Quiet);  // bitki örtüsü aktarılmadıysa topaksız kalır
 	if (bMissing)
 	{
 		UE_LOG(LogSimCore, Warning, TEXT("fişek ve patlama malzemeleri yok; önce `ecisim.ps1 aktar` çalıştırın"));
@@ -185,18 +206,52 @@ bool FSimPyro::Prepare(UWorld& World)
 	Halos.Create(*Actor, *Root, *Halo, 2);
 	Volumes.Reset();
 	Movers.Reset();
+	Waves.Reset();
 	Lights.Reset();
 	Stores.Reset();
+	Reserve(0);
+	WarmClods = ClodShape ? MakeClods() : nullptr;
+	if (WarmClods) WarmClods->AddInstance(FTransform::Identity);
+	WarmMark = NewObject<UDecalComponent>(Actor);
+	WarmMark->SetDecalMaterial(ScarLook);
+	WarmMark->DecalSize = FVector(1);
+	WarmMark->FadeScreenSize = 0;
+	WarmMark->SetUsingAbsoluteLocation(true);
+	WarmMark->SetupAttachment(Root);
+	WarmMark->RegisterComponent();
+	Warm = 90;  // gölgelendiriciler arka planda yüklenir, ilk karelerde henüz hazır olmayabilir
 	return true;
+}
+
+void FSimPyro::WarmUp(const FTransform& Tiny, TArray<FSimSprite>& Trails, TArray<FSimSprite>& Flakes, TArray<FSimSprite>& Bright)
+{
+	// Ekran kartı bir malzemeyi ilk çizildiği karede hazırlar ve kare takılır. Hepsi açılışta göz önünde, seçilmeyecek kadar küçük çizilir.
+	--Warm;
+	for (TArray<FSimSprite>* Set : {&Trails, &Flakes, &Bright}) Set->Add({Tiny, {}, 1});
+	if (Blasts.IsEmpty())
+		for (UStaticMeshComponent* Mesh : {Volumes[0], Movers[0], Waves[0]})
+		{
+			Mesh->SetWorldTransform(Tiny);
+			Mesh->SetVisibility(Warm > 0);
+		}
+	WarmMark->SetWorldLocation(Tiny.GetLocation());
+	if (WarmClods) WarmClods->SetWorldTransform(Tiny);
+	if (Warm > 0) return;
+	WarmMark->DestroyComponent();
+	if (WarmClods) WarmClods->DestroyComponent();
+	WarmMark = nullptr;
+	WarmClods = nullptr;
 }
 
 void FSimPyro::Clear(const FSimWorldState* State)
 {
+	if (State && State->Globe.Bare) State->Globe.Bare(0, 0, 0);
 	if (AActor* Actor = Holder.Get()) Actor->Destroy();
 	Holder = nullptr;
 	Bodies.Empty();
 	Puffs.Empty();
 	Clouds.Empty();
+	Dusts.Empty();
 	Sparks.Empty();
 	Blasts.Empty();
 	Shapes.Empty();
@@ -204,6 +259,7 @@ void FSimPyro::Clear(const FSimWorldState* State)
 	Wakes.Empty();
 	Volumes.Empty();
 	Movers.Empty();
+	Waves.Empty();
 	Lights.Empty();
 	Stores.Empty();
 	LastBurst = State && !State->World->Bursts().empty() ? State->World->Bursts().back().number : 0;
@@ -211,7 +267,9 @@ void FSimPyro::Clear(const FSimWorldState* State)
 
 FSimPyro::FCounts FSimPyro::Count() const
 {
-	FCounts C{0, Clouds.Num(), Blasts.Num(), Stores.Num(), Scars.Num(), Drawn};
+	FCounts C{0, Clouds.Num(), Blasts.Num(), Stores.Num(), Scars.Num(), 0, 0, Drawn};
+	for (const FDust& D : Dusts) C.Dusts += D.Age > 0;
+	for (const UStaticMeshComponent* W : Waves) C.Waves += W->IsVisible();
 	for (const FBody& B : Bodies) C.Flares += B.bFlare && B.Age < B.Burn;
 	return C;
 }
@@ -233,6 +291,7 @@ void FSimPyro::Start(const FSimWorldState& State, double Now)
 		B.Seed = Random.FRandRange(0.05, 0.95);
 		B.At = State.Place(Event.position, {}).GetLocation();
 		B.Wind = FVector::ZeroVector;
+		TFunction<double(double, double)> Level = [](double, double) { return 0.0; };  // çevredeki zeminin patlama yerine göre yüksekliği, cm
 		if (State.Run)
 		{
 			const simcore::Geodetic Where = State.Run->Where().frame.ToGeodetic(Event.position);
@@ -242,34 +301,44 @@ void FSimPyro::Start(const FSimWorldState& State, double Now)
 					B.At = State.Globe.Frame(Where.latitude, Where.longitude, Ground->Height).GetLocation();
 					B.bWater = Ground->bWater;
 					B.Dust = Ground->bLoose || B.bWater ? 1 : 0.45;
+					// Çevre sekiz yönde iki uzaklıkta ölçülür, arası doldurulur.
+					TArray<double> Heights;
+					const double Step = 2.6 * B.Size, North = 1 / 111320.0, East = North / FMath::Max(FMath::Cos(FMath::DegreesToRadians(Where.latitude)), 0.1);
+					const FTransform Here = State.Globe.Frame(Where.latitude, Where.longitude, Ground->Height);
+					for (int32 Ring = 1; Ring <= 2; ++Ring)
+						for (int32 Way = 0; Way < 8; ++Way)
+						{
+							const FVector2D To = FVector2D(FMath::Cos(Way * UE_PI / 4), FMath::Sin(Way * UE_PI / 4)) * Step * Ring;
+							const FVector Flat = Here.TransformVectorNoScale(FVector(1, 0, 0)), Side = Here.TransformVectorNoScale(FVector(0, 1, 0));
+							// Sahnenin ekseninden enlem ve boylama: küçük uzaklıkta düzlem yeter.
+							const double Along = (To.X * Flat.X + To.Y * Flat.Y), Across = (To.X * Side.X + To.Y * Side.Y);
+							const TOptional<FSimGround> At = State.Globe.Surface(Where.latitude + Along * North, Where.longitude + Across * East, Ground->Height + 3);
+							Heights.Add(At ? FMath::Clamp(At->Height - Ground->Height, -1.5 * Step * Ring, 1.5 * Step * Ring) * 100 : 0);
+						}
+					Level = [Heights, Step](double X, double Y)
+					{
+						const double R = FMath::Min(FMath::Sqrt(X * X + Y * Y) / (100 * Step), 2.0), Turn = FMath::Frac(FMath::Atan2(Y, X) / UE_TWO_PI + 1) * 8;
+						const int32 A = FMath::FloorToInt32(Turn) % 8, C = (A + 1) % 8;
+						const double F = Turn - FMath::FloorToInt32(Turn), In = FMath::Lerp(Heights[A], Heights[C], F), Out = FMath::Lerp(Heights[8 + A], Heights[8 + C], F);
+						return R < 1 ? In * R : FMath::Lerp(In, Out, R - 1);
+					};
 				}
 			if (State.World->Weather() && State.Globe.Frame)
 			{
-				const simcore::Vec3 Wind = State.World->Weather()->At(Event.position, Now).wind;
+				const simcore::WeatherSample Air = State.World->Weather()->At(Event.position, Now);
+				const simcore::Vec3 Wind = Air.wind;
+				B.Damp = FMath::Clamp(FMath::Max3(Air.rain * 2, Air.wetness, 1 - Air.visibility / 9000), 0.0, 1.0) * (1 - Air.dust);
+				if (B.bGround && !B.bWater) B.Dust *= 1 - 0.85 * FMath::Max(Air.wetness, Air.snow);  // ıslak ve karlı yerden toz kalkmaz
 				B.Wind = State.Globe.Frame(Where.latitude, Where.longitude, Where.height).TransformVectorNoScale(FVector(Wind.x, -Wind.y, Wind.z)) * 100;
 			}
 		}
 		const FStyle& Style = Styles[B.Kind];
-		if (B.bGround && !B.bWater && B.Kind != 2)
+		if (B.bWater) B.Damp = FMath::Max(B.Damp, 0.6);
+		if (B.bGround) Strike(B, Level);
+		if (B.bGround && !B.bWater && B.Kind != 2 && State.Run && State.Globe.Bare)
 		{
-			if (Scars.Num() >= MaxScars)
-			{
-				if (Scars[0].Mark) Scars[0].Mark->DestroyComponent();
-				Scars.RemoveAt(0);
-			}
-			FScar& Scar = Scars.Add_GetRef({B.At, B.Start, B.Size * (B.Kind == 1 ? 1.15 : 0.95), B.Seed, B.Kind});
-			auto* Mark = NewObject<UDecalComponent>(Holder.Get());
-			auto* Look = UMaterialInstanceDynamic::Create(ScarLook, Mark);
-			Look->SetVectorParameterValue(TEXT("Hal"), FLinearColor(0.92f * static_cast<float>(FMath::Min(B.Dust + 0.4, 1.0)), static_cast<float>(B.Seed), B.Kind == 1 ? 1.f : 0.7f));
-			Mark->SetDecalMaterial(Look);
-			Mark->DecalSize = FVector(250 + 40 * B.Size, Scar.Size * 115, Scar.Size * 115);
-			Mark->FadeScreenSize = 0.002f;
-			Mark->SetUsingAbsoluteLocation(true);
-			Mark->SetUsingAbsoluteRotation(true);
-			Mark->SetupAttachment(Holder->GetRootComponent());
-			Mark->SetWorldLocationAndRotation(B.At, FRotator(-90, B.Seed * 360, 0));
-			Mark->RegisterComponent();
-			Scar.Mark = Mark;
+			const simcore::Geodetic Where = State.Run->Where().frame.ToGeodetic(Event.position);
+			State.Globe.Bare(Where.latitude, Where.longitude, B.Size * (B.Kind == 1 ? 1.35 : 1.6));
 		}
 		if (Now - B.Start > Style.Life) continue;
 		if (Blasts.Num() >= MaxBlasts) Blasts.RemoveAt(0);
@@ -302,15 +371,129 @@ void FSimPyro::Start(const FSimWorldState& State, double Now)
 	}
 }
 
+UInstancedStaticMeshComponent* FSimPyro::MakeClods()
+{
+	auto* Clods = NewObject<UInstancedStaticMeshComponent>(Holder.Get());
+	Clods->SetStaticMesh(ClodShape);
+	for (int32 I = 0; I < ClodShape->GetStaticMaterials().Num(); ++I) Clods->SetMaterial(I, ClodLook);
+	Clods->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Clods->SetUsingAbsoluteLocation(true);
+	Clods->SetUsingAbsoluteRotation(true);
+	Clods->SetUsingAbsoluteScale(true);
+	Clods->SetupAttachment(Holder->GetRootComponent());
+	Clods->SetCullDistances(30000, 45000);
+	Clods->bReceivesDecals = false;
+	Clods->RegisterComponent();
+	return Clods;
+}
+
+void FSimPyro::Strike(const FBlast& B, const TFunction<double(double, double)>& Level)
+{
+	const double R = B.Size;
+	const auto Round = [this](double Radius) { const double A = Random.FRandRange(0, UE_TWO_PI); return FVector2D(FMath::Cos(A), FMath::Sin(A)) * Radius; };
+
+	// Cephe geçtikçe yerin tozu kalkar: yakında kalın, uzakta ince bir tabaka. Önce dışa savrulur, sonra asılı kalıp rüzgârla gider.
+	const int32 Rolls = B.Dust <= 0 ? 0 : FMath::RoundToInt32((B.Kind == 0 ? 62 : B.Kind == 1 ? 40 : 10) * FMath::Clamp(FMath::Sqrt(R / 6), 0.5, 1.4));
+	for (int32 I = 0; I < Rolls; ++I)
+	{
+		const double U = (I + Random.FRand()) / Rolls, Far = R * (1.1 + (B.Kind == 0 ? 5.4 : B.Kind == 1 ? 3.2 : 0.8) * FMath::Pow(U, 0.85));
+		const FVector2D At = Round(Far * 100), Way = At.GetSafeNormal();
+		if (Dusts.Num() >= MaxDusts) Dusts.RemoveAt(0);
+		FDust& D = Dusts.AddDefaulted_GetRef();
+		D.At = B.At + FVector(At, Level(At.X, At.Y));
+		D.Push = FVector(Way * (300 + 1100 * (1 - U)) * FMath::Sqrt(R / 8), 0);
+		D.Wind = B.Wind * 0.45;
+		D.Age = -Arrival(R, Far);
+		D.Life = Random.FRandRange(32, 75) * (B.Kind == 2 ? 0.4 : 1);
+		D.From = 100 * R * 0.45;
+		D.To = 100 * R * Random.FRandRange(0.75, 1.25) * (1.15 - 0.45 * U);
+		D.Rise = FMath::Sqrt(R) * Random.FRandRange(22, 60) * (1.1 - 0.8 * U);
+		D.Opacity = B.Dust * (0.62 - 0.40 * U) * (B.Kind == 0 ? 1 : 0.75);
+		D.Seed = Random.FRandRange(0.01, 0.99);
+		D.bSpray = B.bWater;
+	}
+	if (B.bWater || B.Kind == 2) return;
+
+	if (Scars.Num() >= MaxScars)
+	{
+		if (Scars[0].Mark) Scars[0].Mark->DestroyComponent();
+		if (Scars[0].Clods) Scars[0].Clods->DestroyComponent();
+		Scars.RemoveAt(0);
+	}
+	FScar& Scar = Scars.Add_GetRef({B.At, B.Start, R * (B.Kind == 1 ? 1.15 : 0.95), B.Seed, B.Kind});
+	// Leke savrulan toprağın vardığı yere kadar uzanır; çukuru patlayıcıda derin, yakıtta sığdır.
+	const double Reach = R * (B.Kind == 1 ? 2.5 : 3.0), Pit = B.Kind == 1 ? 0.22 : 0.42;  // m; çukurun yarıçapı R cinsinden
+	auto* Mark = NewObject<UDecalComponent>(Holder.Get());
+	auto* Look = UMaterialInstanceDynamic::Create(ScarLook, Mark);
+	Look->SetVectorParameterValue(TEXT("Hal"), FLinearColor(0.97f * static_cast<float>(FMath::Min(B.Dust + 0.4, 1.0)), static_cast<float>(B.Seed), B.Kind == 1 ? 1.f : 0.35f, static_cast<float>(Pit * R / Reach)));
+	Mark->SetDecalMaterial(Look);
+	Mark->DecalSize = FVector(300 + 60 * R, Reach * 100, Reach * 100);
+	Mark->FadeScreenSize = 0.002f;
+	Mark->SetUsingAbsoluteLocation(true);
+	Mark->SetUsingAbsoluteRotation(true);
+	Mark->SetupAttachment(Holder->GetRootComponent());
+	Mark->SetWorldLocationAndRotation(B.At, FRotator(-90, B.Seed * 360, 0));
+	Mark->RegisterComponent();
+	Scar.Mark = Mark;
+
+	if (!ClodShape || B.Dust < 0.5) return;
+	UInstancedStaticMeshComponent* const Clods = MakeClods();
+	const double Whole = FMath::Max(ClodShape->GetBounds().SphereRadius, 1.0);
+	TArray<FTransform> Places;
+	for (int32 I = FMath::RoundToInt32((B.Kind == 0 ? 90 : 26) * FMath::Clamp(R / 8, 0.4, 1.6)); I > 0; --I)
+	{
+		// Çoğu kenara yığılır, küçükleri daha uzağa gider.
+		const double U = FMath::Square(Random.FRand()), Far = R * Pit * (0.95 + 4.2 * U), Big = R * FMath::Lerp(1.1, 6.0, FMath::Pow(Random.FRand(), 3.0)) * (1 - 0.6 * U);  // m; cm
+		const FVector2D At = Round(Far * 100);
+		Places.Emplace(FRotator(Random.FRandRange(-180, 180), Random.FRandRange(-180, 180), Random.FRandRange(-180, 180)), B.At + FVector(At, Level(At.X, At.Y) + 0.15 * Big), FVector(Big / Whole) * FVector(1, Random.FRandRange(0.7, 1), Random.FRandRange(0.55, 0.9)));
+	}
+	Clods->AddInstances(Places, false, true);
+	Scar.Clods = Clods;
+}
+
+void FSimPyro::DrawDust(double Flow, const FVector& Eye, TArray<FSimSprite>& Out)
+{
+	for (int32 I = Dusts.Num() - 1; I >= 0; --I)
+	{
+		FDust& D = Dusts[I];
+		if ((D.Age += Flow) >= D.Life) { Dusts.RemoveAt(I); continue; }
+		if (D.Age <= 0) continue;
+		const double T = D.Age, Share = T / D.Life, Wide = D.From + (D.To - D.From) * (1 - FMath::Exp(-T / 1.1)) + 26 * T;
+		D.At += (D.Push * FMath::Exp(-1.5 * T) + D.Wind * FMath::Min(T / 3, 1.0) + FVector(0, 0, D.Rise * FMath::Exp(-T / 5))) * Flow;
+		const FVector At = D.At + FVector(0, 0, Wide * 0.12), ToEye = Eye - At;
+		const double Far = ToEye.SizeSquared();
+		if (Far > FMath::Square(600000.0)) continue;
+		// Tabaka yatıktır: yandan basık, tepeden yuvarlak görünür.
+		const double Above = FMath::Abs(ToEye.GetSafeNormal().Z), Flat = FMath::Lerp(0.42 + 0.25 * Share, 1.0, Above);
+		const double Thick = D.Opacity * FMath::SmoothStep(0.0, 1.3, T) * FMath::Pow(1 - Share, 1.2) * (bHeat ? 0.3 : 1);
+		const FQuat Face = FRotationMatrix::MakeFromZX(ToEye, FVector::UpVector ^ ToEye).ToQuat();
+		Out.Add({FTransform(Face, At, FVector(Wide / 100, Wide * Flat / 100, 1)),
+			{static_cast<float>(Thick), 0, 0, static_cast<float>(Share), 0, D.bSpray ? 3.95f : 2.95f, static_cast<float>(-D.Seed), 0, 0, static_cast<float>(Wide / 100)}, Far});
+	}
+}
+
+void FSimPyro::DrawWave(int32 Slot, const FBlast& B, double Age)
+{
+	// Güç uzaklıkla azalır. Buğu ancak nemli havada, su üstünde belirir.
+	const double Radius = Front(B.Size, Age), Push = (B.Kind == 0 ? 1.0 : 0.5) * FMath::Min(1.0, FMath::Pow(3.2 * B.Size / Radius, 1.15));
+	const bool bShow = B.Kind != 2 && Push > 0.03 && Age < 2.5 && !bHeat;
+	if (Waves[Slot]->IsVisible() != bShow) Waves[Slot]->SetVisibility(bShow);
+	if (!bShow) return;
+	const double Thick = 0.22 * B.Size + 0.012 * Radius;
+	Waves[Slot]->SetWorldTransform(FTransform(FQuat::Identity, B.At, FVector(2.12 * (Radius + 0.2 * Thick))));  // çok yüzlü küre cephenin içinde kalmasın
+	CastChecked<UMaterialInstanceDynamic>(Waves[Slot]->GetMaterial(0))->SetVectorParameterValue(TEXT("Cephe"), FLinearColor(Radius * 100, Thick * 100, Push, B.Damp * FMath::Exp(-FMath::Square((Radius / B.Size - 5) / 3.5))));
+	CastChecked<UMaterialInstanceDynamic>(Waves[Slot]->GetMaterial(0))->SetVectorParameterValue(TEXT("Yerde"), FLinearColor(B.bGround ? B.Dust * FMath::Min(1.0, FMath::Pow(4.5 * B.Size / Radius, 1.6)) : 0, B.bWater ? 1 : 0, B.Seed, 0));
+}
+
 void FSimPyro::Update(UWorld& World, const FSimWorldState& State, double Alpha, double Flow, double Dark)
 {
 	const double Now = Clock = State.World->Time();
 	bHeat = SimSensor::IsThermal(SimSensor::GetMode());
 	bDay = SimSensor::GetMode() == ESimSensor::Day;
-	const bool bIdle = Bodies.IsEmpty() && Puffs.IsEmpty() && Clouds.IsEmpty() && Blasts.IsEmpty() && Stores.IsEmpty() && Drawn == 0;
-	if (bIdle && State.World->Falling().empty() && (State.World->Bursts().empty() || State.World->Bursts().back().number == LastBurst)) return;
 	const APlayerController* Player = World.GetFirstPlayerController();
-	if (!Player || !Player->PlayerCameraManager || !Prepare(World)) return;
+	if (!Player || !Player->PlayerCameraManager || !Prepare(World)) return;  // malzemeler baştan yüklenir: ilk patlama kareyi bekletmesin
+	const bool bIdle = Bodies.IsEmpty() && Puffs.IsEmpty() && Clouds.IsEmpty() && Dusts.IsEmpty() && Blasts.IsEmpty() && Stores.IsEmpty() && Drawn == 0 && Warm <= 0;
+	if (bIdle && State.World->Falling().empty() && (State.World->Bursts().empty() || State.World->Bursts().back().number == LastBurst)) return;
 	TRACE_CPUPROFILER_EVENT_SCOPE(SimPyro);
 	const FSimGlare Glare(*Player->PlayerCameraManager, Dark);
 	const FVector Eye = Glare.Eye;
@@ -341,6 +524,16 @@ void FSimPyro::Update(UWorld& World, const FSimWorldState& State, double Alpha, 
 		const FVector Through = B.Velocity - B.Wind, Back = -Through.GetSafeNormal();
 		const FLinearColor Color = B.bFlare ? FLinearColor(1, 0.80f, 0.50f) : FLinearColor(1, 0.45f, 0.12f);
 		Glare.Add(Bright, B.At, Power, Color);
+		if (B.bFlare && !bHeat && Distance < 120000)
+		{
+			// Alevin gövdesi: hızlıyken uzar. Fotoğraflarda bir buçuk, iki metre kadardır.
+			const double Speed = Through.Size() / 100, Left = FMath::Min((B.Burn - T) / (0.25 * B.Burn), 1.0), Long = (0.8 + 0.0075 * FMath::Min(Speed, 180.0)) * FMath::Min(T / 0.08, 1.0) * FMath::Sqrt(FMath::Max(Left, 0.05)), Wide = 0.46 * FMath::Sqrt(FMath::Max(Left, 0.05)) * (1 + 0.12 * (Flicker - 1) * 8);
+			const FVector ToEye = Eye - B.At, Along = Speed > 1 ? -Back : FVector::UpVector;
+			const double Side = FMath::Sqrt(FMath::Max(1 - FMath::Square((Along | ToEye) / Distance), 0.0));  // uçuş yönünden bakılınca kısalır
+			if (Side > 0.05 && Long > 0.05)
+				Trails.Add({FTransform(FRotationMatrix::MakeFromXZ(Along, ToEye).ToQuat(), B.At + Along * (12 - 50 * Long), FVector(Long, Wide, 1)),
+					{14, 0, static_cast<float>(-T * 3.5 - B.Seed * 20), 0, 0, -1, static_cast<float>(B.Seed), 0, 0, static_cast<float>(Wide)}, FMath::Square(FMath::Max(Distance - 100, 1.0))});
+		}
 		if (Distance < 60000 && B.bFlare)
 		{
 			// Alevin kuyruğu: hızlıyken uzun, durunca kısa
@@ -351,6 +544,7 @@ void FSimPyro::Update(UWorld& World, const FSimWorldState& State, double Alpha, 
 				Sparks.Add({B.At, FMath::Lerp(B.Wind, B.Velocity, 0.35) + Random.VRand() * Random.FRandRange(150, 900), 0, Random.FRandRange(0.12, 0.5), Power * 0.0012});
 		}
 		if (Dark > 0.03) Lit.Add({B.At, Power, B.bFlare ? 16000.0 : 5000.0, Color});
+		else if (B.bFlare && Distance < 20000) Lit.Add({B.At, 6 * Power, 2200, Color});  // gündüz yalnızca yanından geçtiği gövdeyi boyar
 	}
 	for (int32 I = Sparks.Num() - 1; I >= 0; --I)
 	{
@@ -366,27 +560,29 @@ void FSimPyro::Update(UWorld& World, const FSimWorldState& State, double Alpha, 
 		FPuff& P = Puffs[I];
 		if ((P.Age += Flow) >= P.Life) { Puffs.RemoveAtSwap(I); continue; }
 		P.Velocity = P.Wind + (P.Velocity - P.Wind) * FMath::Exp(-6 * Flow);
-		P.At += P.Velocity * Flow;
+		P.At += (P.Velocity + (P.Owner ? Turn(P.Owner, P.At) : FVector::ZeroVector)) * Flow;
 		const double T = P.Age / P.Life, Far = FVector::DistSquared(Eye, P.At);
 		if (Far > FMath::Square(SmokeRange)) continue;
 		const FQuat Face = FRotationMatrix::MakeFromZ(Eye - P.At).ToQuat() * FQuat(FVector::ZAxisVector, P.Seed * 6);
 		Trails.Add({FTransform(Face, P.At, FVector(FMath::Lerp(P.From, P.To, FMath::Sqrt(T)) / 100)),
-			{static_cast<float>(P.Opacity * (1 - T)), 0, 0, static_cast<float>(T), static_cast<float>(P.Glow * FMath::Exp(-P.Age / 0.06)), static_cast<float>(P.Tone), static_cast<float>(-P.Seed)}, Far});
+			{static_cast<float>(P.Opacity * (1 - T)), 0, 0, static_cast<float>(T), static_cast<float>(P.Glow * FMath::Exp(-P.Age / 0.07)), static_cast<float>(P.Tone), static_cast<float>(-P.Seed), 0, 0, static_cast<float>(FMath::Lerp(P.From, P.To, FMath::Sqrt(T)) / 100)}, Far});
 	}
 	for (int32 I = Clouds.Num() - 1; I >= 0; --I)
 	{
 		FCloud& C = Clouds[I];
 		if ((C.Age += Flow) >= C.Life) { Clouds.RemoveAt(I); continue; }
 		// Folyo çok hafiftir: hava onu neredeyse atıldığı yerde durdurur, sonra ağır ağır iner.
-		C.Velocity = C.Wind + (C.Velocity - C.Wind) * FMath::Exp(-7 * Flow);
+		C.Velocity = C.Wind + (C.Velocity - C.Wind) * FMath::Exp(-C.Slow * Flow);
 		C.At += (C.Velocity + Turn(C.Owner, C.At) - FVector(0, 0, 40)) * Flow;
-		const double T = C.Age / C.Life, Far = FVector::DistSquared(Eye, C.At), Size = 0.8 + 10 * (1 - FMath::Exp(-C.Age / 1.1)) + 0.5 * C.Age;  // m
+		const double T = C.Age / C.Life, Far = FVector::DistSquared(Eye, C.At), Size = C.Scale * (0.8 + 10 * (1 - FMath::Exp(-C.Age / 1.1)) + 0.5 * C.Age);  // m
 		if (Far > FMath::Square(SmokeRange)) continue;
-		const FQuat Face = FRotationMatrix::MakeFromZ(Eye - C.At).ToQuat() * FQuat(FVector::ZAxisVector, C.Seed * 6);
+		const double Long = 1 + 0.8 * FMath::Abs(FMath::Sin(FMath::Acos(FMath::Clamp((Eye - C.At).GetSafeNormal() | C.Along, -1.0, 1.0))));
+		const FQuat Face = FRotationMatrix::MakeFromZX(Eye - C.At, C.Along + 0.35 * FVector(FMath::Sin(C.Seed * 40), FMath::Cos(C.Seed * 40), FMath::Sin(C.Seed * 90))).ToQuat();
 		const double Thick = FMath::Min(C.Age / 0.06, 1.0) * FMath::Pow(1 - T, 0.8) * FMath::Min(1.0, FMath::Square(5.5 / Size) + 0.35);
-		Flakes.Add({FTransform(Face, C.At, FVector(Size)), {static_cast<float>(Thick), static_cast<float>(Size), static_cast<float>(C.Age), static_cast<float>(C.Seed)}, Far});
+		Flakes.Add({FTransform(Face, C.At, FVector(Size * Long, Size, Size)), {static_cast<float>(Thick), static_cast<float>(Size), static_cast<float>(C.Age), static_cast<float>(C.Seed), static_cast<float>(Long)}, Far});
 	}
 
+	DrawDust(Flow, Eye, Trails);
 	for (int32 I = Blasts.Num() - 1; I >= 0; --I)
 		if (Now - Blasts[I].Start > Styles[Blasts[I].Kind].Life) Blasts.RemoveAt(I);
 	Shapes.Reset();
@@ -395,17 +591,19 @@ void FSimPyro::Update(UWorld& World, const FSimWorldState& State, double Alpha, 
 		const FBlast& B = Blasts[I];
 		const double Age = FMath::Max(Now + (Alpha - 1) * simcore::World::kStep - B.Start, 0.0), Root = FMath::Sqrt(B.Size), Area = FMath::Square(B.Size / 8);
 		DrawBlast(I, B, Age, Dark);
+		DrawWave(I, B, Age);
 		if (B.Kind == 2) continue;
 		const double Flash = (B.Kind == 0 ? 7e6 : 2e6) * Area * FMath::Exp(-Age / (0.035 * Root)), Fire = 1.3e6 * Area * FMath::Exp(-FMath::Square(Age / (Styles[B.Kind].Fire * Root)));
 		const FVector Middle = B.At + FVector(0, 0, B.Size * 60);
-		if (Flash > 2e5) Glare.Add(Bright, Middle, Flash, FLinearColor(1, 0.88f, 0.70f));
+		if (const double Seen = Flash * FMath::Exp(-FMath::Square(Age / (0.05 * Root))); Seen > 2e5) Glare.Add(Bright, Middle, Seen, FLinearColor(1, 0.88f, 0.70f));  // duman kapanınca parıltı görünmez
 		if (Flash + Fire > 1000) Lit.Add({Middle, Flash + Fire, 6500 * B.Size, FMath::Lerp(FLinearColor(1, 0.42f, 0.12f), FLinearColor(1, 0.85f, 0.62f), static_cast<float>(Flash / (Flash + Fire)))});
 	}
 	for (int32 I = Blasts.Num(); I < Volumes.Num(); ++I)
-		for (UStaticMeshComponent* Mesh : {Volumes[I], Movers[I]}) if (Mesh->IsVisible()) Mesh->SetVisibility(false);
+		for (UStaticMeshComponent* Mesh : {Volumes[I], Movers[I], Waves[I]}) if (Mesh->IsVisible()) Mesh->SetVisibility(false);
 
 	DrawStores(State, Alpha);
 	Drawn = Trails.Num() + Bright.Num() + Flakes.Num();
+	if (Warm > 0) WarmUp(FTransform(FQuat::Identity, Eye + Player->PlayerCameraManager->GetCameraRotation().Vector() * 300, FVector(0.004)), Trails, Flakes, Bright);
 	Smoke.Draw(Trails);
 	Foil.Draw(Flakes);
 	Halos.Draw(Bright);
@@ -494,6 +692,7 @@ void FSimPyro::DrawTrail(const FBody& B, const FVector& Eye, double Pixel, TArra
 		// İzin boyuna bakılınca şerit incelir; orada yerini göze dönük yumaklar alır.
 		const double Down = FMath::Abs(Along | ToEye) / (Length * Distance), Ball = Fade(0.90, 0.985, Down), Strip = 1 - Fade(0.94, 0.995, Down);
 		const float Data[] = {static_cast<float>(Look(A) * Thin * Veil), static_cast<float>(Look(C) * Thin * Veil), 0, static_cast<float>(Age / B.Last), static_cast<float>(Glow), static_cast<float>(B.Tone), static_cast<float>(B.Seed)};
+		const float Wide = static_cast<float>(Width / 100);
 		if (Strip > 0.02)
 		{
 			// Dilim iki ucundan komşusunun üstüne taşar.
@@ -505,6 +704,7 @@ void FSimPyro::DrawTrail(const FBody& B, const FVector& Eye, double Pixel, TArra
 			S.Data[2] = A.Along - Over / 100;
 			S.Data[7] = 2 * Over / Whole;
 			S.Data[8] = C.Along + Over / 100;
+			S.Data[9] = Wide;
 		}
 		if (Ball > 0.02)
 		{
@@ -512,11 +712,12 @@ void FSimPyro::DrawTrail(const FBody& B, const FVector& Eye, double Pixel, TArra
 			for (int32 K = 0; K < 7; ++K) S.Data[K] = Data[K];
 			S.Data[0] = (Data[0] + Data[1]) / 2 * Ball * 0.75;
 			S.Data[6] = -FMath::Frac(B.Seed + I * 0.371) - 0.01;
+			S.Data[9] = Wide;
 		}
 	}
 }
 
-void FSimPyro::DrawBlast(int32 Slot, const FBlast& B, double Age, double Dark)
+void FSimPyro::Reserve(int32 Slot)
 {
 	AActor* const Actor = Holder.Get();
 	const auto Make = [Actor](const TCHAR* Shape)
@@ -540,7 +741,16 @@ void FSimPyro::DrawBlast(int32 Slot, const FBlast& B, double Age, double Dark)
 		Movers.Add(Make(TEXT("/Engine/BasicShapes/Sphere.Sphere")));
 		Movers.Last()->SetMaterial(0, MoverLook);
 		Movers.Last()->RegisterComponent();
+		Waves.Add(Make(TEXT("/Engine/BasicShapes/Sphere.Sphere")));
+		Waves.Last()->SetMaterial(0, UMaterialInstanceDynamic::Create(WaveLook, Waves.Last()));
+		Waves.Last()->SetTranslucentSortPriority(-2);
+		Waves.Last()->RegisterComponent();
 	}
+}
+
+void FSimPyro::DrawBlast(int32 Slot, const FBlast& B, double Age, double Dark)
+{
+	Reserve(Slot);
 	UStaticMeshComponent& Mesh = *Volumes[Slot];
 	auto& Look = *CastChecked<UMaterialInstanceDynamic>(Mesh.GetMaterial(0));
 	const FStyle& Style = Styles[B.Kind];
@@ -551,12 +761,12 @@ void FSimPyro::DrawBlast(int32 Slot, const FBlast& B, double Age, double Dark)
 	const double Speed = 0.95 * FMath::Sqrt(9.81 * R), High = Style.Rise * R, Lifted = High > 0 ? High * (1 - FMath::Exp(-T * Speed / High)) : 0;
 	const double Top = (B.bGround ? 0.45 * R : 0) + Lifted;
 	const FVector2D Blown = FVector2D(B.Wind) / 100 * T, Low = Blown * 0.45;
-	const double Torn = 1.25 * Fade(0.30, 1.0, Share), Gone = 1 - Fade(0.75, 1.0, Share);
+	const double Torn = 1.25 * Fade(0.30, 1.1, Share), Gone = 1 - Fade(0.70, 1.0, Share);
 
 	const bool bDust = B.bGround && B.Dust > 0;
 	const double Fastest = Style.Throw * 3.1 * FMath::Sqrt(9.81 * R), Flight = 2.3 * Fastest / 9.81;
 	const double Thrown = bDust && T < Flight ? 1 : 0, Slowed = (1 - FMath::Exp(-0.35 * T)) / 0.35 + 0.02, Dropped = 0.42 * 9.81 * T * T;
-	const double Skirt = R * (0.9 + 1.7 * (1 - FMath::Exp(-T / (0.28 * Root))) + 0.16 * FMath::Sqrt(T)), SkirtHigh = R * (0.20 + 0.11 * FMath::Sqrt(T));
+	const double Skirt = R * (0.9 + 1.9 * (1 - FMath::Exp(-T / (0.28 * Root))) + 0.18 * FMath::Sqrt(T)), SkirtHigh = R * (0.24 + 0.17 * FMath::Sqrt(T));
 	const double Stem = B.Kind == 2 ? 0 : (B.Kind == 1 ? 0.40 : 0.66) * R * (1 + 0.16 * FMath::Sqrt(T));
 
 	FBox Box(EForceInit::ForceInit);
@@ -584,8 +794,8 @@ void FSimPyro::DrawBlast(int32 Slot, const FBlast& B, double Age, double Dark)
 	Shape.Top = FVector4f(Blown.X, Blown.Y, Top, Cloud);
 	Shape.State = FVector4f(1.3 * (1 - FMath::Exp(-T / (0.9 * Root))), Torn, B.Seed, R);
 	Shape.Low = FVector4f(Low.X, Low.Y, Column, ColumnWide);
-	Shape.Stem = FVector4f(bDust ? Stem : 0, 0.75 * FMath::Exp(-T / (0.6 * Style.Life)), Lifted * 0.8, 0);
-	Shape.Skirt = FVector4f(bDust ? Skirt : 0, SkirtHigh, B.Dust * (B.Kind == 1 ? 0.55 : 0.8) * FMath::Exp(-T / (0.28 * Style.Life)), 0);
+	Shape.Stem = FVector4f(bDust && Lifted > 0.1 * R ? Stem * Fade(0.0, 0.9, Lifted / R) : 0, 0.75 * FMath::Exp(-T / (0.6 * Style.Life)), Lifted * 0.8, 0);
+	Shape.Skirt = FVector4f(bDust ? Skirt : 0, SkirtHigh, B.Dust * (B.Kind == 1 ? 0.55 : 0.8) * FMath::Exp(-T / (0.50 * Style.Life)), 0);
 	Shape.Throw = FVector4f(Thrown * Fastest, B.Dust * (1 - Fade(0.45, 1.0, T / FMath::Max(Flight, 0.1))), Slowed, Dropped);
 	const double Dilute = Cloud > 0 ? FMath::Pow(R / FMath::Max(Cloud, R), 1.7) : 0;
 	Shape.Soot = 9.0 / R * Dilute * Gone;
@@ -600,7 +810,7 @@ void FSimPyro::DrawBlast(int32 Slot, const FBlast& B, double Age, double Dark)
 	for (const auto& [Name, V] : Values) Look.SetVectorParameterValue(Name, FLinearColor(V));
 	Look.SetVectorParameterValue(TEXT("Yog"), FLinearColor(Shape.Soot, Shape.Dust, 0, 0));
 	Look.SetVectorParameterValue(TEXT("Is"), Style.Soot);
-	Look.SetVectorParameterValue(TEXT("Toz"), B.bWater ? FLinearColor(0.78f, 0.84f, 0.86f) : FLinearColor(0.36f, 0.29f, 0.205f));
+	Look.SetVectorParameterValue(TEXT("Toz"), B.bWater ? FLinearColor(0.78f, 0.84f, 0.86f) : FLinearColor(0.40f, 0.34f, 0.26f));
 	Look.SetVectorParameterValue(TEXT("Ates"), FLinearColor(Fire, 1.5e5 * (1 + 2 * FMath::Exp(-T / (0.03 * Root))), 0.62, Fire));
 }
 

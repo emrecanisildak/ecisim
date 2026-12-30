@@ -63,6 +63,8 @@ struct FSimGlobe
 	TFunction<FTransform(double, double, double)> Frame;
 	/** Aynı noktanın altında çizilen zemin; yüklenmediyse boş. */
 	TFunction<TOptional<FSimGround>(double, double, double)> Surface;
+	/** Enlem, boylam, yarıçap (m): patlama buradaki otu ve ekini siler. Yarıçap 0 ise silinenlerin hepsi geri gelir. İsteğe bağlı. */
+	TFunction<void(double, double, double)> Bare;
 };
 
 /** Arazideki katı parçalar (kaya): kişiler ve kara araçları çarpar. Yerlerini dünyayı çizen uygulama verir, tabanları zemindedir. */

@@ -742,6 +742,56 @@ int32 UTRFloraSubsystem::Request(int32 LayerIndex, const FVector2D& At, double A
 	return Sent;
 }
 
+bool UTRFloraSubsystem::IsBare(const FVector& At) const
+{
+	const FVector D = (At - Frame.Origin) / 100;
+	const FVector2D P(D | Frame.UeEast, D | Frame.UeNorth);
+	for (const FBare& B : Bares)
+	{
+		const FVector C = B.Ecef - Frame.Ecef;
+		const double Far = FVector2D::Distance(P, FVector2D(C | Frame.East, C | Frame.North)) / B.Radius;
+		// Kenarda seyrekleşir: hangi bitkinin kalacağı yerinden belli olur.
+		if (Far < 1 && Far < 0.62 + 0.38 * FMath::Frac(FMath::Abs(FMath::Sin(P.X * 12.9898 + P.Y * 78.233)) * 43758.5453)) return true;
+	}
+	return false;
+}
+
+void UTRFloraSubsystem::Bare(double Longitude, double Latitude, double Radius)
+{
+	if (Radius <= 0)
+	{
+		if (!Bares.IsEmpty()) Bares.Reset(), Clear();
+		return;
+	}
+	if (Bares.Num() >= 24) Bares.RemoveAt(0);
+	Bares.Add({ToEcef(Longitude, Latitude, 0), Radius});
+	if (!bFrame) return;
+	const FVector C = Bares.Last().Ecef - Frame.Ecef;
+	const FVector2D Mid(C | Frame.East, C | Frame.North);
+	for (int32 L = 0; L < Layers.Num(); ++L)
+	{
+		if (Layers[L].bSolid) continue;  // çarpışan kaya simülasyonda da yerinde durur
+		const double S = Layers[L].Cell;
+		for (int32 I = FMath::FloorToInt32((Mid.X - Radius) / S); I <= FMath::FloorToInt32((Mid.X + Radius) / S); ++I)
+			for (int32 J = FMath::FloorToInt32((Mid.Y - Radius) / S); J <= FMath::FloorToInt32((Mid.Y + Radius) / S); ++J)
+				if (FCell* const Cell = Cells[L].Find(FIntPoint(I, J)))
+					for (auto& [Which, Ids] : Cell->Placed)
+					{
+						UTRFloraComponent* const Pool = Pools[Which];
+						TArray<FPrimitiveInstanceId> Gone;
+						for (int32 K = Ids.Num() - 1; K >= 0; --K)
+							if (FTransform Place; Pool->GetInstanceTransform(Pool->GetInstanceIndexForId(Ids[K]), Place, true) && IsBare(Place.GetLocation()))
+							{
+								Gone.Add(Ids[K]);
+								Ids.RemoveAtSwap(K, 1, EAllowShrinking::No);
+							}
+						if (Gone.IsEmpty()) continue;
+						Pool->RemoveInstancesById(Gone, false);
+						Instances -= Gone.Num();
+					}
+	}
+}
+
 void UTRFloraSubsystem::Place()
 {
 	FDone Next;
@@ -766,7 +816,16 @@ void UTRFloraSubsystem::Place()
 		Cell->Placed.Reset();
 		for (int32 K = 0; K < D.Batch.ByMesh.Num(); ++K)
 		{
-			if (D.Batch.ByMesh[K].IsEmpty()) continue;
+			TArray<FTransform>& Places = D.Batch.ByMesh[K];
+			TArray<float>& Colors = D.Batch.Data[K];
+			if (!Bares.IsEmpty() && !Layers[D.Layer].bSolid)
+				for (int32 I = Places.Num() - 1; I >= 0; --I)
+					if (IsBare(Places[I].GetLocation()))
+					{
+						Places.RemoveAtSwap(I, 1, EAllowShrinking::No);
+						Colors.RemoveAtSwap(I * 3, 3, EAllowShrinking::No);
+					}
+			if (Places.IsEmpty()) continue;
 			UTRFloraComponent* const C = Pool(D.Layer, K);
 			TArray<FPrimitiveInstanceId> Ids = C->AddInstancesById(D.Batch.ByMesh[K], true, false);
 			// Dizi alan biçim bütün örneklere aynı değeri verir; her örneğin rengi ayrı yazılır.

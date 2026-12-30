@@ -10,7 +10,7 @@
 struct FSimSprite
 {
 	FTransform Place;    // 1 m'lik düzlem
-	float Data[9] = {};  // malzemenin parça başına okuduğu sayılar
+	float Data[10] = {};  // malzemenin parça başına okuduğu sayılar
 	double Far = 0;      // göze uzaklığın karesi
 
 	/** Duman tanesi (M_Duman). Frame: -1 izin bir parçası, -2 izin araca bakan ucu: orada yavaşça belirir. */

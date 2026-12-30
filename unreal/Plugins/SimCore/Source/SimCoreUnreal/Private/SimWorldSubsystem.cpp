@@ -231,6 +231,7 @@ FString USimWorldSubsystem::LoadScenario(const FString& File, const FSimGlobe& G
 		New->World->SetThreads(Threads());
 		New->Globe = Globe;
 		Pyro->Clear(nullptr);
+		if (Globe.Bare) Globe.Bare(0, 0, 0);
 		State = MoveTemp(New);
 		RegionDir = Region;
 	}

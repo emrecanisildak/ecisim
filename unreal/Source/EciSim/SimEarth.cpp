@@ -129,6 +129,7 @@ FString FSimEarth::Load(const FString& File)
 	auto* Sim = World->GetSubsystem<USimWorldSubsystem>();
 	FSimGlobe Globe;
 	Globe.Frame = [Geo = Georeference](double Latitude, double Longitude, double Height) { return NorthEastUp(Geo.Get(), FTRGeo::ToUnreal(Geo.Get(), Longitude, Latitude, Height)); };
+	Globe.Bare = [In = World](double Latitude, double Longitude, double Radius) { if (auto* Flora = In->GetSubsystem<UTRFloraSubsystem>()) Flora->Bare(Longitude, Latitude, Radius); };
 	Globe.Surface = [Geo = Georeference, In = World](double Latitude, double Longitude, double Height) { return DrawnGround(*In, Geo.Get(), Latitude, Longitude, Height); };
 	if (FString Problem = Sim->LoadScenario(File, Globe); !Problem.IsEmpty()) return Problem;
 	const FVector2D Center = Sim->GetCenter();

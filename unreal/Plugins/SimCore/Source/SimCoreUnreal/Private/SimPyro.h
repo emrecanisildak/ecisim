@@ -6,6 +6,7 @@
 #include "SimSprites.h"
 
 class UDecalComponent;
+class UInstancedStaticMeshComponent;
 class UPointLightComponent;
 class UStaticMeshComponent;
 
@@ -31,7 +32,7 @@ public:
 	/** Isı kamerasına yanan parçaları, patlama bulutlarını ve ısınmış yerleri ekler. */
 	void AddHeat(FSimSensorFrame& Frame) const;
 
-	struct FCounts { int32 Flares = 0, Clouds = 0, Blasts = 0, Stores = 0, Scars = 0, Sprites = 0; };
+	struct FCounts { int32 Flares = 0, Clouds = 0, Blasts = 0, Stores = 0, Scars = 0, Dusts = 0, Waves = 0, Sprites = 0; };
 	FCounts Count() const;
 
 private:
@@ -56,12 +57,21 @@ private:
 	{
 		FVector At, Velocity, Wind;
 		double Age, Life, From, To, Opacity, Tone, Glow, Seed;  // From, To: cm
+		uint32 Owner = 0;
 	};
 	struct FCloud
 	{
 		FVector At, Velocity, Wind;
 		double Age, Life, Seed;
 		uint32 Owner;
+		double Slow = 7, Scale = 1;  // havanın durdurması, 1/s; boyu
+		FVector Along = FVector::ForwardVector;  // atıldığı andaki yönü: bulut bu yönde uzundur
+	};
+	struct FDust  // şok cephesinin yerden kaldırdığı toz; Age eksiyken cephe henüz varmamıştır
+	{
+		FVector At, Push, Wind;
+		double Age, Life, From, To, Rise, Opacity, Seed;  // cm, cm/s
+		bool bSpray;
 	};
 	struct FSpark { FVector At, Velocity; double Age, Life, Candela; };
 	struct FSlice { FVector At, Right, Up; double Age; };
@@ -69,7 +79,7 @@ private:
 	struct FBlast
 	{
 		FVector At, Wind;
-		double Start = 0, Size = 1, Seed = 0, Dust = 1;
+		double Start = 0, Size = 1, Seed = 0, Dust = 1, Damp = 0;  // Damp: havanın nemi
 		int32 Kind = 0;
 		bool bGround = true, bWater = false;
 	};
@@ -79,6 +89,7 @@ private:
 		double Start, Size, Seed;
 		int32 Kind;
 		UDecalComponent* Mark = nullptr;
+		UInstancedStaticMeshComponent* Clods = nullptr;
 	};
 	struct FLit { FVector At; double Candela, Range; FLinearColor Color; };
 
@@ -86,6 +97,12 @@ private:
 	FVector Turn(uint32 Owner, const FVector& At) const;  // dönen havanın hızı, cm/s
 	void Step(FBody& Body, double Flow, double EyeDistance);
 	void Start(const FSimWorldState& State, double Now);
+	void Strike(const FBlast& Blast, const TFunction<double(double, double)>& Level);  // yere vuran cephe: toz, çukur, savrulan toprak
+	void DrawDust(double Flow, const FVector& Eye, TArray<FSimSprite>& Out);
+	void DrawWave(int32 Slot, const FBlast& Blast, double Age);
+	void Reserve(int32 Slot);
+	void WarmUp(const FTransform& Tiny, TArray<FSimSprite>& Trails, TArray<FSimSprite>& Flakes, TArray<FSimSprite>& Bright);
+	UInstancedStaticMeshComponent* MakeClods();
 	void DrawBlast(int32 Slot, const FBlast& Blast, double Age, double Dark);
 	void DrawStores(const FSimWorldState& State, double Alpha);
 	void DrawTrail(const FBody& Body, const FVector& Eye, double Pixel, TArray<FSimSprite>& Out) const;
@@ -93,14 +110,19 @@ private:
 
 	TWeakObjectPtr<AActor> Holder;
 	FSimSprites Smoke, Halos, Foil;
-	TArray<UStaticMeshComponent*> Volumes, Movers;
+	TArray<UStaticMeshComponent*> Volumes, Movers, Waves;
 	TArray<UPointLightComponent*> Lights;
 	TMap<uint32, TArray<UStaticMeshComponent*>> Stores;
-	UMaterialInterface *BlastLook = nullptr, *MoverLook = nullptr, *ScarLook = nullptr;
+	UMaterialInterface *BlastLook = nullptr, *MoverLook = nullptr, *ScarLook = nullptr, *WaveLook = nullptr, *ClodLook = nullptr;
+	UStaticMesh* ClodShape = nullptr;
+	UInstancedStaticMeshComponent* WarmClods = nullptr;
+	UDecalComponent* WarmMark = nullptr;
+	int32 Warm = 0;  // kalan ısınma karesi
 
 	TArray<FBody> Bodies;
 	TArray<FPuff> Puffs;
 	TArray<FCloud> Clouds;
+	TArray<FDust> Dusts;
 	TArray<FSpark> Sparks;
 	TArray<FBlast> Blasts;
 	TArray<FSimHeatBlast> Shapes;  // bu karedeki biçimleri

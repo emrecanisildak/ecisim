@@ -54,10 +54,12 @@ struct FSimBlast
         {
             float3 k = float3(q.xy - alt, q.z * 1.6) / (etek.y * 3.2) + tohum * 2.1;
             float r = length(q.xy - alt), n1 = g(float3((q.xy - alt) / etek.x * 0.45, tohum), 0), n2 = g(k * 0.7, 0), n3 = ince ? g(k * 2.1 + 0.2, 0) : 0.5;
+            float uc = r / etek.x;
             r *= 1.35 - 0.7 * n1;  // toz her yöne aynı uzağa gitmez
-            float2 m = float2((r - etek.x * 0.62) / (etek.x * 0.52), q.z / etek.y);
-            float d = 1 - length(m) + (n1 - 0.55) * 0.9 + (n2 - 0.55) * 1.5 + (n3 - 0.5) * 0.6 - asin * 1.2;
-            cik.yw = max(cik.yw, float2(etek.z * smoothstep(0, 0.9, d), d));
+            // Üstü düz kalmaz: yer yer kabarır. Hacmin sınırına varmadan söner, yoksa kenarı dik kesilir.
+            float2 m = float2((r - etek.x * 0.62) / (etek.x * 0.52), q.z / (etek.y * (0.40 + 1.15 * n2) * lerp(1.25, 0.40, saturate(uc / 1.25))));
+            float d = 1 - length(m) + (n1 - 0.55) * 0.9 + (n2 - 0.55) * 1.2 + (n3 - 0.5) * 0.7 - asin * 0.8 - 0.9 * smoothstep(0.55, 1.30, uc) - 2.0 * smoothstep(1.1, 1.9, q.z / etek.y);
+            cik.yw = max(cik.yw, float2(etek.z * smoothstep(0, 1.1, d) * pow(1 - smoothstep(0.10, 1.28, uc), 1.4), d));
         }
         // Fırlayan toprak: her parça kendi hızıyla gider, hızı en yüksek olanlar önde; düşüş (fis.w) geri alınınca yönler ışınsal kalır.
         [branch] if (fis.x > 0)

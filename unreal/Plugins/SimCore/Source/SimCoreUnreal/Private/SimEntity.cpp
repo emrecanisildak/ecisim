@@ -13,6 +13,7 @@ ASimEntity::ASimEntity()
 	Body = CreateDefaultSubobject<USceneComponent>(TEXT("Body"));
 	RootComponent = Body;
 	Mesh = CreateDefaultSubobject<UPoseableMeshComponent>(TEXT("Mesh"));
+	Mesh->bReceivesDecals = false;  // yerdeki patlama izi üstünden geçen aracı boyamasın
 	Mesh->SetupAttachment(Body);
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	AutoPossessAI = EAutoPossessAI::Disabled;

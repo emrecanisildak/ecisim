@@ -102,6 +102,8 @@ public:
 	 *  Yeni biten her hücrenin kayaları bir kez verilir. Hepsinin Near metre çevresi verilmişse true döner. */
 	bool CollectSolids(TConstArrayView<FVector2D> Places, double Near, double Radius, TArray<FTRSolid>& Out);
 	const TArray<FTRSolidShape>& GetSolidShapes() const { return Shapes; }
+	/** Bu çemberin içinde bitki durmaz (patlama yeri); kenarı düzensizdir. Radius (m) 0 ise bütün çemberler kalkar, bitkiler geri gelir. */
+	void Bare(double Longitude, double Latitude, double Radius);
 
 private:
 	struct FBatch  // model başına örnekler ve üçer sayılık renk çarpanları
@@ -129,11 +131,14 @@ private:
 	void Clear();
 	int32 Request(int32 LayerIndex, const FVector2D& At, double Agl, int32 Room);
 	void Place();
+	struct FBare { FVector Ecef; double Radius; };
+	bool IsBare(const FVector& At) const;  // sahnenin ekseninde, cm
 	UTRFloraComponent* Pool(int32 LayerIndex, int32 MeshIndex);
 	static void Scatter(const FTRFloraLayer& Layer, int32 LayerIndex, const FIntPoint& Cell, const FFrame& Frame, const FTiles& Tiles, double Density, int32 Month, FBatch& Out);
 
 	TArray<FTRFloraLayer> Layers;
 	TArray<TMap<FIntPoint, FCell>> Cells;  // katman başına
+	TArray<FBare> Bares;
 	FTiles Tiles;
 	struct FDone { int32 Layer = 0, Version = 0; FIntPoint Cell; FBatch Batch; };
 	TSharedPtr<TQueue<FDone, EQueueMode::Mpsc>, ESPMode::ThreadSafe> Done;

@@ -1,4 +1,4 @@
-"""Fişek dumanı, folyo bulutu ve patlama (ecisim.ps1 aktar): /Game/AssetStore/Ana altında M_Fisek, M_Folyo, M_Patlama, M_Yanik.
+"""Fişek dumanı, folyo bulutu ve patlama (ecisim.ps1 aktar): /Game/AssetStore/Ana altında M_Fisek, M_Folyo, M_Patlama, M_Yanik, M_Sok, M_Kesek.
 
 İlk üçü güneşin yerdeki aydınlığını ve gökyüzünün parlaklığını kendisi hesaba katar; sayılarını her karede SimPyro.cpp yazar.
 Biçimler, renkler ve süreler görsel tahmindir, ölçüm değildir.
@@ -23,43 +23,77 @@ f.tex = Gurultu; f.smp = GurultuSampler;
 """
 
 FISEK = GURULTU + """
-// Parça ya izin bir dilimidir ya da (Tohum < 0) göze dönük bir yumak. Bas, Son: izin boyunca yeri, m; Ek: komşusuyla örtüşen pay; Yas 0-1; Ton: dumanın aklığı.
+// Üç parça: izin bir dilimi (Tohum >= 0), göze dönük yumak (Tohum < 0), alevin gövdesi (Ton < 0). Bas, Son: izin boyunca yeri, m; Gen: eni, m;
+// Ek: komşusuyla örtüşen pay; Yas 0-1; Ton: dumanın aklığı, 2 ve üstü yerden kalkan tozdur.
+struct K
+{
+    float3 h(float i, float s) { return frac(sin(float3(i * 127.1 + s * 311.7, i * 269.5 + s * 183.3, i * 419.2 + s * 371.9)) * 43758.5453); }
+    // Boğumlar: iz boyunca dizilmiş, birbirinin içine geçen yumrular. xy: yüzeyin eğimi, z: doluluk. c: aralık, e: izin yarı eni, m; v: yarı en cinsinden yanal yer.
+    float3 at(float x, float v, float c, float e, float s)
+    {
+        float3 o = 0; float i0 = floor(x / c), top = 0;
+        for (int k = -1; k <= 1; k++)
+        {
+            float3 r = h(i0 + k, s);
+            float2 d = float2((x - (i0 + k + 0.5 + (r.x - 0.5) * 0.7) * c) / max(e, c * 0.80), v - (r.y - 0.5) * 0.55) / (0.62 + 0.50 * r.z);
+            float q = exp(-2.2 * dot(d, d));
+            o.xy += d * q; top += q;
+        }
+        return float3(o.xy / max(top, 1e-3), saturate(top * 1.05));
+    }
+} kk;
 float2 p = UV * 2 - 1;
 float3 n; float a;
 float yas = saturate(Yas), es = abs(Tohum);
+if (Ton < 0)
+{
+    // Alev: başı yuvarlak ve bembeyaz, arkaya doğru incelip turuncuya döner, ucu dalgalanır.
+    float x = UV.x, g1 = f.g(float3(x * 0.55 + Bas, p.y * 0.16 + es, es * 3)), g2 = f.g(float3(x * 1.5 + Bas * 1.9, p.y * 0.4 + es, 0.3));
+    float en = sqrt(saturate((1 - x) / 0.10)) * pow(saturate(x * 1.12), 0.75) * (0.52 + (g1 - 0.5) * 0.7 * (1 - x) + (g2 - 0.5) * 0.5 * (1 - x));
+    float d = (en - abs(p.y + (g1 - 0.5) * 0.7 * (1 - x) * (1 - x))) / max(en, 0.02), sicak = saturate(d * 1.5) * lerp(0.25, 1, smoothstep(0.1, 0.75, x));
+    a = smoothstep(0, 0.45, d) * smoothstep(0.0, 0.22, x) * saturate((PD - 20) / 100) * step(PD, SD);
+    float3 r = lerp(lerp(float3(1, 0.30, 0.05), float3(1, 0.55, 0.17), saturate(sicak * 2)), float3(1, 0.90, 0.70), saturate(sicak * 2 - 1));
+    return float4(r * (0.9 + A * sicak * sicak) * a / max(Uyum, 1e-6), a * 0.85);
+}
+bool toz = Ton >= 2;
 if (Tohum >= 0)
 {
-    float x = lerp(Bas, Son, UV.x);
-    float egri = (f.g(float3(x / 23, es, 0.2)) - 0.5) * 1.1 * sqrt(yas), v = p.y * 1.15 + egri;
+    float x = lerp(Bas, Son, UV.x), e = max(Gen * 0.5, 0.05);
+    float egri = (f.g(float3(x / 23, es, 0.2)) - 0.5) * 1.1 * sqrt(yas) + 0.30 * sin(x * 1.7 + es * 60 + 2 * sin(x * 0.31 + es * 9)) * smoothstep(0.004, 0.05, yas) * (1 - 0.6 * yas), v = p.y * 1.25 + egri;
     float3 q = float3(x / 7.0, p.y * 0.30 + es, es * 3.1 - yas * 0.10);
     float iri = f.g(q), orta = f.g(q * 2.6 + 0.37), ince = f.g(q * 6.7 + 0.71);
-    float dolu = saturate(1 - v * v), doku = iri * 0.5 + orta * 0.32 + ince * 0.18;
+    // Küçük boğumlar izle birlikte irileşir.
+    float bx = x + (orta - 0.5) * 1.3 * e, bv = v + (ince - 0.5) * 0.55;  // yumruların kenarı düzgün elips kalmasın
+    float3 b = kk.at(bx, bv, 0.80, e, es), b2 = kk.at(bx, bv, 2.7, e, es + 0.31);
+    b = lerp(b, b2, smoothstep(1.1, 2.6, Gen));
+    float dolu = max(b.z, 0.55 * saturate(1 - 2.4 * v * v)), doku = iri * 0.5 + orta * 0.32 + ince * 0.18;
     // Taze duman dolu bir şerittir; yaşlandıkça seyrek yerlerinden kopar.
-    a = smoothstep(0.04 + 0.48 * yas, 0.62 + 0.45 * yas, dolu * (0.30 + 1.25 * doku));
+    a = smoothstep(0.03 + 0.42 * yas, 0.42 + 0.60 * yas, dolu * (0.42 + 1.10 * doku));
     a *= lerp(A, B, UV.x) * smoothstep(1.0, 0.8, abs(p.y)) * saturate(UV.x / Ek) * saturate((1 - UV.x) / Ek);  // komşu dilimler birbirinin içine söner
-    v = clamp(v + (orta - 0.5) * 0.5, -1, 1);
-    n = Yan * v + Bak * sqrt(max(1 - v * v, 0.02));
-    a *= 0.55 + 0.45 * iri;
+    float2 y = clamp(b.xy + (float2(ince, orta) - 0.5) * 0.5, -1, 1);
+    n = normalize(Boyuna * y.x * 0.8 + Yan * y.y + Bak * sqrt(max(1 - dot(y, y), 0.05)));
+    a *= 0.62 + 0.38 * iri;
 }
 else
 {
     float r2 = dot(p, p);
     if (r2 >= 1) return 0;
     float z = sqrt(1 - r2);
-    float3 q = float3(p * 0.22, z * 0.16) + es * float3(1.7, 2.3, 3.1);
+    float3 q = float3(p * (toz ? 0.10 : 0.095), z * 0.05 - yas * 0.03) + es * float3(1.7, 2.3, 3.1);
     float iri = f.g(q), orta = f.g(q * 2.7 + 0.37), ince = f.g(q * 6.9 + 0.71), doku = iri * 0.5 + orta * 0.32 + ince * 0.18;
-    a = A * smoothstep(0.02 + 0.42 * yas, 0.50 + 0.55 * yas, z * (0.35 + 1.1 * doku));
-    float2 e = clamp(p + (float2(orta, ince) - 0.5) * 0.7, -1, 1);
+    // Toz tabakası kenarına doğru incelir, duman yumağı daha doludur.
+    a = toz ? A * smoothstep(0.10, 0.95, z * z * (0.25 + 1.35 * doku)) : A * smoothstep(0.30 + 0.28 * yas, 1.0 + 0.25 * yas, z * (0.10 + 1.55 * doku));
+    float2 e = clamp(p + (float2(orta, ince) - 0.5) * (toz ? 1.1 : 0.7), -1, 1);
     n = normalize(Boyuna * e.x + Yan * e.y + Bak * sqrt(max(1 - dot(e, e), 0.05)));
 }
-a *= saturate((SD - PD) / 60) * saturate((PD - 20) / 150);
+a *= saturate((SD - PD) / max(60, toz ? Gen * 30 : 0)) * saturate((PD - 20) / (toz ? 150 + Gen * 60 : 150));
 if (a < 0.002) return 0;
 float3 gun = normalize(Gunes), bakis = normalize(-Bak);
 float dolay = saturate((dot(n, gun) + 0.45) / 1.45), faz = 0.75 + 1.5 * pow(saturate(dot(bakis, gun)), 5);
-float3 isik = Aydin / 3.14159 * faz * lerp(0.22, 1, dolay) + Ay / 3.14159 * lerp(0.3, 1, saturate((dot(n, normalize(AyYonu)) + 0.45) / 1.45)) + Gok * (0.62 + 0.38 * n.z);
-float3 renk = lerp(float3(1.0, 0.93, 0.85), 1, saturate(Ton * 1.3)) * Ton;
+float3 isik = Aydin / 3.14159 * faz * lerp(toz ? 0.4 : 0.22, 1, dolay) + Ay / 3.14159 * lerp(0.3, 1, saturate((dot(n, normalize(AyYonu)) + 0.45) / 1.45)) + Gok * (0.62 + 0.38 * n.z);
+float3 renk = toz ? lerp(float3(0.43, 0.370, 0.290), float3(0.80, 0.85, 0.87), step(3, Ton)) * frac(Ton) * 1.0001 : lerp(float3(1.0, 0.93, 0.85), 1, saturate(Ton * 1.3)) * Ton;
 // Yanan fişek kendi dumanını aydınlatır.
-return float4((renk * isik + (0.25 + 0.75 * Ton) * float3(1.0, 0.60, 0.27) * Parla / max(Uyum, 1e-6)) * a, a);
+return float4((renk * isik + (0.25 + 0.75 * saturate(Ton)) * float3(1.0, 0.60, 0.27) * Parla / max(Uyum, 1e-6)) * a, a);
 """
 
 FOLYO = GURULTU + """
@@ -68,9 +102,10 @@ float2 p = UV * 2 - 1;
 float r2 = dot(p, p);
 if (r2 >= 1) return 0;
 float z = sqrt(1 - r2);
-float3 q = float3(p * 0.20, z * 0.14 - Yas * 0.02) + Tohum * float3(1.7, 2.3, 3.1);
-float iri = f.g(q), orta = f.g(q * 2.9 + 0.37), dolu = z * z * (0.35 + 0.65 * smoothstep(0.2, 0.9, iri * 0.6 + orta * 0.5));
-float2 yer = p * Boy * 0.5;                                      // m
+float3 q = float3(p * float2(Uzun, 1) * 0.17, z * 0.05 - Yas * 0.012) + Tohum * float3(1.7, 2.3, 3.1);
+float iri = f.g(q), orta = f.g(q * 2.6 + 0.37), ince = f.g(q * 6.3 + 0.71), doku = iri * 0.55 + orta * 0.30 + ince * 0.15;
+float dolu = smoothstep(0.22, 1.05, z * (0.05 + 1.75 * doku)) * (0.45 + 0.8 * orta);  // kenarı yuvarlak değil, saçaklıdır
+float2 yer = p * float2(Uzun, 1) * Boy * 0.5;                                      // m
 float iz = max(length(ddx(yer)), length(ddy(yer)));              // bir pikselin buluttaki boyu
 float parla = 0;
 for (int k = 0; k < 3; k++)
@@ -80,10 +115,10 @@ for (int k = 0; k < 3; k++)
     float3 h = frac(sin(float3(dot(i, float2(127.1, 311.7)), dot(i, float2(269.5, 183.3)), dot(i, float2(419.2, 371.9))) + k * 7.7) * 43758.5453);
     float yar = max(0.009, 0.55 * iz), don = pow(saturate(sin(Zaman * (5 + 16 * h.z) + h.x * 6.2832)), 26);
     float2 d = (u - (h.xy - 0.5) * 0.6) * goz;
-    float tek = don * step(0.45, h.y) * exp(-dot(d, d) / (yar * yar)) * min(1, 0.00055 / (yar * yar));
-    parla += lerp(tek, 0.012, smoothstep(0.25, 0.7, iz / goz));  // gözden küçük olunca ortalaması
+    float tek = don * step(0.45, h.y) * exp(-dot(d, d) / (yar * yar)) * min(1, 0.0010 / (yar * yar));
+    parla += lerp(tek, 0.008, smoothstep(0.25, 0.7, iz / goz));  // gözden küçük olunca ortalaması
 }
-float a = saturate(Koyu * dolu * 0.13) * saturate((SD - PD) / 60) * saturate((PD - 20) / 150);
+float a = saturate(Koyu * dolu * 0.08) * saturate((SD - PD) / 60) * saturate((PD - 20) / 150);
 float3 taban = (Aydin + Ay) / 3.14159 * 0.55 + Gok * 0.75;
 return float4(taban * a + min(((Aydin + Ay) * 1.6 + Gok * 3) * parla * dolu * Koyu, 7 / max(Uyum, 1e-6)), a);
 """
@@ -102,7 +137,7 @@ float sa = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy + 5.588238 * floa
 float kaba = (t1 - t0) / 34, T = 1, t = t0 + sa * kaba * 1.2;
 bool gece = dot(Ay, 1) > dot(Aydin, 1);
 float3 gun = normalize(gece ? AyYonu : Gunes), Ig = (gece ? Ay : Aydin) / 3.14159, top_ = 0;
-float faz = 0.72 + 1.5 * pow(saturate(dot(rd, gun)), 5), boy = f.a * 0.30, tavan = 11 / max(Uyum, 1e-6);
+float faz = 0.72 + 1.51 * pow(saturate(dot(rd, gun)), 5), boy = f.a * 0.30, tavan = 11 / max(Uyum, 1e-6);
 float kor = min(Ates.y, tavan), golge = 0, acik = 1; int isikli = -9;
 for (int i = 0; i < N && T > 0.03 && t < t1; i++)
 {
@@ -144,14 +179,73 @@ return (1 - T) * yakin;
 
 
 YANIK = GURULTU + """
-// Hal: koyuluk, tohum, isin payı (0: yalnızca savrulmuş toprak). Ortası is, çevresi ışınsal toprak.
+// Hal: koyuluk, tohum, isin payı (0: yalnızca savrulmuş toprak), çukurun yarıçapı (lekenin yarısı cinsinden). Cikis: Renk ve örtme; Egim: yüzeyin yönü.
+struct Y
+{
+    F f; float s, c;
+    // Yükseklik, çukurun yarıçapı cinsinden: çanak, kabarık kenar, savrulan topaklar.
+    float h(float2 p, out float r, out float n1, out float n2)
+    {
+        n1 = f.g(float3(p * 0.9 + s * 3, 0.7)); n2 = f.g(float3(p * 4.1 + s, s));
+        r = length(p) / c * (1 + (n1 - 0.5) * 0.35);
+        float ic = min(r, 1), kenar = (r - 1.12) / 0.26;
+        float n3 = f.g(float3(p * 9.7 + s, 0.2));
+        return -0.85 * (1 - ic * ic) + 0.34 * exp(-kenar * kenar) * (0.45 + 1.1 * n2) + ((n2 - 0.5) * 0.26 + (n3 - 0.5) * 0.10) * smoothstep(4.2, 0.9, r);
+    }
+} y;
+y.f = f; y.s = Hal.y; y.c = Hal.w;
 float2 p = UV * 2 - 1;
-float r = length(p); float2 y = p / max(r, 1e-3);
-float isin = f.g(float3(y * 0.9 + Hal.y * 7, 0.3)), iri = f.g(float3(p * 0.55 + Hal.y * 3, 0.7)), ince = f.g(float3(p * 2.3, Hal.y));
-float kenar = r * (1.45 - 0.75 * isin) + (iri - 0.5) * 0.35 + (ince - 0.5) * 0.18;
-float is = smoothstep(0.78, 0.26, kenar) * Hal.z, toprak = smoothstep(1.02, 0.40, kenar) * (0.45 + 0.55 * ince);
-float a = saturate(max(is * 0.92, toprak * 0.78)) * Hal.x * smoothstep(1.0, 0.8, r);
-return float4(lerp(float3(0.115, 0.088, 0.062), float3(0.012, 0.011, 0.010), saturate(is * 1.6)), a);
+float l = length(p); float2 yon = p / max(l, 1e-3);
+float r, n1, n2, u0, u1, u2;
+float h = y.h(p, r, n1, n2);
+float adim = max(0.006, max(length(ddx(p)), length(ddy(p))));
+float2 egim = float2(y.h(p + float2(adim, 0), u0, u1, u2) - h, y.h(p + float2(0, adim), u0, u1, u2) - h) * Hal.w / adim;
+// Işınsal izler: savrulan toprak her yöne aynı uzağa düşmez.
+float isin = f.g(float3(yon * 1.31 + Hal.y * 7, 0.3)) * 0.55 + f.g(float3(yon * 3.7 + Hal.y * 5, 0.8)) * 0.45, ince = f.g(float3(p * 2.3, Hal.y));
+float uzak = r / (2.5 + 11.0 * isin * isin);
+float serpme = smoothstep(1.15, 0.35, uzak + (n2 - 0.5) * 0.7), cukur = smoothstep(1.35, 1.0, r);
+float toz = 0.72 * smoothstep(1.0, 0.30, l + (n1 - 0.5) * 0.5) * (0.45 + 0.55 * ince);
+float is = smoothstep(0.80, 0.22, l * (1.30 - 0.65 * isin) + (n1 - 0.5) * 0.45 + (ince - 0.5) * 0.25 + (1 - Hal.z) * 0.42) * Hal.z;
+float3 taze = lerp(float3(0.095, 0.068, 0.045), float3(0.225, 0.168, 0.112), saturate(0.15 + 0.55 * smoothstep(0.55, 1.25, r) + (n2 - 0.5) * 0.9));
+float3 renk = lerp(float3(0.235, 0.182, 0.122), taze, saturate(max(serpme, cukur) * 1.2));
+renk *= lerp(0.45, 1, smoothstep(0.0, 1.05, r));      // çanağın dibi gölgede ve nemli
+renk = lerp(renk, float3(0.013, 0.012, 0.011), saturate(is * 1.25) * lerp(1, 0.55, cukur));
+float ort = saturate(max(max(cukur, serpme * 0.92), max(toz, is * 0.95))) * Hal.x * smoothstep(1.0, 0.86, l);
+Egim = normalize(float3(-egim * lerp(0.95, 0.55, smoothstep(1.2, 2.6, r)), 1));
+return float4(renk, ort);
+"""
+
+SOK = GURULTU + """
+// Şok cephesi: havanın sıkıştığı ince kabuk ışığı kırar. Kürenin arka yüzünde bir kez hesaplanır; kabuk yalnızca teğet bakılan kenarında seçilir.
+// Cephe: yarıçapı ve kalınlığı (cm), gücü, buğusu. Yerde: kaldırdığı tozun payı, su mu, tohum.
+Isima = 0; Ort = 0;
+if (Taraf > 0) return 0;
+float3 rd = normalize(Px - C), o = C;                     // sıfır noktası patlamanın yeri
+float yol = -dot(o, rd);
+float3 q = o + rd * yol;                                  // ışının merkeze en yakın yeri
+float b = length(q), u = (Cephe.x - b) / Cephe.y, goz = length(o);
+float gorunen = SD / max(dot(rd, ResolvedView.ViewForward), 1e-3);
+// Cephenin yere değdiği yerde ince bir toz halkası koşar; görünen yüzeyin üstüne bindiği için araziyi izler.
+float3 yer = o + rd * gorunen;
+float dy = (Cephe.x - length(yer)) / Cephe.y, benek = f.g(float3(normalize(yer.xy + 1e-3) * 2.3, Yerde.z * 7)) * 0.6 + f.g(float3(yer.xy / (Cephe.y * 9), Yerde.z)) * 0.4;
+float halka = Yerde.x * smoothstep(-0.12, 0.10, dy + (benek - 0.5) * 0.5) * exp(-max(dy, 0) * (0.55 + 1.2 * (1 - benek))) * saturate(1.3 - abs(yer.z) / (0.22 * Cephe.x + 200)) * saturate(0.25 + 1.3 * benek);
+Ort = 0.75 * halka;
+Isima = lerp(float3(0.43, 0.37, 0.29), float3(0.80, 0.85, 0.87), Yerde.y) * ((Aydin + Ay) / 3.14159 * 0.75 + Gok) * Ort;
+if (yol < 0 || gorunen < yol) return 0;                   // kenarın önünde bir şey var
+float2 yon = float2(dot(q, ResolvedView.ViewRight), -dot(q, ResolvedView.ViewUp)) / max(b, 1);
+float on = smoothstep(-0.12, 0.065, u) * exp(-max(u, 0) * 1.15), arka = 0.35 * exp(-pow((u - 2.6) / 1.1, 2));
+float guc = Cephe.z * (on - arka);
+// Sıkışan havanın önü açık, arkası koyu bir çizgi bırakır; nemli havada arkasında buğu yoğunlaşır.
+float bugu = Cephe.w * smoothstep(-0.05, 0.25, u) * exp(-max(u - 0.3, 0) * 0.22) * saturate(q.z / (0.05 * Cephe.x) + 0.3);
+float3 gok = Gok + 0.15 * (Aydin + Ay) / 3.14159;
+Isima += gok * (0.27 * Cephe.z * on + 0.9 * bugu);
+Ort = saturate(Ort + 0.16 * Cephe.z * arka * 2.8 + 0.06 * Cephe.z * on + bugu);
+return -yon * guc * 0.021;
+"""
+
+KESEK = GURULTU + """
+float a = f.g(P * 0.011), b = f.g(P * 0.043 + 0.3);
+return lerp(float3(0.085, 0.060, 0.040), float3(0.235, 0.175, 0.118), saturate(a * 0.7 + b * 0.5 - 0.11));
 """
 
 
@@ -176,13 +270,24 @@ def eksen(g, x, y, z):
     return n
 
 
+def cikislar(kod, **adlar):
+    """Kodun ek çıkışları; değer bileşen sayısıdır."""
+    hepsi = []
+    for ad, boy in adlar.items():
+        c = unreal.CustomOutput()
+        c.set_editor_property("output_name", ad)
+        c.set_editor_property("output_type", {1: unreal.CustomMaterialOutputType.CMOT_FLOAT1, 3: unreal.CustomMaterialOutputType.CMOT_FLOAT3}[boy])
+        hepsi.append(c)
+    kod.set_editor_property("additional_outputs", hepsi)
+
+
 SAYDAM = {"blend_mode": unreal.BlendMode.BLEND_ALPHA_COMPOSITE, "shading_model": unreal.MaterialShadingModel.MSM_UNLIT, "two_sided": True}
 
 
 def fisek(m, g):
     edit.set_base_material_usage(m, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
-    a, b, bas, yas, parla, ton, tohum, ek, son = parca(g, 9)
-    v = g.code(FISEK, 4, UV=g.node("TextureCoordinate"), A=a, B=b, Bas=bas, Son=son, Ek=ek, Yas=yas, Parla=parla, Ton=ton, Tohum=tohum, SD=g.node("SceneDepth"), PD=g.node("PixelDepth"),
+    a, b, bas, yas, parla, ton, tohum, ek, son, gen = parca(g, 10)
+    v = g.code(FISEK, 4, UV=g.node("TextureCoordinate"), A=a, B=b, Bas=bas, Son=son, Gen=gen, Ek=ek, Yas=yas, Parla=parla, Ton=ton, Tohum=tohum, SD=g.node("SceneDepth"), PD=g.node("PixelDepth"),
                Boyuna=eksen(g, 1, 0, 0), Yan=eksen(g, 0, 1, 0), Bak=g.node("CameraVectorWS"), **ortak(g, g.node("WorldPosition")))
     g.out(g.code("return V.rgb;", 3, V=v), P.MP_EMISSIVE_COLOR)
     g.out(g.code("return V.a;", 1, V=v), P.MP_OPACITY)
@@ -190,8 +295,8 @@ def fisek(m, g):
 
 def folyo(m, g):
     edit.set_base_material_usage(m, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
-    koyu, boy, yas, tohum = parca(g, 4)
-    v = g.code(FOLYO, 4, UV=g.node("TextureCoordinate"), Koyu=koyu, Boy=boy, Yas=yas, Tohum=tohum, Zaman=g.node("Time"), SD=g.node("SceneDepth"), PD=g.node("PixelDepth"), **ortak(g, g.node("WorldPosition")))
+    koyu, boy, yas, tohum, uzun = parca(g, 5)
+    v = g.code(FOLYO, 4, UV=g.node("TextureCoordinate"), Koyu=koyu, Boy=boy, Yas=yas, Tohum=tohum, Uzun=uzun, Zaman=g.node("Time"), SD=g.node("SceneDepth"), PD=g.node("PixelDepth"), **ortak(g, g.node("WorldPosition")))
     g.out(g.code("return V.rgb;", 3, V=v), P.MP_EMISSIVE_COLOR)
     g.out(g.code("return V.a;", 1, V=v), P.MP_OPACITY)
 
@@ -213,10 +318,7 @@ def patlama(m, g):
         girdi[ad] = (g.vector(ad, deger), "RGBA")
     ana = g.code(PATLAMA, 1, **girdi)
     ana.set_editor_property("include_file_paths", ["/SimSensor/SimBlast.ush"])
-    c = unreal.CustomOutput()
-    c.set_editor_property("output_name", "Isima")
-    c.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-    ana.set_editor_property("additional_outputs", [c])
+    cikislar(ana, Isima=3)
     # Yalnızca arka yüz: kamera kutunun içindeyken de dışındayken de her pikselde bir kez.
     on = g.node("TwoSidedSign")
     g.out(g.code("return S < 0 ? A : 0;", 1, S=on, A=ana), P.MP_OPACITY)
@@ -229,7 +331,9 @@ def yanik(m, g):
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
     m.set_editor_property("two_sided", False)
-    v = g.code(YANIK, 4, UV=g.node("TextureCoordinate"), Hal=(g.vector("Hal", (0.8, 0.3, 0.5, 0)), "RGBA"), Gurultu=ortak(g, g.node("WorldPosition"))["Gurultu"])
+    v = g.code(YANIK, 4, UV=g.node("TextureCoordinate"), Hal=(g.vector("Hal", (0.8, 0.3, 0.5, 0.17)), "RGBA"), Gurultu=ortak(g, g.node("WorldPosition"))["Gurultu"])
+    cikislar(v, Egim=3)
+    g.out(v, P.MP_NORMAL, "Egim")
     g.out(g.code("return V.rgb;", 3, V=v), P.MP_BASE_COLOR)
     g.out(g.node("Constant", r=0.95), P.MP_ROUGHNESS)
     g.out(g.code("return V.a;", 1, V=v), P.MP_OPACITY)
@@ -243,10 +347,34 @@ def hiz(m, g):
     g.out(g.node("Constant", r=1.0), P.MP_OPACITY)
 
 
+def sok(m, g):
+    m.set_editor_property("disable_depth_test", True)  # derinlik ışının üstünde karşılaştırılır
+    m.set_editor_property("refraction_method", unreal.RefractionMode.RM_2D_OFFSET)
+    orta = g.node("ObjectPositionWS")
+    isik = {k: v for k, v in ortak(g, orta).items() if k in ("Aydin", "Ay", "Gok", "Gurultu")}
+    v = g.code(SOK, 2, Px=g.node("Subtract", {"A": g.node("WorldPosition"), "B": orta}), C=g.node("Subtract", {"A": g.node("CameraPositionWS"), "B": orta}), SD=g.node("SceneDepth"),
+               Taraf=g.node("TwoSidedSign"), Cephe=(g.vector("Cephe", (1000, 100, 0, 0)), "RGBA"), Yerde=(g.vector("Yerde", (0, 0, 0, 0)), "RGBA"), **isik)
+    cikislar(v, Isima=3, Ort=1)
+    g.out(v, P.MP_REFRACTION)
+    g.out(v, P.MP_EMISSIVE_COLOR, "Isima")
+    g.out(v, P.MP_OPACITY, "Ort")
+
+
+def kesek(m, g):
+    """Çukurdan savrulan toprak parçaları."""
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+    m.set_editor_property("two_sided", False)
+    edit.set_base_material_usage(m, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
+    edit.set_base_material_usage(m, unreal.MaterialUsage.MATUSAGE_NANITE, True)
+    g.out(g.code(KESEK, 3, P=g.node("WorldPosition"), Gurultu=ortak(g, g.node("WorldPosition"))["Gurultu"]), P.MP_BASE_COLOR)
+    g.out(g.node("Constant", r=0.95), P.MP_ROUGHNESS)
+
+
 def kur():
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Plugins", "SimSensor", "Shaders", "SimBlast.ush"), encoding="utf-8") as d: bicim = d.read()
-    for ad, yap, kod in (("M_Fisek", fisek, FISEK), ("M_Folyo", folyo, FOLYO), ("M_Patlama", patlama, PATLAMA), ("M_DumanHizi", hiz, ""), ("M_Yanik", yanik, YANIK)):
-        ozet = signature(kod, bicim if ad == "M_Patlama" else "", inspect.getsource(yap), inspect.getsource(ortak), inspect.getsource(parca), inspect.getsource(eksen), repr(sorted(SAYDAM)))
+    for ad, yap, kod in (("M_Fisek", fisek, FISEK), ("M_Folyo", folyo, FOLYO), ("M_Patlama", patlama, PATLAMA), ("M_DumanHizi", hiz, ""), ("M_Yanik", yanik, YANIK), ("M_Sok", sok, SOK), ("M_Kesek", kesek, KESEK)):
+        ozet = signature(kod, bicim if ad == "M_Patlama" else "", inspect.getsource(yap), inspect.getsource(ortak), inspect.getsource(parca), inspect.getsource(eksen), inspect.getsource(cikislar), repr(sorted(SAYDAM)))
         if unchanged(f"{MASTERS}/{ad}", ozet): continue
         m, g = malzeme(f"{MASTERS}/{ad}", **SAYDAM)
         yap(m, g)
