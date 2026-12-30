@@ -398,7 +398,7 @@ bool UTRTrafficSubsystem::Blocked(int32 Idx, const FCar& C, const FLane& L, floa
 		for (int32 a = 1; a < 6 && !bCross; ++a)
 			for (int32 b = 1; b < 6 && !bCross; ++b)
 				bCross = FVector::DistSquared(C.Link.At(a / 6.f), O.Link.At(b / 6.f)) < 2.4 * 2.4;
-		if (!bCross) continue;
+		if (!bCross || (C.Push > 0.f && O.Merge >= 0.f)) continue;        // kolun onundeki, kolu bekleyeni beklemez
 		if (O.bOnLink)
 		{
 			if (O.S < O.Link.Len - 1.f) return true;
@@ -430,6 +430,7 @@ void UTRTrafficSubsystem::FindObstacles(const FVector& Cam)
 	Obstacles.Reset();
 	Speeds.Reset();
 	Movers.Reset();
+	Halted.Reset();
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	const FVector Eye = FTRGeo::GetViewLocation(*PC);
 	const double Reach = (GetDefault<UTRRenderSettings>()->TrafficRadiusM + 150.0) * 100.0;   // trafik bundan uzakta yok
@@ -467,13 +468,14 @@ void UTRTrafficSubsystem::FindObstacles(const FVector& Cam)
 			const double Bend = FMath::Clamp(K.Turn / Flat.Size(), -0.08, 0.08);
 			Movers.Add({Here, Dir, Bend < 0.0 ? -Side : Side, (float)Flat.Size(), float(Half * 0.01 + 0.6), (float)Wide, (float)FMath::Abs(Bend)});
 		}
+		else if (!K.Dir.IsZero()) Halted.Add({Here, K.Dir, Up ^ K.Dir, 0.f, float(Half * 0.01 + 2.6), (float)Wide, 0.f});   // onune ve arkasina 2 m kala da donulmez
 		// Denetim: -LogCmds="LogTRTraffic Verbose" ile araca giren trafik yazilir.
 		if (UE_LOG_ACTIVE(LogTRTraffic, Verbose))
 			for (int32 c = 0; c < Cars.Num(); ++c)
 				if (const FCar& C = Cars[c]; C.bActive && IsTaken(C.Front, C.Rear, Up, First, Bodies[CarBody[c]].Half - 0.35))
 				{
 					const FVector Fwd = (C.Front - C.Rear).GetSafeNormal(), D = Here - C.Front;
-					UE_LOG(LogTRTraffic, Verbose, TEXT("cakisma: %s kutu %s +- %s, W %.2f, nokta %d; arac ileri %.1f yan %.1f yukari %.1f, hiz %.1f, donus %d"), *Other->GetName(), *Mid.ToCompactString(), *Ext.ToCompactString(),
+					UE_LOG(LogTRTraffic, Verbose, TEXT("cakisma: %s arac no %d kutu %s +- %s, W %.2f, nokta %d; arac ileri %.1f yan %.1f yukari %.1f, hiz %.1f, donus %d"), *Other->GetName(), c, *Mid.ToCompactString(), *Ext.ToCompactString(),
 					       Wide, 2 * Count + 1, D | Fwd, D | (Up ^ Fwd), D | Up, C.V, C.bOnLink ? 1 : 0);
 				}
 	}
@@ -491,7 +493,7 @@ FVector2D UTRTrafficSubsystem::FMover::See(const FVector& P, const FVector& Up) 
 	return FVector2D(Along, (D - Dir * Along - Up * (D | Up) - Side * (0.5 * Bend * FMath::Square(FMath::Clamp(Along, 0.0, 40.0)))).Size());
 }
 
-void UTRTrafficSubsystem::StepAside(int32 Idx, float Dt)
+bool UTRTrafficSubsystem::StepAside(int32 Idx, float Dt)
 {
 	FCar& C = Cars[Idx];
 	const FBody& Bd = Bodies[CarBody[Idx]];
@@ -499,21 +501,32 @@ void UTRTrafficSubsystem::StepAside(int32 Idx, float Dt)
 	const FVector Middle = C.Front - C.Shift - Fwd * (Bd.Len * 0.5 - Bd.Front);     // seridinde dursaydi govdesinin ortasi
 	FVector Goal = FVector::ZeroVector;
 	double Fast = 1.2;                                                             // m/s; donus yavas
-	for (const FMover& M : Movers)
+	bool bStay = false;
+	for (int32 m = 0; m < Movers.Num() + Halted.Num(); ++m)
 	{
+		const FMover& M = m < Movers.Num() ? Movers[m] : Halted[m - Movers.Num()];
 		if (FVector::DistSquared(M.At, Middle) > FMath::Square(M.Half + M.V * 2.5 + 15.0) || FMath::Abs((Middle - M.At) | Up) > 5.0) continue;
 		const FVector2D P = M.See(Middle, Up);
 		const double Same = Fwd | M.Dir, Cross = FMath::Sqrt(FMath::Max(0.0, 1.0 - Same * Same));
 		const double Long = M.Half + 0.5 * Bd.Len * FMath::Abs(Same) + Bd.Half * Cross;
 		const double Room = M.Wide - 0.1 + Bd.Half * FMath::Abs(Same) + 0.5 * Bd.Len * Cross;
 		const double Gap = P.X - Long, Closing = M.V - C.V * Same;
-		if (P.Y > Room || P.X < -Long || (Gap > 0.0 && Gap > Closing * 2.5)) continue;
+		if (P.X < -Long || (Gap > 0.0 && Gap > Closing * 3.5)) continue;
 		FVector Out = M.At + M.Dir * P.X + M.Side * (0.5 * M.Bend * FMath::Square(FMath::Clamp(P.X, 0.0, 40.0)));
 		Out = Middle - Out;
 		Out -= Up * (Out | Up);
-		// Yolun tam ortasindaysa saga; o yan doluysa sola. Bir yana basladiysa oradan surer.
+		if (P.Y > Room)
+		{
+			bStay |= C.Shift.SizeSquared() > 0.04 && (Out | (Out + C.Shift)) < 0.0;     // seridi kolun oteki yaninda kaldi
+			continue;
+		}
+		if (Gap > 0.0 && Gap > Closing * 2.5) continue;
+		// Bir yana cikmissa o yanda kalir: karsiya gecmek kol aracinin onunden gecmektir. Yolun tam ortasindaysa saga; o yan doluysa sola.
 		FVector Way = P.Y > 0.4 ? Out / P.Y : (Same < 0.0 ? Up ^ M.Dir : M.Dir ^ Up);
-		if (C.Shift.SizeSquared() > 0.04) { if ((Way | C.Shift) < 0.0) Way = -Way; }
+		// Karsidan gelen her zaman kendi sagina: virajda kolun uzaktaki yolu tam bilinmez, oteki yan kolun seridi olabilir.
+		if (Same < -0.5) Way = Up ^ M.Dir;
+		else if (const double Real = (Out + C.Shift) | Way; FMath::Abs(Real) > 0.8) { if (Real < 0.0) Way = -Way; }
+		else if (C.Shift.SizeSquared() > 0.04) { if ((Way | C.Shift) < 0.0) Way = -Way; }
 		else
 			for (int32 j = 0; j < Cars.Num(); ++j)
 				if (j != Idx && Cars[j].bActive && FVector::DistSquared(Cars[j].Front, C.Front + Way * 3.0) < 3.0 * 3.0) { Way = -Way; break; }
@@ -522,9 +535,12 @@ void UTRTrafficSubsystem::StepAside(int32 Idx, float Dt)
 		Goal = Wanted;
 		Fast = FMath::Clamp((Goal - C.Shift).Size() / FMath::Max(Gap / FMath::Max(Closing, 0.1) - 0.3, 0.2), 1.2, 7.0);
 	}
+	bStay &= Goal.IsZero();
+	if (bStay) Goal = C.Shift;
 	const FVector Was = C.Shift;
 	C.Shift = FMath::VInterpConstantTo(C.Shift, Goal, Dt, Fast);
 	C.Rear += (C.Shift - Was) * (1.0 - FMath::Clamp(C.V / 4.f, 0.f, 0.7f));          // yavasken govde oldugu gibi kayar, giderken burnuyla doner
+	return bStay;
 }
 
 void UTRTrafficSubsystem::MakeWay(float Dt)
@@ -533,11 +549,12 @@ void UTRTrafficSubsystem::MakeWay(float Dt)
 	{
 		FCar& C = Cars[i];
 		C.Push = 0.f;
+		C.Merge = -1.f;
 		C.bHold = false;
-		const FLane* L = C.bActive && Movers.Num() ? Lanes.Find(C.Lane) : nullptr;
+		const FLane* L = C.bActive && Movers.Num() + Halted.Num() ? Lanes.Find(C.Lane) : nullptr;
 		if (!L) { C.Shift = FMath::VInterpConstantTo(C.Shift, FVector::ZeroVector, Dt, 1.2f); continue; }
 		const bool bNear = L->Node && !C.bOnLink && L->Len - C.S < 45.f && L->Len >= 24.f;
-		StepAside(i, Dt);
+		const bool bStay = StepAside(i, Dt);
 		const FBody& Bd = Bodies[CarBody[i]];
 		const FVector Up = C.Front.GetSafeNormal(), Fwd = (C.Front - C.Rear).GetSafeNormal();
 		for (const FMover& M : Movers)
@@ -552,6 +569,9 @@ void UTRTrafficSubsystem::MakeWay(float Dt)
 			const FVector2D E = M.See(L->P.Last(), Up);
 			C.bHold |= E.X > -M.Half - 8.0 && E.X < M.Half + M.V * 6.f && E.Y < 16.0;
 		}
+		if (const FLane* Into = C.bOnLink ? Lanes.Find(C.Next) : L) C.Merge = MergeStop(i, *Into, C.bOnLink ? C.S - C.Link.Len : C.S);
+		if (bStay) C.Merge = 1.5f;
+		if (C.Merge >= 0.f) C.Push = 0.f;      // kola katilacak yer yok: hizlanmaz, bekler
 		if (C.Push > 0.f) C.bHold = false;
 	}
 }
@@ -565,6 +585,47 @@ bool UTRTrafficSubsystem::IsTaken(const FVector& Front, const FVector& Rear, con
 		if (FMath::Abs(High) < 5.0 && FMath::PointDistToSegmentSquared(O - Up * High, Front, Rear) < FMath::Square(Obstacles[k].W + Margin)) return true;
 	}
 	return false;
+}
+
+bool UTRTrafficSubsystem::PathAt(const FCar& C, const FLane& L, float At, FVector& Out) const
+{
+	if (C.bOnLink && At < 0.f) Out = C.Link.At(FMath::Clamp((At + C.Link.Len) / C.Link.Len, 0.f, 1.f));
+	else if (At <= L.Len) Out = PointAt(L, At);
+	else if (!C.bOnLink && C.Next && At < L.Len + C.Link.Len) Out = C.Link.At((At - L.Len) / C.Link.Len);
+	else return false;
+	return true;
+}
+
+float UTRTrafficSubsystem::MergeStop(int32 Idx, const FLane& L, float S) const
+{
+	const FCar& C = Cars[Idx];
+	const FBody& Bd = Bodies[CarBody[Idx]];
+	const FVector Up = C.Front.GetSafeNormal(), Fwd = (C.Front - C.Rear).GetSafeNormal();
+	const double Tail = Bd.Len - Bd.Front;                                         // on aks -> arka tampon
+	float Stop = -1.f;
+	for (const FMover& M : Movers)
+	{
+		const FVector D = C.Front - M.At;
+		if (D.SizeSquared() > FMath::Square(M.Half + M.V * 4.0 + 20.0) || FMath::Abs(D | Up) > 5.0 || (Fwd | M.Dir) < 0.5) continue;
+		const double Room = M.Wide + Bd.Half;
+		const FVector2D Now = M.See(C.Front, Up);
+		if (Now.Y < Room - 0.2 || Now.X < -M.Half - 15.0) continue;                 // zaten kolun seridinde ya da kol araci gecmis
+		if (C.Push > 0.f && C.V > 0.6f * M.V && Now.X > M.Half + Tail + 5.0) continue;   // onunden gidiyor: hizlanip uzaklasir
+		for (float Ahead = 1.5f; Ahead < 42.f; Ahead += 1.5f)
+		{
+			FVector Q;
+			if (!PathAt(C, L, S + Ahead, Q)) break;
+			const FVector2D E = M.See(Q, Up);
+			if (E.Y >= Room) continue;
+			// Kolun yoluna burada giriyor. O anda kol aracina gore yeri: eksi ise arkasinda.
+			const float V = FMath::Max(C.V, 3.f);
+			const double Then = E.X - M.V * Ahead / V;
+			const bool bBefore = Then - Tail > M.Half + 3.0 + 1.5 * FMath::Max(0.f, M.V - V), bAfter = Then + Bd.Front < -M.Half - 2.0;
+			if (!bBefore && !bAfter && (Stop < 0.f || Ahead < Stop)) Stop = Ahead;
+			break;
+		}
+	}
+	return Stop;
 }
 
 void UTRTrafficSubsystem::Drive(float Dt)
@@ -599,11 +660,14 @@ void UTRTrafficSubsystem::Drive(float Dt)
 			float Gap = 1e6f, Vl = V0;
 			auto Lead = [&](float G, float V) { if (G < Gap) { Gap = G; Vl = V; } };
 			auto Tail = [this](int32 j) { const FBody& B = Bodies[CarBody[j]]; return B.Len - B.Front; };   // on aks -> arka tampon
-			if (k + 1 < P.Value.Num())
+			for (int32 q = k + 1; q < P.Value.Num(); ++q)
 			{
-				const int32 j = P.Value[k + 1];
+				const int32 j = P.Value[q];
+				if (bPush && Cars[j].Merge >= 0.f) continue;       // yandan katilmak icin bekliyor, bu seritte degil
 				Lead(Pos(j) - S - Bd.Front - Tail(j), Cars[j].V);
+				break;
 			}
+			if (C.Merge >= 0.f) Lead(C.Merge - Bd.Front - 1.2f, 0.f);
 			const float ToEnd = L.Len - S;
 			bool bHold = false;
 			if (!C.bOnLink)
@@ -642,22 +706,18 @@ void UTRTrafficSubsystem::Drive(float Dt)
 				if (const FVector D = FVector(Obstacles[o]) - C.Front; D.SizeSquared() < 45.0 * 45.0 && FMath::Abs(D | Up) < 5.0 && (Speeds[o].IsZero() || (D | Fwd) > 0.3)) Near.Add(o);   // arkadan degen kol araci fren nedeni degildir
 			// Kolun gelecek 3 saniyede gececegi yer: yandan gelen ona girmez, icindeki durmaz cikar.
 			TArray<const FMover*, TInlineAllocator<16>> Coming;
-			auto InWay = [&](const FMover& M, const FVector& At)
+			auto InWay = [&](const FMover& M, const FVector& At, double Side)
 			{
 				const FVector2D P = M.See(At, Up);
-				return P.X > 0.0 && P.X < M.Half + M.V * 3.f && P.Y < M.Wide + Bd.Half;
+				return P.X > 0.0 && P.X < M.Half + M.V * 3.f && P.Y < M.Wide + Side;
 			};
 			for (const FMover& M : Movers)
-				if (const FVector D = M.At - C.Front; D.SizeSquared() < FMath::Square(60.0 + M.V * 3.0) && FMath::Abs(D | Up) < 5.0 && !InWay(M, C.Front) && !InWay(M, C.Rear)) Coming.Add(&M);
+				if (const FVector D = M.At - C.Front; D.SizeSquared() < FMath::Square(60.0 + M.V * 3.0) && FMath::Abs(D | Up) < 5.0 && !InWay(M, C.Front, 0.4) && !InWay(M, C.Rear, 0.4)) Coming.Add(&M);   // burnu daha degmemisse durabilir
 			FVector Way = Fwd, Last = C.Front - C.Shift;
 			for (float Ahead = 0.f; Near.Num() + Coming.Num() && Ahead < 42.f; Ahead += 1.5f)
 			{
-				const float At = S + Ahead;
 				FVector Q;
-				if (C.bOnLink && At < 0.f) Q = C.Link.At(FMath::Clamp((At + C.Link.Len) / C.Link.Len, 0.f, 1.f));
-				else if (At <= L.Len) Q = PointAt(L, At);
-				else if (!C.bOnLink && C.Next && At < L.Len + C.Link.Len) Q = C.Link.At((At - L.Len) / C.Link.Len);
-				else break;
+				if (!PathAt(C, L, S + Ahead, Q)) break;
 				if (Ahead > 0.f && FVector::DistSquared(Q, Last) > 0.01) Way = (Q - Last).GetSafeNormal();
 				Last = Q;
 				bool bShut = false;
@@ -673,7 +733,7 @@ void UTRTrafficSubsystem::Drive(float Dt)
 						break;
 					}
 				}
-				for (int32 m = 0; m < Coming.Num() && !bShut; ++m) bShut = FMath::Abs(Way | Coming[m]->Dir) < 0.7 && InWay(*Coming[m], Q);
+				for (int32 m = 0; m < Coming.Num() && !bShut; ++m) bShut = FMath::Abs(Way | Coming[m]->Dir) < 0.7 && InWay(*Coming[m], Q, Bd.Half);
 				if (bShut) { Lead(Ahead - Bd.Front - 1.2f, Away); break; }
 			}
 			// IDM

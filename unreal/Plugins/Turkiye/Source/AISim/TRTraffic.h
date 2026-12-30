@@ -64,6 +64,7 @@ private:
 		bool bActive = false, bOnLink = false;
 		float S = 0.f, V = 0.f, A = 0.f, Factor = 1.f, Wait = 0.f, Seed = 0.f, Light = -1.f, Roll = 0.f;
 		bool bHold = false;                           // kol kavsaktan geciyor: cizgide bekler
+		float Merge = -1.f;                           // kol gecene kadar yolunun kac metre ilerisinde bekleyecek; -1: beklemez
 		float Push = 0.f;                             // arkadan gelen kol aracinin hizi; 0: yok
 		FVector Front, Rear, PrevFront, PrevRear;     // aks noktalari, ECEF
 		FVector Shift = FVector::ZeroVector;          // seridinden ne kadar kenara cekildi (m)
@@ -78,10 +79,14 @@ private:
 	void Drive(float Dt);
 	/** Kolun onundeki araclar yol acar (Push), kavsaklari kola acilir. */
 	void MakeWay(float Dt);
-	/** Kola degecek araci seridinden bos yana ceker, kol gecince geri getirir. */
-	void StepAside(int32 Idx, float Dt);
+	/** Kola degecek araci seridinden bos yana ceker, kol gecince geri getirir. true: donus yolunu kol kesiyor, cekildigi yerde bekler. */
+	bool StepAside(int32 Idx, float Dt);
 	/** Yoldaki araclar, gecen yayalar ve kamera; yeni konan aracin yerindeki trafigi kaldirir. */
 	void FindObstacles(const FVector& Cam);
+	/** Kolla ayni yone giden serite katilan arac: bir kol araciyla ayni anda ayni yerde olacaksa yolun kac metre ilerisinde durmali; -1: girebilir. S: seritteki yeri, gecis egrisinde eksi. */
+	float MergeStop(int32 Idx, const FLane& L, float S) const;
+	/** Aracin izleyecegi yolda, seridin basindan At metre ilerideki nokta. */
+	bool PathAt(const FCar& C, const FLane& L, float At, FVector& Out) const;
 	bool IsTaken(const FVector& Front, const FVector& Rear, const FVector& Up, int32 First, double Margin) const;
 	void PickNext(FCar& C, const FLane& L);
 	bool MakeLink(const FLane& L, uint64 NextId, FLink& Out) const;
@@ -122,6 +127,7 @@ private:
 		FVector2D See(const FVector& P, const FVector& Up) const;
 	};
 	TArray<FMover> Movers;
+	TArray<FMover> Halted;             // gelip durmus kol araclari: kenara cekilen arac onlarin icine geri kaymaz
 	bool bTried = false, bFirstFill = true, bHidden = false;
 	float Night = 0.f, DriveMs = 0.f;
 	TArray<FTransform> Beams;
