@@ -1,9 +1,11 @@
 // Aldatıcı atıcıları: çekirdeğin saydığı her fişek ve folyo için gövdedeki kovandan bir tane çıkarır. Sonrasını SimPyro.cpp yürütür.
+// Sis bombaları önde bir yay üstüne düşer; perdeyi SimSmoke.cpp çizer.
 #include "Components/PoseableMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "SimPyro.h"
+#include "SimSmoke.h"
 
 namespace
 {
@@ -14,8 +16,15 @@ namespace
 		{
 			for (const TCHAR* Name : {TEXT("flare_fired"), TEXT("chaff_fired")})
 				if (const simcore::Readout* Found = Loader.State.Current.Find(TCHAR_TO_UTF8(Name))) Fired[Name[0] == TEXT('c')] = Found->value, bAny = true;
-			if (!bAny) return;
 			const FBox Body = Loader.Mesh.GetSkinnedAsset()->GetBounds().GetBox();
+			if (const simcore::Readout* Found = Loader.State.Current.Find("smoke_fired"))
+			{
+				Bombs = Found->value;
+				bAny = bBombs = true;
+				Roof = FVector(Body.GetCenter().X + 0.12 * Body.GetSize().X, 0.30 * Body.GetSize().Y, Body.Min.Z + 0.80 * Body.GetSize().Z);
+				return;
+			}
+			if (!bAny) return;
 			Span = Body.GetSize().Y;
 			Loader.Each(TEXT("decoys"), [&](const FJsonObject& Item)
 			{
@@ -46,6 +55,7 @@ namespace
 			if (!Pyro) return;
 			const FTransform& Model = Context.Mesh.GetComponentTransform();
 			const FVector Speed = Context.Owner.GetVelocity();
+			if (bBombs) return Smoke(Context, *Pyro, Model, Speed);
 			Quiet += Context.Flow;
 			for (const int32 Kind : {0, 1})
 			{
@@ -75,11 +85,37 @@ namespace
 		}
 
 	private:
+		void Smoke(const FSimVisualContext& Context, FSimPyro& Pyro, const FTransform& Model, const FVector& Speed)
+		{
+			const simcore::Readout* Found = Context.State.Current.Find("smoke_fired");
+			const int32 New = Found ? FMath::Clamp(FMath::RoundToInt32(Found->value - Bombs), 0, 12) : 0;
+			if (Found) Bombs = Found->value;
+			if (New == 0) return;
+			const FVector Ahead = Model.TransformVectorNoScale(FVector::XAxisVector).GetSafeNormal2D(), Side = FVector::UpVector ^ Ahead;
+			constexpr double Flight = 1.35, Reach = 3000;  // s, cm: bomba bu sürede otuz metre öteye gider
+			for (int32 I = 0; I < New; ++I)
+			{
+				// SimPlume.ush içindeki yayın aynı açıları
+				const double Turn = New > 1 ? -0.95 + 1.9 * I / (New - 1) : 0;
+				const FVector Way = Ahead * FMath::Cos(Turn) + Side * FMath::Sin(Turn);
+				FSimPyro::FLaunch From;
+				From.At = Model.TransformPosition(FVector(Roof.X, Roof.Y * FMath::Sign(Turn + 1e-6), Roof.Z));
+				From.Velocity = Speed + Way * (Reach / Flight) + FVector(0, 0, 0.5 * 981 * Flight - (From.At.Z - Model.GetLocation().Z) / Flight * 0.6);
+				From.Wind = Context.Wind;
+				From.Floor = Context.Ground.bKnown ? Context.Ground.At.Z : Model.GetLocation().Z;
+				Pyro.Canister(From, Flight);
+			}
+			const FVector Foot = Context.Ground.bKnown ? FVector(Model.GetLocation().X, Model.GetLocation().Y, Context.Ground.At.Z) : Model.GetLocation();
+			if (FSimSmoke* const Clouds = Context.Owner.GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetSmoke()) Clouds->Screen(Foot + Speed * Flight, Ahead, Context.Wind, New, Flight);
+		}
+
 		struct FPort { FVector At, Way; double Speed; };  // cm, cm/s
 		TArray<FPort> Ports;
 		double Fired[2] = {}, Span = 0, Quiet = 1000;
 		int32 Next[2] = {};
-		bool bAny = false;
+		bool bAny = false, bBombs = false;
+		double Bombs = 0;                    // son görülen sayaç
+		FVector Roof = FVector::ZeroVector;  // sis havanlarının yeri, modelin ekseninde
 	};
 }
 

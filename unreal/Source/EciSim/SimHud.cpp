@@ -91,10 +91,11 @@ void ASimHud::DrawHUD()
 	}
 	FString Fitted;
 	for (const FSimEquipment& Item : Car->GetEquipment()) Fitted += FString::Printf(TEXT("%s: %s, %s   "), *Item.Mount, *Item.Equipment, *Item.State);
+	if (Car->HasReadout(TEXT("smoke_left"))) Fitted += FString::Printf(TEXT("sis bombası %.0f"), Car->GetReadout(TEXT("smoke_left")));
 	Write(Fitted.IsEmpty() ? TEXT("Takılı ekipman yok") : Fitted, 30, 194, 11);
 	Write(Player->Message, 30, 220, 11, FLinearColor(1, 0.3f, 0.2f));
 
-	Help(*Player, FString(TEXT("Ok tuşları/WASD sür    Boşluk el freni    1-4 P R N D    E motor    L far    K iç lamba    Z/X sinyal    V dörtlü")) + (Car->HasReadout(TEXT("door_open")) ? TEXT("    O kapılar") : TEXT("")), TEXT("T donanım değiştir    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı    U gündüz, akşam, gece    Backspace başa dön"));
+	Help(*Player, FString(TEXT("Ok tuşları/WASD sür    Boşluk el freni    1-4 P R N D    E motor    L far    K iç lamba    Z/X sinyal    V dörtlü")) + (Car->HasReadout(TEXT("door_open")) ? TEXT("    O kapılar") : TEXT("")) + (Car->HasReadout(TEXT("smoke_left")) ? TEXT("    J sis perdesi") : TEXT("")), TEXT("T donanım değiştir    Tab sonraki    Enter liste    C kamera    Y gece görüş, ısı    U gündüz, akşam, gece    Backspace başa dön"));
 }
 
 void ASimHud::DrawList(const AEciSimPlayerController& Player)

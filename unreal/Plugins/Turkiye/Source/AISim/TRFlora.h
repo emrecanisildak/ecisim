@@ -60,6 +60,7 @@ struct FTRFloraLayer
 	double Tint = 0.1;                     // renk değişimi
 	FLinearColor Color = FLinearColor::White;
 	bool bSolid = false;                   // çarpışır; yola taşmaz
+	bool bBurns = false;                   // kuru ot ve anız: üstünden geçen yangın siler
 	TArray<int32> Shapes;                  // bSolid: model sırasıyla biçimi
 	TArray<double> Reach;                  // bSolid: modelin yarıçapı, m
 	bool bShadow = false;
@@ -104,6 +105,10 @@ public:
 	const TArray<FTRSolidShape>& GetSolidShapes() const { return Shapes; }
 	/** Bu çemberin içinde bitki durmaz (patlama yeri); kenarı düzensizdir. Radius (m) 0 ise bütün çemberler kalkar, bitkiler geri gelir. */
 	void Bare(double Longitude, double Latitude, double Radius);
+	/** Yanan yer: Gone'ın yandı dediği noktalardaki kuru bitkiler silinir, sonradan yerleşecekler de. Area: bu çağrıda taranacak yer, sahnenin ekseninde, cm. */
+	void Burn(uint32 Fire, const FBox& Area, TFunction<bool(const FVector&)> Gone);
+	/** WorldCover sınıfı ve ekin türü (0: tarla değil); karosu yüklü değilse -1. */
+	FIntPoint CoverAt(double Longitude, double Latitude) const;
 
 private:
 	struct FBatch  // model başına örnekler ve üçer sayılık renk çarpanları
@@ -133,12 +138,15 @@ private:
 	void Place();
 	struct FBare { FVector Ecef; double Radius; };
 	bool IsBare(const FVector& At) const;  // sahnenin ekseninde, cm
+	bool IsBurnt(const FVector& At) const;
+	void Sweep(int32 Layer, const FBox2D& Area, TFunctionRef<bool(const FVector&)> Gone);  // Area: çerçevenin doğusu ve kuzeyi, m
 	UTRFloraComponent* Pool(int32 LayerIndex, int32 MeshIndex);
 	static void Scatter(const FTRFloraLayer& Layer, int32 LayerIndex, const FIntPoint& Cell, const FFrame& Frame, const FTiles& Tiles, double Density, int32 Month, FBatch& Out);
 
 	TArray<FTRFloraLayer> Layers;
 	TArray<TMap<FIntPoint, FCell>> Cells;  // katman başına
 	TArray<FBare> Bares;
+	TArray<TPair<uint32, TFunction<bool(const FVector&)>>> Burnt;  // yangının numarası
 	FTiles Tiles;
 	struct FDone { int32 Layer = 0, Version = 0; FIntPoint Cell; FBatch Batch; };
 	TSharedPtr<TQueue<FDone, EQueueMode::Mpsc>, ESPMode::ThreadSafe> Done;

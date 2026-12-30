@@ -1,6 +1,6 @@
-"""Fişek dumanı, folyo bulutu ve patlama (ecisim.ps1 aktar): /Game/AssetStore/Ana altında M_Fisek, M_Folyo, M_Patlama, M_Yanik, M_Sok, M_Kesek.
+"""Fişek dumanı, folyo bulutu, patlama ve süren duman (ecisim.ps1 aktar): /Game/AssetStore/Ana altında M_Fisek, M_Folyo, M_Patlama, M_Yanik, M_Sok, M_Kesek, M_Sutun, M_Aniz, M_AnizAlevi.
 
-İlk üçü güneşin yerdeki aydınlığını ve gökyüzünün parlaklığını kendisi hesaba katar; sayılarını her karede SimPyro.cpp yazar.
+İlk üçü ile M_Sutun güneşin yerdeki aydınlığını ve gökyüzünün parlaklığını kendisi hesaba katar; sayılarını her karede SimPyro.cpp ve SimSmoke.cpp yazar.
 Biçimler, renkler ve süreler görsel tahmindir, ölçüm değildir.
 """
 import inspect
@@ -178,6 +178,75 @@ return (1 - T) * yakin;
 """
 
 
+SUTUN = """
+// Yangın, işaret dumanı, sis perdesi, toz hortumu ve anızın dumanı. Biçim: Plugins/SimSensor/Shaders/SimPlume.ush. Yari, Yer: M_Patlama'daki gibi.
+FSimPlume f;
+f.tex = Gurultu; f.smp = GurultuSampler; f.genis = Genis; f.varis = Varis; f.hsmp = GenisSampler;
+f.kur(K0, K1, K2, K3);
+Isima = 0;
+float3 ro = C * 0.01 - Yer.xyz, rd = normalize(Px - C);
+float t0, t1;
+if (!f.kutu(ro, rd, SD * 0.01 / max(dot(rd, ResolvedView.ViewForward), 1e-3), -Yer.xyz, Yari.xyz, t0, t1)) return 0;
+float sa = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy + 5.588238 * float(View.StateFrameIndexMod8), float2(0.06711056, 0.00583715))));
+bool gece = dot(Ay, 1) > dot(Aydin, 1), ici = false, anizda = f.tur == 3;
+float3 gun = normalize(gece ? AyYonu : Gunes), Ig = (gece ? Ay : Aydin) / 3.14159, top_ = 0;
+float bg = dot(rd, gun), faz = 0.74 + 1.3 * pow(saturate(bg), 5) + 0.9 * pow(saturate(bg), 24), tavan = 11 / max(Uyum, 1e-6), kor = min(Parla.x, tavan);
+float T = 1, t = t0, golge = 0, parlak = dot(Renk.rgb, 0.3333); int isikli = -9;
+for (int i = 0; i < (anizda ? 116 : 84) && T > 0.02 && t < t1; i++)
+{
+    float3 p = ro + rd * t;
+    f.ayrinti = t > 110 ? 3 : 4;
+    FSimPlumePoint y = f.yer(p);
+    // Dumanın dışında yüzeye kadar atlanır; içinde adım, dumanın o yerdeki kalınlığına göredir.
+    float seyrek = 1 + 0.0012 * t, ad = anizda ? max(y.r * 0.22, 0.009 * t) : y.r * 0.17 * seyrek;
+    if (y.uz > 0.05 * y.r) { t += max(y.uz * 0.82, anizda ? max(0.15 * y.r, 0.006 * t) : 0.10 * y.r); ici = false; continue; }
+    if (!ici) { t += sa * ad; ici = true; continue; }
+    float d, ex = 0; float2 al = f.ates(p, y.t);
+    if (f.tur == 0) ad = f.adim(p.z, ad, 0.13 * f.r0 * seyrek);
+    ex = y.pay > 0.002 ? f.duman(y, 0, 1, d) : 0;
+    if (al.x > 0) ex *= lerp(0.35, 1, smoothstep(0.35, 1.25, p.z / f.alev)) * (1 - 0.75 * al.x);
+    if (ex > 0 && d > 0.45) ad *= 1.7;
+    if (anizda && y.pay <= 0.002) ad *= 2.5;
+    t += ad;
+    float ek = 2.6 / max(f.r0, 0.5) * al.x;       // alevin kendi örtmesi
+    if (ex + ek < 1e-4) continue;
+    float tut = 1 - exp(-(ex + ek) * ad);
+    float3 L = 0;
+    if (ex > 1e-4)
+    {
+        // Güneşin geçtiği kalınlık: dumanın kesitinde çember kirişi, üstüne iri kabarcıkların payı.
+        [branch] if (i - isikli > 1 && T * tut > 0.008)
+        {
+            isikli = i;
+            float3 sd = anizda ? y.n * dot(gun, y.n) + 0.3 * gun : gun - y.e * dot(gun, y.e) * (f.tur == 0 ? 0.92 : 0.4);
+            float a2 = max(dot(sd, sd), 0.02), b2 = dot(y.o, sd), kir = (-b2 + sqrt(max(b2 * b2 + a2 * max(1.05 - dot(y.o, y.o), 0), 0))) / a2, dk;
+            FSimPlumePoint u = y; float ot = min(0.45, kir * 0.6); u.o += gun * ot;
+            float yk = f.duman(u, float3(dot(gun, y.e) * ot * y.r, dot(gun.xy, float2(-f.ek.y, f.ek.x)) * ot * y.r, gun.z * ot * y.r), 0, dk);
+            golge = kir * y.r * lerp(f.yog * y.pay * 0.55, yk, 0.6);
+        }
+        float acik = exp(-0.45 * f.yog * y.pay * y.r * saturate(0.9 - y.o.z));
+        // Açık renkli dumanda ışık çok kez saçılır ve içine işler; kara iste hemen tutulur.
+        float gecen = 0.50 * exp(-golge) + parlak * (0.27 * exp(-0.28 * golge) + 0.17 * exp(-0.07 * golge)) + 0.22 * exp(-golge) * (1 - parlak);
+        L = Renk.rgb * (Ig * faz * gecen + Gok * lerp(0.28, 0.92, acik));
+        // Ateş kendi dumanını alttan aydınlatır.
+        float3 fu = p - float3(0, 0, f.alev * 0.7);
+        L += (Renk.rgb + 0.03) * float3(1.0, 0.42, 0.12) * kor * Parla.y * exp(-0.18 * ex * y.r) * (anizda ? 0.9 * exp(-0.75 * y.t - 0.6 * dot(y.o, y.o)) : 1 / (1 + dot(fu, fu) / (f.r0 * f.r0 * 2.2)));
+        L *= ex;
+    }
+    if (ek > 0)
+    {
+        float h = al.y;
+        float3 renk = lerp(lerp(float3(1.0, 0.10, 0.008), float3(1.0, 0.33, 0.050), saturate(h * 2.4)), float3(1.0, 0.66, 0.27), saturate(h * 2.4 - 1.0));
+        L += ek * renk * kor * (0.10 + 1.6 * pow(h, 1.6));
+    }
+    top_ += T * tut * L / (ex + ek);
+    T *= 1 - tut;
+}
+float yakin = saturate((t1 - 0.6) / 3);
+Isima = top_ * yakin;
+return (1 - T) * yakin;
+"""
+
 YANIK = GURULTU + """
 // Hal: koyuluk, tohum, isin payı (0: yalnızca savrulmuş toprak), çukurun yarıçapı (lekenin yarısı cinsinden). Cikis: Renk ve örtme; Egim: yüzeyin yönü.
 struct Y
@@ -213,6 +282,44 @@ renk = lerp(renk, float3(0.013, 0.012, 0.011), saturate(is * 1.25) * lerp(1, 0.5
 float ort = saturate(max(max(cukur, serpme * 0.92), max(toz, is * 0.95))) * Hal.x * smoothstep(1.0, 0.86, l);
 Egim = normalize(float3(-egim * lerp(0.95, 0.55, smoothstep(1.2, 2.6, r)), 1));
 return float4(renk, ort);
+"""
+
+ANIZ = GURULTU + """
+// Yanmış tarla ve üstünde yürüyen kor hattı. Konum: haritanın ortasına göre, cm. Merkez.w: haritanın yarısı, m. Hal: yaşı, alevin yanma süresi, tohum, korun sönmesi.
+// Kul: koyuluk, açık külün payı, yanmadan kalan öbeklerin payı.
+float3 p = Konum * 0.01; float yari = Merkez.w, goze = PD * 0.01;
+float2 d = float2(0.83 * p.x - 0.56 * p.y, 0.56 * p.x + 0.83 * p.y);
+float n0 = f.g(float3(p.xy / 67, Hal.z * 2)), n1 = f.g(float3(d / 8.7, Hal.z * 5)), n2 = f.g(float3(p.xy / 2.4, Hal.z * 9)), n3 = f.g(float3(d / 0.61, Hal.z * 3));
+float2 q = p.xy + (float2(n1, n2) - 0.5) * 1.1 * yari / 64 + (float2(n3, n1) - 0.5) * 0.5;
+float4 m = Varis.SampleLevel(VarisSampler, q / (2 * yari) + 0.5, 0);
+float s = Hal.x - m.x + (n2 - 0.5) * 2.4 + (n3 - 0.5) * 1.2;   // alev geçeli geçen süre
+float yanar = smoothstep(0.40, 0.60, m.y + (n2 - 0.5) * 0.35) * (1 - smoothstep(0.97, 1.0, max(abs(p.x), abs(p.y)) / yari));
+yanar *= 1 - smoothstep(0.40 + 0.004 * goze, 0.9 + 0.012 * goze, abs(p.z - m.z));  // duvarı ve ağacı değil yalnızca yeri boyar
+float n4 = f.g(float3(d / 0.13 + n2, Hal.z * 11)), kalan = smoothstep(0.80, 0.92, n1 * 0.44 + n0 * 0.26 + n2 * 0.14 + n3 * 0.10 + n4 * 0.06 + Kul.z * 0.9) * 0.8;  // kenarı saçaklı, içi yarı yanık
+float gecti = smoothstep(0.0, 1.4, s) * yanar * (1 - kalan);
+float acik = Kul.y * smoothstep(0.44, 0.76, n1 * 0.36 + n0 * 0.24 + n3 * 0.22 + n4 * 0.18) * smoothstep(3, 45, s);
+float3 renk = lerp(lerp(float3(0.0085, 0.0080, 0.0078), float3(0.036, 0.031, 0.027), n2 * n2), float3(0.300, 0.288, 0.270), acik * 0.36);
+float hat = smoothstep(-0.2, 0.7, s) * (1 - smoothstep(0.45 * Hal.y, 1.1 * Hal.y, s)), kor = smoothstep(0.72, 0.90, n4 * 0.62 + n3 * 0.38) * smoothstep(0.48, 0.80, n1 * 0.6 + n2 * 0.4) * exp(-max(s, 0) / Hal.w) * step(0, s);
+float tavan = 11 / max(Uyum, 1e-6);
+Isima = float3(1, 0.24, 0.035) * yanar * (1 - kalan) * (hat * (0.12 + 1.1 * n3 * n3) * min(26000, tavan * 0.55) + kor * min(900, tavan * 0.07));
+return float4(renk, saturate(gecti * Kul.x * (0.84 + 0.22 * n3)));
+"""
+
+ALEV = GURULTU + """
+// Yerden kalkan alev dili. Gen, Boy: eni ve boyu, m; kart ondan büyüktür. Diller yükselir, tepesinden koparak söner.
+float2 u = float2((UV.x - 0.5) * Gen * 1.5, (Dik > 0 ? UV.y : 1 - UV.y) * Boy * 1.55 - 0.12 * Boy);
+float v = 0.7 + 1.9 * sqrt(max(Boy, 0.2)), z = u.y / Boy, e = 0.5 * Gen, kenar = abs(u.x) / e;
+float n1 = f.g(float3(u.x / (2.3 * e), (u.y - v * Yas) / (4.6 * e), Tohum * 7 + Yas * 0.06));
+u.x += (n1 - 0.5) * 1.1 * e * saturate(z * 1.4);
+float n2 = f.g(float3(u.x / (1.05 * e), (u.y - 1.3 * v * Yas) / (3.4 * e), Tohum * 13 + Yas * 0.09));
+u.x += (n2 - 0.5) * 0.35 * e;
+float n3 = f.g(float3(u.x / (0.48 * e), (u.y - 1.6 * v * Yas) / (1.9 * e), Tohum * 23));
+float r = abs(u.x) / e, d = 0.80 - r * r * (0.70 + 0.8 * max(z, 0)) - max(z, 0) * 1.02 + (n1 - 0.5) * 1.35 + (n2 - 0.5) * 0.95 + (n3 - 0.5) * 0.40 * saturate(1.3 - PD / 9000) - 1.3 * (1 - Guc);
+d = min(d, 1) - smoothstep(0.85, 1.48, kenar) * 1.4 - smoothstep(1.10, 1.43, z) * 1.4;
+float a = smoothstep(0.02, 0.26, d) * smoothstep(-0.12, 0.03, z) * saturate((SD - PD) / 45), h = saturate(d * 0.85 + 0.28 * (1 - z));
+float kor = min(Isik, 5.5 / max(Uyum, 1e-6));
+float3 renk = lerp(lerp(float3(1.0, 0.085, 0.004), float3(1.0, 0.26, 0.026), saturate(h * 1.9)), float3(1.0, 0.52, 0.15), saturate(h * 1.9 - 0.9));
+return float4(renk * kor * (0.14 + 1.25 * pow(h, 1.4)) * a, a * (0.25 + 0.55 * h));
 """
 
 SOK = GURULTU + """
@@ -325,6 +432,58 @@ def patlama(m, g):
     g.out(g.code("return S < 0 ? A : 0;", 3, S=on, A=(ana, "Isima")), P.MP_EMISSIVE_COLOR)
 
 
+def sutun(m, g):
+    m.set_editor_property("disable_depth_test", True)  # derinlik ışının üstünde karşılaştırılır
+    orta = g.node("ObjectPositionWS")
+    girdi = {"Px": g.node("Subtract", {"A": g.node("WorldPosition"), "B": orta}), "C": g.node("Subtract", {"A": g.node("CameraPositionWS"), "B": orta}), "SD": g.node("SceneDepth"), **ortak(g, orta)}
+    for ad, deger in {"Yari": (10, 10, 10, 0), "Yer": (0, 0, -8, 0),
+                      "K0": (0, 10, 60, 0.3),      # tür, yaşı, süresi, tohum
+                      "K1": (3, 0, 6, 20),         # rüzgâr, yükselme hızı ve sönme süresi
+                      "K2": (2, 0.2, 1, 0),        # yarıçap, genişleme, yoğunluk, alevin boyu
+                      "K3": (60, 1, 0, 8),         # dağılma süresi, perdenin yönü, sis bombası sayısı; anızda haritanın yarısı ve alevin yanma süresi
+                      "Renk": (0.05, 0.045, 0.04, 1), "Parla": (0, 0, 0, 0),  # alevin parlaklığı (cd/m²), dumanı aydınlatması
+                      }.items():
+        girdi[ad] = (g.vector(ad, deger), "RGBA")
+    girdi["Genis"], girdi["Varis"] = harita(g, "Genis"), harita(g, "Varis")
+    ana = g.code(SUTUN, 1, **girdi)
+    ana.set_editor_property("include_file_paths", ["/SimSensor/SimPlume.ush"])
+    cikislar(ana, Isima=3)
+    on = g.node("TwoSidedSign")  # yalnızca arka yüz: M_Patlama'daki gibi
+    g.out(g.code("return S < 0 ? A : 0;", 1, S=on, A=ana), P.MP_OPACITY)
+    g.out(g.code("return S < 0 ? A : 0;", 3, S=on, A=(ana, "Isima")), P.MP_EMISSIVE_COLOR)
+
+
+def harita(g, ad):
+    """Oyunun yazdığı kare harita (SimField.cpp)."""
+    return g.node("TextureObjectParameter", parameter_name=ad, texture=unreal.load_asset("/Engine/EngineResources/Black"), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+
+
+def aniz(m, g):
+    """Yanan tarlanın yere yansıtılan karası, külü ve korları."""
+    m.set_editor_property("material_domain", unreal.MaterialDomain.MD_DEFERRED_DECAL)
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+    m.set_editor_property("two_sided", False)
+    merkez = g.vector("Merkez", (0, 0, 0, 80))
+    v = g.code(ANIZ, 4, Konum=g.node("Subtract", {"A": g.node("WorldPosition"), "B": (merkez, "RGB")}), Merkez=(merkez, "RGBA"), Hal=(g.vector("Hal", (60, 6, 0.3, 40)), "RGBA"), Kul=(g.vector("Kul", (0.95, 0.5, 0.05, 0)), "RGBA"),
+               PD=g.node("PixelDepth"), Uyum=g.node("EyeAdaptation"), Varis=harita(g, "Varis"), Gurultu=ortak(g, g.node("WorldPosition"))["Gurultu"])
+    cikislar(v, Isima=3)
+    g.out(g.code("return V.rgb;", 3, V=v), P.MP_BASE_COLOR)
+    g.out(g.node("Constant", r=0.97), P.MP_ROUGHNESS)
+    g.out(g.node("Constant", r=0.08), P.MP_SPECULAR)  # is ışığı yansıtmaz
+    g.out(g.code("return V.a;", 1, V=v), P.MP_OPACITY)
+    g.out(v, P.MP_EMISSIVE_COLOR, "Isima")
+
+
+def alev(m, g):
+    edit.set_base_material_usage(m, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, True)
+    tohum, yas, omur, boy, gen, guc, isik = parca(g, 7)
+    v = g.code(ALEV, 4, UV=g.node("TextureCoordinate"), Tohum=tohum, Yas=yas, Omur=omur, Boy=boy, Gen=gen, Guc=guc, Isik=isik, Dik=g.node("ScalarParameter", parameter_name="Dik", default_value=1.0), SD=g.node("SceneDepth"), PD=g.node("PixelDepth"),
+               Uyum=g.node("EyeAdaptation"), Gurultu=ortak(g, g.node("WorldPosition"))["Gurultu"])
+    g.out(g.code("return V.rgb;", 3, V=v), P.MP_EMISSIVE_COLOR)
+    g.out(g.code("return V.a;", 1, V=v), P.MP_OPACITY)
+
+
 def yanik(m, g):
     """Patlayan yerde kalan is ve savrulmuş toprak: yere yansıtılan leke."""
     m.set_editor_property("material_domain", unreal.MaterialDomain.MD_DEFERRED_DECAL)
@@ -372,9 +531,11 @@ def kesek(m, g):
 
 
 def kur():
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Plugins", "SimSensor", "Shaders", "SimBlast.ush"), encoding="utf-8") as d: bicim = d.read()
-    for ad, yap, kod in (("M_Fisek", fisek, FISEK), ("M_Folyo", folyo, FOLYO), ("M_Patlama", patlama, PATLAMA), ("M_DumanHizi", hiz, ""), ("M_Yanik", yanik, YANIK), ("M_Sok", sok, SOK), ("M_Kesek", kesek, KESEK)):
-        ozet = signature(kod, bicim if ad == "M_Patlama" else "", inspect.getsource(yap), inspect.getsource(ortak), inspect.getsource(parca), inspect.getsource(eksen), inspect.getsource(cikislar), repr(sorted(SAYDAM)))
+    bicim = {}
+    for ad, dosya in (("M_Patlama", "SimBlast.ush"), ("M_Sutun", "SimPlume.ush")):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Plugins", "SimSensor", "Shaders", dosya), encoding="utf-8") as d: bicim[ad] = d.read()
+    for ad, yap, kod in (("M_Fisek", fisek, FISEK), ("M_Folyo", folyo, FOLYO), ("M_Patlama", patlama, PATLAMA), ("M_DumanHizi", hiz, ""), ("M_Yanik", yanik, YANIK), ("M_Sok", sok, SOK), ("M_Kesek", kesek, KESEK), ("M_Sutun", sutun, SUTUN), ("M_Aniz", aniz, ANIZ), ("M_AnizAlevi", alev, ALEV)):
+        ozet = signature(kod, bicim.get(ad, ""), inspect.getsource(yap), inspect.getsource(ortak), inspect.getsource(parca), inspect.getsource(eksen), inspect.getsource(cikislar), inspect.getsource(harita), repr(sorted(SAYDAM)))
         if unchanged(f"{MASTERS}/{ad}", ozet): continue
         m, g = malzeme(f"{MASTERS}/{ad}", **SAYDAM)
         yap(m, g)

@@ -3,7 +3,7 @@ import { api, familyOf, field, h, number, segments, select, slug, text, toast } 
 import { minutes, timeline } from './cizelge.js';
 import { bearing, distance, MapView, mgrs, move, Roads } from './harita.js';
 import { site, STARTS } from './sablon.js';
-import { badge, COLORS, put, sidc, WAYPOINT } from './simge.js';
+import { badge, COLORS, EVENTS, put, sidc, WAYPOINT } from './simge.js';
 
 const $ = (id) => document.getElementById(id);
 const S = { file: '', doc: null, dirty: false, region: null, roads: null, types: new Map(), files: [], sel: null, draw: null, track: null, problem: '', undo: [], redo: [], open: false, rate: 0 };
@@ -12,6 +12,18 @@ let map;
 const SIDES = [['mavi', 'Mavi'], ['kirmizi', 'Kırmızı'], ['tarafsiz', 'Tarafsız']];
 const SHAPES = [['kama', 'Kama'], ['kol', 'Arka arkaya'], ['hat', 'Yan yana'], ['kademe_sag', 'Sağ kademe'], ['kademe_sol', 'Sol kademe']];
 const TASKS = { rota: 'Rotayı izle', bolge: 'Bölgede çalış', bekle: 'Bekle', kol: 'Birini izle', kacin: 'Kaçın', kalkis: 'Kalk', inis: 'İn', dur: 'Dur' };
+// Olay türleri. size ve lasts: çekirdeğin (scenario.cpp) olağan boyu ile süresi; sınırlar da oradakilerdir.
+const HAPPENINGS = {
+  yangin: { name: 'Yangın', about: 'Alev ve rüzgârla yatan kara duman', size: [3, 0.5, 20], lasts: 600 },
+  aniz_yangini: { name: 'Anız yangını', about: 'Rüzgârla yürüyen alev hattı, kararan tarla', size: [150, 30, 400], lasts: 600 },
+  patlama: { name: 'Patlama', about: 'Ateş topu, toz ve çukur', size: [8, 0.5, 60] },
+  isaret_dumani: { name: 'İşaret dumanı', about: 'Yer gösteren renkli duman', lasts: 75 },
+  sis_perdesi: { name: 'Sis perdesi', about: 'Arkasını gizleyen beyaz duvar', size: [32, 15, 80], lasts: 60 },
+  aydinlatma: { name: 'Aydınlatma fişeği', about: 'Paraşütle inen gece ışığı', lasts: 55 },
+  toz_hortumu: { name: 'Toz hortumu', about: 'Ovada gezinen toz sütunu', size: [4, 1, 15], lasts: 180 },
+};
+const SMOKES = [['turuncu', 'Turuncu'], ['kirmizi', 'Kırmızı'], ['yesil', 'Yeşil'], ['sari', 'Sarı'], ['mor', 'Mor'], ['beyaz', 'Beyaz']];
+const BLASTS = [['patlayici', 'Patlayıcı'], ['yakit', 'Yakıt'], ['carpma', 'Çarpma']];
 const SKIES = {
   'Açık': { cloud_cover: 0, visibility_m: 45000 },
   'Parçalı': { cloud_cover: 0.4, cloud_base_m: 2200, visibility_m: 35000 },
@@ -94,7 +106,7 @@ async function check() {
 
 /** Çekirdeğin iletisindeki yer, okunur ada çevrilir: "entities[2].tasks[0].route" -> o varlık. */
 function culprit() {
-  const m = /^(entities|routes|areas|formations)\[(\d+)\]/.exec(S.problem);
+  const m = /^(entities|routes|areas|formations|events)\[(\d+)\]/.exec(S.problem);
   return m && list(m[1])[m[2]] ? { kind: m[1], id: list(m[1])[m[2]].id } : null;
 }
 
@@ -110,6 +122,7 @@ async function open(file) {
   try {
     S.doc = file ? await api('senaryo', { ad: file }) : empty();
   } catch (e) { return toast(e.message, true); }
+  for (const x of list('events')) x.id ??= newId('events', 'olay');  // elle yazılan dosyada olmayabilir; seçmek için gerekir
   map.ready = true;
   Object.assign(S, { file, dirty: false, sel: null, draw: null, track: null, open: false, problem: '', undo: [], redo: [] });
   render();
@@ -197,6 +210,13 @@ function addArea(then) {
     if (then) then(id); else S.sel = { kind: 'areas', id };
   }));
 }
+function addEvent(type) {
+  startDraw('point', `${HAPPENINGS[type].name}: haritada yerine tıklayın`, ([p]) => change(() => {
+    const id = newId('events', 'olay');
+    list('events').push({ id, name: HAPPENINGS[type].name, type, at_s: 30, ...point(p) });
+    S.sel = { kind: 'events', id };
+  }));
+}
 function addFormation() {
   const free = list('entities').filter((e) => !formationOf(e.id));
   if (free.length < 2) return toast('Kol için kolda olmayan en az iki varlık gerekir', true);
@@ -254,6 +274,7 @@ function pick(x, y) {
     const { at, fixed } = placeOf(e);
     if (at.lat !== undefined && near(at, 18)) return { kind: 'entities', id: e.id, fixed };
   }
+  for (const x of [...list('events')].reverse()) if (near(geo(x), 14)) return { kind: 'events', id: x.id };
   for (const kind of ['routes', 'areas'])
     for (const item of list(kind)) {
       const p = item.points.map((q) => map.toScreen(q.latitude, q.longitude));
@@ -270,8 +291,8 @@ function pick(x, y) {
 function grab(x, y) {
   if (S.draw) return null;
   const hit = pick(x, y);
-  if (!hit || hit.fixed || (hit.kind !== 'entities' && hit.index === undefined)) return null;
-  const before = JSON.stringify(S.doc), target = hit.kind === 'entities' ? find('entities', hit.id) : find(hit.kind, hit.id).points[hit.index];
+  if (!hit || hit.fixed || (!['entities', 'events'].includes(hit.kind) && hit.index === undefined)) return null;
+  const before = JSON.stringify(S.doc), item = find(hit.kind, hit.id), target = hit.index === undefined ? item : item.points[hit.index];
   const from = point(geo(target));
   return {
     move: (p) => { S.track = null; Object.assign(target, point(p)); },
@@ -344,6 +365,7 @@ function paint(g) {
     else if (on) r.points.forEach((p) => dot(g, p, CONTROL, 4));
     if (on || map.zoom > 11) label(`ROUTE ${nameOf(r)}`, ...map.toScreen(r.points[0].latitude, r.points[0].longitude).map((v, i) => v + [12, -12][i]), CONTROL);
   }
+  for (const x of list('events')) happening(g, x, label);
   if (S.track) paintTracks(g, line);
   for (const e of list('entities')) {
     if (S.track?.now?.[e.id]) continue;
@@ -417,6 +439,41 @@ function entity(g, e, at, heading, values) {
   put(g, codeOf(e), x, y, { direction: (Math.round(heading / 5) * 5 + 360) % 360, ...(named ? { uniqueDesignation: nameOf(e), infoColor: COLORS[e.side] ?? COLORS.tarafsiz } : {}), ...(on ? values : {}) });
 }
 const codeOf = (e) => sidc(typeOf(e).symbol, e.side);
+/** Önizleme oynarken yalnızca o anda süren olay canlı durur. */
+function happening(g, x, label) {
+  const [px, py] = map.toScreen(x.latitude, x.longitude), on = S.sel?.id === x.id, kind = HAPPENINGS[x.type];
+  const since = S.track && (S.track.time - x.at_s) % (x.every_s || Infinity);
+  g.globalAlpha = !S.track || (S.track.time >= x.at_s && since < (x.duration_s ?? kind?.lasts ?? 12)) || on ? 1 : 0.4;
+  if (x.type === 'sis_perdesi') {
+    const r = (x.size_m ?? 32) / map.metersPerPixel, way = ((x.heading_deg || 0) - 90) * Math.PI / 180;
+    g.beginPath();
+    g.arc(px, py, Math.max(r, 16), way - 0.95, way + 0.95);
+    g.lineWidth = Math.max(3, 14 / map.metersPerPixel);
+    g.strokeStyle = 'rgba(255, 255, 255, .75)';
+    g.stroke();
+  }
+  if (x.type === 'aniz_yangini') {
+    // Yakılan çizgi rüzgâra diktir; alev rüzgârın gittiği yana ilerler.
+    const long = (x.size_m ?? 150) / map.metersPerPixel, half = (x.width_m ?? 40) / 2 / map.metersPerPixel;
+    g.save();
+    g.translate(px, py);
+    g.rotate(((S.doc.weather?.wind_from_deg ?? 0) + 180) * Math.PI / 180);
+    g.beginPath();
+    g.moveTo(-half, 0);
+    g.quadraticCurveTo(-half - long * 0.32, -long * 0.7, 0, -long);
+    g.quadraticCurveTo(half + long * 0.32, -long * 0.7, half, 0);
+    g.closePath();
+    g.fillStyle = 'rgba(20, 16, 14, .45)';
+    g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(255, 130, 40, .9)';
+    g.stroke();
+    g.restore();
+  }
+  put(g, EVENTS[x.type] ?? EVENTS.toz_hortumu, px, py, { size: on ? 28 : 21 });
+  if (on || map.zoom > 12 || x.type === 'aydinlatma') label(`${nameOf(x)} ${minutes(x.at_s)}`, px + (on ? 25 : 19), py + 4, '#ffff80');
+  g.globalAlpha = 1;
+}
 
 // --- Önizleme ---
 
@@ -514,6 +571,7 @@ function renderTools() {
     h('button', { class: d === 'route' ? 'on' : '', onclick: () => addRoute(null) }, '+ Rota'),
     h('button', { class: d === 'area' ? 'on' : '', onclick: () => addArea() }, '+ Bölge'),
     h('button', { onclick: addFormation }, '+ Kol'),
+    h('button', { class: S.sel?.kind === 'happenings' ? 'on' : '', onclick: () => { S.draw = null; S.sel = { kind: 'happenings' }; render(); } }, '+ Olay'),
     h('button', { class: d === 'measure' ? 'on' : '', title: 'Uzaklık ve yön', onclick: () => (d === 'measure' ? endDraw(false) : startDraw('measure', 'Ölçülecek noktalara tıklayın', () => {})) }, 'Ölç'));
 }
 function renderHint() {
@@ -563,7 +621,7 @@ function renderLeft() {
   const bad = culprit();
   const row = (kind, x, mark, side) => h('div', { class: 'row' + (S.sel?.id === x.id ? ' on' : '') + (bad?.id === x.id ? ' bad' : ''), tabindex: 0, role: 'button',
     onkeydown: (e) => { if (e.key === 'Enter') e.currentTarget.click(); },
-    ondblclick: () => { const p = kind === 'entities' ? [placeOf(x).at] : kind === 'formations' ? x.members.map((m) => placeOf(find('entities', m)).at) : x.points.map(geo); map.show(p); },
+    ondblclick: () => { const p = kind === 'entities' ? [placeOf(x).at] : kind === 'formations' ? x.members.map((m) => placeOf(find('entities', m)).at) : kind === 'events' ? [geo(x)] : x.points.map(geo); map.show(p); },
     onclick: () => { S.sel = { kind, id: x.id }; render(); } }, mark, h('span', { class: 'grow' }, nameOf(x)), h('small', {}, side));
   const section = (title, kind, add, hint, mark, side) => [h('h2', {}, title, h('button', { class: 'quiet', onclick: add, 'aria-label': title + ' ekle' }, '+ Ekle')),
     list(kind).length ? list(kind).map((x) => row(kind, x, mark(x), side(x))) : h('div', { class: 'note' }, hint)];
@@ -579,11 +637,12 @@ function renderLeft() {
     ...section('Varlıklar', 'entities', () => { S.sel = { kind: 'catalog' }; render(); }, 'Uçak, araç veya kişi ekleyin.', (e) => badge(codeOf(e)), (e) => typeOf(e).name).flat(),
     ...section('Rotalar', 'routes', () => addRoute(null), 'Varlığı seçip "Rota çiz" demek de olur.', () => box(CONTROL), (r) => `${r.points.length} nokta`).flat(),
     ...section('Bölgeler', 'areas', () => addArea(), 'Görev veya hava bölgesi.', (a) => box(zoned(a) ? '#b9cbe2' : CONTROL), () => '').flat(),
-    ...section('Kollar', 'formations', addFormation, 'Birlikte giden varlıklar.', () => box('#c9a4ff'), (f) => `${f.members.length} varlık`).flat());
+    ...section('Kollar', 'formations', addFormation, 'Birlikte giden varlıklar.', () => box('#c9a4ff'), (f) => `${f.members.length} varlık`).flat(),
+    ...section('Olaylar', 'events', () => { S.sel = { kind: 'happenings' }; render(); }, 'Yangın, duman, sis perdesi, patlama.', (x) => badge(EVENTS[x.type] ?? EVENTS.toz_hortumu), (x) => minutes(x.at_s)).flat());
   $('left').scrollTop = top;
 }
 
-const PANELS = { entities: entityPanel, routes: routePanel, areas: areaPanel, formations: formationPanel, weather: weatherPanel, catalog: catalogPanel };
+const PANELS = { entities: entityPanel, routes: routePanel, areas: areaPanel, formations: formationPanel, events: eventPanel, happenings: happeningsPanel, weather: weatherPanel, catalog: catalogPanel };
 function renderRight() {
   const sel = S.sel, item = sel?.id ? find(sel.kind, sel.id) : null, top = renderRight.for === JSON.stringify(sel) ? $('right').scrollTop : 0;
   if (sel?.id && !item) S.sel = null;
@@ -750,6 +809,25 @@ function formationPanel(f) {
     h('div', { class: 'acts' }, free.length ? addMenu('+ Üye', free.map((e) => [e.id, nameOf(e)]), (id) => change(() => f.members.push(id))) : null, removeButton('formations', f, 'Kolu dağıt'))];
 }
 
+function happeningsPanel() {
+  return [h('h2', {}, 'Olay ekle'), Object.entries(HAPPENINGS).map(([type, x]) => h('button', { class: 'start', onclick: () => addEvent(type) }, h('b', {}, x.name), h('small', {}, x.about)))];
+}
+function eventPanel(x) {
+  const kind = HAPPENINGS[x.type], high = x.type === 'aydinlatma' ? '450' : '0';
+  if (!kind) return [h('h2', {}, 'Olay'), h('div', { class: 'note' }, `Bilinmeyen tür: ${x.type}`), h('div', { class: 'acts' }, removeButton('events', x))];
+  return [h('h2', {}, kind.name), field('Ad', text(x.name, (v) => change(() => set(x, 'name', v)))),
+    field('Başlar', number(x.at_s, (v) => change(() => { x.at_s = v ?? 0; }), { unit: 's', min: 0, max: 36000 })),
+    kind.lasts ? field('Sürer', number(x.duration_s, setter(x, 'duration_s'), { unit: 's', min: 1, max: 36000, hint: String(kind.lasts) })) : null,
+    field('Yinelenir', number(x.every_s, setter(x, 'every_s'), { unit: 's', min: 0, max: 36000, hint: 'bir kez' })),
+    x.type === 'patlama' ? field('Türü', select(x.kind || 'patlayici', BLASTS, setter(x, 'kind'))) : null,
+    x.type === 'isaret_dumani' ? field('Renk', select(x.color || 'turuncu', SMOKES, setter(x, 'color'))) : null,
+    kind.size ? field(x.type === 'aniz_yangini' ? 'İlerler' : 'Boy', number(x.size_m, setter(x, 'size_m'), { unit: 'm', min: kind.size[1], max: kind.size[2], hint: String(kind.size[0]) })) : null,
+    x.type === 'aniz_yangini' ? field('Yakılan çizgi', number(x.width_m, setter(x, 'width_m'), { unit: 'm', min: 0, max: 200, hint: '40' })) : null,
+    x.type === 'aniz_yangini' ? field('Hızı', number(x.speed_mps, setter(x, 'speed_mps'), { unit: 'm/s', min: 0, max: 5, hint: 'rüzgâra göre' })) : null,
+    x.type === 'sis_perdesi' ? field('Baktığı yön', number(x.heading_deg ?? 0, setter(x, 'heading_deg'), { unit: '°', min: 0, max: 360 })) : null,
+    ['aydinlatma', 'patlama'].includes(x.type) ? field('Yerden', number(x.height_m, setter(x, 'height_m'), { unit: 'm', min: 0, max: 5000, hint: high })) : null,
+    h('div', { class: 'note' }, 'Yeri haritada tutulup taşınır; duman rüzgârla gider.'), h('div', { class: 'acts' }, removeButton('events', x))];
+}
 function skyName(w) {
   if (w.thunder && w.rain) return 'Fırtına';
   if (w.rain) return 'Yağmur';

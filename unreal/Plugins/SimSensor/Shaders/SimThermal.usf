@@ -4,6 +4,7 @@
 #include "/Engine/Private/DeferredShadingCommon.ush"
 #include "SimSensorCommon.ush"
 #include "SimBlast.ush"
+#include "SimPlume.ush"
 
 Texture2D Color;
 float2 ColorSize;  // 1 / dokunun boyu
@@ -15,8 +16,15 @@ StructuredBuffer<float4> Sources;   // kaynak başına 2: ucu, yarıçap | ötek
 StructuredBuffer<float4> Plumes;    // egzoz başına 3: çıkış, yarıçap | yön, boy | artış, hız, tohum
 StructuredBuffer<float4> Fires;     // yanan parça başına 3: ucu, yarıçap | öteki ucu, yarıçap | artışlar, örtme payları (eksi: mercek pusu)
 StructuredBuffer<float4> Blasts;    // patlama başına 11: kutunun ortası | SimBlast.ush'un sekiz değeri | is, toz, ateş | artışlar
+StructuredBuffer<float4> Smokes;    // duman başına 8: kutunun ortası | SimPlume.ush'un altı değeri | kaynaktaki artış, örtme payı
 StructuredBuffer<float4> Scars;     // ısınmış yer başına 2: yeri, yarıçap | artış, tohum
 Texture3D BlastNoise;
+Texture2D FieldMap;     // yanan tarla: varış anı, yakıt, kot
+Texture2D FieldWide;    // yumuşak varış anı, kot, hattın hızı
+SamplerState FieldSampler;
+float3 FieldMiddle;
+float4 FieldShape;      // yarısı (m; 0: yok), yaşı, alevin yanma süresi
+float4 FieldHeat;       // hattın ve yerin sıcaklık artışı, soğuma süresi
 SamplerState BlastSampler;
 float3 AirPlace;
 float3 North;
@@ -40,6 +48,7 @@ int SharedTo;
 int PlumeCount;
 int FireCount;
 int BlastCount;
+int SmokeCount;
 int ScarCount;
 int bNight;
 
@@ -237,6 +246,50 @@ float AddBlasts(float3 Eye, float3 Way, float Far, float Light, float2 Pixel)
 	return Light;
 }
 
+// Süren duman: yangının sütunu dibinde kızgın, birkaç saniye sonra hava sıcaklığındadır; is bu bantta yarı saydam kalır.
+float AddSmokes(float3 Eye, float3 Way, float Far, float Light, float2 Pixel)
+{
+	for (int I = 0; I < SmokeCount; ++I)
+	{
+		const int At = I * 8;
+		const float3 Spot = Smokes[At + 2].xyz;
+		const float2 Warm = Smokes[At + 7].xy;
+		FSimPlume F;
+		F.tex = BlastNoise;
+		F.smp = BlastSampler;
+		F.varis = FieldMap;
+		F.genis = FieldWide;
+		F.hsmp = FieldSampler;
+		F.kur(Smokes[At + 3], Smokes[At + 4], Smokes[At + 5], Smokes[At + 6]);
+		const float3 From = (Eye - Smokes[At].xyz) * 0.01 - Spot;
+		float T0, T1;
+		if (!F.kutu(From, Way, Far * 0.01, -Spot, Smokes[At + 1].xyz, T0, T1)) continue;
+		const float Air = AirAt(HeightOf(Smokes[At].xyz + Spot * 100.0)), Start = T0, Jitter = InterleavedGradientNoise(Pixel, View.StateFrameIndexMod8);
+		float Clear = 1, Sum = 0, T = T0;
+		bool bIn = false;
+		for (int K = 0; K < 60 && Clear > 0.03 && T < T1; ++K)
+		{
+			const float3 P = From + Way * T;
+			const FSimPlumePoint Y = F.yer(P);
+			float Size = F.tur == 3 ? max(Y.r * 0.30, 0.012 * T) : Y.r * 0.22 * (1 + 0.0012 * T);
+			if (Y.uz > 0.05 * Y.r) { T += max(Y.uz * 0.82, 0.10 * Y.r); bIn = false; continue; }
+			if (!bIn) { T += Jitter * Size; bIn = true; continue; }
+			const float2 Flame = F.ates(P, Y.t);
+			Size = F.adim(P.z, Size, 0.16 * F.r0);
+			T += Size;
+			float D;
+			const float Smoke = Y.pay > 0.002 ? Warm.y * F.duman(Y, 0, 1, D) : 0, Burns = 1.6 / max(F.r0, 0.5) * Flame.x, Both = Smoke + Burns;
+			if (Both < 1e-4) continue;
+			const float Take = 1 - exp(-Both * Size), Kelvin = Air - 0.0065 * P.z + Warm.x * F.isi(Y.t) * saturate(1.15 - 0.55 * dot(Y.o, Y.o));
+			Sum += Clear * Take * (Smoke * Radiance(Kelvin) + Burns * (Radiance(Air + 260) + 620.0 * pow(Flame.y, 1.5))) / Both;
+			Clear *= 1 - Take;
+		}
+		const float Reach = exp(-Fade * Start * 1e-3 * exp(-max(CameraHeight, 0.0) / 3000.0));
+		Light = Light * Clear + lerp(Radiance(Air) * (1 - Clear), Sum, Reach);
+	}
+	return Light;
+}
+
 // Yanan parçalar ve arkalarındaki sıcak duman. Uzakta bir dedektör gözünden küçüktür: ışıması göze yayılır, yine de parlak bir nokta kalır.
 float AddFires(float3 Eye, float3 Way, float Far, float Light)
 {
@@ -352,7 +405,7 @@ float4 ThermalPS(float4 SvPosition : SV_POSITION) : SV_Target0
 		Light = lerp(SkyBase, Base, max(Cover * exp(-0.12 / (max(Rise, 0) + 0.05)), Cloud > 0.9 ? 0.9 * (1 - exp(-6 * max(Rise, 0) - 0.4)) : 0));
 		Light += smoothstep(0.999978, 0.999990, Sunward) * 9000.0 * saturate(SunBand);
 		Light = AddPlumes(Eye, Way, 1e9, Light, SvPosition.xy);
-		Light = AddFires(Eye, Way, 1e9, AddBlasts(Eye, Way, 1e9, Light, SvPosition.xy));
+		Light = AddFires(Eye, Way, 1e9, AddBlasts(Eye, Way, 1e9, AddSmokes(Eye, Way, 1e9, Light, SvPosition.xy), SvPosition.xy));
 		return float4(Dither(Encode(Apparent(Light)), uint2(SvPosition.xy), View.StateFrameIndex), 1);
 	}
 
@@ -497,6 +550,17 @@ float4 ThermalPS(float4 SvPosition : SV_POSITION) : SV_Target0
 			const float Near = dot(To, To);
 			if (Near < 4) H.Kelvin += Scars[K * 2 + 1].x * exp(-2.2 * Near) * (0.35 + 1.3 * Noise(World * 0.9 + Scars[K * 2 + 1].y * 50));
 		}
+	if (Number == 0 && FieldShape.x > 0)
+	{
+		const float3 F = (P - FieldMiddle) * 0.01;
+		const float Rough = Noise(World * 0.55 + 3.0), Fine = Noise(World * 1.9 + 11.0);
+		const float2 U = (F.xy + (float2(Rough, Fine) - 0.5) * 1.6) / (2 * FieldShape.x) + 0.5;
+		const float4 M = FieldMap.SampleLevel(FieldSampler, U, 0);
+		const float Past = FieldShape.y - M.x + (Fine - 0.5) * 2.0;
+		// Alev geçen yer: önce kor, sonra dakikalarca ılık kalan kara toprak.
+		if (Past > 0 && M.y > 0.5 && all(abs(U - 0.5) < 0.5) && abs(F.z - M.z) < 1.2)
+			H.Kelvin += FieldHeat.x * exp(-Past / (0.7 * FieldShape.z)) * (0.35 + 1.1 * Fine) + FieldHeat.y * (0.75 * exp(-Past / FieldHeat.z) + 0.25 * exp(-Past / (FieldHeat.z * 8))) * (0.30 + 1.3 * Rough * Fine + 0.25 * Rough);
+	}
 	// Yanan lamba ve ışıklı tabela gece kendi ısısıyla seçilir.
 	if (SunLux < 1 && G.ShadingModelID == SHADINGMODELID_UNLIT) H.Kelvin += 26.0 * smoothstep(80.0, 3000.0, SeenLight);
 
@@ -517,7 +581,7 @@ float4 ThermalPS(float4 SvPosition : SV_POSITION) : SV_Target0
 	const float Reach = exp(-Fade * Distance * 1e-5 * Thin);
 	Light = lerp(Radiance(AirAt(0.5 * (Height + CameraHeight))), Light, Reach);
 	Light = AddPlumes(Eye, Way, Distance, Light, SvPosition.xy);
-	Light = AddFires(Eye, Way, Distance, AddBlasts(Eye, Way, Distance, Light, SvPosition.xy));
+	Light = AddFires(Eye, Way, Distance, AddBlasts(Eye, Way, Distance, AddSmokes(Eye, Way, Distance, Light, SvPosition.xy), SvPosition.xy));
 	return float4(Dither(Encode(Apparent(Light)), uint2(SvPosition.xy), View.StateFrameIndex), 1);
 }
 

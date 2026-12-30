@@ -13,6 +13,7 @@
 #include "SimCoreBridge.h"
 #include "SimEntity.h"
 #include "SimPyro.h"
+#include "SimSmoke.h"
 
 DEFINE_LOG_CATEGORY(LogSimCore);
 IMPLEMENT_MODULE(FDefaultModuleImpl, SimCoreUnreal);
@@ -53,6 +54,36 @@ namespace
 		Sim->GetState()->World->Explode(ToCore(FVector(FCString::Atod(*Args[2]), FCString::Atod(*Args[3]), FCString::Atod(*Args[4])) * 100), FMath::Clamp(FCString::Atod(*Args[1]), 0.5, 60.0), Kind);
 	}));
 
+	// sim.etki yangin 4 120 0 0 600: tür, boy (m), x y z (m, sahnenin ekseninde), süre (s), işaret dumanında renk (0-1 üç sayı)
+	FAutoConsoleCommandWithWorldAndArgs CmdEffect(TEXT("sim.etki"), TEXT("yangin, isaret, perde, aydinlatma, hortum veya aniz; boy (m); x y z (m, sahnenin ekseninde); süre (s); renk (0-1, üç sayı), anızda ateşlenen çizgi (m) ve hız (m/s). sil: hepsini kaldırır."), FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		const auto* Sim = World ? World->GetSubsystem<USimWorldSubsystem>() : nullptr;
+		if (!Sim || !Sim->GetState() || Args.IsEmpty()) return;
+		if (Args[0] == TEXT("sil"))
+		{
+			Sim->GetState()->World->ClearEffects();
+			return Sim->GetSmoke()->Clear();
+		}
+		const int32 Kind = TArray<FString>{TEXT("yangin"), TEXT("isaret"), TEXT("perde"), TEXT("aydinlatma"), TEXT("hortum"), TEXT("aniz")}.Find(Args[0]);
+		if (Kind == INDEX_NONE || Args.Num() < 5) return;
+		const auto Number = [&](int32 I, double Default) { return Args.IsValidIndex(I) ? FCString::Atod(*Args[I]) : Default; };
+		simcore::Effect E;
+		E.kind = static_cast<simcore::Effect::Kind>(Kind);
+		const bool bField = E.kind == simcore::Effect::Kind::Field;
+		E.size = FMath::Clamp(Number(1, 3), 0.2, bField ? 400.0 : 80.0);
+		E.position = ToCore(FVector(Number(2, 0), Number(3, 0), Number(4, 0)) * 100);
+		E.duration = FMath::Clamp(Number(5, 120), 1.0, 1e5);
+		if (bField) E.width = FMath::Clamp(Number(6, 40), 0.0, 200.0), E.speed = FMath::Clamp(Number(7, 0), 0.0, 5.0);
+		else E.color = {Number(6, 0.95), Number(7, 0.3), Number(8, 0.03)};
+		Sim->GetState()->World->Begin(E);
+	}));
+
+	FAutoConsoleCommandWithWorldAndArgs CmdWind(TEXT("sim.ruzgar"), TEXT("senaryosuz sahnede rüzgârın estiği yön: ileri ve sağa hızı, m/s"), FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		const auto* Sim = World ? World->GetSubsystem<USimWorldSubsystem>() : nullptr;
+		if (Sim && Sim->GetState() && !Sim->GetState()->Run && Args.Num() >= 2) Sim->GetState()->World->SetWind({FMath::Clamp(FCString::Atod(*Args[0]), -40.0, 40.0), -FMath::Clamp(FCString::Atod(*Args[1]), -40.0, 40.0), 0});
+	}));
+
 	int32 Threads() { return FMath::Clamp(FPlatformMisc::NumberOfCores() - 2, 1, 8); }
 }
 
@@ -65,6 +96,7 @@ void USimWorldSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	Pyro = MakePimpl<FSimPyro>();
+	Smoke = MakePimpl<FSimSmoke>();
 	const FString Data = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../sim-core/data"));
 	// Model düzenleyicinin yazdıkları ayrı köktedir; hazır türlerin üstüne yazamazlar.
 	const FString Own = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../models"));
@@ -89,6 +121,7 @@ void USimWorldSubsystem::Deinitialize()
 {
 	Entities.Empty();
 	Pyro.Reset();
+	Smoke.Reset();
 	State.Reset();
 	Super::Deinitialize();
 }
@@ -150,7 +183,9 @@ void USimWorldSubsystem::Tick(float DeltaTime)
 	TRACE_CPUPROFILER_EVENT_SCOPE(SimVisuals);
 	const double Alpha = Pending / simcore::World::kStep;
 	for (ASimEntity* Entity : Entities) Entity->ApplyVisual(Alpha);
-	Pyro->Update(*GetWorld(), *State, Alpha, bHeld ? 0 : DeltaTime * Rate, FMath::Clamp((2 - GetSunHeight()) / 8, 0.0, 1.0));
+	const double Flow = bHeld ? 0 : DeltaTime * Rate, Dark = FMath::Clamp((2 - GetSunHeight()) / 8, 0.0, 1.0);
+	Pyro->Update(*GetWorld(), *State, Alpha, Flow, Dark);
+	Smoke->Update(*GetWorld(), *State, Alpha, Flow, Dark);
 	if (CVarSolids.GetValueOnGameThread() != 0) DrawSolids(*GetWorld(), *State);
 }
 
@@ -231,6 +266,7 @@ FString USimWorldSubsystem::LoadScenario(const FString& File, const FSimGlobe& G
 		New->World->SetThreads(Threads());
 		New->Globe = Globe;
 		Pyro->Clear(nullptr);
+		Smoke->Clear();
 		if (Globe.Bare) Globe.Bare(0, 0, 0);
 		State = MoveTemp(New);
 		RegionDir = Region;
@@ -423,6 +459,7 @@ FVector USimWorldSubsystem::OnGround(const FVector& Location, double Above) cons
 void USimWorldSubsystem::AddHeat(FSimSensorFrame& Frame) const
 {
 	if (State && Pyro) Pyro->AddHeat(Frame);
+	if (State && Smoke) Smoke->AddHeat(Frame);
 }
 
 FTransform USimWorldSubsystem::Place(const FVector& Location, double Heading) const

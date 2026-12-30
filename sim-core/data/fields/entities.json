@@ -61,9 +61,9 @@
       }
     },
     "decoys": {
-      "type": "list", "key": "name", "doc": "Aldatıcı atıcıları; her biri aynı adlı kumandadır, değeri kaç dizi atılacağıdır. Kalan <ad>_left, atılan <ad>_fired olarak yayınlanır. Yalnızca uçarken atar",
+      "type": "list", "key": "name", "doc": "Aldatıcı atıcıları; her biri aynı adlı kumandadır, değeri kaç dizi atılacağıdır. Kalan <ad>_left, atılan <ad>_fired olarak yayınlanır. Fişek ve folyo yalnızca uçarken atılır",
       "fields": {
-        "name": { "type": "text", "options": ["flare", "chaff"], "required": true, "doc": "flare ışıldak fişeği, chaff folyo" },
+        "name": { "type": "text", "options": ["flare", "chaff", "smoke"], "required": true, "doc": "flare ışıldak fişeği, chaff folyo, smoke sis bombası" },
         "count": { "type": "number", "min": 0, "max": 1000, "required": true, "doc": "Dolu atıcıdaki sayı" },
         "salvo": { "type": "number", "min": 1, "max": 100, "default": 4, "doc": "Bir dizide atılan" },
         "together": { "type": "number", "min": 1, "max": 8, "default": 2, "doc": "Aynı anda çıkan" },

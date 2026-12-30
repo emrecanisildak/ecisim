@@ -1,6 +1,7 @@
 // Unreal içindeki denemeler: çekirdek burada da aynı sonucu veriyor mu, model paketi doğru izliyor mu?
 // Fizik doğruluğu sim-core/tests içinde, Unreal olmadan sınanır.
 #include "Camera/PlayerCameraManager.h"
+#include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PoseableMeshComponent.h"
@@ -11,6 +12,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/Paths.h"
+#include "UObject/UObjectIterator.h"
 #include "../SimDemo.h"
 #include "SimEntity.h"
 #include "SimSensor.h"
@@ -655,6 +657,129 @@ bool FSimDecoysTest::RunTest(const FString&)
 	if (!TestNotNull(TEXT("bulut durur"), Fuel(Late))) return false;
 	TestTrue(TEXT("ateş söner, bulut soğur ve yükselir"), Fuel(Late)->Fire == 0 && Fuel(Late)->SootRise < 0.4f * Fuel(Early)->SootRise && Fuel(Late)->Top.Z > Fuel(Early)->Top.Z + 10);
 	TestTrue(TEXT("iz yavaş soğur"), Late.Scars[0].Rise > 0.5f * Early.Scars[0].Rise && Late.Scars[0].Rise < Early.Scars[0].Rise);
+	return true;
+}
+
+// Süren etkiler: görünen duman ile ısı kamerasına giden aynı listedir.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimSmokeTest, "EciSim.YanginDumaniVeSisPerdesi", Flags)
+bool FSimSmokeTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Tank = Test.Spawn(TEXT("altay"));
+	if (!TestNotNull(TEXT("altay"), Tank)) return false;
+	const auto Follow = [&](double Seconds)
+	{
+		for (double T = 0; T < Seconds; T += 0.1)
+		{
+			Test.Watch(*Tank, FVector(-3000, 0, 600));
+			Test.Run(0.1);
+		}
+	};
+	const auto Heat = [&]
+	{
+		FSimSensorFrame Frame;
+		Test.Sim->AddHeat(Frame);
+		return Frame;
+	};
+	Follow(0.3);
+	TestEqual(TEXT("başta duman yok"), Heat().Smokes.Num(), 0);
+	TestTrue(TEXT("sis bombası yerde atılır"), Tank->Send(TEXT("smoke"), 1).IsEmpty());
+	Follow(1);
+	TestEqual(TEXT("bombalar inmeden perde yok"), Heat().Smokes.Num(), 0);
+	Follow(4);
+	const TArray<FSimHeatPlumeCloud> Screen = Heat().Smokes;
+	if (!TestEqual(TEXT("bir dizi, bir perde"), Screen.Num(), 1)) return false;
+	const FVector Ahead = Tank->GetActorTransform().InverseTransformPosition(Screen[0].Middle);
+	AddInfo(FString::Printf(TEXT("perdenin ortası %s cm, yarısı %.0f x %.0f x %.0f m"), *Ahead.ToCompactString(), Screen[0].Half.X, Screen[0].Half.Y, Screen[0].Half.Z));
+	TestTrue(TEXT("perde soğuktur ve namlunun önünü kapatır"), Screen[0].Rise < 5 && Screen[0].Half.Y > 25 && Ahead.X + Screen[0].Half.X * 100 > 3000);
+
+	const FVector Place = Tank->GetActorLocation() / 100;
+	GEngine->Exec(Test.World, *FString::Printf(TEXT("sim.etki yangin 3 %.0f %.0f 0 6"), Place.X + 60, Place.Y));
+	Follow(5);
+	const FSimSensorFrame Fire = Heat();
+	const auto Hot = [](const FSimSensorFrame& Frame) { return Frame.Smokes.FindByPredicate([](const FSimHeatPlumeCloud& P) { return P.Rise > 100; }); };
+	if (!TestNotNull(TEXT("yangın görünür"), Hot(Fire))) return false;
+	TestEqual(TEXT("yanan yer ısınır"), Fire.Scars.Num(), 1);
+	Follow(20);
+	const FSimSensorFrame Out = Heat();
+	if (!TestNotNull(TEXT("sönen yangının dumanı havada kalır"), Hot(Out))) return false;
+	TestTrue(TEXT("duman yükselerek uzaklaşır"), Hot(Out)->Middle.Z - Hot(Out)->Half.Z * 100 > Place.Z * 100 + 300);
+	GEngine->Exec(Test.World, TEXT("sim.etki sil"));
+	Follow(0.2);
+	TestEqual(TEXT("silince hiçbiri kalmaz"), Heat().Smokes.Num() + Heat().Scars.Num(), 0);
+	return true;
+}
+
+// Alevin görünen hattı, yanık yer ve ısı kamerası aynı varış haritasını okur.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimFieldTest, "EciSim.AnizYangini", Flags)
+bool FSimFieldTest::RunTest(const FString&)
+{
+	const FSimTestWorld Test;
+	ASimEntity* Tank = Test.Spawn(TEXT("altay"));
+	if (!TestNotNull(TEXT("altay"), Tank)) return false;
+	const auto Follow = [&](double Seconds)
+	{
+		for (double T = 0; T < Seconds; T += 0.1)
+		{
+			Test.Watch(*Tank, FVector(-3000, 0, 600));
+			Test.Run(0.1);
+		}
+	};
+	const auto Heat = [&]
+	{
+		FSimSensorFrame Frame;
+		Test.Sim->AddHeat(Frame);
+		return Frame;
+	};
+	const FVector Place = Tank->GetActorLocation(), Lit = Place + FVector(4000, 0, 0);
+	// Çizilen alev dilleri: kaç tane ve ateşin verildiği yerden en çok ne kadar uzakta, m.
+	const auto Tongues = [&]
+	{
+		TPair<int32, double> Out(0, 0);
+		for (TObjectIterator<UInstancedStaticMeshComponent> It; It; ++It)
+		{
+			if (It->GetWorld() != Test.World || !It->IsRegistered() || !It->IsVisible() || !It->GetMaterial(0) || It->GetMaterial(0)->GetBaseMaterial()->GetName() != TEXT("M_AnizAlevi")) continue;
+			for (int32 I = 0; I < It->GetInstanceCount(); ++I)
+			{
+				FTransform At;
+				It->GetInstanceTransform(I, At, true);
+				if (At.GetScale3D().Y < 0.05) continue;  // boş yer ya da ısınma kartı
+				++Out.Key;
+				Out.Value = FMath::Max(Out.Value, FVector::Dist2D(At.GetLocation(), Lit) / 100);
+			}
+		}
+		return Out;
+	};
+	const auto Burnt = [&]
+	{
+		int32 Count = 0;
+		for (TObjectIterator<UDecalComponent> It; It; ++It)
+			Count += It->GetWorld() == Test.World && It->IsRegistered() && It->IsVisible() && It->GetDecalMaterial() && It->GetDecalMaterial()->GetBaseMaterial()->GetName() == TEXT("M_Aniz");
+		return Count;
+	};
+	const auto Burn = [&](double Wind, double Seconds)
+	{
+		GEngine->Exec(Test.World, TEXT("sim.etki sil"));
+		GEngine->Exec(Test.World, *FString::Printf(TEXT("sim.ruzgar %.1f 0"), Wind));
+		Follow(0.3);
+		GEngine->Exec(Test.World, *FString::Printf(TEXT("sim.etki aniz 60 %.0f %.0f 0 %.0f 10"), Lit.X / 100, Lit.Y / 100, Seconds));
+		Follow(20);
+		return Tongues();
+	};
+	const auto Calm = Burn(1, 60), Windy = Burn(7, 30);
+	AddInfo(FString::Printf(TEXT("20 s sonra: 1 m/s rüzgârda %d alev dili, en uzağı %.1f m; 7 m/s rüzgârda %d, %.1f m"), Calm.Key, Calm.Value, Windy.Key, Windy.Value));
+	TestTrue(TEXT("hat boyunca alev vardır"), Calm.Key > 5 && Windy.Key > 5);
+	TestTrue(TEXT("rüzgârda hızlı ilerler"), Windy.Value > 1.5 * Calm.Value);
+	TestEqual(TEXT("yalnız bir tarla yanıktır"), Burnt(), 1);
+	const FSimSensorFrame Early = Heat();
+	TestTrue(TEXT("ısı kamerası yanan yeri ve dumanı görür"), Early.Field.Front > 100 && Early.Field.Ground > 10 && Early.Smokes.Num() == 1);
+	Follow(20);
+	TestEqual(TEXT("süre dolunca alev söner"), Tongues().Key, 0);
+	TestEqual(TEXT("kararan yer kalır"), Burnt(), 1);
+	TestTrue(TEXT("yanık yer bir süre ılık kalır"), Heat().Field.Ground > 10);
+	GEngine->Exec(Test.World, TEXT("sim.etki sil"));
+	Follow(0.2);
+	TestTrue(TEXT("silince hiçbiri kalmaz"), Burnt() == 0 && Heat().Field.Ground == 0);
 	return true;
 }
 

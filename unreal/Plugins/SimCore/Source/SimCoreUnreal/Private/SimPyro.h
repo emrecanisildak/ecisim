@@ -22,6 +22,8 @@ public:
 	};
 	void Flare(const FLaunch& From);
 	void Chaff(const FLaunch& From);
+	/** Havandan atılan sis bombası: Flight saniye sonra yere iner. Açtığı bulut SimSmoke.cpp içindedir. */
+	void Canister(const FLaunch& From, double Flight);
 	/** Uçağın arkasında dönen hava dumanı ve folyoyu kıvırır. Span: kanat açıklığı, cm; Power: dönen havanın gücü, cm²/s. */
 	void Trace(uint32 Owner, const FVector& At, const FVector& Right, const FVector& Up, double Span, double Power);
 	/** Alpha: çekirdeğin son iki adımı arasındaki yer; Flow: bu karede geçen simülasyon süresi, s; Dark: 0 gündüz, 1 gece. */
@@ -43,7 +45,7 @@ private:
 	};
 	struct FBody  // yanan veya savrulan parça, arkasında dumanıyla
 	{
-		FVector At, Velocity, Wind, Drift = FVector::ZeroVector;
+		FVector At, Velocity, Wind, Drift = FVector::ZeroVector, Held = FVector::ZeroVector;  // Held: Lantern'in bu karedeki yeri
 		double Floor = 0, Slow = 0;   // Slow: havanın yavaşlatması, 1/cm
 		double Age = 0, Burn = 4;     // s
 		double Candela = 0, Glow = 0;
@@ -51,6 +53,7 @@ private:
 		double Along = 0, Seed = 0, Tidied = 0;
 		uint32 Owner = 0;
 		bool bFlare = true;
+		uint32 Lantern = 0;  // paraşütlü aydınlatma fişeği: çekirdekteki sırası; yerini her karede çekirdek verir
 		TArray<FPoint> Points;
 	};
 	struct FPuff
@@ -91,12 +94,13 @@ private:
 		UDecalComponent* Mark = nullptr;
 		UInstancedStaticMeshComponent* Clods = nullptr;
 	};
-	struct FLit { FVector At; double Candela, Range; FLinearColor Color; };
+	struct FLit { FVector At; double Candela, Range; FLinearColor Color; bool bSky = false; };
 
 	bool Prepare(UWorld& World);
 	FVector Turn(uint32 Owner, const FVector& At) const;  // dönen havanın hızı, cm/s
 	void Step(FBody& Body, double Flow, double EyeDistance);
 	void Start(const FSimWorldState& State, double Now);
+	void Hang(const FSimWorldState& State, double Now, double Alpha);  // aydınlatma fişekleri
 	void Strike(const FBlast& Blast, const TFunction<double(double, double)>& Level);  // yere vuran cephe: toz, çukur, savrulan toprak
 	void DrawDust(double Flow, const FVector& Eye, TArray<FSimSprite>& Out);
 	void DrawWave(int32 Slot, const FBlast& Blast, double Age);
@@ -112,6 +116,7 @@ private:
 	FSimSprites Smoke, Halos, Foil;
 	TArray<UStaticMeshComponent*> Volumes, Movers, Waves;
 	TArray<UPointLightComponent*> Lights;
+	UPointLightComponent* Sky = nullptr;  // en yakın aydınlatma fişeği: gölge düşürür
 	TMap<uint32, TArray<UStaticMeshComponent*>> Stores;
 	UMaterialInterface *BlastLook = nullptr, *MoverLook = nullptr, *ScarLook = nullptr, *WaveLook = nullptr, *ClodLook = nullptr;
 	UStaticMesh* ClodShape = nullptr;

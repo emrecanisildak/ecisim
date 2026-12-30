@@ -90,6 +90,8 @@
     "steering.rate_deg_s": {"status": "estimated", "source": "Kaynaksız"},
     "retarder": {"status": "estimated", "source": "Şanzıman yavaşlatıcısı; sınıfına göre"},
     "seats": {"status": "estimated", "source": "Yerleşim çizimlerine göre; süre tahmin"},
-    "mounts": {"status": "estimated", "source": "Yer tutucu"}
-  }
+    "mounts": {"status": "estimated", "source": "Yer tutucu"},
+    "decoys": {"status": "estimated", "source": "Yer tutucu: sayısı ve dizisi hiçbir aracın gerçek değeri değildir"}
+  },
+  "decoys": [{"name": "smoke", "count": 16, "salvo": 8, "together": 8, "interval_s": 0.5}]
 }

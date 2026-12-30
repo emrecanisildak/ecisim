@@ -67,11 +67,29 @@ struct FSimHeatBlast
 	float SootRise = 0, DustRise = 0;      // K, havaya göre
 };
 
+/** Süren duman; biçimi görünen dumanla aynıdır (SimPlume.ush). */
+struct FSimHeatPlumeCloud
+{
+	FVector Middle = FVector::ZeroVector;  // saran kutunun ortası, cm
+	FVector4f Half, Spot, K0, K1, K2, K3;
+	float Rise = 0;                        // kaynaktaki sıcaklık artışı, K
+	float Veil = 1;                        // bu bantta ışığı kesme payı, görünen ışıktakine göre
+};
+
 /** Isınmış yer. */
 struct FSimHeatScar
 {
 	FVector At = FVector::ZeroVector;  // cm
 	float Radius = 1, Rise = 0, Seed = 0;  // m, K
+};
+
+/** Yanan tarla: alevin her noktaya vardığı anın haritası (SimField.cpp). Aynı anda biri çizilir. */
+struct FSimHeatField
+{
+	FTextureReferenceRHIRef Map, Wide;     // boşsa yanan tarla yok
+	FVector Middle = FVector::ZeroVector;  // cm
+	float Half = 1, Age = 0, Burn = 6;     // m, s, s
+	float Front = 0, Ground = 0, Cooling = 60;  // K, K, s
 };
 
 /** Bir karenin bütün girdisi. Konumlar sahnenin ekseninde, cm. */
@@ -91,8 +109,10 @@ struct FSimSensorFrame
 	TArray<FSimHeatBody> Bodies;
 	TArray<FSimHeatFire> Fires;
 	TArray<FSimHeatBlast> Blasts;
+	TArray<FSimHeatPlumeCloud> Smokes;
 	TArray<FSimHeatScar> Scars;
-	FTextureReferenceRHIRef Noise;  // patlamanın gürültü dokusu; yoksa bulut çizilmez
+	FSimHeatField Field;
+	FTextureReferenceRHIRef Noise;  // patlamanın ve dumanın gürültü dokusu; yoksa bulut çizilmez
 };
 
 /** Ortak çizim numaraları (özel derinlik); tek tek gövdeler 1'den başlar. */

@@ -1,0 +1,202 @@
+// Süren dumanın biçimi: yangının ve işaret dumanının sütunu, sis perdesi, toz hortumu, anızın alev hattı. Görünen duman (M_Sutun, ates_malzemesi.py) ile
+// ısı kamerası (SimThermal.usf) aynı biçimi buradan okur. Uzunluklar metre, süreler saniye; sıfır noktası etkinin yerdeki yeridir.
+// Sayıları SimSmoke.cpp yazar; biçimler görsel tahmindir.
+#pragma once
+
+struct FSimPlumePoint
+{
+    float3 o;    // dumanın ortasından sapma, yarıçap cinsinden, dünya ekseninde
+    float3 k;    // dumanla birlikte yürüyen eksende yeri, m: gürültü buradan okunur
+    float3 e;    // sütunun o yerdeki yönü
+    float3 n;    // anızda dumanın yayıldığı yüzeyin dikmesi
+    float r;     // o yerdeki yarıçap, m
+    float t;     // çıkalı geçen süre, s
+    float uz;    // dumanın olabileceği yere uzaklık, m; içeride eksi
+    float pay;   // yoğunluğun payı
+    float asin;  // aşınma: büyüdükçe seyrek yerlerinden kopar
+};
+
+struct FSimPlume
+{
+    Texture3D tex; SamplerState smp;
+    Texture2D varis, genis; SamplerState hsmp;  // anızın haritaları (SimField.cpp): varış anı, yakıt, kot | yumuşak varış anı, kot, hattın hızı
+    int ayrinti;                    // anızda gürültünün katı: uzakta azı yeter
+    int tur;                        // 0 sütun, 1 perde, 2 hortum, 3 anızın alev hattı
+    float yas, sure, tohum;
+    float2 yel; float cik, tau;     // rüzgâr, m/s; ilk yükselme hızı ve bu hızın sönme süresi
+    float r0, gen, yog, alev;       // kaynağın yarıçapı; yol aldıkça genişlemesi; kaynaktaki yoğunluk, 1/m; alevin boyu, m
+    float omur; float2 yon; float adet;  // dumanın dağılma süresi; perdenin yönü ve sis bombası sayısı
+    float hiz, taban; float2 ek;    // rüzgârın hızı; yükselmenin sona kalan payı; rüzgârın yönü
+
+    void kur(float4 K0, float4 K1, float4 K2, float4 K3)
+    {
+        tur = (int)(K0.x + 0.5); yas = K0.y; sure = K0.z; tohum = K0.w;
+        yel = K1.xy; cik = K1.z; tau = K1.w;
+        r0 = K2.x; gen = K2.y; yog = K2.z; alev = K2.w;
+        omur = K3.x; yon = K3.yz; adet = K3.w; ayrinti = 4;
+        hiz = max(length(yel), 0.3); ek = length(yel) > 1e-3 ? yel / length(yel) : float2(1, 0); taban = tur == 3 ? 0.22 * cik : 0.06 * cik + 0.12;
+    }
+    float g(float3 q, float l) { return saturate((tex.SampleLevel(smp, q, l).r - 0.80) / 0.15); }
+
+    // Sütunun ekseni: t saniye önce çıkan duman nerededir (rüzgâr boyunca, yukarı). Yerin yakınında rüzgâr yavaştır.
+    float2 eksen(float t) { return float2(hiz * (t - 1.6 * (1 - exp(-t / 3.2))), cik * tau * (1 - exp(-t / tau)) + taban * t); }
+    float2 gidis(float t) { return float2(hiz * (1 - 0.5 * exp(-t / 3.2)), cik * exp(-t / tau) + taban); }
+
+    FSimPlumePoint sutun(float3 p)
+    {
+        FSimPlumePoint y;
+        float2 q = float2(dot(p.xy, ek), p.z);
+        float yan = dot(p.xy, float2(-ek.y, ek.x)), t0 = max(yas - sure, 0), t1 = max(min(yas, omur), t0 + 0.01);
+        float2 v = gidis(0), e;
+        float t = clamp(dot(q, v) / dot(v, v), t0, t1);
+        for (int i = 0; i < 4; i++) { e = eksen(t); v = gidis(t); t = clamp(t + clamp(dot(q - e, v) / dot(v, v), -12, 12), t0, t1); }
+        e = eksen(t); v = gidis(t);
+        float boy = length(v), cikis = yas - t;      // cikis: bu dumanın çıktığı an; onunla birlikte yürüyen her şey buna bağlıdır
+        y.t = t;
+        y.r = (r0 + gen * (e.y + 0.42 * e.x)) * (1 + 0.16 * sin(cikis * 1.9 + tohum * 40) + 0.10 * sin(cikis * 0.71 + tohum * 23));
+        // Salınım: duman düz bir boru gibi gitmez. Boyu, dalganın uzunluğuyla sınırlıdır; yoksa sütun tel tel gerilir.
+        float ak = hiz + 0.15 * cik, a1 = min(0.40 * y.r, 1.6 * ak), a2 = min(0.22 * y.r, 0.50 * ak);
+        float sal = a1 * sin(cikis * 0.13 + tohum * 31) + a2 * sin(cikis * 0.37 + tohum * 17), kal = 0.8 * a1 * sin(cikis * 0.17 + tohum * 11) + 0.7 * a2 * sin(cikis * 0.43 + tohum * 23);
+        float2 c = float2(-v.y, v.x) / boy;           // eksene dik, düşey düzlemde
+        float n = dot(q - e, c), b = dot(q - e, v) / boy;
+        y.k = float3(cikis * ak - b, yan, n);         // gürültü salınımla kaymaz: doku bozulmaz
+        n -= kal; yan -= sal;
+        y.e = float3(ek * v.x, v.y) / boy;
+        y.o = (float3(-ek.y, ek.x, 0) * yan + float3(ek * c.x, c.y) * n + y.e * b) / y.r;
+        float ro = length(float2(yan, n)) / y.r;
+        y.k.x += 0.22 * y.r * ro * ro;                // kenar geride kalır: kabarcıkların başı yuvarlaktır
+        y.uz = (length(y.o) - 1.45) * y.r;
+        float s = t / omur;
+        y.n = 0;
+        y.pay = pow(r0 / y.r, 1.35) * pow(saturate(1 - s), 0.8) * smoothstep(t0 - 0.01, t0 + 0.05 + 1.5 * step(0.01, t0), t);
+        y.asin = 0.06 + 0.62 * s;
+        return y;
+    }
+
+    FSimPlumePoint perde(float3 p)
+    {
+        FSimPlumePoint y;
+        p.xy -= yel * 0.75 * yas;
+        float oran = r0 / 32, enli = oran * (2.0 + 8.2 * (1 - exp(-yas / 3.4)) + 0.55 * sqrt(yas)), yuk = enli * lerp(0.95, 0.58, saturate(yas / 12));
+        float aci = atan2(yon.x * p.y - yon.y * p.x, dot(p.xy, yon)), ara = 1.9 / max(adet - 1, 1), u = (aci + 0.95) / ara, i0 = clamp(floor(u), 0, adet - 1);
+        float en = 1e9, top_ = 0; float3 o = 0; float2 bas = float2(1, 0);
+        for (int k = 0; k < 2; k++)
+        {
+            float i = clamp(i0 + k, 0, adet - 1), h = frac(sin(i * 12.9898 + tohum * 78.233) * 43758.5453), a = -0.95 + i * ara + (h - 0.5) * 0.12;
+            float3 m = float3(float2(yon.x * cos(a) - yon.y * sin(a), yon.x * sin(a) + yon.y * cos(a)) * r0 * (0.92 + 0.2 * h), yuk * 0.35 + 0.02 * yas * oran * 6);
+            float3 d = (p - m) / float3(enli, enli, yuk) / (0.86 + 0.28 * frac(h * 7.3));
+            float l = length(d), w = exp(-5 * l);
+            o += d * w; top_ += w; en = min(en, l);
+        }
+        en = lerp(en, -log(max(top_, 1e-9)) / 5, saturate(3 - en * 1.5));  // komşu bulutlar birbirine karışır
+        y.e = float3(0, 0, 1); y.o = o / max(top_, 1e-9); y.r = enli; y.t = yas;
+        y.o *= en / max(length(y.o), 1e-3);
+        y.k = p + float3(0, 0, -0.35 * yas) + tohum * 40;
+        y.uz = (en - 1.45) * yuk;
+        y.n = 0;
+        y.pay = pow(10 * oran / max(enli, 10 * oran), 1.3) * (1 - smoothstep(sure, sure + omur, yas)) * smoothstep(0, 0.25, yas);
+        y.asin = 0.02 + 0.65 * smoothstep(0.55 * sure, sure + omur, yas);
+        return y;
+    }
+
+    FSimPlumePoint hortum(float3 p)
+    {
+        FSimPlumePoint y;
+        float H = 15 * r0, h = saturate(p.z / H);
+        float2 m = ek * 0.10 * hiz * p.z * h + r0 * 1.1 * h * float2(sin(p.z / (4.1 * r0) - 0.7 * yas + tohum * 20), cos(p.z / (5.3 * r0) - 0.55 * yas + tohum * 30));
+        float2 d = p.xy - m;
+        float l = length(d), dar = r0 * (0.40 + 0.95 * pow(h, 0.75)), etek = r0 * 2.6 * exp(-max(p.z, 0) / (0.8 * r0));
+        y.r = max(dar, etek); y.t = 0; y.e = float3(0, 0, 1);
+        y.o = float3(d / y.r, 0);
+        float a = -2.6 * yas * lerp(1.25, 0.8, h) + p.z / (2.4 * r0), ca = cos(a), sa = sin(a);
+        y.k = float3(ca * d.x - sa * d.y, sa * d.x + ca * d.y, (p.z - 6.5 * yas) * 0.45);
+        y.uz = max(l - y.r * 1.3, p.z - H * 1.15);
+        float ro = l / dar, duvar = exp(-pow((ro - 0.82) / 0.42, 2)) + 0.42 * smoothstep(1.1, 0.1, ro);
+        float yer_ = smoothstep(1.0, 0.25, l / max(etek, 0.05)) * exp(-max(p.z, 0) / (1.3 * r0));
+        y.n = 0;
+        y.pay = (duvar * pow(1 - h, 1.3) * 1.15 + 2.2 * yer_) * smoothstep(0, 7, yas) * (1 - smoothstep(sure - 9, sure, yas));
+        y.asin = 0.10 + 0.40 * h;
+        return y;
+    }
+
+    // Duman, çıktığı andaki hattın yerinden rüzgârla uzaklaşır: o anki hatta uzaklığı haritadan okunur. K3: ömür, haritanın yarısı (m), alevin yanma süresi.
+    FSimPlumePoint hat(float3 p)
+    {
+        FSimPlumePoint y;
+        float yari = yon.x, kot = genis.SampleLevel(hsmp, p.xy / (2 * yari) + 0.5, 0).y;
+        // Duman hattın her yerinde aynı hızla yükselmez: kabaran ve alçak kalan yerler rüzgârla gezer.
+        float2 s = p.xy - yel * 0.8 * yas;
+        float h = max(p.z - kot, 0) / (0.78 + 0.42 * g(float3(s / 131, yas * 0.007 + tohum), 2)), t = h / (cik + taban);
+        float2 v = gidis(0), e = 0;
+        for (int i = 0; i < 5; i++) { e = eksen(t); v = gidis(t); t = min(t + max(h - e.y, 0) / v.y, omur * 1.3); }
+        float2 q = p.xy - ek * e.x, u = q / (2 * yari) + 0.5;
+        float4 w = genis.SampleLevel(hsmp, u, 0);
+        float hh = max(length(w.zw), 0.03), cikis = yas - t, d = (cikis - w.x) * hh;  // d: hattın gerisinde artı, m
+        float2 yonu = w.zw / hh;
+        y.r = r0 + gen * (e.y + 0.25 * e.x);
+        float kay = dot(ek, yonu) * v.x - hh, boy = sqrt(v.y * v.y + kay * kay), a = (0.5 * hh * yon.y - d) * v.y / boy;
+        y.n = float3(yonu * v.y, -kay) / boy;
+        y.t = t; y.e = float3(-yonu.y, yonu.x, 0); y.o = y.n * a / y.r;
+        y.k = float3(s, p.z - 0.9 * yas) + tohum * 40;
+        y.uz = min(max((abs(a) - 1.45 * y.r) * 0.6, max(-cikis, cikis - sure) * v.y), 3 + 1.5 * y.r);  // haritadaki uzaklık yaklaşıktır, uzun atlanmaz
+        float o = t / omur;
+        y.pay = 0; y.asin = 0;
+        [branch] if (y.uz > 0.05 * y.r || o >= 1 || max(abs(q.x), abs(q.y)) >= yari) return y;
+        float kaynak = g(float3(q / 61, cikis * 0.02 + tohum * 2), 1);
+        y.pay = pow(r0 / y.r, 1.05) * pow(saturate(1 - o), 0.8) * smoothstep(0, 2.5, cikis) * smoothstep(sure + 1, sure - 3, cikis) * smoothstep(0.15, 0.8, varis.SampleLevel(hsmp, u, 0).y)
+              * min(pow(hh / 0.42, 1.5), 1) * (0.30 + 1.25 * kaynak);
+        y.asin = 0.04 + 0.55 * o;
+        return y;
+    }
+
+    FSimPlumePoint yer(float3 p)
+    {
+        [branch] if (tur == 0) return sutun(p);
+        [branch] if (tur == 1) return perde(p);
+        [branch] if (tur == 3) return hat(p);
+        return hortum(p);
+    }
+
+    // Dumanın yoğunluğu, 1/m. y.k içindeki gürültünün boyu yarıçapla birlikte büyür: katmanlar kayarak değişir, hiçbiri birden belirmez.
+    // d: yüzeyin ölçüsü, dışarıda eksi. ince = 0 iken yalnızca iri biçim: gölge için.
+    float duman(FSimPlumePoint y, float3 ote, int ince, out float d)
+    {
+        float lr = log2(max(y.r * (tur == 2 ? 0.8 : 1), 0.05)), b = floor(lr), f = lr - b, n = 0;
+        const float w[6] = {0.0, 0.85, 0.62, 0.32, 0.15, 0.07};
+        int kat = ince ? (tur == 3 ? ayrinti : 5) : 2;
+        for (int j = 0; j < kat; j++)
+        {
+            float3 q = (y.k + ote) / (2.6 * exp2(b + 1 - j)) + (b - j) * float3(0.37, 0.71, 0.13) + tohum;
+            n += lerp(w[j], w[j + 1], f) * (g(q, ince ? 0 : 1) - 0.52);
+        }
+        float ro = length(y.o), dis = saturate((ro - 0.95) / 0.45);
+        d = 1 - (tur == 2 ? 0.15 + 0.5 * ro : ro + 1.1 * dis * dis) + (tur == 2 ? 1.7 : tur == 3 ? 1.25 : 1.05) * n - y.asin;  // sınıra varmadan söner
+        return yog * y.pay * smoothstep(0.0, (ince ? 0.20 : 0.38) + 0.5 * y.asin, d);
+    }
+
+    // Alev: x payı, y sıcaklığı (0-1). Diller yükselir, tepeden koparak söner.
+    float2 ates(float3 p, float t)
+    {
+        if (tur == 3 || alev <= 0 || p.z > alev * 1.75 || p.z < -0.5 || yas > sure + 2) return 0;
+        float guc = smoothstep(0, 4, yas) * (1 - smoothstep(sure - 6, sure + 1.5, yas)), z = p.z / alev;
+        float2 c = p.xy - ek * eksen(max(t, 0)).x * 0.8;
+        // Yanan yer tek parça değildir: her yanı kendi hızında kabarır.
+        float ob = g(float3(p.xy / (r0 * 3.1) + tohum, yas * 0.10), 1), v = 1.9 * sqrt(max(alev, 0.5));
+        float n1 = g(float3(c / (r0 * 1.7), (p.z - v * yas) / (r0 * 3.6)) + tohum * 3, 0), n2 = g(float3(c / (r0 * 0.70), (p.z - 1.35 * v * yas) / (r0 * 1.15)) + tohum * 5, 0), n3 = g(float3(c / (r0 * 0.28), (p.z - 1.6 * v * yas) / (r0 * 0.44)) + tohum * 7, 0);
+        float boy = z / (0.45 + 0.95 * ob), r = length(c) / r0;
+        float d = 0.78 - r * r * (0.62 + 0.9 * z) - 0.55 * smoothstep(0.55, 1.25, r) * (1 - ob) + (n1 - 0.5) * 1.5 + (n2 - 0.5) * 0.95 + (n3 - 0.5) * 0.45 - boy * 0.95;
+        d -= 1.4 * (1 - guc);
+        return float2(smoothstep(0.0, 0.22, d), saturate(d * 0.9 + 0.25 * (1 - z)));
+    }
+    // Alevin içinde adım kısalır; tepesine doğru dumanınkine yavaşça döner, yoksa o yükseklikte bir çizgi görünür.
+    float adim(float z, float iri, float ince) { return alev > 0 && tur == 0 ? min(iri, lerp(ince, iri, smoothstep(alev * 0.9, alev * 2.2, z))) : iri; }
+    // Dumanın t anındaki sıcaklık artışı, kaynaktaki değerin payı: havayla karıştıkça hızla düşer.
+    float isi(float t) { return 0.90 * exp(-t / 1.1) + 0.10 * exp(-t / 9); }
+
+    bool kutu(float3 o, float3 r, float uzak, float3 orta, float3 yari, out float t0, out float t1)
+    {
+        float3 ir = 1.0 / (r + 2e-6 * (step(0, r) * 2 - 1)), l0 = (orta - yari - o) * ir, l1 = (orta + yari - o) * ir, lo = min(l0, l1), hi = max(l0, l1);
+        t0 = max(max(lo.x, lo.y), max(lo.z, 0)); t1 = min(min(hi.x, hi.y), min(hi.z, uzak));
+        return t1 > t0;
+    }
+};

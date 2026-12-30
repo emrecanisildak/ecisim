@@ -8,6 +8,8 @@ export const COLORS = { mavi: '#80e0ff', kirmizi: '#ff8080', tarafsiz: '#aaffaa'
 
 export const sidc = (symbol, side) => `100${IDENTITY[side] ?? IDENTITY.tarafsiz}${symbol.set}00${symbol.amp ?? '00'}${symbol.code}${symbol.m1 ?? '00'}00`;
 export const WAYPOINT = '10032500001318000000';
+// Olaylar: standardın olay simgeleri, bilinmeyen kimliğin sarısıyla. Toz hortumu doğa olayıdır (NAT); aydınlatma fişeğinin karşılığı yoktur, boş çerçevesine adı yazılır.
+export const EVENTS = { patlama: '10014000001106000000', yangin: '10014000001400000000', aniz_yangini: '10014000001408000000', isaret_dumani: '10014000001402000000', sis_perdesi: '10014000001402000000', aydinlatma: '10014000001300000000', toz_hortumu: '10014000001700000000' };
 
 const drawn = new Map();
 /** Hazır simge: {canvas, x, y}; x ve y varlığın yerine denk gelen nokta. Aynı simge bir kez çizilir. */

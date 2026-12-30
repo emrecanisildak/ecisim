@@ -540,6 +540,7 @@ void AEciSimPlayerController::Drive(ASimEntity& Vehicle, float DeltaTime)
 	Vehicle.Send(TEXT("throttle"), FMath::Max(Held(EKeys::Up, EKeys::W), static_cast<double>(GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis))));
 	Vehicle.Send(TEXT("brake"), FMath::Max(Held(EKeys::Down, EKeys::S), static_cast<double>(GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis))));
 
+	if (WasInputKeyJustPressed(EKeys::J) && Vehicle.HasControl(TEXT("smoke"))) Message = Vehicle.Send(TEXT("smoke"), 1);
 	const TPair<FKey, const TCHAR*> Gears[] = {{EKeys::One, TEXT("P")}, {EKeys::Two, TEXT("R")}, {EKeys::Three, TEXT("N")}, {EKeys::Four, TEXT("D")}};
 	for (const auto& [Key, Gear] : Gears)
 		if (WasInputKeyJustPressed(Key)) Message = Vehicle.Send(TEXT("gear"), 0, Gear);

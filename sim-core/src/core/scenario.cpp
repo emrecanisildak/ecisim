@@ -377,18 +377,64 @@ struct ScenarioRun::Reader {
     }
 
     void ReadEvents(Node& root) {
+        constexpr int kBlast = -1;
         for (Node& node : root.List("events")) {
             Happening h;
-            node.Choice<int>("type", {{"patlama", 0}});
+            using Kind = Effect::Kind;
+            const int type = node.Choice<int>("type", {{"patlama", kBlast}, {"yangin", int(Kind::Fire)}, {"isaret_dumani", int(Kind::Signal)}, {"sis_perdesi", int(Kind::Screen)},
+                                                       {"aydinlatma", int(Kind::Illumination)}, {"toz_hortumu", int(Kind::Whirl)}, {"aniz_yangini", int(Kind::Field)}});
             node.Ignore("name");
+            node.Ignore("id");
             h.at = node.Number("at_s", 0, 1e6);
             h.every = node.Number("every_s", 0, 1e6, 0);
+            if (type != kBlast) {
+                h.effect = ReadEffect(node, static_cast<Kind>(type));
+                node.Close();
+                run.happenings_.push_back(h);
+                continue;
+            }
             h.position = Place(node);
             h.size = node.Number("size_m", 0.5, 60, 8);
             h.kind = node.Choice<Burst::Kind>("kind", {{"patlayici", Burst::Kind::Blast}, {"yakit", Burst::Kind::Fuel}, {"carpma", Burst::Kind::Impact}}, "patlayici");
             node.Close();
             run.happenings_.push_back(h);
         }
+    }
+
+    Effect ReadEffect(Node& node, Effect::Kind kind) {
+        static const std::map<std::string, Vec3> kColors = {{"beyaz", {0.92, 0.92, 0.92}}, {"kirmizi", {0.90, 0.07, 0.06}}, {"yesil", {0.07, 0.60, 0.16}}, {"sari", {0.95, 0.72, 0.05}},
+                                                            {"mor", {0.42, 0.10, 0.62}}, {"turuncu", {0.98, 0.33, 0.03}}};
+        Effect e;
+        e.kind = kind;
+        if (kind == Effect::Kind::Illumination && !node.Has("altitude_m") && !node.Has("height_m")) {
+            e.position = Place(node);
+            e.position.z += 450;
+        } else e.position = Place(node);
+        const double usual[] = {600, 75, 60, 55, 180, 600};  // s
+        e.duration = node.Number("duration_s", 1, 1e6, usual[static_cast<int>(kind)]);
+        switch (kind) {
+            case Effect::Kind::Fire: e.size = node.Number("size_m", 0.5, 20, 3); break;
+            case Effect::Kind::Whirl: e.size = node.Number("size_m", 1, 15, 4); break;
+            case Effect::Kind::Field:
+                e.size = node.Number("size_m", 30, 400, 150);
+                e.width = node.Number("width_m", 0, 200, 40);
+                e.speed = node.Number("speed_mps", 0, 5, 0);
+                break;
+            case Effect::Kind::Screen:
+                e.size = node.Number("size_m", 15, 80, 32);
+                e.heading = Heading(node, "heading_deg", 0, e.position);
+                break;
+            case Effect::Kind::Signal: {
+                const std::string color = node.Text("color", "turuncu");
+                const auto it = kColors.find(color);
+                if (it == kColors.end()) node.Fail("color", "'" + color + "' yok; beyaz, kirmizi, yesil, sari, mor, turuncu");
+                e.color = it->second;
+                e.size = 0.35;
+                break;
+            }
+            case Effect::Kind::Illumination: break;
+        }
+        return e;
     }
 
     // Yerde arka arkaya gidenler birbirini tanır; önleri kol başının izini sürer. Kol, en yavaş üyesinin yetişebileceği hızda gider.
@@ -563,7 +609,8 @@ void ScenarioRun::Step() {
         if (actor.mission) actor.mission->Update();
     for (Happening& h : happenings_)
         if (h.at >= 0 && world_.Time() >= h.at) {
-            world_.Explode(h.position, h.size, h.kind);
+            if (h.effect) world_.Begin(*h.effect);
+            else world_.Explode(h.position, h.size, h.kind);
             h.at = h.every > 0 ? h.at + h.every : -1;
         }
     world_.Step();

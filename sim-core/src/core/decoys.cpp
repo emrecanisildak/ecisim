@@ -11,7 +11,8 @@ void Decoys::Configure(const Definition& definition) {
     for (const Json& item : definition.At("decoys")) {
         Launcher l;
         l.name = item.at("name");
-        l.title = l.name == "chaff" ? "folyo" : "fişek";
+        l.title = l.name == "chaff" ? "folyo" : l.name == "smoke" ? "sis bombası" : "fişek";
+        l.airborne = l.name != "smoke";
         l.count = item.at("count");
         l.salvo = item.at("salvo");
         l.together = item.at("together");
@@ -35,7 +36,7 @@ std::optional<CommandResult> Decoys::Handle(const ControlCommand& command, bool 
             l.owed = 0;
             return CommandResult::Accept();
         }
-        if (on_ground) return CommandResult::Reject(l.title + " yerde atılmaz");
+        if (on_ground && l.airborne) return CommandResult::Reject(l.title + " yerde atılmaz");
         if (l.left == 0) return CommandResult::Reject(l.title + " bitti");
         l.owed = std::min(l.owed + times * l.salvo, l.left);
         return CommandResult::Accept();
@@ -46,7 +47,7 @@ std::optional<CommandResult> Decoys::Handle(const ControlCommand& command, bool 
 void Decoys::Reset() {
     for (Launcher& l : launchers_) {
         l.left = l.count;
-        l.fired = l.owed = 0;
+        l.owed = 0;  // atılanların sayısı geri sarılmaz: çizen taraf yeniyi bu sayının artışından anlar
         l.wait = 0;
     }
 }
@@ -54,7 +55,7 @@ void Decoys::Reset() {
 void Decoys::Advance(double dt, bool on_ground) {
     for (Launcher& l : launchers_) {
         l.wait = std::max(0.0, l.wait - dt);
-        if (on_ground) l.owed = 0;
+        if (on_ground && l.airborne) l.owed = 0;
         if (l.owed == 0 || l.wait > 0) continue;
         const int out = std::min({l.together, l.owed, l.left});
         l.owed -= out;

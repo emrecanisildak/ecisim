@@ -42,8 +42,24 @@ struct Burst {
     bool on_ground = true;
 };
 
+// Bir yerde süren etki. Yalnızca bildirilir: hiçbir varlık bundan etkilenmez, görüş hesabına da girmez.
+struct Effect {
+    enum class Kind { Fire, Signal, Screen, Illumination, Whirl, Field };  // yangın, işaret dumanı, sis perdesi, aydınlatma fişeği, toz hortumu, anız yangını
+    Kind kind = Kind::Fire;
+    Vec3 position;             // dünya; fişek alçalır, hortum gezer
+    double duration = 60;      // s; dumanı bundan sonra da bir süre dağılır
+    double size = 3;           // m; yanan yerin veya hortumun yarıçapı, perdenin uzaklığı, anızda alevin rüzgâr yönünde gidebildiği yol
+    double width = 0;          // m; anızda ateşin verildiği çizginin boyu, rüzgâra dik
+    double speed = 0;          // m/s; anızda alev hattının rüzgâr yönündeki hızı; 0: rüzgârdan bulunur
+    double heading = 0;        // derece; perdenin baktığı yön
+    Vec3 color{1, 1, 1};       // 0-1; işaret dumanının
+    double start = 0;          // s; Begin yazar
+    std::uint32_t number = 0;  // sırası, 1'den; Begin yazar
+};
+
 class World {
 public:
+    static constexpr double kEffectFade = 120;    // s; biten etki dumanı dağılana kadar listede kalır
     static constexpr double kStep = 1.0 / 120.0;  // s
 
     explicit World(std::shared_ptr<const EntityLibrary> library);
@@ -68,6 +84,10 @@ public:
     void Explode(const Vec3& position, double size, Burst::Kind kind);
     const std::vector<Burst>& Bursts() const { return bursts_; }        // son 64'ü, eskiden yeniye
     const std::vector<FallingStore>& Falling() const { return falling_; }
+    // Süresi ve boyu sıfırdan büyük olmalıdır. Aydınlatma fişeği dışındakiler zemine oturur. Sırasını döndürür.
+    std::uint32_t Begin(Effect effect);
+    const std::vector<Effect>& Effects() const { return effects_; }     // eskiden yeniye
+    void ClearEffects() { effects_.clear(); }
 
     // Koltuk: ayır, biniş noktasına yürü, bin. Araç kalkarsa veya biri silinirse biniş yarıda kalır ve koltuk boşalır.
     CommandResult ReserveSeat(EntityId person, EntityId vehicle, const std::string& seat);
@@ -105,6 +125,7 @@ private:
     void RefreshAround();  // ortam değişince: kişinin komutu bir sonraki adımı beklemeden merdiveni ve engeli görür
     void UpdateSeats();
     void UpdateFalling();
+    void UpdateEffects();
     State SeatState(const Entity& vehicle, const SeatInfo& seat) const;
     void PutOut(EntityId person, const std::string& why);  // koltuğu boşaltır, kişiyi biniş noktasına bırakır
 
@@ -121,7 +142,8 @@ private:
     std::map<EntityId, SeatStatus> seats_;                  // kişi -> koltuk
     std::vector<FallingStore> falling_;
     std::vector<Burst> bursts_;
-    std::uint32_t falling_count_ = 0, burst_count_ = 0;
+    std::vector<Effect> effects_;
+    std::uint32_t falling_count_ = 0, burst_count_ = 0, effect_count_ = 0;
     EntityId next_id_ = 1;
     std::int64_t step_ = 0;
 };

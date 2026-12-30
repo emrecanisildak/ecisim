@@ -1,4 +1,4 @@
-// Aracın aldatıcı atıcıları: ışıldak fişeği ve folyo. Kaç tane kaldığını ve kaçının atıldığını söyler.
+// Aracın aldatıcı atıcıları: ışıldak fişeği, folyo ve sis havanı. Kaç tane kaldığını ve kaçının atıldığını söyler.
 // Atılanın uçuşu, parlaklığı ve dumanı 3B tarafındadır; atıcıların gövdedeki yeri de oradadır.
 #pragma once
 
@@ -25,6 +25,7 @@ private:
     struct Launcher {
         std::string name, title;
         int count = 0, salvo = 0, together = 1;
+        bool airborne = true;  // yalnızca uçarken atılır; sis havanı yerde de atılır
         double interval = 0;  // s
         int left = 0, fired = 0, owed = 0;
         double wait = 0;      // s, sıradaki atışa

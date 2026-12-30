@@ -82,6 +82,61 @@ void FSimPyro::Chaff(const FLaunch& From)
 	Puffs.Add({From.At, FMath::Lerp(From.Wind, From.Velocity, 0.2), From.Wind, 0, 0.7, 20, 110, 0.35, 0.55, 0, Random.FRandRange(0.01, 0.99)});
 }
 
+void FSimPyro::Canister(const FLaunch& From, double Flight)
+{
+	if (Bodies.Num() >= MaxBodies) Bodies.RemoveAt(0);
+	FBody& B = Bodies.AddDefaulted_GetRef();
+	B.At = From.At;
+	B.Velocity = From.Velocity;
+	B.Wind = From.Wind;
+	B.Floor = From.Floor;
+	B.Slow = 1e-6;
+	B.Burn = Flight;
+	B.Candela = 60;
+	B.Tone = 0.85;
+	B.Width = 12;
+	B.Grow = 55;
+	B.Opacity = 0.55;
+	B.Last = 3.5;
+	B.Seed = Random.FRandRange(0.01, 0.99);
+	B.bFlare = false;
+	Puffs.Add({From.At, FMath::Lerp(From.Wind, From.Velocity, 0.3), From.Wind, 0, 0.9, 30, 190, 0.7, 0.75, 4, Random.FRandRange(0.01, 0.99)});
+}
+
+void FSimPyro::Hang(const FSimWorldState& State, double Now, double Alpha)
+{
+	for (const simcore::Effect& E : State.World->Effects())
+	{
+		if (E.kind != simcore::Effect::Kind::Illumination) continue;
+		const double Age = Now - E.start;
+		FBody* B = Bodies.FindByPredicate([&](const FBody& One) { return One.Lantern == E.number; });
+		if (!B && Age >= E.duration) continue;
+		// Paraşütün altında ağır ağır sallanır.
+		const double Swing = 260 * FMath::Min(1.0, 0.35 + FMath::Exp(-Age / 20)), T = Age + (Alpha - 1) * simcore::World::kStep;
+		const FVector At = State.Place(E.position, {}).GetLocation() + FVector(FMath::Sin(T * 1.25 + E.number), FMath::Cos(T * 1.02 + 2.0 * E.number), 0) * Swing;
+		if (!B)
+		{
+			if (Bodies.Num() >= MaxBodies) Bodies.RemoveAt(0);
+			B = &Bodies.AddDefaulted_GetRef();
+			B->Lantern = E.number;
+			B->At = At;
+			B->Candela = 700000;
+			B->Glow = 3;
+			B->Tone = 0.82;
+			B->Width = 40;
+			B->Grow = 95;
+			B->Opacity = 0.5;
+			B->Last = 34;
+			B->Seed = Random.FRandRange(0.01, 0.99);
+			const simcore::Vec3 Wind = State.World->Weather() ? State.World->Weather()->At(E.position, Now).wind : State.World->GetEnvironment().wind;
+			B->Wind = State.Place(E.position + simcore::Vec3{Wind.x, Wind.y, 0}, {}).GetLocation() - State.Place(E.position, {}).GetLocation();
+		}
+		B->Velocity = B->Wind - FVector(0, 0, 450);
+		B->Held = At;
+		B->Burn = E.duration;
+	}
+}
+
 void FSimPyro::Trace(uint32 Owner, const FVector& At, const FVector& Right, const FVector& Up, double Span, double Power)
 {
 	FWake& W = Wakes.FindOrAdd(Owner);
@@ -134,6 +189,13 @@ void FSimPyro::Step(FBody& B, double Flow, double EyeDistance)
 		Left -= H;
 		B.Age += H;
 		FVector Through = B.Velocity - B.Wind;
+		if (B.Lantern)
+		{
+			// Yeri çekirdekten gelir; iz için iki kare arası doldurulur.
+			B.At = FMath::Lerp(B.At, B.Held, Left > 1e-6 ? H / (H + Left) : 1.0);
+		}
+		else
+		{
 		// Yandıkça hafifler, hava onu daha çabuk durdurur.
 		Through /= 1 + B.Slow * (1 + FMath::Min(B.Age / B.Burn, 1.0)) * Through.Size() * H;
 		B.Velocity = B.Wind + Through - FVector(0, 0, Gravity * H);
@@ -142,6 +204,7 @@ void FSimPyro::Step(FBody& B, double Flow, double EyeDistance)
 		{
 			B.At.Z = B.Floor;
 			B.Velocity = FVector::ZeroVector;
+		}
 		}
 		if (B.Age > B.Burn) continue;
 		const double Strength = (B.bFlare ? FMath::Min(B.Age / 0.05, 1.0) : FMath::Square(1 - B.Age / B.Burn)) * Random.FRandRange(0.85, 1.0);
@@ -261,6 +324,7 @@ void FSimPyro::Clear(const FSimWorldState* State)
 	Movers.Empty();
 	Waves.Empty();
 	Lights.Empty();
+	Sky = nullptr;
 	Stores.Empty();
 	LastBurst = State && !State->World->Bursts().empty() ? State->World->Bursts().back().number : 0;
 }
@@ -492,6 +556,7 @@ void FSimPyro::Update(UWorld& World, const FSimWorldState& State, double Alpha, 
 	bDay = SimSensor::GetMode() == ESimSensor::Day;
 	const APlayerController* Player = World.GetFirstPlayerController();
 	if (!Player || !Player->PlayerCameraManager || !Prepare(World)) return;  // malzemeler baştan yüklenir: ilk patlama kareyi bekletmesin
+	Hang(State, Now, Alpha);
 	const bool bIdle = Bodies.IsEmpty() && Puffs.IsEmpty() && Clouds.IsEmpty() && Dusts.IsEmpty() && Blasts.IsEmpty() && Stores.IsEmpty() && Drawn == 0 && Warm <= 0;
 	if (bIdle && State.World->Falling().empty() && (State.World->Bursts().empty() || State.World->Bursts().back().number == LastBurst)) return;
 	TRACE_CPUPROFILER_EVENT_SCOPE(SimPyro);
@@ -543,7 +608,7 @@ void FSimPyro::Update(UWorld& World, const FSimWorldState& State, double Alpha, 
 			for (double Owed = Flow * 34 + Random.FRand(); Owed >= 1 && Sparks.Num() < MaxSparks; --Owed)
 				Sparks.Add({B.At, FMath::Lerp(B.Wind, B.Velocity, 0.35) + Random.VRand() * Random.FRandRange(150, 900), 0, Random.FRandRange(0.12, 0.5), Power * 0.0012});
 		}
-		if (Dark > 0.03) Lit.Add({B.At, Power, B.bFlare ? 16000.0 : 5000.0, Color});
+		if (Dark > 0.03) Lit.Add({B.At, Power, B.Lantern ? 180000.0 : B.bFlare ? 16000.0 : 5000.0, Color, B.Lantern != 0});
 		else if (B.bFlare && Distance < 20000) Lit.Add({B.At, 6 * Power, 2200, Color});  // gündüz yalnızca yanından geçtiği gövdeyi boyar
 	}
 	for (int32 I = Sparks.Num() - 1; I >= 0; --I)
@@ -861,6 +926,28 @@ void FSimPyro::Light(const FVector& Eye, double Dark)
 {
 	// Gözün en çok fark edeceği ışıklar yanar.
 	Lit.Sort([&](const FLit& A, const FLit& B) { return A.Candela / (1e8 + FVector::DistSquared(A.At, Eye)) > B.Candela / (1e8 + FVector::DistSquared(B.At, Eye)); });
+	// Gökte asılı fişeğin en etkilisi ayrı bir ışıktır: gölgeleri fişek sallandıkça gezinir. Gölgeli ışık pahalıdır, bir tane yeter.
+	const int32 Above = Lit.IndexOfByPredicate([](const FLit& L) { return L.bSky; });
+	if (Above != INDEX_NONE && !Sky)
+	{
+		Sky = NewObject<UPointLightComponent>(Holder.Get());
+		Sky->SetIntensityUnits(ELightUnits::Candelas);
+		Sky->SetCastShadows(true);
+		Sky->SetSpecularScale(0.4f);
+		Sky->SetSourceRadius(15);
+		Sky->SetUsingAbsoluteLocation(true);
+		Sky->SetupAttachment(Holder->GetRootComponent());
+		Sky->RegisterComponent();
+	}
+	if (Sky && Sky->IsVisible() != (Above != INDEX_NONE)) Sky->SetVisibility(Above != INDEX_NONE);
+	if (Above != INDEX_NONE)
+	{
+		Sky->SetWorldLocation(Lit[Above].At);
+		Sky->SetAttenuationRadius(Lit[Above].Range);
+		Sky->SetLightColor(Lit[Above].Color);
+		Sky->SetIntensity(Lit[Above].Candela * FMath::Pow(0.25, Dark));
+		Lit.RemoveAt(Above);
+	}
 	const int32 Count = FMath::Min(Lit.Num(), MaxLights);
 	while (Lights.Num() < Count)
 	{

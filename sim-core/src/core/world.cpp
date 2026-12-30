@@ -13,7 +13,8 @@ namespace {
 constexpr std::size_t kChunk = 8;     // bir parçada adımlanan entity
 constexpr double kEntryReach = 1.0;   // m, biniş noktasına bundan yakın olan biner
 constexpr double kStopped = 0.2;      // m/s
-constexpr std::size_t kMaxBursts = 64;
+constexpr std::size_t kMaxBursts = 64, kMaxEffects = 64;
+constexpr double kLanternFall = 4.5;  // m/s, paraşütlü aydınlatma fişeğinin inişi
 constexpr double kStoppedTurn = 0.05; // rad/s
 
 bool IsStopped(const State& s) { return s.on_ground && Norm(s.velocity) < kStopped && Norm(s.angular_velocity) < kStoppedTurn; }
@@ -136,6 +137,7 @@ void World::Step() {
         for (const Slot& slot : order_) step(slot);
     UpdateSeats();
     UpdateFalling();
+    UpdateEffects();
     ++step_;
 }
 
@@ -147,6 +149,41 @@ void World::Explode(const Vec3& position, double size, Burst::Kind kind) {
     burst.position.z = std::max(position.z, ground);
     if (bursts_.size() >= kMaxBursts) bursts_.erase(bursts_.begin());
     bursts_.push_back(burst);
+}
+
+std::uint32_t World::Begin(Effect effect) {
+    if (!(effect.size > 0) || !(effect.duration > 0)) throw std::invalid_argument("Etkinin boyu ve süresi artı olmalı");
+    const double ground = terrain_->Sample(effect.position.x, effect.position.y).height;
+    effect.position.z = effect.kind == Effect::Kind::Illumination ? std::max(effect.position.z, ground) : ground;
+    effect.start = Time();
+    effect.number = ++effect_count_;
+    if (effects_.size() >= kMaxEffects) effects_.erase(effects_.begin());
+    effects_.push_back(effect);
+    return effect.number;
+}
+
+void World::UpdateEffects() {
+    const double now = Time();
+    std::erase_if(effects_, [now](const Effect& e) { return now > e.start + e.duration + kEffectFade; });
+    for (Effect& e : effects_) {
+        const double age = now - e.start;
+        if (age >= e.duration || (e.kind != Effect::Kind::Illumination && e.kind != Effect::Kind::Whirl)) continue;
+        Environment around;
+        SetAround(around, e.position);
+        Vec3 moves = around.wind;
+        if (e.kind == Effect::Kind::Whirl) {
+            // Hortum rüzgârla yol alır, iki yana salınarak gezer.
+            const double way = 2.4 * std::sin(0.071 * age + 1.7 * e.number) + 1.9 * std::sin(0.023 * age + 0.9 * e.number);
+            moves = {0.7 * moves.x + 1.6 * std::cos(way), 0.7 * moves.y + 1.6 * std::sin(way), 0};
+        } else moves.z -= kLanternFall;
+        e.position += moves * kStep;
+        const double ground = terrain_->Sample(e.position.x, e.position.y).height;
+        if (e.kind == Effect::Kind::Whirl) e.position.z = ground;
+        else if (e.position.z <= ground) {  // yere değen fişek söner
+            e.position.z = ground;
+            e.duration = std::max(age, kStep);
+        }
+    }
 }
 
 // Bırakılan yük dönmez: yerçekimi ve havanın direnci altındaki bir noktadır.

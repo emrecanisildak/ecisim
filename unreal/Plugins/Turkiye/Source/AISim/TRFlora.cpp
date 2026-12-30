@@ -314,6 +314,7 @@ bool UTRFloraSubsystem::LoadConfig()
 				L.Reach.Add(Shape == INDEX_NONE ? 0 : Shapes[Shape].Reach);
 			}
 		J.TryGetBoolField(TEXT("shadow"), L.bShadow);
+		J.TryGetBoolField(TEXT("burns"), L.bBurns);
 		J.TryGetBoolField(TEXT("airfield"), L.bAirfield);
 		J.TryGetBoolField(TEXT("season"), L.bSeason);
 		if (L.Meshes.IsEmpty() || L.Cell <= 0 || L.Radius <= L.Inner) Layers.Pop();
@@ -760,7 +761,7 @@ void UTRFloraSubsystem::Bare(double Longitude, double Latitude, double Radius)
 {
 	if (Radius <= 0)
 	{
-		if (!Bares.IsEmpty()) Bares.Reset(), Clear();
+		if (!Bares.IsEmpty() || !Burnt.IsEmpty()) Bares.Reset(), Burnt.Reset(), Clear();
 		return;
 	}
 	if (Bares.Num() >= 24) Bares.RemoveAt(0);
@@ -769,27 +770,60 @@ void UTRFloraSubsystem::Bare(double Longitude, double Latitude, double Radius)
 	const FVector C = Bares.Last().Ecef - Frame.Ecef;
 	const FVector2D Mid(C | Frame.East, C | Frame.North);
 	for (int32 L = 0; L < Layers.Num(); ++L)
+		if (!Layers[L].bSolid) Sweep(L, FBox2D(Mid - FVector2D(Radius), Mid + FVector2D(Radius)), [this](const FVector& At) { return IsBare(At); });  // çarpışan kaya simülasyonda da yerinde durur
+}
+
+void UTRFloraSubsystem::Sweep(int32 L, const FBox2D& Area, TFunctionRef<bool(const FVector&)> Gone)
+{
+	const double S = Layers[L].Cell;
+	for (int32 I = FMath::FloorToInt32(Area.Min.X / S); I <= FMath::FloorToInt32(Area.Max.X / S); ++I)
+		for (int32 J = FMath::FloorToInt32(Area.Min.Y / S); J <= FMath::FloorToInt32(Area.Max.Y / S); ++J)
+			if (FCell* const Cell = Cells[L].Find(FIntPoint(I, J)))
+				for (auto& [Which, Ids] : Cell->Placed)
+				{
+					UTRFloraComponent* const Pool = Pools[Which];
+					TArray<FPrimitiveInstanceId> Out;
+					for (int32 K = Ids.Num() - 1; K >= 0; --K)
+						if (FTransform Place; Pool->GetInstanceTransform(Pool->GetInstanceIndexForId(Ids[K]), Place, true) && Gone(Place.GetLocation()))
+						{
+							Out.Add(Ids[K]);
+							Ids.RemoveAtSwap(K, 1, EAllowShrinking::No);
+						}
+					if (Out.IsEmpty()) continue;
+					Pool->RemoveInstancesById(Out, false);
+					Instances -= Out.Num();
+				}
+}
+
+bool UTRFloraSubsystem::IsBurnt(const FVector& At) const
+{
+	return Burnt.ContainsByPredicate([&](const auto& One) { return One.Value(At); });
+}
+
+void UTRFloraSubsystem::Burn(uint32 Fire, const FBox& Area, TFunction<bool(const FVector&)> Gone)
+{
+	Burnt.RemoveAll([Fire](const auto& One) { return One.Key == Fire; });
+	if (Burnt.Num() >= 12) Burnt.RemoveAt(0);
+	Burnt.Emplace(Fire, MoveTemp(Gone));
+	if (!bFrame || !Area.IsValid) return;
+	FBox2D Within(ForceInit);
+	for (int32 K = 0; K < 4; ++K)
 	{
-		if (Layers[L].bSolid) continue;  // çarpışan kaya simülasyonda da yerinde durur
-		const double S = Layers[L].Cell;
-		for (int32 I = FMath::FloorToInt32((Mid.X - Radius) / S); I <= FMath::FloorToInt32((Mid.X + Radius) / S); ++I)
-			for (int32 J = FMath::FloorToInt32((Mid.Y - Radius) / S); J <= FMath::FloorToInt32((Mid.Y + Radius) / S); ++J)
-				if (FCell* const Cell = Cells[L].Find(FIntPoint(I, J)))
-					for (auto& [Which, Ids] : Cell->Placed)
-					{
-						UTRFloraComponent* const Pool = Pools[Which];
-						TArray<FPrimitiveInstanceId> Gone;
-						for (int32 K = Ids.Num() - 1; K >= 0; --K)
-							if (FTransform Place; Pool->GetInstanceTransform(Pool->GetInstanceIndexForId(Ids[K]), Place, true) && IsBare(Place.GetLocation()))
-							{
-								Gone.Add(Ids[K]);
-								Ids.RemoveAtSwap(K, 1, EAllowShrinking::No);
-							}
-						if (Gone.IsEmpty()) continue;
-						Pool->RemoveInstancesById(Gone, false);
-						Instances -= Gone.Num();
-					}
+		const FVector D = (FVector(K & 1 ? Area.Max.X : Area.Min.X, K & 2 ? Area.Max.Y : Area.Min.Y, Area.GetCenter().Z) - Frame.Origin) / 100;
+		Within += FVector2D(D | Frame.UeEast, D | Frame.UeNorth);
 	}
+	for (int32 L = 0; L < Layers.Num(); ++L)
+		if (Layers[L].bBurns) Sweep(L, Within, Burnt.Last().Value);
+}
+
+FIntPoint UTRFloraSubsystem::CoverAt(double Longitude, double Latitude) const
+{
+	FReader Read{Tiles};
+	if (!Read.Look(ToTile(FVector2D(Longitude, Latitude))) || Read.Tile->Waiting != 0) return FIntPoint(-1, 0);
+	int32 Type = 0, Angle = 0;
+	double Margin = 0;
+	Read.Crop(Type, Angle, Margin);
+	return FIntPoint(Read.Cover(), Type);
 }
 
 void UTRFloraSubsystem::Place()
@@ -818,9 +852,10 @@ void UTRFloraSubsystem::Place()
 		{
 			TArray<FTransform>& Places = D.Batch.ByMesh[K];
 			TArray<float>& Colors = D.Batch.Data[K];
-			if (!Bares.IsEmpty() && !Layers[D.Layer].bSolid)
+			const bool bBare = !Bares.IsEmpty() && !Layers[D.Layer].bSolid, bBurnt = !Burnt.IsEmpty() && Layers[D.Layer].bBurns;
+			if (bBare || bBurnt)
 				for (int32 I = Places.Num() - 1; I >= 0; --I)
-					if (IsBare(Places[I].GetLocation()))
+					if (const FVector At = Places[I].GetLocation(); (bBare && IsBare(At)) || (bBurnt && IsBurnt(At)))
 					{
 						Places.RemoveAtSwap(I, 1, EAllowShrinking::No);
 						Colors.RemoveAtSwap(I * 3, 3, EAllowShrinking::No);

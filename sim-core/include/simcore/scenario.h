@@ -60,6 +60,7 @@ private:
         Vec3 position;
         double size = 0;    // m
         Burst::Kind kind = Burst::Kind::Blast;
+        std::optional<Effect> effect;  // patlama değil, süren bir etki
     };
     std::string name_;
     Region region_;

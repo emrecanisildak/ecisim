@@ -7,6 +7,7 @@
 
 class ASimEntity;
 class FSimPyro;
+class FSimSmoke;
 struct FSimSensorFrame;
 class UTexture2D;
 struct FSimWorldState;
@@ -65,6 +66,10 @@ struct FSimGlobe
 	TFunction<TOptional<FSimGround>(double, double, double)> Surface;
 	/** Enlem, boylam, yarıçap (m): patlama buradaki otu ve ekini siler. Yarıçap 0 ise silinenlerin hepsi geri gelir. İsteğe bağlı. */
 	TFunction<void(double, double, double)> Bare;
+	/** Enlem, boylam -> arazi örtüsü (WorldCover sınıfı) ve ekin türü (0: tarla değil); karosu yüklenmediyse -1. İsteğe bağlı. */
+	TFunction<FIntPoint(double, double)> Cover;
+	/** Yangının numarası, sahnenin ekseninde yanan yer (cm) ve yanıp yanmadığını söyleyen işlev: kuru ot ve anız silinir, sonradan yerleşenler de. İsteğe bağlı. */
+	TFunction<void(uint32, const FBox&, TFunction<bool(const FVector&)>)> Strip;
 };
 
 /** Arazideki katı parçalar (kaya): kişiler ve kara araçları çarpar. Yerlerini dünyayı çizen uygulama verir, tabanları zemindedir. */
@@ -186,6 +191,7 @@ public:
 	/** Isı kamerası için: yanan fişekler, patlamalar ve ısınmış yerler. */
 	void AddHeat(FSimSensorFrame& Frame) const;
 	FSimPyro* GetPyro() const { return Pyro.Get(); }
+	FSimSmoke* GetSmoke() const { return Smoke.Get(); }
 	void Unregister(ASimEntity* Entity);
 
 protected:
@@ -194,6 +200,7 @@ protected:
 private:
 	TPimplPtr<FSimWorldState> State;
 	TPimplPtr<FSimPyro> Pyro;
+	TPimplPtr<FSimSmoke> Smoke;
 	UPROPERTY(Transient) TArray<TObjectPtr<ASimEntity>> Entities;
 	/** Kokpit ve araç haritası bölgenin klasöründen. */
 	void LoadMap();
