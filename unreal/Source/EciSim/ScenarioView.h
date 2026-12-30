@@ -68,6 +68,7 @@ public:
 
 private:
 	void Watch(int32 Step);
+	void Attach();  // serbest gezerken görüntünün ortasına en yakın varlığa bağlanır
 	void StepShots();
 
 	TWeakObjectPtr<ASimEntity> Watched;

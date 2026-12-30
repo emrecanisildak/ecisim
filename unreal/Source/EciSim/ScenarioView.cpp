@@ -174,13 +174,27 @@ void AScenarioPlayer::Watch(int32 Step)
 	Distance = 0;
 }
 
+void AScenarioPlayer::Attach()
+{
+	const FVector Eye = PlayerCameraManager->GetCameraLocation(), Look = PlayerCameraManager->GetCameraRotation().Vector();
+	double Best = FMath::Cos(FMath::DegreesToRadians(10.0));
+	for (ASimEntity* Entity : GetWorld()->GetSubsystem<USimWorldSubsystem>()->GetEntities())
+		if (const double Near = (Entity->GetActorLocation() - Eye).GetSafeNormal() | Look; Near > Best) Best = Near, Watched = Entity, Distance = 0, View = EView::Orbit;
+}
+
 void AScenarioPlayer::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
 	auto* Sim = GetWorld()->GetSubsystem<USimWorldSubsystem>();
 	if (ShotIndex >= 0) return StepShots();
 
-	if (WasInputKeyJustPressed(EKeys::Tab)) Watch(IsInputKeyDown(EKeys::LeftShift) ? -1 : 1);
+	if (WasInputKeyJustPressed(EKeys::Tab))
+	{
+		Watch(IsInputKeyDown(EKeys::LeftShift) ? -1 : 1);
+		if (View == EView::Free) View = EView::Orbit;  // serbestken de bağlanır
+	}
+	if (WasInputKeyJustPressed(EKeys::F)) View = View == EView::Free ? EView::Orbit : EView::Free;
+	else if (View == EView::Free && WasInputKeyJustPressed(EKeys::LeftMouseButton)) Attach();
 	if (WasInputKeyJustPressed(EKeys::C)) View = static_cast<EView>((static_cast<int32>(View) + 1) % 4);
 	if (View == EView::Pod && (!Watched.IsValid() || !FSimPod::Has(*Watched))) View = EView::Free;
 	FSimPod::SwitchView(View == EView::Pod);
@@ -394,5 +408,7 @@ void AScenarioHud::DrawHUD()
 		if (Entity->HasReadout(TEXT("load_factor"))) Line += FString::Printf(TEXT("   %.1f g"), Entity->GetReadout(TEXT("load_factor")));
 		Write(Line, X, Y + 44 * U, Size(11));
 	}
-	if (Player->bHelp) Write(TEXT("Tab: sonraki varlık   C: kamera   fare: çevresinde dön   tekerlek: uzaklık   Boşluk: durdur   Z / X: yavaş / hızlı   L: etiketler   Y: gece görüş, ısı   H: bu yazı"), 24 * U, Canvas->SizeY - 22 * U, Size(8), FLinearColor(0.7f, 0.74f, 0.8f));
+	const bool bFree = Player->View == AScenarioPlayer::EView::Free;
+	if (Player->bHelp) Write(FString(bFree ? TEXT("W A S D: gez   E / Q: yüksel / alçal   fare: bak   Shift: hızlı   tekerlek: gezme hızı   sol tık: ortadaki varlığa bağlan   F: son varlığa dön   ") : TEXT("F: serbest gez   C: kamera   fare: çevresinde dön   tekerlek: uzaklık   Boşluk: durdur   ")) +
+		TEXT("Tab: sonraki varlık   Y: gece görüş, ısı   Z / X: yavaş / hızlı   L: etiketler   H: bu yazı"), 24 * U, Canvas->SizeY - 22 * U, Size(8), FLinearColor(0.7f, 0.74f, 0.8f));
 }

@@ -1,0 +1,9370 @@
+{
+ "version": 1,
+ "name": "Konya gösterisi",
+ "region": "konya",
+ "time": "2026-06-21T17:15",
+ "duration_s": 0,
+ "note": "İzleme gösterisi: jet geçişleri, helikopter iniş kalkışları, arazide tanklar, devriye konvoyu, asker ve polis. Oynatmak: ecisim.cmd konya -Senaryo ..\\scenarios\\gosteri.json",
+ "weather": {
+  "wind_from_deg": 330,
+  "wind_mps": 3,
+  "temperature_c": 27,
+  "cloud_cover": 0.25,
+  "cloud_base_m": 2500,
+  "visibility_m": 35000
+ },
+ "routes": [
+  {
+   "id": "kartal_tur",
+   "name": "Kartal turu",
+   "points": [
+    {
+     "latitude": 37.988448,
+     "longitude": 32.562667,
+     "height_m": 70
+    },
+    {
+     "latitude": 37.992491,
+     "longitude": 32.55959,
+     "height_m": 70
+    },
+    {
+     "latitude": 37.990245,
+     "longitude": 32.553093,
+     "height_m": 70
+    },
+    {
+     "latitude": 37.984406,
+     "longitude": 32.551498,
+     "height_m": 70
+    },
+    {
+     "latitude": 37.979016,
+     "longitude": 32.553891,
+     "height_m": 70
+    },
+    {
+     "latitude": 37.979914,
+     "longitude": 32.559248,
+     "height_m": 70
+    }
+   ]
+  },
+  {
+   "id": "sahin_1",
+   "name": "Şahin geçişi 1",
+   "points": [
+    {
+     "latitude": 37.980945,
+     "longitude": 32.55605,
+     "height_m": 330
+    }
+   ]
+  },
+  {
+   "id": "sahin_2",
+   "name": "Şahin geçişi 2",
+   "points": [
+    {
+     "latitude": 37.983053,
+     "longitude": 32.561017,
+     "height_m": 330
+    }
+   ]
+  },
+  {
+   "id": "sahin_3",
+   "name": "Şahin geçişi 3",
+   "points": [
+    {
+     "latitude": 37.986968,
+     "longitude": 32.558342,
+     "height_m": 330
+    }
+   ]
+  },
+  {
+   "id": "sahin_4",
+   "name": "Şahin geçişi 4",
+   "points": [
+    {
+     "latitude": 37.98486,
+     "longitude": 32.553375,
+     "height_m": 330
+    }
+   ]
+  },
+  {
+   "id": "kaan_1",
+   "name": "KAAN geçişi 1",
+   "points": [
+    {
+     "latitude": 37.980496,
+     "longitude": 32.557418,
+     "height_m": 560
+    }
+   ]
+  },
+  {
+   "id": "kaan_2",
+   "name": "KAAN geçişi 2",
+   "points": [
+    {
+     "latitude": 37.982604,
+     "longitude": 32.562385,
+     "height_m": 560
+    }
+   ]
+  },
+  {
+   "id": "kaan_3",
+   "name": "KAAN geçişi 3",
+   "points": [
+    {
+     "latitude": 37.986519,
+     "longitude": 32.55971,
+     "height_m": 560
+    }
+   ]
+  },
+  {
+   "id": "kaan_4",
+   "name": "KAAN geçişi 4",
+   "points": [
+    {
+     "latitude": 37.984411,
+     "longitude": 32.554743,
+     "height_m": 560
+    }
+   ]
+  },
+  {
+   "id": "atak_tur",
+   "name": "Atak alçak uçuşu",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.980735,
+     "longitude": 32.555007,
+     "height_m": 55
+    },
+    {
+     "latitude": 37.98315,
+     "longitude": 32.55102,
+     "height_m": 55
+    },
+    {
+     "latitude": 37.986722,
+     "longitude": 32.550784,
+     "height_m": 55
+    },
+    {
+     "latitude": 37.989358,
+     "longitude": 32.554438,
+     "height_m": 55
+    },
+    {
+     "latitude": 37.989514,
+     "longitude": 32.559841,
+     "height_m": 55
+    },
+    {
+     "latitude": 37.987099,
+     "longitude": 32.563828,
+     "height_m": 55
+    },
+    {
+     "latitude": 37.983527,
+     "longitude": 32.564064,
+     "height_m": 55
+    },
+    {
+     "latitude": 37.980891,
+     "longitude": 32.56041,
+     "height_m": 55
+    }
+   ]
+  },
+  {
+   "id": "atak_tur2",
+   "name": "Atak 2 alçak uçuşu",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.980735,
+     "longitude": 32.555007,
+     "height_m": 75
+    },
+    {
+     "latitude": 37.98315,
+     "longitude": 32.55102,
+     "height_m": 75
+    },
+    {
+     "latitude": 37.986722,
+     "longitude": 32.550784,
+     "height_m": 75
+    },
+    {
+     "latitude": 37.989358,
+     "longitude": 32.554438,
+     "height_m": 75
+    },
+    {
+     "latitude": 37.989514,
+     "longitude": 32.559841,
+     "height_m": 75
+    },
+    {
+     "latitude": 37.987099,
+     "longitude": 32.563828,
+     "height_m": 75
+    },
+    {
+     "latitude": 37.983527,
+     "longitude": 32.564064,
+     "height_m": 75
+    },
+    {
+     "latitude": 37.980891,
+     "longitude": 32.56041,
+     "height_m": 75
+    }
+   ]
+  },
+  {
+   "id": "polis_heli_tur",
+   "name": "Polis helikopteri",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.98234,
+     "longitude": 32.556512,
+     "height_m": 110
+    },
+    {
+     "latitude": 37.980688,
+     "longitude": 32.555644,
+     "height_m": 110
+    },
+    {
+     "latitude": 37.980004,
+     "longitude": 32.553549,
+     "height_m": 110
+    },
+    {
+     "latitude": 37.980688,
+     "longitude": 32.551454,
+     "height_m": 110
+    },
+    {
+     "latitude": 37.98234,
+     "longitude": 32.550586,
+     "height_m": 110
+    },
+    {
+     "latitude": 37.983991,
+     "longitude": 32.551454,
+     "height_m": 110
+    },
+    {
+     "latitude": 37.984675,
+     "longitude": 32.553549,
+     "height_m": 110
+    },
+    {
+     "latitude": 37.983991,
+     "longitude": 32.555644,
+     "height_m": 110
+    }
+   ]
+  },
+  {
+   "id": "kizil_1",
+   "name": "Kızılelma geçişi 1",
+   "points": [
+    {
+     "latitude": 37.980945,
+     "longitude": 32.556734,
+     "height_m": 800
+    }
+   ]
+  },
+  {
+   "id": "kizil_2",
+   "name": "Kızılelma geçişi 2",
+   "points": [
+    {
+     "latitude": 37.983053,
+     "longitude": 32.561701,
+     "height_m": 800
+    }
+   ]
+  },
+  {
+   "id": "kizil_3",
+   "name": "Kızılelma geçişi 3",
+   "points": [
+    {
+     "latitude": 37.986968,
+     "longitude": 32.559026,
+     "height_m": 800
+    }
+   ]
+  },
+  {
+   "id": "kizil_4",
+   "name": "Kızılelma geçişi 4",
+   "points": [
+    {
+     "latitude": 37.98486,
+     "longitude": 32.554059,
+     "height_m": 800
+    }
+   ]
+  },
+  {
+   "id": "tank_tur",
+   "name": "Tank parkuru",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.98508,
+     "longitude": 32.557253
+    },
+    {
+     "latitude": 37.98532,
+     "longitude": 32.556483
+    },
+    {
+     "latitude": 37.985949,
+     "longitude": 32.556007
+    },
+    {
+     "latitude": 37.986726,
+     "longitude": 32.556007
+    },
+    {
+     "latitude": 37.987355,
+     "longitude": 32.556483
+    },
+    {
+     "latitude": 37.987595,
+     "longitude": 32.557253
+    },
+    {
+     "latitude": 37.987355,
+     "longitude": 32.558024
+    },
+    {
+     "latitude": 37.986726,
+     "longitude": 32.5585
+    },
+    {
+     "latitude": 37.985949,
+     "longitude": 32.5585
+    },
+    {
+     "latitude": 37.98532,
+     "longitude": 32.558024
+    }
+   ]
+  },
+  {
+   "id": "devriye_yolu",
+   "name": "Devriye yolu",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.989106,
+     "longitude": 32.556257
+    },
+    {
+     "latitude": 37.988368,
+     "longitude": 32.555966
+    },
+    {
+     "latitude": 37.987629,
+     "longitude": 32.555674
+    },
+    {
+     "latitude": 37.986891,
+     "longitude": 32.555382
+    },
+    {
+     "latitude": 37.986141,
+     "longitude": 32.55509
+    },
+    {
+     "latitude": 37.985391,
+     "longitude": 32.554798
+    },
+    {
+     "latitude": 37.984641,
+     "longitude": 32.554506
+    },
+    {
+     "latitude": 37.98389,
+     "longitude": 32.554213
+    },
+    {
+     "latitude": 37.98314,
+     "longitude": 32.553921
+    },
+    {
+     "latitude": 37.98239,
+     "longitude": 32.553629
+    },
+    {
+     "latitude": 37.98211,
+     "longitude": 32.553415
+    },
+    {
+     "latitude": 37.981898,
+     "longitude": 32.553061
+    },
+    {
+     "latitude": 37.981703,
+     "longitude": 32.552807
+    },
+    {
+     "latitude": 37.981586,
+     "longitude": 32.552522
+    },
+    {
+     "latitude": 37.981455,
+     "longitude": 32.551952
+    },
+    {
+     "latitude": 37.981427,
+     "longitude": 32.551539
+    },
+    {
+     "latitude": 37.981438,
+     "longitude": 32.551188
+    },
+    {
+     "latitude": 37.981373,
+     "longitude": 32.551017
+    },
+    {
+     "latitude": 37.980601,
+     "longitude": 32.550436
+    },
+    {
+     "latitude": 37.97983,
+     "longitude": 32.549856
+    },
+    {
+     "latitude": 37.97918,
+     "longitude": 32.549508
+    },
+    {
+     "latitude": 37.97853,
+     "longitude": 32.549159
+    },
+    {
+     "latitude": 37.977853,
+     "longitude": 32.54883
+    },
+    {
+     "latitude": 37.977175,
+     "longitude": 32.548501
+    },
+    {
+     "latitude": 37.976498,
+     "longitude": 32.548172
+    },
+    {
+     "latitude": 37.975847,
+     "longitude": 32.548011
+    },
+    {
+     "latitude": 37.975507,
+     "longitude": 32.548003
+    },
+    {
+     "latitude": 37.974972,
+     "longitude": 32.548108
+    },
+    {
+     "latitude": 37.974155,
+     "longitude": 32.548348
+    },
+    {
+     "latitude": 37.973338,
+     "longitude": 32.548588
+    },
+    {
+     "latitude": 37.972521,
+     "longitude": 32.548828
+    },
+    {
+     "latitude": 37.972038,
+     "longitude": 32.548887
+    },
+    {
+     "latitude": 37.971561,
+     "longitude": 32.548507
+    },
+    {
+     "latitude": 37.970895,
+     "longitude": 32.548167
+    },
+    {
+     "latitude": 37.970479,
+     "longitude": 32.548022
+    },
+    {
+     "latitude": 37.970011,
+     "longitude": 32.547917
+    },
+    {
+     "latitude": 37.969713,
+     "longitude": 32.54788
+    },
+    {
+     "latitude": 37.969233,
+     "longitude": 32.547906
+    },
+    {
+     "latitude": 37.968899,
+     "longitude": 32.547947
+    },
+    {
+     "latitude": 37.968446,
+     "longitude": 32.548059
+    },
+    {
+     "latitude": 37.967783,
+     "longitude": 32.548369
+    },
+    {
+     "latitude": 37.967121,
+     "longitude": 32.548678
+    },
+    {
+     "latitude": 37.966458,
+     "longitude": 32.548988
+    },
+    {
+     "latitude": 37.966003,
+     "longitude": 32.549206
+    },
+    {
+     "latitude": 37.965554,
+     "longitude": 32.54942
+    },
+    {
+     "latitude": 37.964828,
+     "longitude": 32.549772
+    },
+    {
+     "latitude": 37.964101,
+     "longitude": 32.550124
+    },
+    {
+     "latitude": 37.963375,
+     "longitude": 32.550476
+    },
+    {
+     "latitude": 37.962649,
+     "longitude": 32.550828
+    },
+    {
+     "latitude": 37.962232,
+     "longitude": 32.551055
+    },
+    {
+     "latitude": 37.961718,
+     "longitude": 32.55145
+    },
+    {
+     "latitude": 37.961219,
+     "longitude": 32.552147
+    },
+    {
+     "latitude": 37.96094,
+     "longitude": 32.552812
+    },
+    {
+     "latitude": 37.960602,
+     "longitude": 32.554057
+    },
+    {
+     "latitude": 37.960407,
+     "longitude": 32.555451
+    },
+    {
+     "latitude": 37.960441,
+     "longitude": 32.556535
+    },
+    {
+     "latitude": 37.960652,
+     "longitude": 32.557554
+    },
+    {
+     "latitude": 37.960871,
+     "longitude": 32.558297
+    },
+    {
+     "latitude": 37.961388,
+     "longitude": 32.559389
+    },
+    {
+     "latitude": 37.961875,
+     "longitude": 32.560128
+    },
+    {
+     "latitude": 37.962362,
+     "longitude": 32.560868
+    },
+    {
+     "latitude": 37.962849,
+     "longitude": 32.561607
+    },
+    {
+     "latitude": 37.963336,
+     "longitude": 32.562347
+    },
+    {
+     "latitude": 37.963823,
+     "longitude": 32.563086
+    },
+    {
+     "latitude": 37.96431,
+     "longitude": 32.563826
+    },
+    {
+     "latitude": 37.964797,
+     "longitude": 32.564565
+    },
+    {
+     "latitude": 37.965571,
+     "longitude": 32.565371
+    },
+    {
+     "latitude": 37.966253,
+     "longitude": 32.565918
+    },
+    {
+     "latitude": 37.966414,
+     "longitude": 32.566038
+    },
+    {
+     "latitude": 37.96664,
+     "longitude": 32.566177
+    },
+    {
+     "latitude": 37.967617,
+     "longitude": 32.566592
+    },
+    {
+     "latitude": 37.968381,
+     "longitude": 32.56688
+    },
+    {
+     "latitude": 37.969145,
+     "longitude": 32.567168
+    },
+    {
+     "latitude": 37.969908,
+     "longitude": 32.567456
+    },
+    {
+     "latitude": 37.970672,
+     "longitude": 32.567744
+    },
+    {
+     "latitude": 37.971436,
+     "longitude": 32.568033
+    },
+    {
+     "latitude": 37.9722,
+     "longitude": 32.568321
+    },
+    {
+     "latitude": 37.972964,
+     "longitude": 32.568609
+    },
+    {
+     "latitude": 37.973728,
+     "longitude": 32.568897
+    },
+    {
+     "latitude": 37.974491,
+     "longitude": 32.569185
+    },
+    {
+     "latitude": 37.975255,
+     "longitude": 32.569473
+    },
+    {
+     "latitude": 37.976019,
+     "longitude": 32.569761
+    },
+    {
+     "latitude": 37.976783,
+     "longitude": 32.570049
+    },
+    {
+     "latitude": 37.977547,
+     "longitude": 32.570337
+    },
+    {
+     "latitude": 37.978311,
+     "longitude": 32.570625
+    },
+    {
+     "latitude": 37.979074,
+     "longitude": 32.570914
+    },
+    {
+     "latitude": 37.979838,
+     "longitude": 32.571202
+    },
+    {
+     "latitude": 37.980602,
+     "longitude": 32.57149
+    },
+    {
+     "latitude": 37.981366,
+     "longitude": 32.571778
+    },
+    {
+     "latitude": 37.98213,
+     "longitude": 32.572066
+    },
+    {
+     "latitude": 37.982894,
+     "longitude": 32.572354
+    },
+    {
+     "latitude": 37.983657,
+     "longitude": 32.572642
+    },
+    {
+     "latitude": 37.984421,
+     "longitude": 32.57293
+    },
+    {
+     "latitude": 37.985185,
+     "longitude": 32.573218
+    },
+    {
+     "latitude": 37.985949,
+     "longitude": 32.573506
+    },
+    {
+     "latitude": 37.986713,
+     "longitude": 32.573794
+    },
+    {
+     "latitude": 37.987477,
+     "longitude": 32.574083
+    },
+    {
+     "latitude": 37.988241,
+     "longitude": 32.574371
+    },
+    {
+     "latitude": 37.989004,
+     "longitude": 32.574659
+    },
+    {
+     "latitude": 37.989768,
+     "longitude": 32.574947
+    },
+    {
+     "latitude": 37.990532,
+     "longitude": 32.575235
+    },
+    {
+     "latitude": 37.990973,
+     "longitude": 32.575351
+    },
+    {
+     "latitude": 37.991869,
+     "longitude": 32.575414
+    },
+    {
+     "latitude": 37.992405,
+     "longitude": 32.575356
+    },
+    {
+     "latitude": 37.993153,
+     "longitude": 32.575192
+    },
+    {
+     "latitude": 37.993855,
+     "longitude": 32.574785
+    },
+    {
+     "latitude": 37.994675,
+     "longitude": 32.574162
+    },
+    {
+     "latitude": 37.995399,
+     "longitude": 32.573613
+    },
+    {
+     "latitude": 37.995814,
+     "longitude": 32.573225
+    },
+    {
+     "latitude": 37.996552,
+     "longitude": 32.572365
+    },
+    {
+     "latitude": 37.996717,
+     "longitude": 32.572086
+    },
+    {
+     "latitude": 37.996963,
+     "longitude": 32.571059
+    },
+    {
+     "latitude": 37.997209,
+     "longitude": 32.570032
+    },
+    {
+     "latitude": 37.997456,
+     "longitude": 32.569006
+    },
+    {
+     "latitude": 37.997702,
+     "longitude": 32.567979
+    },
+    {
+     "latitude": 37.997921,
+     "longitude": 32.566962
+    },
+    {
+     "latitude": 37.99814,
+     "longitude": 32.565945
+    },
+    {
+     "latitude": 37.998359,
+     "longitude": 32.564928
+    },
+    {
+     "latitude": 37.998325,
+     "longitude": 32.564644
+    },
+    {
+     "latitude": 37.997972,
+     "longitude": 32.563979
+    },
+    {
+     "latitude": 37.997618,
+     "longitude": 32.563314
+    },
+    {
+     "latitude": 37.997493,
+     "longitude": 32.562716
+    },
+    {
+     "latitude": 37.99723,
+     "longitude": 32.561866
+    },
+    {
+     "latitude": 37.996978,
+     "longitude": 32.561248
+    },
+    {
+     "latitude": 37.99675,
+     "longitude": 32.5608
+    },
+    {
+     "latitude": 37.996463,
+     "longitude": 32.560319
+    },
+    {
+     "latitude": 37.995961,
+     "longitude": 32.559648
+    },
+    {
+     "latitude": 37.995559,
+     "longitude": 32.559221
+    },
+    {
+     "latitude": 37.994964,
+     "longitude": 32.558728
+    },
+    {
+     "latitude": 37.994274,
+     "longitude": 32.5583
+    },
+    {
+     "latitude": 37.993536,
+     "longitude": 32.558008
+    },
+    {
+     "latitude": 37.992797,
+     "longitude": 32.557716
+    },
+    {
+     "latitude": 37.992059,
+     "longitude": 32.557425
+    },
+    {
+     "latitude": 37.991321,
+     "longitude": 32.557133
+    },
+    {
+     "latitude": 37.990583,
+     "longitude": 32.556841
+    },
+    {
+     "latitude": 37.989844,
+     "longitude": 32.556549
+    }
+   ]
+  },
+  {
+   "id": "tim_tur",
+   "name": "Tim koşusu",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.984442,
+     "longitude": 32.55744
+    },
+    {
+     "latitude": 37.984375,
+     "longitude": 32.557149
+    },
+    {
+     "latitude": 37.984389,
+     "longitude": 32.556786
+    },
+    {
+     "latitude": 37.984476,
+     "longitude": 32.556563
+    },
+    {
+     "latitude": 37.984585,
+     "longitude": 32.556611
+    },
+    {
+     "latitude": 37.984652,
+     "longitude": 32.556901
+    },
+    {
+     "latitude": 37.984638,
+     "longitude": 32.557265
+    },
+    {
+     "latitude": 37.984551,
+     "longitude": 32.557488
+    }
+   ]
+  },
+  {
+   "id": "polis_tur1",
+   "name": "Polis devriyesi 1",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.982389,
+     "longitude": 32.553937
+    },
+    {
+     "latitude": 37.982326,
+     "longitude": 32.553937
+    },
+    {
+     "latitude": 37.982295,
+     "longitude": 32.553868
+    },
+    {
+     "latitude": 37.982326,
+     "longitude": 32.553799
+    },
+    {
+     "latitude": 37.982389,
+     "longitude": 32.553799
+    },
+    {
+     "latitude": 37.982421,
+     "longitude": 32.553868
+    }
+   ]
+  },
+  {
+   "id": "polis_tur2",
+   "name": "Polis devriyesi 2",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.982025,
+     "longitude": 32.553814
+    },
+    {
+     "latitude": 37.981998,
+     "longitude": 32.553754
+    },
+    {
+     "latitude": 37.982025,
+     "longitude": 32.553695
+    },
+    {
+     "latitude": 37.982079,
+     "longitude": 32.553695
+    },
+    {
+     "latitude": 37.982106,
+     "longitude": 32.553754
+    },
+    {
+     "latitude": 37.982079,
+     "longitude": 32.553814
+    }
+   ]
+  },
+  {
+   "id": "polis_tur3",
+   "name": "Polis devriyesi 3",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 37.982537,
+     "longitude": 32.557196
+    },
+    {
+     "latitude": 37.982618,
+     "longitude": 32.557019
+    },
+    {
+     "latitude": 37.98278,
+     "longitude": 32.557019
+    },
+    {
+     "latitude": 37.982861,
+     "longitude": 32.557196
+    },
+    {
+     "latitude": 37.98278,
+     "longitude": 32.557374
+    },
+    {
+     "latitude": 37.982618,
+     "longitude": 32.557374
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "id": "gosteri",
+   "name": "Gösteri alanı",
+   "points": [
+    {
+     "latitude": 37.976223,
+     "longitude": 32.547291
+    },
+    {
+     "latitude": 37.972609,
+     "longitude": 32.562574
+    },
+    {
+     "latitude": 37.986376,
+     "longitude": 32.567814
+    },
+    {
+     "latitude": 37.98999,
+     "longitude": 32.552531
+    }
+   ]
+  },
+  {
+   "id": "atak_alani",
+   "name": "Atak gösterisi",
+   "points": [
+    {
+     "latitude": 37.984406,
+     "longitude": 32.547623
+    },
+    {
+     "latitude": 37.984406,
+     "longitude": 32.553891
+    },
+    {
+     "latitude": 37.989346,
+     "longitude": 32.553891
+    },
+    {
+     "latitude": 37.989346,
+     "longitude": 32.547623
+    }
+   ]
+  }
+ ],
+ "formations": [
+  {
+   "id": "sahinler",
+   "name": "Şahin kolu",
+   "shape": "kama",
+   "spacing_m": 45,
+   "members": [
+    "sahin1",
+    "sahin2",
+    "sahin3"
+   ]
+  },
+  {
+   "id": "tanklar",
+   "name": "Tank kolu",
+   "shape": "kol",
+   "spacing_m": 32,
+   "members": [
+    "altay",
+    "leopard",
+    "m60"
+   ]
+  },
+  {
+   "id": "konvoy",
+   "name": "Konvoy",
+   "shape": "kol",
+   "spacing_m": 28,
+   "members": [
+    "kobra",
+    "kirpi",
+    "vuran",
+    "ikmal"
+   ]
+  },
+  {
+   "id": "tim",
+   "name": "Tim",
+   "shape": "kama",
+   "spacing_m": 3.5,
+   "members": [
+    "tim1",
+    "tim2",
+    "tim3",
+    "tim4"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "type": "isaret_dumani",
+   "name": "İniş yeri, yeşil",
+   "at_s": 5,
+   "every_s": 75,
+   "latitude": 37.984208,
+   "longitude": 32.560399,
+   "color": "yesil",
+   "duration_s": 70
+  },
+  {
+   "type": "isaret_dumani",
+   "name": "İniş yeri, turuncu",
+   "at_s": 20,
+   "every_s": 75,
+   "latitude": 37.982483,
+   "longitude": 32.561527,
+   "color": "turuncu",
+   "duration_s": 70
+  },
+  {
+   "type": "sis_perdesi",
+   "name": "Tank sis perdesi",
+   "at_s": 60,
+   "every_s": 150,
+   "latitude": 37.98764,
+   "longitude": 32.557253,
+   "heading_deg": 0,
+   "size_m": 32
+  }
+ ],
+ "entities": [
+  {
+   "id": "kartal",
+   "name": "Kartal",
+   "type": "uh60m",
+   "side": "mavi",
+   "latitude": 37.984406,
+   "longitude": 32.560102,
+   "heading_deg": 16.7,
+   "tasks": [
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    },
+    {
+     "type": "kalkis",
+     "height_m": 30
+    },
+    {
+     "type": "rota",
+     "route": "kartal_tur",
+     "speed_mps": 35
+    },
+    {
+     "type": "inis",
+     "latitude": 37.984406,
+     "longitude": 32.560102
+    },
+    {
+     "type": "dur",
+     "seconds": 20
+    }
+   ]
+  },
+  {
+   "id": "sahin1",
+   "name": "Şahin 1",
+   "type": "f16",
+   "side": "mavi",
+   "latitude": 37.926387,
+   "longitude": 32.535937,
+   "height_m": 330,
+   "heading_deg": 16.7,
+   "speed_mps": 190,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_3",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_4",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_1",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "sahin_2",
+     "speed_mps": 190
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    }
+   ]
+  },
+  {
+   "id": "sahin2",
+   "name": "Şahin 2",
+   "type": "f16",
+   "side": "mavi"
+  },
+  {
+   "id": "sahin3",
+   "name": "Şahin 3",
+   "type": "f16",
+   "side": "mavi"
+  },
+  {
+   "id": "kaan",
+   "name": "KAAN",
+   "type": "kaan",
+   "side": "mavi",
+   "latitude": 37.965626,
+   "longitude": 32.554337,
+   "heading_deg": 16.7,
+   "tasks": [
+    {
+     "type": "dur",
+     "seconds": 50
+    },
+    {
+     "type": "kalkis",
+     "runway": "LTAN/01L",
+     "height_m": 250
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 6,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_3",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_4",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_1",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kaan_2",
+     "speed_mps": 200
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 4,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    }
+   ]
+  },
+  {
+   "id": "atak1",
+   "name": "Atak 1",
+   "type": "t129",
+   "side": "mavi",
+   "latitude": 37.980891,
+   "longitude": 32.56041,
+   "height_m": 55,
+   "heading_deg": 250,
+   "speed_mps": 30,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "atak_tur",
+     "speed_mps": 42
+    }
+   ],
+   "reactions": [
+    {
+     "when": {
+      "inside": "atak_alani"
+     },
+     "do": {
+      "type": "kacin",
+      "manoeuvre": "zikzak",
+      "seconds": 9
+     },
+     "once": false
+    }
+   ]
+  },
+  {
+   "id": "atak2",
+   "name": "Atak 2",
+   "type": "t129",
+   "side": "mavi",
+   "latitude": 37.989358,
+   "longitude": 32.554438,
+   "height_m": 75,
+   "heading_deg": 70,
+   "speed_mps": 30,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "atak_tur2",
+     "speed_mps": 42
+    }
+   ],
+   "reactions": [
+    {
+     "when": {
+      "inside": "atak_alani"
+     },
+     "do": {
+      "type": "kacin",
+      "manoeuvre": "zikzak",
+      "seconds": 9
+     },
+     "once": false
+    }
+   ]
+  },
+  {
+   "id": "cinuk",
+   "name": "Çinuk",
+   "type": "ch47f",
+   "side": "mavi",
+   "latitude": 37.982699,
+   "longitude": 32.561869,
+   "heading_deg": 60,
+   "tasks": [
+    {
+     "type": "dur",
+     "seconds": 12
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    },
+    {
+     "type": "kalkis",
+     "height_m": 14
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.982879,
+     "longitude": 32.56204,
+     "height_m": 12,
+     "seconds": 20
+    },
+    {
+     "type": "inis",
+     "latitude": 37.982699,
+     "longitude": 32.561869
+    },
+    {
+     "type": "dur",
+     "seconds": 25
+    }
+   ]
+  },
+  {
+   "id": "celik",
+   "name": "Çelik Kanat",
+   "type": "ec135",
+   "side": "tarafsiz",
+   "latitude": 37.983991,
+   "longitude": 32.555644,
+   "height_m": 110,
+   "heading_deg": 0,
+   "speed_mps": 20,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "polis_heli_tur",
+     "speed_mps": 24
+    }
+   ]
+  },
+  {
+   "id": "nakliye",
+   "name": "Nakliye",
+   "type": "c130j",
+   "side": "mavi",
+   "latitude": 37.994487,
+   "longitude": 32.504063,
+   "height_m": 300,
+   "heading_deg": 196.7,
+   "speed_mps": 105,
+   "tasks": [
+    {
+     "type": "bekle",
+     "latitude": 37.988163,
+     "longitude": 32.530808,
+     "height_m": 300,
+     "radius_m": 2450,
+     "speed_mps": 105
+    }
+   ],
+   "reactions": [
+    {
+     "when": {
+      "inside": "gosteri"
+     },
+     "do": {
+      "type": "kacin",
+      "manoeuvre": "uzaklas",
+      "seconds": 11
+     },
+     "once": false
+    }
+   ]
+  },
+  {
+   "id": "goz",
+   "name": "Göz",
+   "type": "tb2",
+   "side": "mavi",
+   "latitude": 37.98216,
+   "longitude": 32.573836,
+   "height_m": 1100,
+   "heading_deg": 0,
+   "speed_mps": 38,
+   "tasks": [
+    {
+     "type": "bekle",
+     "latitude": 37.984406,
+     "longitude": 32.557196,
+     "height_m": 1100,
+     "radius_m": 1400
+    }
+   ]
+  },
+  {
+   "id": "kizilelma",
+   "name": "Kızılelma",
+   "type": "kizilelma",
+   "side": "mavi",
+   "latitude": 37.965116,
+   "longitude": 32.556497,
+   "heading_deg": 16.7,
+   "tasks": [
+    {
+     "type": "dur",
+     "seconds": 85
+    },
+    {
+     "type": "kalkis",
+     "runway": "LTAN/01R",
+     "height_m": 250
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_3"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_4"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_1"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    },
+    {
+     "type": "rota",
+     "route": "kizil_2"
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "uzaklas",
+     "seconds": 9,
+     "decoys": true
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 9,
+     "decoys": false
+    },
+    {
+     "type": "kacin",
+     "manoeuvre": "sert_donus",
+     "seconds": 7,
+     "decoys": false
+    }
+   ]
+  },
+  {
+   "id": "altay",
+   "name": "Altay 1",
+   "type": "altay",
+   "side": "mavi",
+   "latitude": 37.98508,
+   "longitude": 32.557253,
+   "heading_deg": 270,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "tank_tur",
+     "speed_mps": 10
+    }
+   ]
+  },
+  {
+   "id": "leopard",
+   "name": "Leopard",
+   "type": "leopard2a4",
+   "side": "mavi"
+  },
+  {
+   "id": "m60",
+   "name": "Sabra",
+   "type": "m60t",
+   "side": "mavi"
+  },
+  {
+   "id": "kobra",
+   "name": "Kobra",
+   "type": "cobra2",
+   "side": "mavi",
+   "latitude": 37.989106,
+   "longitude": 32.556257,
+   "heading_deg": 197.3,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "devriye_yolu",
+     "speed_mps": 12
+    }
+   ]
+  },
+  {
+   "id": "kirpi",
+   "name": "Kirpi",
+   "type": "kirpi2",
+   "side": "mavi"
+  },
+  {
+   "id": "vuran",
+   "name": "Vuran",
+   "type": "vuran",
+   "side": "mavi"
+  },
+  {
+   "id": "ikmal",
+   "name": "İkmal",
+   "type": "m1083",
+   "side": "mavi"
+  },
+  {
+   "id": "tim1",
+   "name": "Tim 1",
+   "type": "asker",
+   "side": "mavi",
+   "latitude": 37.984442,
+   "longitude": 32.55744,
+   "heading_deg": 200,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "tim_tur",
+     "speed_mps": 2.6
+    }
+   ]
+  },
+  {
+   "id": "tim2",
+   "name": "Tim 2",
+   "type": "asker",
+   "side": "mavi"
+  },
+  {
+   "id": "tim3",
+   "name": "Tim 3",
+   "type": "asker",
+   "side": "mavi"
+  },
+  {
+   "id": "tim4",
+   "name": "Tim 4",
+   "type": "asker",
+   "side": "mavi"
+  },
+  {
+   "id": "polis1",
+   "name": "Polis 1",
+   "type": "polis",
+   "side": "tarafsiz",
+   "latitude": 37.982389,
+   "longitude": 32.553937,
+   "heading_deg": 60,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "polis_tur1",
+     "speed_mps": 1.3
+    }
+   ]
+  },
+  {
+   "id": "polis2",
+   "name": "Polis 2",
+   "type": "polis",
+   "side": "tarafsiz",
+   "latitude": 37.982025,
+   "longitude": 32.553814,
+   "heading_deg": 120,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "polis_tur2",
+     "speed_mps": 1.3
+    }
+   ]
+  },
+  {
+   "id": "polis3",
+   "name": "Polis 3",
+   "type": "polis",
+   "side": "tarafsiz",
+   "latitude": 37.982537,
+   "longitude": 32.557196,
+   "heading_deg": 180,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "polis_tur3",
+     "speed_mps": 1.3
+    }
+   ]
+  }
+ ]
+}
