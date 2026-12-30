@@ -10,8 +10,8 @@
   "gear": "cl415",
   "max_takeoff_kg": 19890,
   "propeller_engines": [
-    {"name": "motor_sol", "engine": "pw123af", "propeller": "cl415", "at_m": [2.947, 2.86, 0.869]},
-    {"name": "motor_sag", "engine": "pw123af", "propeller": "cl415", "at_m": [2.947, -2.86, 0.869]}
+    {"name": "motor_sol", "engine": "pw123af", "propeller": "cl415", "at_m": [3.489, 3.55, 1.98]},
+    {"name": "motor_sag", "engine": "pw123af", "propeller": "cl415", "at_m": [3.489, -3.55, 1.98]}
   ],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [2.88, 17.03, 0.6], "capacity_kg": 4650}],
   "surfaces": [
@@ -23,11 +23,11 @@
   "control_law": {"type": "direct", "feel_q_pa": 3000},
   "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [5.77, 0.45, 0], "entry_m": [4.77, 2.2], "entry_s": 30},
-    {"name": "yardimci", "at_m": [5.77, -0.45, 0], "entry_m": [4.77, 2.2], "entry_s": 30, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [5.709, 0.45, 0], "entry_m": [4.71, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [5.709, -0.45, 0], "entry_m": [4.71, 2.2], "entry_s": 30, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [7.548, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [6.985, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [3.672, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [3.06, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0.204, 0, -0.3], "max_mass_kg": 6137, "accepts": ["cargo"]}

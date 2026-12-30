@@ -27,6 +27,11 @@ constexpr double kJointSpeed = 0.5;      // m/s; römork takılırken yerine çe
 constexpr double kSwingReturn = 0.2;     // rad/s; kabine dayanan römorkun geri itilme hızı
 constexpr double kCoupleReach = 0.3;     // m; king pim bundan yakınsa kilitlenir
 constexpr double kClutchSlip = 5.0;     // rad/s; kavramanın tam tork ilettiği kayma
+constexpr double kSolidLook = 0.4;       // m; engelin yüzeyi bu uzaklıkta aranır
+constexpr double kCrushShare = 0.3;      // engele giriş hızının bir alt adımda ezilmeye giden payı
+constexpr double kPushOutRate = 8.0;     // 1/s; engele girmiş gövdenin geri çıkışı
+constexpr double kPushOutSpeed = 0.5;    // m/s
+constexpr double kSolidFriction = 0.5;   // sac ile kaya
 constexpr double kLegLift = 0.35;        // m; toplanmış ayağın yerden yüksekliği
 
 enum Command { kSteer, kThrottle, kBrake, kTrailerBrake };
@@ -487,6 +492,8 @@ private:
             Vec3& rate = states_[b].angular_velocity;
             rate += body.inverse_inertia * (frame.rotation.Transposed() * moment - Cross(rate, body.inertia * rate)) * dt;
         }
+        if (environment.obstacles)
+            for (std::size_t b = 0; b < states_.size(); ++b) HitSolids(b, *environment.obstacles, dt);
         if (coupled_) HoldTrailer(dt);
 
         for (std::size_t b = 0; b < states_.size(); ++b) {
@@ -531,6 +538,62 @@ private:
         air_pressure_ -= air.use * used / static_cast<double>(brake_.size());
         if (engine_on_) air_pressure_ += air.charge_rate * dt;
         air_pressure_ = std::clamp(air_pressure_, 0.0, air.max_pressure);
+    }
+
+    // Katı engel (kaya): gövdenin kenarında engele giren her nokta, giriş hızını ezilerek söndürür ve yüzey boyunca sürtünür.
+    void HitSolids(std::size_t b, const IObstacles& solids, double dt) {
+        const HullModel& hull = model_->hulls[b];
+        Frame& frame = frames_[b];
+        const Vec3 centre = states_[b].position + frame.rotation * hull.centre;
+        const double lean = hull.reach * std::hypot(frame.rotation.m[2][0], frame.rotation.m[2][1]);
+        if (!solids.Overlaps(centre - Vec3{0, 0, lean}, hull.reach, hull.height + 2 * lean)) return;
+
+        struct Touch {
+            Vec3 arm, normal;
+            double depth;
+        };
+        std::vector<Touch> touches;
+        for (const Vec3& local : hull.outline) {
+            const Vec3 at = states_[b].position + frame.rotation * local;
+            const auto inside = [&](const Vec3& shift) { return solids.Overlaps(at + shift, HullModel::kProbe, hull.height); };
+            if (!inside({})) continue;
+            // Yüzeyin baktığı yön: çevredeki boş yönlerin ortalaması. Hepsi doluysa gövdenin ortasına.
+            Vec3 normal;
+            for (int k = 0; k < 8; ++k)
+                if (const Vec3 way{std::cos(k * kPi / 4), std::sin(k * kPi / 4), 0}; !inside(way * kSolidLook)) normal += way;
+            if (Norm(normal) < 0.5) normal = {centre.x - at.x, centre.y - at.y, 0};
+            normal = Normalized(normal);
+            double depth = 0.05;
+            while (depth < kSolidLook && inside(normal * depth)) depth += 0.05;
+            Vec3 arm = at - frame.cg_position;
+            arm.z *= 0.5;  // temas, tabanla ağırlık merkezi arasındadır
+            touches.push_back({arm, normal, depth});
+        }
+        if (touches.empty()) return;
+
+        const Mat3 inverse = frame.rotation * loads_[b].inverse_inertia * frame.rotation.Transposed();
+        const double share = 1 - std::pow(1 - kCrushShare, 1.0 / static_cast<double>(touches.size())), before_mass = 1 / loads_[b].mass;
+        const Vec3 before = frame.cg_velocity;
+        Vec3 spin = frame.rotation * states_[b].angular_velocity;
+        const auto looseness = [&](const Vec3& arm, const Vec3& way) { return before_mass + Dot(way, Cross(inverse * Cross(arm, way), arm)); };
+        const auto push = [&](const Vec3& arm, const Vec3& impulse) {
+            frame.cg_velocity += impulse * before_mass;
+            spin += inverse * Cross(arm, impulse);
+        };
+        for (const Touch& t : touches) {
+            const double approach = -Dot(frame.cg_velocity + Cross(spin, t.arm), t.normal);
+            const double change = share * (approach + std::min(kPushOutRate * t.depth, kPushOutSpeed));
+            if (change <= 0) continue;
+            const double impulse = change / looseness(t.arm, t.normal);
+            push(t.arm, t.normal * impulse);
+            const Vec3 velocity = frame.cg_velocity + Cross(spin, t.arm), slide = velocity - t.normal * Dot(velocity, t.normal);
+            if (const double speed = Norm(slide); speed > 1e-6) {
+                const Vec3 way = slide * (1 / speed);
+                push(t.arm, way * -std::min(kSolidFriction * impulse, speed / looseness(t.arm, way)));
+            }
+        }
+        states_[b].angular_velocity = frame.rotation.Transposed() * spin;
+        frame.specific_force += (frame.cg_velocity - before) * (1 / dt);
     }
 
     // Beşinci teker: king pim yerinden ayrılmaz (noktasal kısıt). Römork sapmada ve yunuslamada serbesttir;
@@ -665,7 +728,7 @@ private:
             const double distance = (hub.z - ground.height) * ground.normal.z;
             Contact& contact = contacts_[i];
             contact.normal = ground.normal;
-            contact.grip = ground.friction;
+            contact.grip = ground.friction * environment.ground_friction;
             contact.point = hub - ground.normal * distance;
             wheels_[i].travel = axle.tire.radius - distance;
 

@@ -7,6 +7,7 @@ ayar.json aramanın sonucudur; elle değiştirilmez.
 """
 import copy
 import json
+import math
 import os
 import subprocess
 import sys
@@ -27,7 +28,8 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DATA = os.path.join(ROOT, "data")
 TUNING = os.path.join(HERE, "ayar.json")
 RANGE = {"wave": (0.02, 4.0), "tr": (0.95, 1.6), "cd0": (0.008, 0.09), "critical_mach": (0.55, 0.93), "drag": (0.2, 12.0)}
-TUNED = ucak_turleri.TYPES + [insansiz.TB2] + helikopter_turleri.TYPES
+UNMANNED = {t["id"] for t in [insansiz.TB2] + insansiz.TYPES}
+TUNED = ucak_turleri.TYPES + [insansiz.TB2] + insansiz.TYPES + helikopter_turleri.TYPES
 
 
 def write_aircraft(tuning):
@@ -38,6 +40,8 @@ def write_aircraft(tuning):
         place[key] = tuning.get(t["id"], place.get(key, 1.0))
         if t["id"] == "tb2":
             insansiz.tb2(DATA, t)
+        elif t["id"] in UNMANNED:
+            insansiz.write(DATA, t)
         else:
             (helikopter if key == "drag" else ucak).write(DATA, t)
 
@@ -80,12 +84,17 @@ def write_expectations():
     rows = []
     for t in TUNED:
         altitude, speed = target(t["check"])
-        row = {"id": t["id"], "kind": "uav" if t["id"] == "tb2" else "helicopter" if t["check"]["tune"] == "drag" else "plane", "altitude_m": float(altitude), "speed_mps": float(speed)}
+        row = {"id": t["id"], "kind": "uav" if t["id"] in UNMANNED else "helicopter" if t["check"]["tune"] == "drag" else "plane", "altitude_m": float(altitude), "speed_mps": float(speed)}
         if row["kind"] == "plane":
             mass, lift = t["empty"] + t["fuel"] + 100, 0.85 if t["kind"] == "fighter" else 0.88 * t["cl_max"]
             stall = (2 * mass * ortak.G / (1.225 * t["area"] * lift)) ** 0.5
             flap = t["flap"]["cl"] if t.get("flap") else 0
             row.update(stall_mps=round(stall, 1), stall_flaps_mps=round(stall * (lift / (lift + 0.85 * flap)) ** 0.5, 1), flaps=bool(flap))
+        if row["kind"] == "uav" and "takeoff" in t:
+            slowest = (2 * t["takeoff"] * ortak.G / (1.225 * t["area"] * t["cl_max"])) ** 0.5
+            row["cruise_mps"] = round(min(0.65 * float(speed), 1.7 * slowest), 1)  # rota denemesi dar bir karedir, hızlı uçak yavaş uçurulur
+            radius = row["cruise_mps"] ** 2 / (ortak.G * math.tan(0.8 * math.radians(t["limits"][1]))) if "limits" in t else 0
+            row["corner_m"] = round(max(200, 0.45 * radius))  # uçak köşeyi dönüş yarıçapıyla keser: kestiği pay yarıçapın 0,41'i
         rows.append(row)
     rows.append({"id": "mavic3pro", "kind": "drone", "altitude_m": 0, "speed_mps": 21})
     rows += [{"id": t["id"], "kind": "tracked" if t["tracked"] else "wheeled", "altitude_m": 0, "speed_mps": round(t["speed"], 3)} for t in kara_turleri.TYPES]

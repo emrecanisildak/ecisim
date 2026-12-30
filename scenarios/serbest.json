@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "name": "Serbest uçuş ve sürüş",
+ "region": "konya",
+ "time": "2026-06-21T10:00",
+ "duration_s": 0,
+ "free_play": true,
+ "weather": {"wind_from_deg": 330, "wind_mps": 3, "temperature_c": 24, "cloud_cover": 0.3, "cloud_base_m": 2500, "visibility_m": 35000}
+}

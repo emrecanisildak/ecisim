@@ -1,0 +1,21 @@
+{
+  "id": "hisar_a",
+  "display_name": "HİSAR-A paleti, bir yer tekerleğinin payı",
+  "note": "tools/veri/kutuphane üretir.",
+  "radius_m": 0.355,
+  "longitudinal_stiffness": 25,
+  "cornering_stiffness": 30,
+  "friction_longitudinal": 0.7,
+  "friction_lateral": 0.7,
+  "rated_load_n": 24108,
+  "load_sensitivity": 0,
+  "slide_ratio": 0.9,
+  "slide_speed_mps": 15,
+  "relaxation_m": 0.3,
+  "rolling_resistance": 0.04,
+  "sources": {
+    "radius_m": {"status": "estimated", "source": "Yer tekerleği yarıçapı, kaynakla doğrulanmadı"},
+    "cornering_stiffness": {"status": "estimated", "source": "Design.md Ek A.6, M113 deneme değeri"},
+    "rolling_resistance": {"status": "estimated", "source": "Design.md Ek A.6, M113 deneme değeri"}
+  }
+}

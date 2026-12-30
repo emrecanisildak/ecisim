@@ -12,7 +12,7 @@
   "downshift_rpm": [805, 1283],
   "converter_table": [[0, 2, 0.110196], [0.3, 1.65, 0.1124], [0.6, 1.3, 0.107993], [0.8, 1.08, 0.0881571], [0.87, 1, 0.0683218], [0.95, 1, 0.0341609], [1, 1, 0]],
   "lockup": {"min_gear": 2, "speed_ratio": 0.88, "time_s": 0.2, "min_rpm": 1050},
-  "park_torque_nm": 17210,
+  "park_torque_nm": 21589,
   "sources": {
     "forward_ratios": {"status": "estimated", "source": "Kaynaksız: azami hız ve kalkış çekişinden"},
     "reverse_ratio": {"status": "estimated", "source": "Birinci vitese göre"},

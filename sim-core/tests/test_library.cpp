@@ -35,7 +35,7 @@ std::shared_ptr<const EntityLibrary> Library() {
 
 struct Expected {
     std::string id, kind;
-    double altitude = 0, speed = 0, stall = 0, stall_flaps = 0;
+    double altitude = 0, speed = 0, stall = 0, stall_flaps = 0, cruise = 0, corner = 200;
     bool flaps = false;
 };
 
@@ -45,7 +45,7 @@ std::vector<Expected> Types(const std::string& kind) {
     std::vector<Expected> out;
     for (const Json& row : Json::parse(file))
         if (row.at("kind") == kind && (!only || row.at("id") == only))
-            out.push_back({row.at("id"), kind, row.at("altitude_m"), row.at("speed_mps"), row.value("stall_mps", 0.0), row.value("stall_flaps_mps", 0.0), row.value("flaps", false)});
+            out.push_back({row.at("id"), kind, row.at("altitude_m"), row.at("speed_mps"), row.value("stall_mps", 0.0), row.value("stall_flaps_mps", 0.0), row.value("cruise_mps", 0.65 * row.at("speed_mps").get<double>()), row.value("corner_m", 200.0), row.value("flaps", false)});
     return out;
 }
 
@@ -99,7 +99,7 @@ struct Trip {
 // Uçak -------------------------------------------------------------------------------------------------------------------
 struct PlaneTrip {
     bool trimmed = false, structure = false, took_off = false, levelled = false, turned = false, landed = false;
-    double throttle = 0, creep = 0, liftoff = 0, run = 0, height_error = 0, largest_bank = 0, sink = 0, stop = 0;
+    double throttle = 0, creep = 0, liftoff = 0, run = 0, height_error = 0, largest_bank = 0, sink = 0, stop = 0, rest_pitch = 0;
 };
 
 class PlanePilot {
@@ -219,6 +219,7 @@ PlaneTrip FlyPlane(const Expected& type) {
     });
     trip.Until(5, [&](const StatePacket&, double) { pilot.SetBrakes(1, 1); return false; });
     out.stop = Norm(trip.entity.GetState().velocity);
+    out.rest_pitch = trip.Value("pitch");
     return out;
 }
 
@@ -390,7 +391,7 @@ UavTrip FlyUav(const Expected& type) {
     const Vec3 rest = trip.entity.GetState().position;
     until("", 2);
     out.creep = Norm(trip.entity.GetState().position - rest);
-    const double cruise = 0.65 * type.speed;
+    const double cruise = type.cruise;
     station.UploadRoute({{3000, 0, 300, cruise}, {3000, 2500, 350, cruise}, {0, 2500, 350, cruise}});
     station.AutoTakeoff(runway);
     out.routed = until("rota", 90);
@@ -441,7 +442,7 @@ DroneTrip FlyDrone(const Expected& type) {
 
 }  // namespace
 
-TEST_CASE("listedeki 50 tür yüklenir ve kaynağı yazılıdır") {
+TEST_CASE("listedeki 70 tür yüklenir ve kaynağı yazılıdır") {
     std::size_t count = 0;
     for (const char* kind : {"plane", "helicopter", "uav", "drone", "tracked", "wheeled"})
         for (const Expected& type : Types(kind)) {
@@ -449,7 +450,7 @@ TEST_CASE("listedeki 50 tür yüklenir ve kaynağı yazılıdır") {
             CHECK(Library()->Entity(type.id)->Warnings().empty());
             ++count;
         }
-    if (!std::getenv("SIMCORE_TUR")) CHECK(count == 50);
+    if (!std::getenv("SIMCORE_TUR")) CHECK(count == 70);
 }
 
 TEST_CASE("uçaklar kalkar, düz uçar, döner ve iner; azami hızda tam gaz gerekir") {
@@ -467,6 +468,7 @@ TEST_CASE("uçaklar kalkar, düz uçar, döner ve iner; azami hızda tam gaz ger
         CHECK(trip.landed);
         CHECK(trip.sink < 3);
         CHECK(trip.stop < 0.05);
+        CHECK(std::abs(trip.rest_pitch) < 4);  // frende geri yaylanıp kuyruğuna oturmaz
         CHECK_FALSE(trip.structure);
     }
 }
@@ -531,7 +533,7 @@ TEST_CASE("insansız uçaklar istasyondan kalkar, rotayı uçar ve kendi iner") 
         CHECK(trip.creep < 0.05);
         CHECK(trip.routed);
         CHECK(trip.waited);
-        CHECK(trip.nearest < 200);
+        CHECK(trip.nearest < type.corner);
         CHECK(trip.height == Approx(350).epsilon(0.03));
         CHECK(trip.landed);
         CHECK(trip.off_centre < 8);

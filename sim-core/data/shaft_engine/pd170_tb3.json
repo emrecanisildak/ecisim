@@ -1,0 +1,20 @@
+{
+  "id": "pd170_tb3",
+  "display_name": "TEI-PD170, 172 hp",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 128260], [1500, 128260], [3000, 128260], [4500, 128260], [6000, 128260], [7500, 111014], [9000, 95511], [10500, 81639], [12000, 67654]],
+  "rated_rpm": 2100,
+  "idle_rpm": 1050,
+  "fuel_kg_per_kwh": 0.23,
+  "idle_fuel_kg_s": 0.000655553,
+  "lag_s": 0.6,
+  "start_s": 6,
+  "friction_torque_nm": 11.6647,
+  "sources": {
+    "power_table": {"status": "estimated", "source": "Deniz seviyesi gücü: TEI-PD170 ürün sayfası: 172 hp. İrtifayla azalması 6000 m'ye kadar sabit, sonra yoğunluk^0,85"},
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "ai25tlt",
+  "display_name": "AI-25TLT boyutunda turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.2, 0.4, 0.6, 0.75, 0.9]],
+    "values": [
+      [1014, 541, 68, -406, -761, -1115],
+      [702, 374, 47, -281, -526, -772],
+      [472, 252, 31, -189, -354, -519],
+      [308, 164, 21, -123, -231, -338],
+      [226, 121, 15, -91, -170, -249],
+      [165, 88, 11, -66, -124, -182],
+      [121, 64, 8, -48, -90, -133],
+      [75, 40, 5, -30, -56, -83]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.2, 0.4, 0.6, 0.75, 0.9]],
+    "values": [
+      [16900, 14658, 14693, 15035, 15059, 15091],
+      [11693, 10142, 10166, 10871, 11835, 12386],
+      [7869, 6825, 6842, 7316, 7964, 8890],
+      [5128, 4447, 4458, 4767, 5189, 5793],
+      [3775, 3274, 3282, 3509, 3820, 4264],
+      [2754, 2388, 2394, 2560, 2787, 3111],
+      [2009, 1742, 1747, 1868, 2033, 2270],
+      [1252, 1086, 1088, 1164, 1267, 1414]
+    ]
+  },
+  "response_table": [[25, 0.6], [50, 0.15]],
+  "angular_momentum_kgm2_s": 40.0568,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.022984,
+  "dry_fuel_kg_per_ns": 1.7e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel orta baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: Wikipedia, Bayraktar Kızılelma: AI-25TLT, 16,9 kN"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

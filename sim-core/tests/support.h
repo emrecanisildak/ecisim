@@ -3,16 +3,35 @@
 
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <memory>
 #include <random>
 #include <string>
 
 #include "simcore/entity_library.h"
 #include "simcore/motion_model.h"
+#include "simcore/solid_map.h"
 
 namespace test {
+
+// Yarım küre biçimli kaya; yarıçap m.
+inline simcore::SolidMap::Shape Boulder(double radius) {
+    simcore::SolidMap::Shape shape{-radius, -radius, radius / 8, radius / 8, 17, 17, {}};
+    for (int i = -8; i <= 8; ++i)
+        for (int j = -8; j <= 8; ++j) {
+            const double left = 64 - i * i - j * j;
+            shape.top.push_back(left < 0 ? -std::numeric_limits<float>::infinity() : static_cast<float>(radius * std::sqrt(left) / 8));
+        }
+    return shape;
+}
+inline std::shared_ptr<simcore::SolidMap> Boulders(double radius, const std::vector<simcore::Vec3>& places) {
+    auto map = std::make_shared<simcore::SolidMap>();
+    for (const simcore::Vec3& at : places) map->Add(Boulder(radius), at, simcore::Mat3::Diagonal(1, 1, 1));
+    return map;
+}
 
 inline std::filesystem::path ShippedData() { return SIMCORE_DATA_DIR; }
 

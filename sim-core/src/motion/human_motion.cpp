@@ -455,11 +455,13 @@ private:
             velocity_.x = velocity_.y = 0;
             return;
         }
+        // Bir cismin içinde kalan (üstüne kaya gelen) kişi dışarı yürüyebilir.
+        const bool stuck = environment_->obstacles && !FitsNow(position_, heading_);
         for (const double degrees : {0.0, 10.0, -10.0, 20.0, -20.0, 35.0, -35.0, 50.0, -50.0, 65.0, -65.0, 80.0, -80.0}) {
             const double angle = DegToRad(degrees), c = std::cos(angle), s = std::sin(angle);
             const Vec3 turned{direction.x * c - direction.y * s, direction.x * s + direction.y * c, 0};
             const Vec3 next = position_ + turned * (speed * c * dt);
-            if (!Passable(next, turned)) continue;
+            if (!stuck && !Passable(next, turned)) continue;
             position_.x = next.x;
             position_.y = next.y;
             velocity_.x = turned.x * speed * c;

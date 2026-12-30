@@ -2,7 +2,7 @@
   "id": "leopard2a4",
   "display_name": "Leopard 2A4 paleti, bir yer tekerleğinin payı",
   "note": "tools/veri/kutuphane üretir.",
-  "radius_m": 0.35,
+  "radius_m": 0.42,
   "longitudinal_stiffness": 25,
   "cornering_stiffness": 30,
   "friction_longitudinal": 0.7,

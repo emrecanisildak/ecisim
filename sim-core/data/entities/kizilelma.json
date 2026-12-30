@@ -1,0 +1,85 @@
+{
+  "id": "kizilelma",
+  "extends": "iha",
+  "display_name": "Bayraktar Kızılelma",
+  "note": "Yayımlanan ölçü, kütle ve güçle kurulmuş bir uçak; Bayraktar Kızılelma uçuş testiyle doğrulanmamıştır. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 3300,
+  "cg_m": [0, 0, 0],
+  "inertia_kgm2": [5190.9, 21248.4, 25117.3],
+  "aero": "kizilelma",
+  "gear": "kizilelma",
+  "engines": [{"name": "motor", "engine": "ai25tlt", "at_m": [-3.475, 0, 0.032]}],
+  "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [3.19, 1, 0.5], "capacity_kg": 1300}],
+  "surfaces": [
+    {"name": "aileron", "limit_deg": [-20, 20], "rate_deg_s": 80, "lag_s": 0.05, "roll_deg": 20},
+    {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 80, "lag_s": 0.05, "pitch_deg": -25},
+    {"name": "rudder", "limit_deg": [-25, 25], "rate_deg_s": 80, "lag_s": 0.05, "yaw_deg": -25}
+  ],
+  "max_payload_kg": 1500,
+  "max_takeoff_kg": 6000,
+  "autopilot": {
+    "modes": ["rota", "tutma", "el"],
+    "bank_max_deg": 45,
+    "climb_max_mps": 25,
+    "descent_max_mps": 15,
+    "airspeed_mps": [54.5, 144.3],
+    "ceiling_m": 12190,
+    "safe_height_m": 150,
+    "rotate_mps": 52.7,
+    "takeoff_pitch_deg": 7,
+    "climb_mps": 64.7,
+    "approach_mps": 61,
+    "approach_slope_deg": 3,
+    "flare_s": 3,
+    "reference_q_pa": 2278,
+    "roll_gain": 0.9,
+    "roll_rate_gain": 1.874,
+    "roll_integral_gain": 2.342,
+    "pitch_gain": 1.418,
+    "pitch_rate_gain": 1.024,
+    "pitch_integral_gain": 1.182,
+    "climb_gain": 0.6,
+    "climb_integral_gain": 0.05,
+    "altitude_gain": 0.1,
+    "speed_gain": 0.12,
+    "speed_integral_gain": 0.02,
+    "sideslip_gain": 1.675,
+    "yaw_rate_gain": 1.256,
+    "heading_gain": 0.12
+  },
+  "resources": [{"name": "electrical", "supply": 30000, "reserved": 2600, "policy": "kapat"}, {"name": "data_rate", "supply": 10000000, "policy": "paylastir"}],
+  "mounts": [
+    {"name": "burun_alti", "at_m": [7.115, 0, -0.35], "max_mass_kg": 100, "accepts": ["camera"]},
+    {"name": "burun", "at_m": [7.84, 0, 0], "max_mass_kg": 120, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [1.74, 0, 0], "max_mass_kg": 50, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [1.305, 0, 0], "max_mass_kg": 50, "accepts": ["avionics"]},
+    {"name": "kanat_ic_sol", "at_m": [-1.845, 2.45, -0.038], "max_mass_kg": 375, "accepts": ["store"]},
+    {"name": "kanat_ic_sag", "at_m": [-1.845, -2.45, -0.038], "max_mass_kg": 375, "accepts": ["store"]},
+    {"name": "kanat_dis_sol", "at_m": [-1.845, 3.55, -0.026], "max_mass_kg": 375, "accepts": ["store"]},
+    {"name": "kanat_dis_sag", "at_m": [-1.845, -3.55, -0.026], "max_mass_kg": 375, "accepts": ["store"]}
+  ],
+  "fit": [{"mount": "burun_alti", "equipment": "iha_kamera_kulesi_yer_tutucu"}],
+  "data_links": [{"name": "gorus_hatti", "latency_s": 0.1, "range_m": 200000, "line_of_sight": true}, {"name": "uydu", "latency_s": 0.6, "max_bank_deg": 60, "needs": "satcom"}],
+  "sources": {
+    "mass_kg": {"status": "estimated", "source": "Boş kütle yayımlanmadı: azami kalkıştan yakıt ve faydalı yük payı çıkarıldı"},
+    "max_takeoff_kg": {
+      "status": "published",
+      "source": "Wikipedia, Bayraktar Kızılelma: AI-25TLT motorlu ilk sürüm: azami kalkış 6000 kg, faydalı yük 1500 kg (sonraki sürüm 8500 kg) (ikincil kaynak)"
+    },
+    "max_payload_kg": {
+      "status": "published",
+      "source": "Wikipedia, Bayraktar Kızılelma: AI-25TLT motorlu ilk sürüm: azami kalkış 6000 kg, faydalı yük 1500 kg (sonraki sürüm 8500 kg) (ikincil kaynak)"
+    },
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre"},
+    "tanks": {"status": "estimated", "source": "Yakıt kapasitesi yayımlanmadı; sınıfına göre"},
+    "surfaces": {"status": "estimated", "source": "Sınıfına göre"},
+    "autopilot": {
+      "status": "estimated",
+      "source": "Gerçek uçağın kanunu değildir; hızlar kanat yükünden, kazançlar yüzeylerin bu modeldeki etkisinden. azami yaklaşık 0,9 Mach yayımlandı; AI-25TLT'nin itkisi bu modelde buna yetmediği için 9000 m'de 0,72 Mach alındı"
+    },
+    "mounts": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"},
+    "data_links": {"status": "estimated", "source": "Menzil ve gecikme kaynaksız"},
+    "engines": {"status": "estimated", "source": "Wikipedia, Bayraktar Kızılelma: AI-25TLT, 16,9 kN; yeri 3B modelden"}
+  }
+}

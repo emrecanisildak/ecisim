@@ -10,10 +10,10 @@
   "gear": "c130j",
   "max_takeoff_kg": 74389.1,
   "propeller_engines": [
-    {"name": "motor_1", "engine": "ae2100d3", "propeller": "c130j", "at_m": [4.857, 10.195, 1.179]},
-    {"name": "motor_2", "engine": "ae2100d3", "propeller": "c130j", "at_m": [4.995, 4.947, 0.977]},
-    {"name": "motor_3", "engine": "ae2100d3", "propeller": "c130j", "at_m": [4.995, -4.947, 0.977]},
-    {"name": "motor_4", "engine": "ae2100d3", "propeller": "c130j", "at_m": [4.857, -10.195, 1.179]}
+    {"name": "motor_1", "engine": "ae2100d3", "propeller": "c130j", "at_m": [3.311, 10.15, 0.25]},
+    {"name": "motor_2", "engine": "ae2100d3", "propeller": "c130j", "at_m": [3.311, 5.08, 0.08]},
+    {"name": "motor_3", "engine": "ae2100d3", "propeller": "c130j", "at_m": [3.311, -5.08, 0.08]},
+    {"name": "motor_4", "engine": "ae2100d3", "propeller": "c130j", "at_m": [3.311, -10.15, 0.25]}
   ],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [3.34, 24.25, 0.6], "capacity_kg": 20500}],
   "surfaces": [
@@ -25,11 +25,11 @@
   "control_law": {"type": "direct", "feel_q_pa": 3500},
   "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [9.694, 0.55, -0.7], "entry_m": [8.69, 2.2], "entry_s": 30},
-    {"name": "yardimci", "at_m": [9.694, -0.55, -0.7], "entry_m": [8.69, 2.2], "entry_s": 30, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [8.341, 0.55, -0.7], "entry_m": [7.34, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [8.341, -0.55, -0.7], "entry_m": [7.34, 2.2], "entry_s": 30, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [11.81, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [10.453, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [5.363, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [4.469, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0.298, 0, -0.3], "max_mass_kg": 19000, "accepts": ["cargo"]}

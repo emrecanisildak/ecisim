@@ -1,0 +1,16 @@
+{
+  "id": "dizel_360",
+  "display_name": "Dizel, 360 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 717], [950, 1024], [1250, 1228], [1500, 1269], [1750, 1228], [2125, 1147], [2500, 1024], [2650, 614], [2800, 0]],
+  "friction_table": [[0, 31], [1250, 51], [2750, 113]],
+  "inertia_kgm2": 2.56,
+  "idle_rpm": 700,
+  "max_rpm": 2750,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 268 kW: 360 hp kaynakla doğrulanmadı; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

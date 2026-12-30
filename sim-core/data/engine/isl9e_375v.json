@@ -1,0 +1,16 @@
+{
+  "id": "isl9e_375v",
+  "display_name": "Cummins ISL, 375 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 891], [798, 1273], [1050, 1528], [1260, 1579], [1470, 1528], [1785, 1426], [2100, 1273], [2226, 764], [2352, 0]],
+  "friction_table": [[0, 38], [1050, 64], [2310, 140]],
+  "inertia_kgm2": 2.67,
+  "idle_rpm": 700,
+  "max_rpm": 2310,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 280 kW: Wikipedia, BMC Vuran; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

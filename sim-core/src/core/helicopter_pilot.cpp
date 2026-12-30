@@ -94,7 +94,8 @@ void HelicopterPilot::HoldClimb(const StatePacket& now, double climb, double dt)
     if (now.state.on_ground && climb > 0) collective_ += 0.08 * dt;  // kızaklar yerdeyken alçalma hızı bilgi vermez
     // Tork sınırına yaklaşınca veya rotor yavaşlayınca kolektif daha fazla çekilmez.
     const double margin = std::min((98 - now.Value("torque")) / 4, (now.Value("rotor_speed") - 96) / 2);
-    const double error = std::min(Clamp(climb - now.Value("vertical_speed"), 4), 4 * margin);
+    // İstenenden hızlı çöküyorsa kolektif daha çabuk çekilir: yavaşlarken batan helikopter kendi akımına girip yere kadar inmesin.
+    const double error = std::min(std::clamp(climb - now.Value("vertical_speed"), -4.0, 14.0), 4 * margin);
     collective_ = std::clamp(collective_ + 0.01 * error * dt, 0.0, 1.0);
     api_.SetCollective(std::clamp(collective_ + 0.03 * error, 0.0, 1.0));
 }

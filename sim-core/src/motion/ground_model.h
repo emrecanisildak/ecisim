@@ -95,6 +95,14 @@ struct TrackModel {
     double half_width;    // m; palet ortasından gövde ortasına
 };
 
+// Gövdenin katı engele değen kenarı. Veride gövde boyu yazmaz: aks yerleri, iz genişliği ve teker boyundan bulunur.
+struct HullModel {
+    static constexpr double kProbe = 0.25;  // m; kenar bu yarıçapta dik silindirlerle sınanır
+    Vec3 centre;                // gövde ekseni
+    double reach, height;       // m; hepsini saran dairenin yarıçapı, sınanan yükseklik
+    std::vector<Vec3> outline;  // silindirlerin tabanı; bundan alçak taşın üstünden geçilir
+};
+
 struct DoorModel {
     std::string name;
     double open_time;
@@ -102,6 +110,7 @@ struct DoorModel {
 
 struct GroundModel {
     std::vector<ChassisModel> bodies;  // 0 araç, 1 römork
+    std::vector<HullModel> hulls;      // aynı sırada
     double steer_rate;      // rad/s, tekerlekte
     double turn_center_x;   // aracın dönmeyen akslarının ortası
     double final_drive;
@@ -124,6 +133,9 @@ struct GroundModel {
     double LeadLoad(const AxleModel& axle, double mass, double cg_x, double pin_load) const;
     double TrailerLoad(double mass, double cg_x) const;  // aksları eşit yüklenir
     double PinLoad(double mass, double cg_x) const;
+
+private:
+    HullModel HullOf(std::size_t body) const;
 };
 
 }  // namespace simcore

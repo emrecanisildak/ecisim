@@ -1,0 +1,17 @@
+{
+  "id": "t122",
+  "display_name": "T-122 Sakarya lastiği",
+  "note": "tools/veri/kutuphane üretir.",
+  "radius_m": 0.62,
+  "longitudinal_stiffness": 14,
+  "cornering_stiffness": 9,
+  "friction_longitudinal": 0.75,
+  "friction_lateral": 0.75,
+  "rated_load_n": 36284.6,
+  "load_sensitivity": 0.07,
+  "slide_ratio": 0.8,
+  "slide_speed_mps": 12,
+  "relaxation_m": 0.45,
+  "rolling_resistance": 0.011,
+  "sources": {"radius_m": {"status": "estimated", "source": "3B modelden veya lastik ölçüsünden"}, "cornering_stiffness": {"status": "estimated", "source": "Araç sınıfına göre"}}
+}

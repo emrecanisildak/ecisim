@@ -4,12 +4,12 @@
   "note": "Tekerlekler el freni çekili sayılır: yuvarlanmaz, sürtünür. tools/veri/kutuphane üretir, elle değiştirilmez.",
   "retractable": false,
   "skids": [
-    {"name": "arka_sol", "at_m": [-2.85, 1.45, -2.38], "spring_n_per_m": 600510, "damping_ns_per_m": 48814.3, "friction": 0.6},
-    {"name": "arka_sag", "at_m": [-2.85, -1.45, -2.38], "spring_n_per_m": 600510, "damping_ns_per_m": 48814.3, "friction": 0.6},
-    {"name": "ana_sol", "at_m": [4.05, 1.45, -2.38], "spring_n_per_m": 600510, "damping_ns_per_m": 48814.3, "friction": 0.6},
-    {"name": "ana_sag", "at_m": [4.05, -1.45, -2.38], "spring_n_per_m": 600510, "damping_ns_per_m": 48814.3, "friction": 0.6}
+    {"name": "ana_sol", "at_m": [2.03, 1.54, -2.38], "spring_n_per_m": 855570, "damping_ns_per_m": 69547.7, "friction": 0.6},
+    {"name": "arka_sol", "at_m": [-4.68, 1.6, -2.38], "spring_n_per_m": 345450, "damping_ns_per_m": 28081, "friction": 0.6},
+    {"name": "ana_sag", "at_m": [2.03, -1.54, -2.38], "spring_n_per_m": 855570, "damping_ns_per_m": 69547.7, "friction": 0.6},
+    {"name": "arka_sag", "at_m": [-4.68, -1.6, -2.38], "spring_n_per_m": 345450, "damping_ns_per_m": 28081, "friction": 0.6}
   ],
-  "structure": [{"name": "burun", "at_m": [9, 0, -0.5]}, {"name": "karin", "at_m": [-0.775, 0, -1.9]}, {"name": "kuyruk", "at_m": [-6, 0, -1.4]}],
+  "structure": [{"name": "burun", "at_m": [7.74, 0, -0.5]}, {"name": "karin", "at_m": [-0.775, 0, -1.9]}, {"name": "kuyruk", "at_m": [-6, 0, -1.4]}],
   "sources": {
     "skids": {"status": "estimated", "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay 8 cm çökecek biçimde, sönüm ve sürtünme kaynaksız"},
     "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}

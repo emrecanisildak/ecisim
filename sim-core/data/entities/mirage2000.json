@@ -8,7 +8,7 @@
   "inertia_kgm2": [8267.96, 55831.2, 62817.2],
   "aero": "mirage2000",
   "gear": "mirage2000",
-  "engines": [{"name": "motor", "engine": "m53_p2", "at_m": [-3.303, 0, 0]}],
+  "engines": [{"name": "motor", "engine": "m53_p2", "at_m": [-3.705, 0, 0.002]}],
   "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [4.88, 1.6, 0.7], "capacity_kg": 3160}],
   "surfaces": [
     {"name": "stabilator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.0495, "pitch_deg": -25},
@@ -50,11 +50,11 @@
   },
   "resources": [{"name": "electrical", "supply": 60000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [4.622, 0, -0.043], "entry_m": [4.62, 1.7], "entry_s": 25},
-    {"name": "arka", "at_m": [3.452, 0, 0.107], "entry_m": [3.45, 1.7], "entry_s": 25, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [3.951, 0, -0.189], "entry_m": [3.95, 1.7], "entry_s": 25},
+    {"name": "arka", "at_m": [2.969, 0, -0.039], "entry_m": [2.97, 1.7], "entry_s": 25, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [8.865, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [8.003, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [2.585, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [2.154, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kanat_1_sol", "at_m": [-0.287, 1.461, -0.45], "max_mass_kg": 1800, "accepts": ["store", "tank"]},

@@ -1,0 +1,50 @@
+{
+  "id": "ai322",
+  "display_name": "AI-322 boyutunda turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.2, 0.4, 0.6, 0.75, 0.9]],
+    "values": [
+      [1470, 784, 98, -588, -1103, -1617],
+      [1017, 542, 68, -407, -763, -1119],
+      [684, 365, 46, -274, -513, -753],
+      [446, 238, 30, -178, -335, -491],
+      [328, 175, 22, -131, -246, -361],
+      [240, 128, 16, -96, -180, -263],
+      [175, 93, 12, -70, -131, -192],
+      [109, 58, 7, -44, -82, -120]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.2, 0.4, 0.6, 0.75, 0.9]],
+    "values": [
+      [24500, 21250, 21300, 21796, 21831, 21877],
+      [16952, 14703, 14738, 15760, 17157, 17955],
+      [11408, 9895, 9918, 10606, 11546, 12888],
+      [7433, 6447, 6463, 6911, 7523, 8398],
+      [5472, 4746, 4758, 5088, 5538, 6182],
+      [3992, 3463, 3471, 3712, 4040, 4510],
+      [2912, 2526, 2532, 2708, 2948, 3290],
+      [1815, 1574, 1578, 1687, 1837, 2050]
+    ]
+  },
+  "response_table": [[25, 0.6], [50, 0.15]],
+  "angular_momentum_kgm2_s": 63.72,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.03332,
+  "dry_fuel_kg_per_ns": 1.7e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel orta baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: AI-322, 24,5 kN sınıfı; kaynakla doğrulanmadı"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

@@ -8,7 +8,7 @@
   "inertia_kgm2": [58821, 328964, 380030],
   "aero": "su35",
   "gear": "su35",
-  "engines": [{"name": "motor_sol", "engine": "al41f1s", "at_m": [-4.896, 1.08, 0]}, {"name": "motor_sag", "engine": "al41f1s", "at_m": [-4.896, -1.08, 0]}],
+  "engines": [{"name": "motor_sol", "engine": "al41f1s", "at_m": [-4.092, 1.18, 0]}, {"name": "motor_sag", "engine": "al41f1s", "at_m": [-4.092, -1.18, 0]}],
   "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [7.45, 1.6, 0.7], "capacity_kg": 11500}],
   "surfaces": [
     {"name": "stabilator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.0495, "pitch_deg": -25},
@@ -49,9 +49,9 @@
     }
   },
   "resources": [{"name": "electrical", "supply": 60000, "policy": "kapat"}],
-  "seats": [{"name": "pilot", "at_m": [6.65, 0, 0.03], "entry_m": [6.65, 1.7], "entry_s": 25}],
+  "seats": [{"name": "pilot", "at_m": [7.09, 0, 0.521], "entry_m": [7.09, 1.7], "entry_s": 25}],
   "mounts": [
-    {"name": "burun", "at_m": [10.92, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [11.812, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [3.942, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [3.285, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kanat_1_sol", "at_m": [-0.438, 2.448, -0.45], "max_mass_kg": 1500, "accepts": ["store", "tank"]},

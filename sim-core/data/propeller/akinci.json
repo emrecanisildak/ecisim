@@ -1,0 +1,21 @@
+{
+  "id": "akinci",
+  "display_name": "Bayraktar Akıncı pervanesi",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "diameter_m": 2.2,
+  "blades": 5,
+  "clockwise": true,
+  "inertia_kgm2": 12.6042,
+  "sections_table": [[0.22, 0.1205, 67.13, -3], [0.385, 0.1526, 52.68, -3], [0.605, 0.1606, 39.86, -3], [0.825, 0.1478, 31.8, -3], [0.99, 0.1156, 27.62, -3], [1.1, 0.0642, 25.41, -3]],
+  "pitch_deg": [8, 50],
+  "governor_rpm": [1600, 2000],
+  "max_rpm": 2200,
+  "sources": {
+    "diameter_m": {"status": "estimated", "source": "Pal sayısı fotoğraflardan, çapı çizilen 3B modelden"},
+    "blades": {"status": "estimated", "source": "Pal sayısı fotoğraflardan, çapı çizilen 3B modelden"},
+    "sections_table": {"status": "estimated", "source": "Bu sınıfta tipik veter; burulma seyir hızındaki akış açısından"},
+    "governor_rpm": {"status": "estimated", "source": "Motor ailesinin alışılmış pervane devri"},
+    "inertia_kgm2": {"status": "estimated", "source": "Pal kütlesinden tahmin"},
+    "pitch_deg": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

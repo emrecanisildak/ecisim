@@ -8,7 +8,7 @@
   "inertia_kgm2": [22448, 195255, 181060],
   "gear": "ch47f",
   "main_rotor": {
-    "at_m": [5.35, 0, 2.37],
+    "at_m": [5.93, 0, 2.5],
     "blades": 3,
     "radius_m": 9.144,
     "chord_m": 0.8128,
@@ -27,7 +27,7 @@
     "ground_effect": 0.0379
   },
   "second_rotor": {
-    "at_m": [-5.55, 0, 4],
+    "at_m": [-5.93, 0, 3.48],
     "wash_from_main": 0.55,
     "wash_to_main": 0.05,
     "pitch_collective": 0.35,
@@ -36,8 +36,8 @@
     "speed_trim_table": [[0, 0], [20, 2.5], [40, 6], [70, 15], [90, 21]]
   },
   "body": {
-    "at_m": [0, 0, 0.88],
-    "drag_m2": 3.07692,
+    "at_m": [0, 0, 0.7],
+    "drag_m2": 3.13282,
     "drag_alpha2_m2": 13.3346,
     "drag_beta2_m2": 14.9301,
     "drag_top_m2": 15.5948,
@@ -56,18 +56,18 @@
   "tanks": [{"name": "govde", "at_m": [0, 0, -0.2], "size_m": [1.86, 2.31, 0.7], "capacity_kg": 3270.6}],
   "sas": {
     "authority": 0.2,
-    "pitch": {"feedforward": [0, 0.149838, 0], "feedback": [-0.332973, -0.49946, 0], "lags_s": [4, 0.05]},
-    "roll": {"feedforward": [0, 0.0972238, 0], "feedback": [0.283569, 0.324079, 0], "lags_s": [4, 0.05]},
-    "yaw": {"feedforward": [0, 0.37343, 0], "feedback": [-0.691537, -1.24477, 0], "lags_s": [4, 0.05]}
+    "pitch": {"feedforward": [0, 0.138831, 0], "feedback": [-0.308513, -0.462769, 0], "lags_s": [4, 0.05]},
+    "roll": {"feedforward": [0, 0.0934618, 0], "feedback": [0.272597, 0.311539, 0], "lags_s": [4, 0.05]},
+    "yaw": {"feedforward": [0, 0.343203, 0], "feedback": [-0.635561, -1.14401, 0], "lags_s": [4, 0.05]}
   },
   "limits": {"speed_m_s": 97.9501, "rotor_rpm": [202, 241], "max_mass_kg": 24494, "cg_x_m": [-0.9, 0.9], "cg_y_m": 0.15},
   "resources": [{"name": "electrical", "supply": 20000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [7.9, -0.62, -0.2], "entry_m": [7.9, -1.7], "entry_s": 15},
-    {"name": "yardimci", "at_m": [7.9, 0.62, -0.2], "entry_m": [7.9, 1.7], "entry_s": 15, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [5.93, -0.47, -0.15], "entry_m": [5.93, -1.7], "entry_s": 15},
+    {"name": "yardimci", "at_m": [5.93, 0.47, -0.15], "entry_m": [5.93, 1.7], "entry_s": 15, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun_alti", "at_m": [8.7, 0, -0.6], "max_mass_kg": 150, "accepts": ["camera", "turret"]},
+    {"name": "burun_alti", "at_m": [7.45, 0, -0.861], "max_mass_kg": 150, "accepts": ["camera", "turret"]},
     {"name": "govde_ici_1", "at_m": [-1.86, 0, 0], "max_mass_kg": 60, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0, 0, -0.4], "max_mass_kg": 10800, "accepts": ["cargo"]}
   ],

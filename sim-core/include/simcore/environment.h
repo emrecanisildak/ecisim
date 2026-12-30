@@ -35,7 +35,7 @@ private:
     Vec3 normal_;
 };
 
-// Duvar, tavan, masa gibi zemin dışındaki engeller. Kişiler kullanır; araçlar henüz çarpmaz.
+// Duvar, tavan, masa gibi zemin dışındaki engeller. Kişiler ve kara araçları çarpar.
 class IObstacles {
 public:
     virtual ~IObstacles() = default;
@@ -86,6 +86,7 @@ struct Environment {
     Vec3 wind;                    // havanın dünya eksenindeki hızı, m/s
     double air_density = kSeaLevelDensity;   // z = 0 düzeyinde, kg/m³
 
+    double ground_friction = 1;              // havanın yüzeye etkisi: ıslak yaklaşık 0,7, kar 0,3; zeminin kendi friction'ı ile çarpılır
     double icing = 0;                        // buzlanma koşulu: 0 yok, 1 şiddetli; hava 0 °C altındaysa etkili
     double temperature_offset = 0;           // standart güne göre sıcaklık farkı, K; sıcak günde hava seyrektir
 

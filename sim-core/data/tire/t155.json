@@ -2,7 +2,7 @@
   "id": "t155",
   "display_name": "T-155 Fırtına paleti, bir yer tekerleğinin payı",
   "note": "tools/veri/kutuphane üretir.",
-  "radius_m": 0.33,
+  "radius_m": 0.425,
   "longitudinal_stiffness": 25,
   "cornering_stiffness": 30,
   "friction_longitudinal": 0.7,

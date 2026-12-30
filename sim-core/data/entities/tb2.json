@@ -8,7 +8,7 @@
   "inertia_kgm2": [677.25, 655.847, 1266.44],
   "aero": "tb2",
   "gear": "tb2",
-  "propeller_engines": [{"name": "motor", "engine": "tm100", "propeller": "tb2", "at_m": [-1.272, 0, 0.17]}],
+  "propeller_engines": [{"name": "motor", "engine": "tm100", "propeller": "tb2", "at_m": [-1.308, 0, 0.24]}],
   "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [1.2, 0.7, 0.4], "capacity_kg": 170}],
   "surfaces": [
     {"name": "aileron", "limit_deg": [-20, 20], "rate_deg_s": 80, "lag_s": 0.05, "roll_deg": 20},
@@ -49,12 +49,12 @@
   },
   "resources": [{"name": "electrical", "supply": 4000, "reserved": 1200, "policy": "kapat"}, {"name": "data_rate", "supply": 10000000, "policy": "paylastir"}],
   "mounts": [
-    {"name": "burun_alti", "at_m": [1.048, 0, -0.39], "max_mass_kg": 60, "accepts": ["camera"]},
+    {"name": "burun_alti", "at_m": [1.107, 0, -0.25], "max_mass_kg": 60, "accepts": ["camera"]},
     {"name": "govde_ici", "at_m": [0.6, 0, 0], "max_mass_kg": 30, "accepts": ["avionics"]},
-    {"name": "kanat_ic_sol", "at_m": [0, 1.39, -0.15], "max_mass_kg": 38, "accepts": ["store"]},
-    {"name": "kanat_ic_sag", "at_m": [0, -1.39, -0.15], "max_mass_kg": 38, "accepts": ["store"]},
-    {"name": "kanat_dis_sol", "at_m": [0, 1.75, -0.15], "max_mass_kg": 38, "accepts": ["store"]},
-    {"name": "kanat_dis_sag", "at_m": [0, -1.75, -0.15], "max_mass_kg": 38, "accepts": ["store"]}
+    {"name": "kanat_ic_sol", "at_m": [0, 1.7, -0.15], "max_mass_kg": 38, "accepts": ["store"]},
+    {"name": "kanat_ic_sag", "at_m": [0, -1.7, -0.15], "max_mass_kg": 38, "accepts": ["store"]},
+    {"name": "kanat_dis_sol", "at_m": [0, 2.15, -0.15], "max_mass_kg": 38, "accepts": ["store"]},
+    {"name": "kanat_dis_sag", "at_m": [0, -2.15, -0.15], "max_mass_kg": 38, "accepts": ["store"]}
   ],
   "fit": [{"mount": "burun_alti", "equipment": "iha_kamera_kulesi_yer_tutucu"}],
   "data_links": [{"name": "gorus_hatti", "latency_s": 0.1, "range_m": 150000, "line_of_sight": true}],

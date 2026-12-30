@@ -1,0 +1,21 @@
+{
+  "id": "aksungur",
+  "display_name": "Aksungur pervanesi",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "diameter_m": 2.44,
+  "blades": 3,
+  "clockwise": true,
+  "inertia_kgm2": 11.163,
+  "sections_table": [[0.244, 0.1208, 57.91, -3], [0.427, 0.153, 42.12, -3], [0.671, 0.161, 30.36, -3], [0.915, 0.1482, 23.78, -3], [1.098, 0.1159, 20.55, -3], [1.22, 0.0644, 18.89, -3]],
+  "pitch_deg": [8, 50],
+  "governor_rpm": [1320, 1650],
+  "max_rpm": 1815,
+  "sources": {
+    "diameter_m": {"status": "estimated", "source": "Pal sayısı fotoğraflardan, çapı çizilen 3B modelden"},
+    "blades": {"status": "estimated", "source": "Pal sayısı fotoğraflardan, çapı çizilen 3B modelden"},
+    "sections_table": {"status": "estimated", "source": "Bu sınıfta tipik veter; burulma seyir hızındaki akış açısından"},
+    "governor_rpm": {"status": "estimated", "source": "Motor ailesinin alışılmış pervane devri"},
+    "inertia_kgm2": {"status": "estimated", "source": "Pal kütlesinden tahmin"},
+    "pitch_deg": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

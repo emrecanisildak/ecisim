@@ -16,6 +16,10 @@ def wiki(page, what=""):
     return {"status": "published", "source": f"Wikipedia, {page}" + (f": {what}" if what else "") + " (ikincil kaynak)"}
 
 
+def maker(text):
+    return {"status": "published", "source": text}
+
+
 def guess(text):
     return {"status": "estimated", "source": text}
 

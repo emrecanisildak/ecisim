@@ -782,3 +782,24 @@ TEST_CASE("1000 kişi ve 500 uçak birlikte gerçek zamandan hızlı") {
     MESSAGE("1000 kişi + 500 F-16: 1 s benzetim " << best << " s");
     CHECK(best < 1.0);
 }
+
+TEST_CASE("Kişi kayanın içinden geçmez; üstüne kaya gelen dışarı yürür") {
+    Walker w("asker");
+    const auto solids = Boulders(1.5, {{8, 0.3, -0.2}});
+    w.world.SetObstacles(solids);
+    w.person.SetGait("kosu");
+    w.person.Move(1);
+    bool inside = false;
+    for (int i = 0; i < 12 * 120; ++i) {
+        w.world.Step();
+        inside |= InsideWall(w.world.Get(w.id).Packet(), w.world.Get(w.id).GetDefinition(), *solids);
+    }
+    CHECK_FALSE(inside);
+    MESSAGE("koşan kişi ", w.Now().position.x, " ", w.Now().position.y);
+
+    Walker buried("asker");
+    buried.world.SetObstacles(Boulders(1.5, {{0.2, 0.1, -0.2}}));
+    buried.person.Move(1);
+    buried.Run(6);
+    CHECK(buried.Now().position.x > 3);
+}

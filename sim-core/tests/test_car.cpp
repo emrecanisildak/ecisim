@@ -249,3 +249,45 @@ TEST_CASE("500 otomobil tek tanımı paylaşır ve gerçek zamandan hızlı çal
     std::printf("  500 otomobilin 1 saniyesi: %.3f s (tek iş parçacığı)\n", seconds);
     CHECK(seconds < 1);
 }
+
+TEST_CASE("Kaya aracı durdurur: içinden geçilmez, araç devrilmez ve savrulmaz") {
+    for (const char* type : {"otomobil", "pikap", "otobus", "m1025", "m60t", "btr80", "tir"})
+        for (const double side : {0.0, 0.7}) {
+            CAPTURE(type);
+            CAPTURE(side);
+            Rig rig(Library(), type, {{0, 0, 0}, 0, 12, true});
+            const Vec3 rock{40, side, -0.4};
+            const auto solids = Boulders(2, {rock});
+            rig.world.SetObstacles(solids);
+            double fastest = 0, tilt = 0, nearest = 1e9;
+            for (int i = 0; i < 12 * 120; ++i) {
+                rig.driver.SetDrive(0, 0.4, 0);
+                rig.world.Step();
+                const State& s = rig.car.GetState();
+                fastest = std::max(fastest, Norm(s.velocity));
+                tilt = std::max(tilt, 1 - (s.orientation.ToMatrix() * Vec3{0, 0, 1}).z);
+                nearest = std::min(nearest, std::hypot(s.position.x - rock.x, s.position.y - rock.y));
+            }
+            MESSAGE(std::string(type), " yandan ", side, ": en yakın ", nearest, " m, son hız ", rig.Speed(), " m/s, yer ", rig.car.GetState().position.x, " ", rig.car.GetState().position.y, ", yatma ", tilt);
+            CHECK(nearest > 1.7);  // ön aksın ortası kayanın içine girmez
+            CHECK(fastest < 25);
+            CHECK(tilt < 0.15);
+            CHECK(std::isfinite(rig.car.GetState().position.z));
+        }
+}
+
+TEST_CASE("Kayanın köşesine sürten araç yoluna devam eder, alçak taş aracı durdurmaz") {
+    Rig grazing(Library(), "pikap", {{0, 0, 0}, 0, 10, true});
+    grazing.world.SetObstacles(Boulders(1.5, {{30, 2.2, -0.2}}));
+    Rig over(Library(), "pikap", {{0, 0, 0}, 0, 10, true});
+    over.world.SetObstacles(Boulders(0.22, {{20, 0.4, 0}, {25, -0.9, 0}}));
+    for (int i = 0; i < 8 * 120; ++i)
+        for (Rig* rig : {&grazing, &over}) {
+            rig->driver.SetDrive(0, 0.3, 0);
+            rig->world.Step();
+        }
+    MESSAGE("sürtünen ", grazing.car.GetState().position.x, " ", grazing.car.GetState().position.y, "; taştan geçen ", over.car.GetState().position.x);
+    CHECK(grazing.car.GetState().position.x > 45);
+    CHECK(std::abs(grazing.car.GetState().position.y) > 0.05);
+    CHECK(over.car.GetState().position.x > 60);
+}

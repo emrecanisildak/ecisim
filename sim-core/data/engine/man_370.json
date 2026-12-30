@@ -1,0 +1,16 @@
+{
+  "id": "man_370",
+  "display_name": "Dizel, 370 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 909], [760, 1299], [1000, 1558], [1200, 1610], [1400, 1558], [1700, 1455], [2000, 1299], [2120, 779], [2240, 0]],
+  "friction_table": [[0, 39], [1000, 65], [2200, 143]],
+  "inertia_kgm2": 2.6,
+  "idle_rpm": 700,
+  "max_rpm": 2200,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 272 kW: MAN 26.372 adından; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

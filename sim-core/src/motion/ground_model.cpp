@@ -172,6 +172,32 @@ GroundModel::GroundModel(const Definition& vehicle)
         axle.damper = 2 * axle.damping_ratio * corner_mass * axle.omega;
         axle.bump_spring = axle.bump_ratio * axle.spring;
     }
+    for (std::size_t b = 0; b < bodies.size(); ++b) hulls.push_back(HullOf(b));
+}
+
+HullModel GroundModel::HullOf(std::size_t body) const {
+    double front = -1e9, rear = 1e9, half = 0, radius = 0;
+    for (const AxleModel& axle : axles) {
+        if (axle.body != body) continue;
+        front = std::max(front, axle.x + 1.8 * axle.tire.radius);
+        rear = std::min(rear, axle.x - 1.8 * axle.tire.radius);
+        half = std::max(half, axle.half_track + 0.15);
+        radius = std::max(radius, axle.tire.radius);
+    }
+    if (body == 1) front = std::max(front, 1.0);  // römorkun burnu king pimin önündedir
+    front -= HullModel::kProbe, rear += HullModel::kProbe, half -= HullModel::kProbe;
+    HullModel out;
+    const double low = std::clamp(0.8 * radius, 0.2, 0.5);
+    out.centre = {0.5 * (front + rear), 0, low};
+    out.reach = std::hypot(0.5 * (front - rear), half) + HullModel::kProbe;
+    out.height = 1.2;
+    const int along = std::max(1, static_cast<int>(std::ceil((front - rear) / (1.6 * HullModel::kProbe))));
+    const int across = std::max(1, static_cast<int>(std::ceil(2 * half / (1.6 * HullModel::kProbe))));
+    for (int i = 0; i <= along; ++i)
+        for (const double side : {-half, half}) out.outline.push_back({rear + (front - rear) * i / along, side, low});
+    for (int i = 1; i < across; ++i)
+        for (const double end : {rear, front}) out.outline.push_back({end, -half + 2 * half * i / across, low});
+    return out;
 }
 
 // Rijit gövde, eşit esneyen akslar. İki aksta moment dengesiyle aynıdır.

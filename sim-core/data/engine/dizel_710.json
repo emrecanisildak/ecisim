@@ -1,0 +1,16 @@
+{
+  "id": "dizel_710",
+  "display_name": "Dizel, 710 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 1684], [798, 2406], [1050, 2887], [1260, 2983], [1470, 2887], [1785, 2694], [2100, 2406], [2226, 1443], [2352, 0]],
+  "friction_table": [[0, 72], [1050, 120], [2310, 265]],
+  "inertia_kgm2": 4.91,
+  "idle_rpm": 700,
+  "max_rpm": 2310,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 529 kW: kaynağı yok, sınıfına göre; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

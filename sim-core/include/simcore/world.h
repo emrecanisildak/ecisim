@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "simcore/entity.h"
+#include "simcore/weather.h"
 
 namespace simcore {
 
@@ -61,13 +62,25 @@ public:
     void SetTerrain(std::shared_ptr<const ITerrain> terrain);
     void SetObstacles(std::shared_ptr<const IObstacles> obstacles);  // nullptr: engel yok
     void SetLadders(std::vector<Ladder> ladders);
-    void SetWind(const Vec3& wind) { environment_.wind = wind; }
-    void SetAirDensity(double density) { environment_.air_density = density; }
-    void SetTemperatureOffset(double kelvin) { environment_.temperature_offset = kelvin; }  // standart güne göre
-    void SetIcing(double severity) { environment_.icing = severity; }  // 0-1
+    void SetWind(const Vec3& wind) { environment_.wind = wind; RefreshAround(); }
+    void SetAirDensity(double density) { environment_.air_density = density; RefreshAround(); }
+    void SetTemperatureOffset(double kelvin) { environment_.temperature_offset = kelvin; RefreshAround(); }  // standart güne göre
+    void SetIcing(double severity) { environment_.icing = severity; RefreshAround(); }  // 0-1
     const Environment& GetEnvironment() const { return environment_; }
+    const Environment& Around(EntityId id) const { return around_.at(id); }  // varlığın bulunduğu yerin ortamı
+    const std::shared_ptr<const EntityLibrary>& Library() const { return library_; }
+    // Bölgesel hava: verilince her varlık kendi bulunduğu yerin rüzgârını, sıcaklığını ve yüzeyini görür; yukarıdaki
+    // tek değerlerin yerini alır. nullptr ile onlara döner.
+    void SetWeather(std::shared_ptr<const IWeather> weather) { weather_ = std::move(weather); RefreshAround(); }
+    const IWeather* Weather() const { return weather_.get(); }
 
 private:
+    struct Slot {
+        Entity* entity;
+        Environment* around;
+    };
+    void SetAround(Environment& around, const Vec3& position) const;
+    void RefreshAround();  // ortam değişince: kişinin komutu bir sonraki adımı beklemeden merdiveni ve engeli görür
     void UpdateSeats();
     State SeatState(const Entity& vehicle, const SeatInfo& seat) const;
     void PutOut(EntityId person, const std::string& why);  // koltuğu boşaltır, kişiyi biniş noktasına bırakır
@@ -76,9 +89,11 @@ private:
     std::shared_ptr<const ITerrain> terrain_;
     std::shared_ptr<const IObstacles> obstacles_;
     std::vector<Ladder> ladders_;
+    std::shared_ptr<const IWeather> weather_;
     Environment environment_;
     std::map<EntityId, std::unique_ptr<Entity>> entities_;  // sıralı: sonuç ekleme geçmişine bağlı kalmaz
-    std::vector<Entity*> order_;                            // entities_ sırası
+    std::map<EntityId, Environment> around_;                // varlığın gördüğü ortam; adresi varlık boyunca sabittir
+    std::vector<Slot> order_;                               // entities_ sırası
     std::unique_ptr<Workers> workers_;
     std::map<EntityId, SeatStatus> seats_;                  // kişi -> koltuk
     EntityId next_id_ = 1;

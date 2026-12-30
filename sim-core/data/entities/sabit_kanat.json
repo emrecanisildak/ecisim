@@ -16,11 +16,13 @@
   "lights": [
     { "name": "seyir", "switch": "nav_lights", "on": ["acik"] },
     { "name": "carpisma", "switch": "strobe", "on": ["acik"], "blink_s": [0.06, 1.14] },
+    { "name": "flas", "switch": "strobe", "on": ["acik"], "blink_s": [0.05, 0.13, 0.05, 0.97] },
     { "name": "taksi_fari", "switch": "landing_light", "on": ["taksi", "inis"], "needs": [ { "value": "gear_position", "above": 0.95 } ] },
     { "name": "inis_fari", "switch": "landing_light", "on": ["inis"], "needs": [ { "value": "gear_position", "above": 0.95 } ] },
     { "name": "kokpit", "switch": "cockpit_light", "on": ["acik"] }
   ],
   "sources": {
-    "lights.carpisma.blink_s": { "status": "estimated", "source": "14 CFR 23.1401 dakikada 40-100 çakış ister; 50 seçildi" }
+    "lights.carpisma.blink_s": { "status": "estimated", "source": "14 CFR 23.1401 dakikada 40-100 çakış ister; 50 seçildi" },
+    "lights.flas.blink_s": { "status": "estimated", "source": "Kanat ucu flaşı; çift çakışlı yaygın düzen, dakikada 50" }
   }
 }

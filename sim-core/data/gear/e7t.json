@@ -1,0 +1,50 @@
+{
+  "id": "e7t",
+  "display_name": "E-7T Barış Kartalı iniş takımı",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "extend_s": 10,
+  "steer_max_lateral_g": 0.12,
+  "wheels": [
+    {
+      "name": "burun",
+      "at_m": [11.286, 0, -3.25],
+      "spring_n_per_m": 231816,
+      "damping_ns_per_m": 33311.6,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "steer_max_deg": 60
+    },
+    {
+      "name": "ana_sol",
+      "at_m": [-1.254, 2.86, -3.25],
+      "spring_n_per_m": 1043170,
+      "damping_ns_per_m": 149902,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "left"
+    },
+    {
+      "name": "ana_sag",
+      "at_m": [-1.254, -2.86, -3.25],
+      "spring_n_per_m": 1043170,
+      "damping_ns_per_m": 149902,
+      "static_friction": 0.75,
+      "rolling_friction": 0.018,
+      "brake": "right"
+    }
+  ],
+  "structure": [
+    {"name": "burun_ucu", "at_m": [15.376, 0, 0]},
+    {"name": "karin", "at_m": [-3.358, 0, -1.65]},
+    {"name": "kuyruk", "at_m": [-14.174, 0, 0.3]},
+    {"name": "kanat_ucu_sol", "at_m": [-5.297, 17.245, -0.061]},
+    {"name": "kanat_ucu_sag", "at_m": [-5.297, -17.245, -0.061]}
+  ],
+  "sources": {
+    "wheels": {
+      "status": "estimated",
+      "source": "Yerleri 3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); yay, duran uçakta 25 cm çökecek biçimde; sönüm ve sürtünme kaynaksız"
+    },
+    "structure": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json)"}
+  }
+}

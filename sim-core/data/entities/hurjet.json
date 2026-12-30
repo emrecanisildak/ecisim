@@ -1,0 +1,77 @@
+{
+  "id": "hurjet",
+  "extends": "savas_ucagi",
+  "display_name": "TUSAŞ Hürjet",
+  "note": "Yayımlanan ölçü, kütle ve itkiyle kurulmuş, F-16 katsayılı bir uçak; TUSAŞ Hürjet uçuş özellikleri değildir. Boş kütle ve iç yakıt yayımlanmadı, tahmindir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_kg": 5900,
+  "cg_m": [-0.049, 0, 0],
+  "inertia_kgm2": [7041.98, 39394.6, 45507.9],
+  "aero": "hurjet",
+  "gear": "hurjet",
+  "engines": [{"name": "motor", "engine": "f404_102", "at_m": [-3.105, 0, -0.02]}],
+  "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [4.62, 1.6, 0.7], "capacity_kg": 2300}],
+  "surfaces": [
+    {"name": "stabilator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.0495, "pitch_deg": -25},
+    {"name": "aileron", "limit_deg": [-21.5, 21.5], "rate_deg_s": 80, "lag_s": 0.0495, "roll_deg": -21.5},
+    {"name": "rudder", "limit_deg": [-30, 30], "rate_deg_s": 120, "lag_s": 0.0495, "yaw_deg": -30},
+    {
+      "name": "leading_edge_flap",
+      "limit_deg": [0, 25],
+      "rate_deg_s": 25,
+      "lag_s": 0.136,
+      "schedule": {"alpha_gain": 1.38, "lead": 2, "pole_per_s": 7.25, "pressure_gain_deg": -9.05, "bias_deg": 1.45}
+    },
+    {"name": "speedbrake", "limit_deg": [0, 60], "rate_deg_s": 30, "speedbrake_deg": 60, "speedbrake_gear_deg": 43}
+  ],
+  "control_law": {
+    "g_command": {
+      "g": [-3, 8],
+      "alpha_deg": [-15, 25],
+      "g_lag_s": 0.2,
+      "roll_rate_max_deg_s": 270,
+      "roll_helix_max": 0.11,
+      "roll_alpha_table": [[10, 1], [25, 0.35]],
+      "roll_pull_table": [[60, 1], [180, 0.5], [308, 0.35]],
+      "sideslip_max_deg": 10,
+      "yaw_alpha_table": [[20, 1], [30, 0]],
+      "reference_q_pa": 16758,
+      "min_q_pa": 1436,
+      "g_gain": 0.092,
+      "alpha_limit_gain": 2,
+      "pitch_rate_gain": 0.874,
+      "pitch_integral_gain": 1.344,
+      "roll_gain": 0.293,
+      "roll_integral_gain": 0.587,
+      "sideslip_gain": 2.854,
+      "sideslip_integral_gain": 1.712,
+      "yaw_rate_gain": 1.712,
+      "roll_to_yaw_per_deg": 0.05
+    }
+  },
+  "resources": [{"name": "electrical", "supply": 60000, "policy": "kapat"}],
+  "seats": [
+    {"name": "pilot", "at_m": [4.085, 0, -0.13], "entry_m": [4.09, 1.7], "entry_s": 25},
+    {"name": "arka", "at_m": [3.117, 0, 0.02], "entry_m": [3.12, 1.7], "entry_s": 25, "crew": true, "controls": []}
+  ],
+  "mounts": [
+    {"name": "burun", "at_m": [7.969, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "govde_ici_1", "at_m": [2.448, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "govde_ici_2", "at_m": [2.04, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
+    {"name": "kanat_1_sol", "at_m": [-0.272, 1.52, -0.45], "max_mass_kg": 900, "accepts": ["store", "tank"]},
+    {"name": "kanat_1_sag", "at_m": [-0.272, -1.52, -0.45], "max_mass_kg": 900, "accepts": ["store", "tank"]},
+    {"name": "kanat_2_sol", "at_m": [-0.544, 3.895, -0.45], "max_mass_kg": 450, "accepts": ["store"]},
+    {"name": "kanat_2_sag", "at_m": [-0.544, -3.895, -0.45], "max_mass_kg": 450, "accepts": ["store"]}
+  ],
+  "sources": {
+    "mass_kg": {"status": "estimated", "source": "Boş kütle yayımlanmadı; T-50 sınıfı bir uçağınkinden"},
+    "inertia_kgm2": {"status": "estimated", "source": "Raymer'ın sınıf ortalaması atalet yarıçaplarından; kütle, açıklık ve uzunlukla"},
+    "cg_m": {"status": "estimated", "source": "Ana takıma göre: burun tekerleği yükün yaklaşık %10'unu taşır"},
+    "tanks": {"status": "estimated", "source": "İç yakıt yayımlanmadı; benzer uçakların yakıtı"},
+    "seats": {"status": "estimated", "source": "3B modelden ölçüldü (tools/veri/kutuphane/model_olcu.json); biniş süresi tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu: sayısı ve kapasitesi gerçek uçağınki değildir"},
+    "engines": {"status": "published", "source": "Wikipedia, TAI Hürjet: motor sayısı ve adı; yerleri 3B modelden (ikincil kaynak)"},
+    "surfaces": {"status": "estimated", "source": "F-16'nın NASA TP-1538 eyleyicileri; kanardlı ve kuyruksuz türlerde stabilator, yunuslama yüzeylerinin tümünü temsil eder"},
+    "control_law": {"status": "estimated", "source": "F-16 kazançları, bu uçağın atalet ve kanat ölçüsüne göre ölçeklendi"},
+    "control_law.g_command.g": {"status": "published", "source": "Hürjet tanıtım sayfaları: +8 / -3 g"}
+  }
+}

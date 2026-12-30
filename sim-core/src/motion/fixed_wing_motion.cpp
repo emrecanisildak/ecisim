@@ -575,6 +575,11 @@ private:
                 residual(y, g);
                 for (int i = 0; i < 3; ++i) slope.m[i][j] = (g[i] - f[i]) / probe[j];
             }
+            if (powered && slope.m[0][2] == 0 && slope.m[1][2] == 0 && x[2] <= 1e-3) {  // adım rölantinin altına düştü: gaz yeniden açılır
+                x[2] = std::min(0.1, high[2] / 2);
+                residual(x, f);
+                continue;
+            }
             if (powered && slope.m[0][2] == 0 && slope.m[1][2] == 0 && x[2] > 1e-3) {  // tahmin motorun verebileceğinden büyük
                 high[2] = x[2];
                 x[2] = (x[2] + reachable) / 2;

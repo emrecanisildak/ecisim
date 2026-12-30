@@ -1,0 +1,66 @@
+{
+  "id": "vuran",
+  "extends": "agir_arac",
+  "display_name": "Vuran",
+  "note": "Yayımlanan kütle, ölçü, güç ve azami hızla kurulmuş bir araç; yürüyen aksam ayrıntıları tahmindir. Silahları işlevsizdir. tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "mass_includes_crew": true,
+  "mass_kg": 19100,
+  "cg_m": [-1.8, 0, 1.11],
+  "inertia_kgm2": [15156.3, 47832.2, 51735.4],
+  "aero": {"cda_m2": 4.61, "height_m": 1.38},
+  "axles": [
+    {
+      "name": "on",
+      "x_m": 0,
+      "half_track_m": 1.08,
+      "tire": "vuran",
+      "wheel_inertia_kgm2": 22.68,
+      "steer_max_deg": 32,
+      "driven": true,
+      "ride_frequency_hz": 1.6,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 420200,
+      "bump_travel_m": 0.18,
+      "brake_torque_nm": 20903.5
+    },
+    {
+      "name": "arka",
+      "x_m": -3.38,
+      "half_track_m": 1.08,
+      "tire": "vuran",
+      "wheel_inertia_kgm2": 22.68,
+      "driven": true,
+      "ride_frequency_hz": 1.6,
+      "damping_ratio": 0.35,
+      "anti_roll_n_per_m": 420200,
+      "bump_travel_m": 0.18,
+      "brake_torque_nm": 13935.6,
+      "parking_brake_torque_nm": 17419.6
+    }
+  ],
+  "steering": {"rate_deg_s": 28},
+  "engine": "isl9e_375v",
+  "gearbox": "vuran",
+  "driveline": {"final_drive": 5.141},
+  "speed_limiter_mps": 30.5556,
+  "retarder": {"torque_nm": 10100, "stages": 3},
+  "resources": [{"name": "electrical", "supply": 8000, "policy": "kapat"}],
+  "seats": [
+    {"name": "surucu", "at_m": [-1.25, 0.55, 1.55], "entry_m": [-1.25, 2.01], "entry_s": 12},
+    {"name": "komutan", "at_m": [-1.25, -0.55, 1.55], "entry_m": [-1.25, -2.01], "entry_s": 12, "crew": true, "controls": []}
+  ],
+  "mounts": [{"name": "tavan", "at_m": [-1.8, 0, 2.76], "max_mass_kg": 400, "accepts": ["turret", "avionics"]}],
+  "sources": {
+    "mass_kg": {"status": "published", "source": "Wikipedia, BMC Vuran: savaş kütlesi 19.100 kg (ikincil kaynak)"},
+    "cg_m": {"status": "estimated", "source": "Yük dağılımı ve gövde yüksekliğinden"},
+    "inertia_kgm2": {"status": "estimated", "source": "Gövde ölçüsü ve M113 / zırhlı araç deneme değerlerinin (Design.md Ek A.6) atalet yarıçaplarından"},
+    "axles": {"status": "estimated", "source": "Aks yerleri ve iz genişliği çizim ve 3B modelden; süspansiyon ve fren sınıfına göre"},
+    "driveline.final_drive": {"status": "estimated", "source": "Azami hızda motor devrinden"},
+    "aero": {"status": "estimated", "source": "Ön alan × 0,75-0,9"},
+    "speed_limiter_mps": {"status": "published", "source": "Wikipedia, BMC Vuran: azami hız 110 km/sa (ikincil kaynak)"},
+    "steering.rate_deg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "retarder": {"status": "estimated", "source": "Şanzıman yavaşlatıcısı; sınıfına göre"},
+    "seats": {"status": "estimated", "source": "Yerleşim çizimlerine göre; süre tahmin"},
+    "mounts": {"status": "estimated", "source": "Yer tutucu"}
+  }
+}

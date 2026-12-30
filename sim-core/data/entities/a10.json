@@ -9,7 +9,7 @@
   "aero": "a10",
   "gear": "a10",
   "max_takeoff_kg": 20865,
-  "engines": [{"name": "motor_sol", "engine": "tf34", "at_m": [-1.644, 1.42, 1.43]}, {"name": "motor_sag", "engine": "tf34", "at_m": [-1.644, -1.42, 1.43]}],
+  "engines": [{"name": "motor_sol", "engine": "tf34", "at_m": [-2.429, 1.435, 1.075]}, {"name": "motor_sag", "engine": "tf34", "at_m": [-2.429, -1.435, 1.075]}],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [2.18, 10.52, 0.6], "capacity_kg": 4990}],
   "surfaces": [
     {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 80, "lag_s": 0.05, "pitch_deg": -25},
@@ -20,9 +20,9 @@
   ],
   "control_law": {"type": "direct", "feel_q_pa": 6000},
   "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
-  "seats": [{"name": "pilot", "at_m": [4.411, 0, 0.107], "entry_m": [4.41, 1.7], "entry_s": 25}],
+  "seats": [{"name": "pilot", "at_m": [4.157, 0, 0.487], "entry_m": [4.16, 1.7], "entry_s": 25}],
   "mounts": [
-    {"name": "burun", "at_m": [7.281, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [6.837, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [2.927, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [2.439, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kanat_1_sol", "at_m": [-0.325, 2.805, -0.45], "max_mass_kg": 1600, "accepts": ["store", "tank"]},

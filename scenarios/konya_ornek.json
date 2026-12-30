@@ -1,0 +1,467 @@
+{
+ "version": 1,
+ "name": "Konya örnek görev",
+ "region": "konya",
+ "time": "2026-06-21T15:30",
+ "duration_s": 900,
+ "note": "Hava devriyesi, insansız uçakla tarama, konvoy ve helikopter; kuzeydoğuda fırtına bölgesi.",
+ "weather": {
+  "wind_from_deg": 330,
+  "wind_mps": 4,
+  "temperature_c": 27,
+  "cloud_cover": 0.25,
+  "cloud_base_m": 2500,
+  "visibility_m": 35000,
+  "zones": [
+   {
+    "name": "Fırtına",
+    "area": "firtina",
+    "edge_m": 2500,
+    "wind_from_deg": 300,
+    "wind_mps": 14,
+    "temperature_c": 19,
+    "cloud_cover": 0.95,
+    "cloud_base_m": 1200,
+    "visibility_m": 6000,
+    "rain": 0.7,
+    "thunder": true
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "devriye",
+   "name": "Hava devriyesi",
+   "loop": true,
+   "points": [
+    {
+     "latitude": 38.1,
+     "longitude": 32.42,
+     "height_m": 2500
+    },
+    {
+     "latitude": 38.12,
+     "longitude": 32.7,
+     "height_m": 2500
+    },
+    {
+     "latitude": 37.92,
+     "longitude": 32.76,
+     "height_m": 2500
+    },
+    {
+     "latitude": 37.86,
+     "longitude": 32.44,
+     "height_m": 2500
+    }
+   ]
+  },
+  {
+   "id": "karsi",
+   "name": "Doğudan geçiş",
+   "points": [
+    {
+     "latitude": 38.11,
+     "longitude": 32.62,
+     "height_m": 2600
+    },
+    {
+     "latitude": 38.11,
+     "longitude": 32.3,
+     "height_m": 2600
+    }
+   ]
+  },
+  {
+   "id": "konvoy_yolu",
+   "name": "Konvoy yolu",
+   "points": [
+    {
+     "latitude": 38.099919,
+     "longitude": 32.625385
+    },
+    {
+     "latitude": 38.100604,
+     "longitude": 32.620507
+    },
+    {
+     "latitude": 38.101286,
+     "longitude": 32.614952
+    },
+    {
+     "latitude": 38.102217,
+     "longitude": 32.606825
+    },
+    {
+     "latitude": 38.102667,
+     "longitude": 32.603258
+    },
+    {
+     "latitude": 38.103274,
+     "longitude": 32.597306
+    },
+    {
+     "latitude": 38.104255,
+     "longitude": 32.589073
+    },
+    {
+     "latitude": 38.104951,
+     "longitude": 32.582009
+    },
+    {
+     "latitude": 38.104867,
+     "longitude": 32.580487
+    },
+    {
+     "latitude": 38.104531,
+     "longitude": 32.578033
+    },
+    {
+     "latitude": 38.103932,
+     "longitude": 32.575561
+    },
+    {
+     "latitude": 38.102952,
+     "longitude": 32.573104
+    },
+    {
+     "latitude": 38.10028,
+     "longitude": 32.56813
+    },
+    {
+     "latitude": 38.098462,
+     "longitude": 32.564462
+    },
+    {
+     "latitude": 38.097938,
+     "longitude": 32.563131
+    },
+    {
+     "latitude": 38.097404,
+     "longitude": 32.56139
+    },
+    {
+     "latitude": 38.097036,
+     "longitude": 32.560045
+    },
+    {
+     "latitude": 38.095799,
+     "longitude": 32.553533
+    },
+    {
+     "latitude": 38.095075,
+     "longitude": 32.550935
+    },
+    {
+     "latitude": 38.094245,
+     "longitude": 32.549038
+    },
+    {
+     "latitude": 38.092095,
+     "longitude": 32.545088
+    },
+    {
+     "latitude": 38.091153,
+     "longitude": 32.543099
+    },
+    {
+     "latitude": 38.090596,
+     "longitude": 32.541471
+    },
+    {
+     "latitude": 38.090128,
+     "longitude": 32.539482
+    },
+    {
+     "latitude": 38.088107,
+     "longitude": 32.529973
+    },
+    {
+     "latitude": 38.087081,
+     "longitude": 32.526882
+    },
+    {
+     "latitude": 38.085676,
+     "longitude": 32.524052
+    },
+    {
+     "latitude": 38.084845,
+     "longitude": 32.522646
+    },
+    {
+     "latitude": 38.083094,
+     "longitude": 32.520335
+    },
+    {
+     "latitude": 38.080401,
+     "longitude": 32.517607
+    },
+    {
+     "latitude": 38.077911,
+     "longitude": 32.514989
+    },
+    {
+     "latitude": 38.076241,
+     "longitude": 32.512853
+    },
+    {
+     "latitude": 38.07427,
+     "longitude": 32.510521
+    }
+   ]
+  },
+  {
+   "id": "heli_turu",
+   "name": "Helikopter turu",
+   "points": [
+    {
+     "latitude": 37.93,
+     "longitude": 32.6,
+     "height_m": 150
+    },
+    {
+     "latitude": 37.9,
+     "longitude": 32.55,
+     "height_m": 150
+    },
+    {
+     "latitude": 37.95,
+     "longitude": 32.53,
+     "height_m": 150
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "id": "tarama",
+   "name": "Tarama bölgesi",
+   "points": [
+    {
+     "latitude": 37.9,
+     "longitude": 32.6
+    },
+    {
+     "latitude": 37.94,
+     "longitude": 32.6
+    },
+    {
+     "latitude": 37.94,
+     "longitude": 32.66
+    },
+    {
+     "latitude": 37.9,
+     "longitude": 32.66
+    }
+   ]
+  },
+  {
+   "id": "firtina",
+   "name": "Fırtına bölgesi",
+   "points": [
+    {
+     "latitude": 38.05,
+     "longitude": 32.62
+    },
+    {
+     "latitude": 38.22,
+     "longitude": 32.62
+    },
+    {
+     "latitude": 38.22,
+     "longitude": 32.86
+    },
+    {
+     "latitude": 38.05,
+     "longitude": 32.86
+    }
+   ]
+  }
+ ],
+ "formations": [
+  {
+   "id": "kol1",
+   "name": "Şahin kolu",
+   "shape": "kama",
+   "spacing_m": 120,
+   "members": [
+    "sahin1",
+    "sahin2",
+    "sahin3"
+   ]
+  },
+  {
+   "id": "konvoy",
+   "name": "Konvoy",
+   "shape": "kol",
+   "spacing_m": 30,
+   "members": [
+    "kamyon1",
+    "kamyon2",
+    "kamyon3"
+   ]
+  }
+ ],
+ "entities": [
+  {
+   "id": "sahin1",
+   "name": "Şahin 1",
+   "type": "f16",
+   "side": "mavi",
+   "latitude": 38.04,
+   "longitude": 32.42,
+   "height_m": 2500,
+   "heading_deg": 0,
+   "speed_mps": 180,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "devriye"
+    }
+   ],
+   "reactions": [
+    {
+     "when": {
+      "near": "davetsiz",
+      "within_m": 7000
+     },
+     "do": {
+      "type": "kacin",
+      "manoeuvre": "sert_donus",
+      "from": "davetsiz",
+      "seconds": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "sahin2",
+   "name": "Şahin 2",
+   "type": "f16",
+   "side": "mavi"
+  },
+  {
+   "id": "sahin3",
+   "name": "Şahin 3",
+   "type": "f16",
+   "side": "mavi"
+  },
+  {
+   "id": "davetsiz",
+   "name": "Davetsiz",
+   "type": "mig21",
+   "side": "kirmizi",
+   "latitude": 38.11,
+   "longitude": 32.88,
+   "height_m": 2600,
+   "heading_deg": 270,
+   "speed_mps": 200,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "karsi"
+    }
+   ]
+  },
+  {
+   "id": "goz1",
+   "name": "Göz 1",
+   "type": "tb2",
+   "side": "mavi",
+   "latitude": 37.965115,
+   "longitude": 32.554142,
+   "heading_deg": 17,
+   "fuel": 0.8,
+   "tasks": [
+    {
+     "type": "kalkis",
+     "runway": "LTAN/01L",
+     "height_m": 300
+    },
+    {
+     "type": "bolge",
+     "area": "tarama",
+     "height_m": 900,
+     "spacing_m": 900
+    }
+   ]
+  },
+  {
+   "id": "kamyon1",
+   "name": "Kamyon 1",
+   "type": "m1083",
+   "side": "mavi",
+   "latitude": 38.099919,
+   "longitude": 32.625385,
+   "heading_deg": 280,
+   "tasks": [
+    {
+     "type": "rota",
+     "route": "konvoy_yolu",
+     "speed_mps": 14
+    }
+   ]
+  },
+  {
+   "id": "kamyon2",
+   "name": "Kamyon 2",
+   "type": "m1083",
+   "side": "mavi"
+  },
+  {
+   "id": "kamyon3",
+   "name": "Kamyon 3",
+   "type": "m1083",
+   "side": "mavi"
+  },
+  {
+   "id": "kartal",
+   "name": "Kartal",
+   "type": "uh60m",
+   "side": "mavi",
+   "latitude": 37.9745,
+   "longitude": 32.559,
+   "heading_deg": 150,
+   "tasks": [
+    {
+     "type": "dur",
+     "seconds": 10
+    },
+    {
+     "type": "kalkis",
+     "height_m": 60
+    },
+    {
+     "type": "rota",
+     "route": "heli_turu"
+    },
+    {
+     "type": "inis",
+     "latitude": 37.9745,
+     "longitude": 32.559
+    }
+   ]
+  },
+  {
+   "id": "devriye_er",
+   "name": "Devriye",
+   "type": "asker",
+   "side": "mavi",
+   "latitude": 37.974,
+   "longitude": 32.5595,
+   "heading_deg": 90,
+   "tasks": [
+    {
+     "type": "bekle",
+     "seconds": 5
+    },
+    {
+     "type": "bekle",
+     "latitude": 37.9743,
+     "longitude": 32.5601,
+     "seconds": 20
+    }
+   ]
+  }
+ ]
+}

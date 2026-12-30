@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "simcore/crew_lights.h"
 #include "simcore/world.h"
 #include "support.h"
 
@@ -199,4 +200,55 @@ TEST_CASE("bozuk ışık verisi nedenini söyleyerek reddedilir") {
     CHECK(Refusal(sw + R"("lights": [{"name": "a", "when": [{"value": "vites", "is": ["R"]}]}])").find("'vites' adlı okunan değer yok") != std::string::npos);
     CHECK(Refusal(sw + R"("lights": [{"name": "a", "switch": "far", "on": ["acik"], "blink_s": [0.5]}])").find("çift sayıda") != std::string::npos);
     CHECK(Refusal(R"("light_switches": [{"name": "far", "options": ["kapali"], "initial": "acik"}])").find("'acik' konumu yok") != std::string::npos);
+}
+
+TEST_CASE("Güneşin yüksekliği mevsime ve saate uyar") {
+    const Geodetic konya{37.87, 32.48, 0};
+    CHECK(SunHeight(konya, {2026, 6, 21, 12.84}, 3) == doctest::Approx(75.6).epsilon(0.02));  // 90 - enlem + eğiklik
+    CHECK(SunHeight(konya, {2026, 12, 21, 12.84}, 3) == doctest::Approx(28.7).epsilon(0.03));
+    CHECK(SunHeight(konya, {2026, 9, 20, 18.5}, 3) > 0);
+    CHECK(SunHeight(konya, {2026, 9, 20, 19.5}, 3) < -5);
+    CHECK(SunHeight(konya, {2026, 9, 20, 0.84}, 3) < -45);
+}
+
+TEST_CASE("Mürettebat ışıkları karanlığa ve uçuşa göre açar, elle yapılan seçime karışmaz") {
+    World world(Shipped());
+    CrewLights crew;
+    const EntityId car = world.Spawn("otomobil", "", {{0, 0, 0}, 0, 0, true});
+    world.Step();
+    crew.Tend(world, car, 40, true);
+    CHECK_FALSE(Lit(world, car, "kisa_far"));
+    crew.Tend(world, car, -3, true);
+    CHECK(Lit(world, car, "kisa_far"));
+    world.Get(car).Send({"headlights", 0, "uzun"});
+    crew.Tend(world, car, -4, true);
+    CHECK(Lit(world, car, "uzun_far"));
+    crew.Tend(world, car, 0, true);  // tan ağarırken henüz sönmez
+    CHECK(Lit(world, car, "uzun_far"));
+    crew.Tend(world, car, 3, true);
+    CHECK_FALSE(Lit(world, car, "kisa_far"));
+
+    const EntityId jet = world.Spawn("f16", "", {{0, 100, 440}, 0, 110, true});
+    world.Get(jet).Send({"gear", 1, ""});
+    Run(world, 8);
+    REQUIRE(Find(world.Get(jet).Packet(), "gear_position")->value > 0.95);
+    crew.Tend(world, jet, -20, true);
+    CHECK(Lit(world, jet, "inis_fari"));
+    CHECK(Lit(world, jet, "kokpit"));
+    world.Get(jet).Send({"gear", 0, ""});
+    Run(world, 10);
+    crew.Tend(world, jet, -20, true);
+    CHECK(Find(world.Get(jet).Packet(), "landing_light")->text == "kapali");
+
+    const EntityId parked = world.Spawn("f16", "", {{0, 200, 0}, 0, 0, false});
+    world.Step();
+    crew.Tend(world, parked, -20, true);
+    CHECK(Find(world.Get(parked).Packet(), "strobe")->text == "kapali");
+    CHECK_FALSE(Lit(world, parked, "kokpit"));
+
+    const EntityId mine = world.Spawn("f16", "", {{0, 300, 200}, 0, 90, true});
+    world.Step();
+    crew.Tend(world, mine, -20, false);  // elle uçulan: yalnızca kokpit ışığı
+    CHECK(Lit(world, mine, "kokpit"));
+    CHECK_FALSE(Lit(world, mine, "inis_fari"));
 }

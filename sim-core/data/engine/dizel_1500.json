@@ -1,0 +1,16 @@
+{
+  "id": "dizel_1500",
+  "display_name": "V12 dizel, 1500 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 2770], [1026, 3958], [1350, 4749], [1620, 4907], [1890, 4749], [2295, 4433], [2700, 3958], [2862, 2375], [3024, 0]],
+  "friction_table": [[0, 119], [1350, 198], [2970, 435]],
+  "inertia_kgm2": 10.22,
+  "idle_rpm": 700,
+  "max_rpm": 2970,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 1119 kW: Wikipedia, Altay (main battle tank); devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

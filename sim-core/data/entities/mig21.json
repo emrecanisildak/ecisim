@@ -8,7 +8,7 @@
   "inertia_kgm2": [3959.58, 45635, 47217.7],
   "aero": "mig21",
   "gear": "mig21",
-  "engines": [{"name": "motor", "engine": "r25", "at_m": [-3.892, 0, -0.001]}],
+  "engines": [{"name": "motor", "engine": "r25", "at_m": [-3.91, 0, -0.004]}],
   "tanks": [{"name": "govde", "at_m": [0, 0, 0], "size_m": [5, 1.6, 0.7], "capacity_kg": 2300}],
   "surfaces": [
     {"name": "stabilator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.0495, "pitch_deg": -25},
@@ -49,9 +49,9 @@
     }
   },
   "resources": [{"name": "electrical", "supply": 60000, "policy": "kapat"}],
-  "seats": [{"name": "pilot", "at_m": [3.799, 0, 0.074], "entry_m": [3.8, 1.7], "entry_s": 25}],
+  "seats": [{"name": "pilot", "at_m": [3.442, 0, 0.21], "entry_m": [3.44, 1.7], "entry_s": 25}],
   "mounts": [
-    {"name": "burun", "at_m": [8.856, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [6.999, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [2.646, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [2.205, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kanat_1_sol", "at_m": [-0.294, 1.145, -0.45], "max_mass_kg": 500, "accepts": ["store", "tank"]},

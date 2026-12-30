@@ -1,0 +1,16 @@
+{
+  "id": "dd_6v53t_300",
+  "display_name": "6V53T, 300 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 535], [1064, 764], [1400, 917], [1680, 947], [1960, 917], [2380, 856], [2800, 764], [2968, 458], [3136, 0]],
+  "friction_table": [[0, 23], [1400, 38], [3080, 84]],
+  "inertia_kgm2": 2.17,
+  "idle_rpm": 700,
+  "max_rpm": 3080,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 224 kW: Wikipedia, ACV-15; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

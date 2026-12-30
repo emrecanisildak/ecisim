@@ -10,10 +10,10 @@
   "gear": "b747_400",
   "max_takeoff_kg": 396890,
   "engines": [
-    {"name": "motor_1", "engine": "cf6_80c2", "at_m": [-5.697, 21.136, -1.293]},
-    {"name": "motor_2", "engine": "cf6_80c2", "at_m": [1.221, 12.196, -2.46]},
-    {"name": "motor_3", "engine": "cf6_80c2", "at_m": [1.221, -12.196, -2.46]},
-    {"name": "motor_4", "engine": "cf6_80c2", "at_m": [-5.697, -21.136, -1.293]}
+    {"name": "motor_1", "engine": "cf6_80c2", "at_m": [-1.264, 20.66, -1.63]},
+    {"name": "motor_2", "engine": "cf6_80c2", "at_m": [6.936, 11.7, -2.73]},
+    {"name": "motor_3", "engine": "cf6_80c2", "at_m": [6.936, -11.7, -2.73]},
+    {"name": "motor_4", "engine": "cf6_80c2", "at_m": [-1.264, -20.66, -1.63]}
   ],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [6.66, 38.66, 0.6], "capacity_kg": 173472}],
   "surfaces": [
@@ -26,11 +26,11 @@
   "control_law": {"type": "direct", "feel_q_pa": 3500},
   "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [27.572, 0.55, 3.7], "entry_m": [26.57, 2.2], "entry_s": 30},
-    {"name": "yardimci", "at_m": [27.572, -0.55, 3.7], "entry_m": [26.57, 2.2], "entry_s": 30, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [24.836, 0.55, 3.7], "entry_m": [23.84, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [24.836, -0.55, 3.7], "entry_m": [23.84, 2.2], "entry_s": 30, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [30.086, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [27.296, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [12.719, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [10.599, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0.707, 0, -0.3], "max_mass_kg": 70000, "accepts": ["cargo"]}

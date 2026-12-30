@@ -1,0 +1,16 @@
+{
+  "id": "dizel_600",
+  "display_name": "Dizel, 600 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 1299], [874, 1856], [1150, 2227], [1380, 2301], [1610, 2227], [1955, 2079], [2300, 1856], [2438, 1114], [2576, 0]],
+  "friction_table": [[0, 56], [1150, 93], [2530, 204]],
+  "inertia_kgm2": 4.17,
+  "idle_rpm": 700,
+  "max_rpm": 2530,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 447 kW: Wikipedia, FNSS ACV-30; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

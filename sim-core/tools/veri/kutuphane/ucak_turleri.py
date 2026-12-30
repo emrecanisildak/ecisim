@@ -2,7 +2,7 @@
 
 check: ayar.json'daki değer, bu irtifada bu hızda tam gazla düz uçuş dengede olacak biçimde bulunmuştur.
 """
-from ortak import FT, HP, KN, KT, LB, LBF, guess, wiki
+from ortak import FT, HP, KN, KT, LB, LBF, guess, maker, wiki
 
 US_GALLON = 3.785411784
 JET_FUEL = 0.80  # kg/L
@@ -32,24 +32,28 @@ TYPES = [
     fighter("gripen", "JAS 39 Gripen", "Saab JAS 39 Gripen", "JAS 39C sayıları.", 6800, 30, 8.4, 14.9, 2340, wiki("Saab JAS 39 Gripen", "iç yakıt 2340 kg"),
             jet("rm12", "RM12 boyutunda art yakıcılı turbofan", "fighter", 54 * KN, 80.5 * KN, ONE, "Wikipedia, Saab JAS 39 Gripen: 54 / 80,5 kN"), 1.87, 2.0, [-3, 9], wave=0.8),
     fighter("typhoon", "Eurofighter Typhoon", "Eurofighter Typhoon", "", 11000, 51.2, 10.95, 15.96, 4500, wiki("Eurofighter Typhoon", "iç yakıt 4500 kg"),
-            jet("ej200", "EJ200 boyutunda art yakıcılı turbofan", "fighter", 13500 * LBF, 20200 * LBF, TWO, "Wikipedia, Eurofighter Typhoon: 13.500 / 20.200 lbf"), 2.32, 2.35, [-3, 9], wave=0.8),
+            jet("ej200", "EJ200 boyutunda art yakıcılı turbofan", "fighter", 13500 * LBF, 20200 * LBF, TWO, "Wikipedia, Eurofighter Typhoon: 13.500 / 20.200 lbf"), 1.85, 2.35, [-3, 9], wave=0.8),
     fighter("f22", "F-22 Raptor", "Lockheed Martin F-22 Raptor", "", 19700, 78.04, 13.56, 18.92, 18000 * LB, wiki("Lockheed Martin F-22 Raptor", "iç yakıt 18.000 lb"),
-            jet("f119", "F119-PW-100 boyutunda art yakıcılı turbofan", "fighter", 116 * KN, 156 * KN, TWO, "Wikipedia, Lockheed Martin F-22 Raptor: 116 / 156 kN"), 2.36, 2.25, [-3, 9],
+            jet("f119", "F119-PW-100 boyutunda art yakıcılı turbofan", "fighter", 116 * KN, 156 * KN, TWO, "Wikipedia, Lockheed Martin F-22 Raptor: 116 / 156 kN"), 1.97, 2.25, [-3, 9],
             g_source=guess("Benzer uçakların +9 / -3 sınırı"), wave=0.95),
     fighter("f35a", "F-35A Lightning II", "Lockheed Martin F-35 Lightning II", "", 29300 * LB, 460 * FT ** 2, 35 * FT, 51.4 * FT, 18250 * LB, wiki("Lockheed Martin F-35 Lightning II", "iç yakıt 18.250 lb"),
-            jet("f135", "F135-PW-100 boyutunda art yakıcılı turbofan", "fighter", 125 * KN, 191 * KN, ONE, "Wikipedia, Lockheed Martin F-35 Lightning II: 125 / 191 kN"), 2.29, 1.6, [-3, 9],
+            jet("f135", "F135-PW-100 boyutunda art yakıcılı turbofan", "fighter", 125 * KN, 191 * KN, ONE, "Wikipedia, Lockheed Martin F-35 Lightning II: 125 / 191 kN"), 1.91, 1.6, [-3, 9],
             g_source=SIDE_G, wave=1.4),
     fighter("su35", "Su-35", "Sukhoi Su-35", "", 19000, 62, 15.3, 21.9, 11500, wiki("Sukhoi Su-35", "iç yakıt 11.500 kg"),
-            jet("al41f1s", "AL-41F1S boyutunda art yakıcılı turbofan", "fighter", 86.3 * KN, 137.3 * KN, TWO, "Wikipedia, Sukhoi Su-35: 86,3 / 137,3 kN"), 2.89, 2.25, [-3, 9], g_source=SIDE_G,
+            jet("al41f1s", "AL-41F1S boyutunda art yakıcılı turbofan", "fighter", 86.3 * KN, 137.3 * KN, TWO, "Wikipedia, Sukhoi Su-35: 86,3 / 137,3 kN"), 2.09, 2.25, [-3, 9], g_source=SIDE_G,
             stations=(4, 1500), wave=1.0),
     fighter("mirage2000", "Mirage 2000", "Dassault Mirage 2000", "3B model iki kişiliktir; sayılar tek kişilik 2000C'nindir.", 7500, 41, 9.13, 14.36, 3950 * JET_FUEL,
             wiki("Dassault Mirage 2000", "iç yakıt 3950 L; 0,80 kg/L ile"),
-            jet("m53_p2", "M53-P2 boyutunda art yakıcılı turbofan", "fighter", 64.3 * KN, 95.1 * KN, ONE, "Wikipedia, Dassault Mirage 2000: 64,3 / 95,1 kN"), 1.99, 2.2, [-3, 9],
+            jet("m53_p2", "M53-P2 boyutunda art yakıcılı turbofan", "fighter", 64.3 * KN, 95.1 * KN, ONE, "Wikipedia, Dassault Mirage 2000: 64,3 / 95,1 kN"), 2.09, 2.2, [-3, 9],
             g_source=guess("Benzer uçakların +9 / -3 sınırı"), seats=("tandem",), wave=0.8),
     fighter("fa18f", "F/A-18F Super Hornet", "Boeing F/A-18E/F Super Hornet", "Kütle tek kişilik F/A-18E'nindir.", 14552, 46.5, 13.62, 18.31, 13760 * LB,
             wiki("Boeing F/A-18E/F Super Hornet", "F/A-18F iç yakıt 13.760 lb"),
-            jet("f414", "F414-GE-400 boyutunda art yakıcılı turbofan", "fighter", 13000 * LBF, 97.9 * KN, TWO, "Wikipedia, Boeing F/A-18E/F Super Hornet: 13.000 lbf / 97,9 kN"), 2.48, 1.8, [-3, 7.5],
+            jet("f414", "F414-GE-400 boyutunda art yakıcılı turbofan", "fighter", 13000 * LBF, 97.9 * KN, TWO, "Wikipedia, Boeing F/A-18E/F Super Hornet: 13.000 lbf / 97,9 kN"), 2.08, 1.8, [-3, 7.5],
             g_source=guess("+7,5 g sınırı; kaynakla doğrulanmadı"), seats=("tandem",), wave=1.15),
+    fighter("hurjet", "TUSAŞ Hürjet", "TAI Hürjet", "Boş kütle ve iç yakıt yayımlanmadı, tahmindir.", 5900, 25, 9.5, 13.6, 2300, guess("İç yakıt yayımlanmadı; benzer uçakların yakıtı"),
+            jet("f404_102", "F404-GE-102 boyutunda art yakıcılı turbofan", "fighter", 11000 * LBF, 17700 * LBF, ONE, "F404-GE-102: 11.000 / 17.700 lbf; kaynakla doğrulanmadı"), 1.95, 1.4, [-3, 8],
+            g_source=maker("Hürjet tanıtım sayfaları: +8 / -3 g"), mass_source=guess("Boş kütle yayımlanmadı; T-50 sınıfı bir uçağınkinden"), wing_source=maker("TUSAŞ Hürjet sayfası: açıklık 9,5 m, kanat 25 m²"),
+            seats=("tandem",), stations=(2, 900), wave=1.6),
 ]
 
 
@@ -76,19 +80,19 @@ AIRLINER = dict(nose_share=0.07, sink=0.25, spoiler_cd=0.055, spoiler_cl=0.35, h
 
 TYPES += [
     plane("a10", "A-10 Thunderbolt II", "Fairchild Republic A-10 Thunderbolt II", "fighter", 11321, 47, 17.53, 16.26, 4990,
-          jet("tf34", "TF34-GE-100A boyutunda turbofan", "fan", 40.32 * KN, None, FANS, "Wikipedia, Fairchild Republic A-10 Thunderbolt II: 40,32 kN", tr=1.0), 2.35, 2.73, 1.5, 0.030, level(706 / 3.6, 300),
+          jet("tf34", "TF34-GE-100A boyutunda turbofan", "fan", 40.32 * KN, None, FANS, "Wikipedia, Fairchild Republic A-10 Thunderbolt II: 40,32 kN", tr=1.0), 2.0, 2.73, 1.5, 0.030, level(706 / 3.6, 300),
           takeoff=20865, sweep=0, seats=("single",), stations=(5, 1600), margin=0.12, v_tail=0.55, v_fin=0.06, helix=0.11, rate=80, feel_q=6000, flap={"deg": 20, "cl": 0.4, "cd": 0.03, "s": 4}, critical_mach=0.62, nose_share=0.09),
     fighter("mig21", "MiG-21bis", "Mikoyan-Gurevich MiG-21", "Kütle, ölçü ve motor MiG-21bis'indir. Gerçek uçağın kumandaları mekaniktir; burada uçuş bilgisayarlı F-16 kanunu kullanılır.", 5850, 23, 7.154, 14.7, 2300,
             guess("Kaynakta kapasite yok; benzer uçakların iç yakıtı"),
-            jet("r25", "R-25-300 boyutunda art yakıcılı turbojet", "turbojet", 40.18 * KN, 69.58 * KN, ONE, "Wikipedia, Mikoyan-Gurevich MiG-21: 40,18 / 69,58 kN"), 1.87, 2.05, [-3, 7],
+            jet("r25", "R-25-300 boyutunda art yakıcılı turbojet", "turbojet", 40.18 * KN, 69.58 * KN, ONE, "Wikipedia, Mikoyan-Gurevich MiG-21: 40,18 / 69,58 kN"), 1.62, 2.05, [-3, 7],
             g_source=guess("Benzer uçakların sınırı"), stations=(2, 500), alpha_max=22, wave=0.85),
     plane("t6", "T-6 Texan II", "Beechcraft T-6 Texan II", "single_prop", 4707 * LB, 177.5 * FT ** 2, 33.42 * FT, 33.33 * FT, 1200 * LB,
           {"type": "prop", "id": "pt6a_68", "title": "PT6A-68, 1100 shp", "power": 1100 * HP, "rpm": 2000, "idle_rpm": 1000, "flat_to": 4500, "diameter": 2.46, "blades": 4, "cruise": 125, "blade_mass": 6,
-           "at": [("motor", "Prop")], "source": "Wikipedia, Beechcraft T-6 Texan II: 1100 shp", "prop_source": wiki("Beechcraft T-6 Texan II", "4 palli, 2,46 m")}, 1.72, 1.68, 1.5, 0.022,
-          level(320 * 1.609344 / 3.6, 4500), takeoff=6500 * LB, seats=("tandem",), margin=0.12, v_tail=0.65, v_fin=0.05, helix=0.12, rate=80, feel_q=6000, sink=0.08,
+           "at": [("motor", "Prop")], "source": "Wikipedia, Beechcraft T-6 Texan II: 1100 shp", "prop_source": wiki("Beechcraft T-6 Texan II", "4 palli, 2,46 m")}, 1.52, 1.68, 1.5, 0.022,
+          level(320 * 1.609344 / 3.6, 4500), takeoff=6500 * LB, seats=("tandem",), nose_share=0.15, margin=0.12, v_tail=0.65, v_fin=0.05, helix=0.12, rate=80, feel_q=6000, sink=0.08,
           flap={"deg": 50, "cl": 0.7, "cd": 0.06, "s": 5}, spoiler_cd=0.03, spoiler_cl=0.0, dihedral=-0.08),
     plane("l39", "L-39 Albatros", "Aero L-39 Albatros", "trainer", 3455, 18.8, 9.46, 12.13, 824,
-          jet("ai25tl", "AI-25TL boyutunda turbofan", "small_fan", 16.87 * KN, None, ONE, "Wikipedia, Aero L-39 Albatros: 16,87 kN", tr=1.02), 1.68, 2.15, 1.4, 0.022, level(750 / 3.6, 5000),
+          jet("ai25tl", "AI-25TL boyutunda turbofan", "small_fan", 16.87 * KN, None, ONE, "Wikipedia, Aero L-39 Albatros: 16,87 kN", tr=1.02), 2.00, 2.15, 1.4, 0.022, level(750 / 3.6, 5000),
           takeoff=4700, seats=("tandem",), stations=(2, 500), fuel_source=guess("Kaynakta kapasite yok; benzer eğitim uçaklarının iç yakıtı"), margin=0.10, v_tail=0.6, v_fin=0.055, helix=0.11, rate=80, feel_q=6000,
           sink=0.08, all_moving=False, flap={"deg": 44, "cl": 0.7, "cd": 0.06, "s": 5}, critical_mach=0.72),
     plane("c130j", "C-130J Super Hercules", "Lockheed Martin C-130J Super Hercules", "prop4", 75562 * LB, 1745 * FT ** 2, 132.58 * FT, 97.75 * FT, 20500,
@@ -107,6 +111,10 @@ TYPES += [
           level(260 * KT, 6000), takeoff=23200, seats=("side", 9.0, 0.45, 2.3), cargo=9000, mass_source=guess("Azami kalkış 23.200 kg: Wikipedia, EADS CASA C-295; boş kütle kaynaksız"),
           wing_source=guess("Kanatçıksız açıklık 25,81 m ve alan 59 m²; kaynakla doğrulanmadı"), fuel_source=wiki("EADS CASA C-295", "7500 L"), nose_share=0.08, sink=0.15, v_tail=0.95, v_fin=0.07, helix=0.08, rate=40,
           flap={"deg": 23, "cl": 0.8, "cd": 0.07, "s": 8}, spoiler_cd=0.03, spoiler_cl=0.2, margin=0.18, feel_q=3500, dihedral=-0.06),
+    plane("e7t", "E-7T Barış Kartalı", "Boeing E-7 Wedgetail", "jet2", 46606, 124.6, 34.3, 33.6, 26022 * JET_FUEL,
+          jet("cfm56_7b27", "CFM56-7B27 boyutunda turbofan", "fan", 27300 * LBF, None, FANS, "CFM56-7B27: 27.300 lbf; kaynakla doğrulanmadı"), 3.0, 3.96, 1.55, 0.0215, cruise(0.82, 10700), takeoff=77564,
+          seats=("side", 13.85, 0.5, 3.9), cargo=8000, sweep=25, feel_q=3500, flap={"deg": 40, "cl": 0.95, "cd": 0.10, "s": 18}, mass_source=guess("Boş 46.606 kg, azami kalkış 77.564 kg; kaynakla doğrulanmadı"),
+          fuel_source=wiki("Boeing 737 Next Generation", "737-800'ün 26.022 L'si; ek depolar sayılmadı"), wing_source=guess("737-700'ün kanadı: 124,6 m², 34,3 m"), remark="Gövdesi 737-700'dür; üstündeki anten yüzgecinin etkisi tahmindir.", **{**AIRLINER, "nose_share": 0.10, "cl_trim": 0.38}),
     plane("a330_mrtt", "A330 MRTT", "Airbus A330 MRTT", "jet2", 125000, 361.6, 60.3, 58.8, 111000,
           jet("trent772b", "Trent 772B boyutunda turbofan", "fan", 316 * KN, None, FANS, "Wikipedia, Airbus A330 MRTT: 316 kN"), 4.6, 7.27, 1.55, 0.0185, cruise(0.86, 10700), takeoff=233000,
           seats=("side", 25.6, 0.55, 5.6), cargo=45000, sweep=30, fbw=True, flap={"deg": 32, "cl": 0.95, "cd": 0.09, "s": 20}, wing_source=guess("Açıklık 60,3 m: Wikipedia, Airbus A330 MRTT; alan 361,6 m² kaynakla doğrulanmadı"), **AIRLINER),
@@ -123,6 +131,10 @@ TYPES += [
     plane("a320", "Airbus A320", "Airbus A320 family", "jet2", 42600, 124, 35.8, 37.57, 27200 * JET_FUEL,
           jet("cfm56_5b", "CFM56-5B boyutunda turbofan", "fan", 120 * KN, None, FANS, "Wikipedia, Airbus A320 family: 98-120 kN"), 3.1, 4.19, 1.55, 0.0195, cruise(0.82, 10700), takeoff=78000, seats=("side", 16.2, 0.5, 4.0),
           cargo=16600, sweep=25, fbw=True, flap={"deg": 35, "cl": 0.95, "cd": 0.10, "s": 18}, fuel_source=wiki("Airbus A320 family", "27.200 L; 0,80 kg/L ile"), **AIRLINER),
+    plane("a321", "Airbus A321", "Airbus A321", "jet2", 48100, 128, 35.8, 44.51, 30030 * JET_FUEL,
+          jet("cfm56_5b3", "CFM56-5B3 boyutunda turbofan", "fan", 33000 * LBF, None, FANS, "CFM56-5B3: 33.000 lbf; kaynakla doğrulanmadı"), 3.1, 4.19, 1.55, 0.0195, cruise(0.82, 10700), takeoff=93500, seats=("side", 20.47, 0.5, 4.0),
+          cargo=21000, sweep=25, fbw=True, flap={"deg": 35, "cl": 0.95, "cd": 0.10, "s": 18}, mass_source=maker("Airbus A321ceo sayfası: azami kalkış 93,5 t; boş kütle 48.100 kg ikincil kaynaktan"),
+          fuel_source=maker("Airbus A321ceo sayfası: 30.030 L; 0,80 kg/L ile"), **AIRLINER),
     plane("b737_800", "Boeing 737-800", "Boeing 737 Next Generation", "jet2", 41413, 124.6, 35.79, 39.47, 26022 * JET_FUEL,
           jet("cfm56_7b26", "CFM56-7B26 boyutunda turbofan", "fan", 26300 * LBF, None, FANS, "Wikipedia, Boeing 737 Next Generation: 26.300 lbf"), 3.0, 3.96, 1.55, 0.0195, cruise(0.82, 10700), takeoff=79016,
           seats=("side", 16.9, 0.5, 3.9), cargo=17000, sweep=25, feel_q=3500, flap={"deg": 40, "cl": 0.95, "cd": 0.10, "s": 18}, fuel_source=wiki("Boeing 737 Next Generation", "26.022 L; 0,80 kg/L ile"), **AIRLINER),
@@ -144,6 +156,6 @@ TYPES += [
     plane("cessna172", "Cessna 172", "Cessna 172", "single_prop", 1691 * LB, 174 * FT ** 2, 36.08 * FT, 27.17 * FT, 56 * US_GALLON * 0.72,
           {"type": "prop", "id": "io360_l2a", "title": "IO-360-L2A, 160 hp", "power": 160 * HP, "rpm": 2700, "idle_rpm": 700, "sfc": 0.27, "piston": True, "diameter": 1.905, "blades": 2, "cruise": 63, "blade_mass": 5,
            "fixed": 20.5, "at": [("motor", "Prop")], "source": "Wikipedia, Cessna 172: 160 hp", "prop_source": wiki("Cessna 172", "2 palli, 6 ft 3 inç, sabit hatve")}, 1.45, 1.49, 1.45, 0.030, level(124 * KT, 300),
-          takeoff=2450 * LB, seats=("side", 0.55, 0.27, 1.2), fixed_gear=True, sink=0.06, steer=12, margin=0.16, v_tail=0.7, v_fin=0.045, helix=0.08, rate=90, feel_q=1500, gear_drag=0.0, cargo=250,
+          takeoff=2450 * LB, seats=("side", 0.55, 0.27, 1.2), nose_share=0.20, fixed_gear=True, sink=0.06, steer=12, margin=0.16, v_tail=0.7, v_fin=0.045, helix=0.08, rate=90, feel_q=1500, gear_drag=0.0, cargo=250,
           flap={"deg": 30, "cl": 0.7, "cd": 0.06, "s": 6}, spoiler=False, dihedral=-0.09, electrical=1500),
 ]

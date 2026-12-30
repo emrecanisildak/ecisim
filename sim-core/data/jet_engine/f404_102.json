@@ -1,0 +1,72 @@
+{
+  "id": "f404_102",
+  "display_name": "F404-GE-102 boyutunda art yakıcılı turbofan",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez. Tek motorun değerleridir.",
+  "thrust_idle_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [2936, 881, -1174, -3229, -3914, -3914, -3914, -3914, -3914, -3914],
+      [2031, 609, -813, -2234, -2708, -2708, -2708, -2708, -2708, -2708],
+      [1367, 410, -547, -1504, -1823, -1823, -1823, -1823, -1823, -1823],
+      [891, 267, -356, -980, -1188, -1188, -1188, -1188, -1188, -1188],
+      [656, 197, -262, -721, -874, -874, -874, -874, -874, -874],
+      [478, 144, -191, -526, -638, -638, -638, -638, -638, -638],
+      [349, 105, -140, -384, -465, -465, -465, -465, -465, -465],
+      [217, 65, -87, -239, -290, -290, -290, -290, -290, -290]
+    ]
+  },
+  "thrust_dry_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [48930, 51953, 50316, 43604, 32659, 12104, 3593, 5210, 7657, 12237],
+      [33856, 36037, 43183, 43998, 38929, 28048, 7411, 3605, 5298, 8467],
+      [22784, 24252, 29061, 38535, 38909, 34187, 23707, 2426, 3565, 5698],
+      [14846, 15802, 18936, 25109, 31698, 33947, 29716, 16451, 2323, 3713],
+      [10929, 11633, 13940, 18485, 23335, 30282, 29930, 22614, 4831, 2733],
+      [7973, 8487, 10170, 13485, 17023, 22091, 21834, 16497, 3524, 1994],
+      [5816, 6191, 7419, 9837, 12419, 16116, 15928, 12035, 2571, 1455],
+      [3624, 3858, 4623, 6130, 7738, 10042, 9925, 7499, 1602, 906]
+    ]
+  },
+  "thrust_max_n": {
+    "inputs": ["altitude_m", "mach"],
+    "points": [[0, 3000, 6000, 9000, 11000, 13000, 15000, 18000], [0, 0.3, 0.6, 0.9, 1.1, 1.3, 1.5, 1.75, 2, 2.3]],
+    "values": [
+      [78734, 83613, 82500, 75136, 61674, 35161, 3772, 5471, 8040, 12849],
+      [54477, 57987, 69486, 72481, 66878, 53485, 26771, 3785, 5563, 8890],
+      [36661, 39024, 46762, 62006, 63845, 58686, 45760, 10502, 3744, 5983],
+      [23888, 25427, 30469, 40402, 51004, 55536, 50964, 34423, 2439, 3898],
+      [17586, 18719, 22431, 29743, 37549, 48726, 49455, 40908, 18023, 2870],
+      [12829, 13656, 16364, 21698, 27392, 35547, 36078, 29843, 13148, 2094],
+      [9359, 9962, 11938, 15829, 19983, 25932, 26319, 21771, 9592, 1527],
+      [5832, 6207, 7438, 9863, 12451, 16158, 16399, 13565, 5976, 952]
+    ]
+  },
+  "afterburner": {"rate_per_s": 5, "entry_power": 60, "exit_power": 40},
+  "response_table": [[25, 1], [50, 0.1]],
+  "angular_momentum_kgm2_s": 151.284,
+  "start_s": 35,
+  "idle_fuel_kg_s": 0.0861176,
+  "dry_fuel_kg_per_ns": 2.2e-05,
+  "max_fuel_kg_per_ns": 5.5e-05,
+  "sources": {
+    "thrust_dry_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: F404-GE-102: 11.000 / 17.700 lbf; kaynakla doğrulanmadı"
+    },
+    "thrust_idle_n": {"status": "estimated", "source": "Rölanti payı kaynaksız"},
+    "response_table": {"status": "estimated", "source": "Motor sınıfına göre; F-16 tablosundan uyarlandı"},
+    "angular_momentum_kgm2_s": {"status": "estimated", "source": "F-16 motorundan itkiyle büyütüldü"},
+    "dry_fuel_kg_per_ns": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "start_s": {"status": "estimated", "source": "Kaynaksız"},
+    "thrust_max_n": {
+      "status": "estimated",
+      "source": "Yayımlanan tezgâh itkisi × Mattingly ve diğ. genel düşük baypaslı turbofan eğrisi; bu motorun ölçümü değildir. Tezgâh itkisi: F404-GE-102: 11.000 / 17.700 lbf; kaynakla doğrulanmadı"
+    },
+    "max_fuel_kg_per_ns": {"status": "estimated", "source": "Art yakıcının alışılmış özgül tüketimi"},
+    "afterburner": {"status": "estimated", "source": "F-16 motorununki"}
+  }
+}

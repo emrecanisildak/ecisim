@@ -7,7 +7,7 @@
   "wheels": [
     {
       "name": "burun",
-      "at_m": [5.409, 0, -2.58],
+      "at_m": [5.418, 0, -2.18],
       "spring_n_per_m": 179431,
       "damping_ns_per_m": 16307.2,
       "static_friction": 0.75,
@@ -16,7 +16,7 @@
     },
     {
       "name": "ana_sol",
-      "at_m": [-0.601, 1.72, -2.58],
+      "at_m": [-0.602, 1.4, -2.18],
       "spring_n_per_m": 807439,
       "damping_ns_per_m": 73382.4,
       "static_friction": 0.75,
@@ -25,7 +25,7 @@
     },
     {
       "name": "ana_sag",
-      "at_m": [-0.601, -1.72, -2.58],
+      "at_m": [-0.602, -1.4, -2.18],
       "spring_n_per_m": 807439,
       "damping_ns_per_m": 73382.4,
       "static_friction": 0.75,
@@ -34,11 +34,11 @@
     }
   ],
   "structure": [
-    {"name": "burun_ucu", "at_m": [10.449, 0, 0]},
-    {"name": "karin", "at_m": [-1.695, 0, -1.364]},
-    {"name": "kuyruk", "at_m": [-4.467, 0, -0.143]},
-    {"name": "kanat_ucu_sol", "at_m": [-0.823, 6.674, 0.032]},
-    {"name": "kanat_ucu_sag", "at_m": [-0.823, -6.674, 0.032]}
+    {"name": "burun_ucu", "at_m": [10.868, 0, 0]},
+    {"name": "karin", "at_m": [-1.826, 0, -1.144]},
+    {"name": "kuyruk", "at_m": [-5.201, 0, -0.128]},
+    {"name": "kanat_ucu_sol", "at_m": [-2.026, 6.861, -0.078]},
+    {"name": "kanat_ucu_sag", "at_m": [-2.026, -6.861, -0.078]}
   ],
   "sources": {
     "wheels": {

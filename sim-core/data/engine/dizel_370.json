@@ -1,0 +1,16 @@
+{
+  "id": "dizel_370",
+  "display_name": "Dizel, 370 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 710], [988, 1014], [1300, 1216], [1560, 1257], [1820, 1216], [2210, 1135], [2600, 1014], [2756, 608], [2912, 0]],
+  "friction_table": [[0, 30], [1300, 51], [2860, 112]],
+  "inertia_kgm2": 2.63,
+  "idle_rpm": 700,
+  "max_rpm": 2860,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 276 kW: kaynağı yok, sınıfına göre; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

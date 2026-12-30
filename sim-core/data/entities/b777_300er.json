@@ -9,7 +9,7 @@
   "aero": "b777_300er",
   "gear": "b777_300er",
   "max_takeoff_kg": 351535,
-  "engines": [{"name": "motor_sol", "engine": "ge90_115b", "at_m": [4.584, 9.87, -2.821]}, {"name": "motor_sag", "engine": "ge90_115b", "at_m": [4.584, -9.87, -2.821]}],
+  "engines": [{"name": "motor_sol", "engine": "ge90_115b", "at_m": [7.955, 9.75, -1.88]}, {"name": "motor_sag", "engine": "ge90_115b", "at_m": [7.955, -9.75, -1.88]}],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [6.16, 38.88, 0.6], "capacity_kg": 145538}],
   "surfaces": [
     {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 30, "lag_s": 0.05, "pitch_deg": -25},
@@ -22,7 +22,7 @@
     "type": "g_command",
     "g_command": {
       "g": [-1, 2.5],
-      "alpha_deg": [-8, 15.4],
+      "alpha_deg": [-8, 15.6],
       "g_lag_s": 0.6,
       "roll_rate_max_deg_s": 15,
       "roll_helix_max": 0.07,
@@ -46,11 +46,11 @@
   },
   "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [34.519, 0.55, 1], "entry_m": [33.52, 2.2], "entry_s": 30},
-    {"name": "yardimci", "at_m": [34.519, -0.55, 1], "entry_m": [33.52, 2.2], "entry_s": 30, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [31.315, 0.55, 1], "entry_m": [30.32, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [31.315, -0.55, 1], "entry_m": [30.32, 2.2], "entry_s": 30, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [33.74, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [30.484, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [13.295, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [11.079, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0.739, 0, -0.3], "max_mass_kg": 65000, "accepts": ["cargo"]}

@@ -1,0 +1,63 @@
+{
+  "name": "Konya",
+  "origin": {
+    "latitude": 37.979,
+    "longitude": 32.5619
+  },
+  "half_size_m": 32000,
+  "time_zone_h": 3,
+  "bounds": {
+    "south": 37.690136,
+    "west": 32.196242,
+    "north": 38.267291,
+    "east": 32.927558
+  },
+  "tiles": {
+    "min_zoom": 6,
+    "max_zoom": 12
+  },
+  "airports": [
+    {
+      "id": "LTAN",
+      "name": "Konya Airport",
+      "latitude": 37.979,
+      "longitude": 32.561901,
+      "runways": [
+        {
+          "ends": [
+            {
+              "name": "01L",
+              "latitude": 37.965115,
+              "longitude": 32.554142,
+              "height": 1025.8
+            },
+            {
+              "name": "19R",
+              "latitude": 37.994015,
+              "longitude": 32.565109,
+              "height": 1033.5
+            }
+          ],
+          "width_m": 45.1
+        },
+        {
+          "ends": [
+            {
+              "name": "01R",
+              "latitude": 37.9646,
+              "longitude": 32.556301,
+              "height": 1021.6
+            },
+            {
+              "name": "19L",
+              "latitude": 37.993401,
+              "longitude": 32.567402,
+              "height": 1030.6
+            }
+          ],
+          "width_m": 45.1
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@
   "aero": "u28a",
   "gear": "u28a",
   "max_takeoff_kg": 4740,
-  "propeller_engines": [{"name": "motor", "engine": "pt6a_67p", "propeller": "u28a", "at_m": [7.314, 0, 0.127]}],
+  "propeller_engines": [{"name": "motor", "engine": "pt6a_67p", "propeller": "u28a", "at_m": [5.115, 0, 0.112]}],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [1.38, 9.77, 0.6], "capacity_kg": 1226}],
   "surfaces": [
     {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 60, "lag_s": 0.05, "pitch_deg": -25},
@@ -20,11 +20,11 @@
   "control_law": {"type": "direct", "feel_q_pa": 4000},
   "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [4.154, 0.32, -0.2], "entry_m": [3.15, 2.2], "entry_s": 30},
-    {"name": "yardimci", "at_m": [4.154, -0.32, -0.2], "entry_m": [3.15, 2.2], "entry_s": 30, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [1.975, 0.32, -0.2], "entry_m": [0.98, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [1.975, -0.32, -0.2], "entry_m": [0.98, 2.2], "entry_s": 30, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [6.95, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [4.771, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [2.592, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [2.16, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]}
   ],

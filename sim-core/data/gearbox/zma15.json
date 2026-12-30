@@ -1,0 +1,21 @@
+{
+  "id": "zma15",
+  "display_name": "ZMA-15: 4 ileri otomatik",
+  "note": "tools/veri/kutuphane üretir. Oranlar yayımlanan azami hızdan ve geometrik diziden.",
+  "forward_ratios": [3.44, 2.115, 1.301, 0.8],
+  "reverse_ratio": 3.268,
+  "efficiency": 0.9,
+  "inertia_kgm2": 0.2,
+  "shift_time_s": 0.35,
+  "shift_hold_s": 0.8,
+  "upshift_rpm": [1736, 2604],
+  "downshift_rpm": [854, 1361],
+  "converter_table": [[0, 2, 0.0301124], [0.3, 1.65, 0.0307147], [0.6, 1.3, 0.0295102], [0.8, 1.08, 0.0240899], [0.87, 1, 0.0186697], [0.95, 1, 0.00933484], [1, 1, 0]],
+  "lockup": {"min_gear": 2, "speed_ratio": 0.88, "time_s": 0.2, "min_rpm": 1050},
+  "park_torque_nm": 6874,
+  "sources": {
+    "forward_ratios": {"status": "estimated", "source": "Kaynaksız: azami hız ve kalkış çekişinden"},
+    "reverse_ratio": {"status": "estimated", "source": "Birinci vitese göre"},
+    "converter_table": {"status": "estimated", "source": "Motoru azami devrin %60'ında tutacak büyüklükte"}
+  }
+}

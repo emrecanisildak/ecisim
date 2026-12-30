@@ -10,10 +10,10 @@
   "gear": "a380",
   "max_takeoff_kg": 575000,
   "engines": [
-    {"name": "motor_1", "engine": "trent970", "at_m": [-3.987, 25.653, -2.174]},
-    {"name": "motor_2", "engine": "trent970", "at_m": [3.009, 14.938, -3.293]},
-    {"name": "motor_3", "engine": "trent970", "at_m": [3.009, -14.938, -3.293]},
-    {"name": "motor_4", "engine": "trent970", "at_m": [-3.987, -25.653, -2.174]}
+    {"name": "motor_1", "engine": "trent970", "at_m": [2.058, 25.7, -1.95]},
+    {"name": "motor_2", "engine": "trent970", "at_m": [9.768, 14.8, -3.1]},
+    {"name": "motor_3", "engine": "trent970", "at_m": [9.768, -14.8, -3.1]},
+    {"name": "motor_4", "engine": "trent970", "at_m": [2.058, -25.7, -1.95]}
   ],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [9.81, 47.85, 0.6], "capacity_kg": 253983}],
   "surfaces": [
@@ -27,7 +27,7 @@
     "type": "g_command",
     "g_command": {
       "g": [-1, 2.5],
-      "alpha_deg": [-8, 15.6],
+      "alpha_deg": [-8, 15.7],
       "g_lag_s": 0.6,
       "roll_rate_max_deg_s": 15,
       "roll_helix_max": 0.07,
@@ -51,11 +51,11 @@
   },
   "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [32.227, 0.55, 1], "entry_m": [31.23, 2.2], "entry_s": 30},
-    {"name": "yardimci", "at_m": [32.227, -0.55, 1], "entry_m": [31.23, 2.2], "entry_s": 30, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [28.798, 0.55, 1], "entry_m": [27.8, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [28.798, -0.55, 1], "entry_m": [27.8, 2.2], "entry_s": 30, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [31.818, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [28.735, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [13.09, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [10.908, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0.727, 0, -0.3], "max_mass_kg": 84000, "accepts": ["cargo"]}

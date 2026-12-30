@@ -9,8 +9,10 @@ Engine olarak unreal kullanacağımız bir simülatör altyapısı geliştirmek.
 
 2) Model Editör gibi bir arayüzü olsun Yeni entity eklemesi parametreleri değişmesi kolay olsun her şeyi kullanıcıya sunmamıza gerek yok. 
 		
-2) Pilot bir bölgeyle başlansın. C:\Users\ecies\Documents\ecies_sim\ai_sim her şey kullanılabilir daha iyi ne varsa alabilirsin örnek Konya. 
+2) Pilot bir bölgeyle başlansın. C:\Users\ecies\Documents\ecies_sim\ai_sim her şey kullanılabilir daha iyi ne varsa alabilirsin örnek Konya.
+	* Dünya ve arazi çizimi için Cesium kütüphanesi (Cesium for Unreal, 3D Tiles) kullanılacak.
 3) HLA ve DIS haberleşme altyapısına uygun olsun DIS ile başlayabiliriz.
 4) Image Generatorlar görüntü üretimini üstlensin.CIGI ile haberleşsin. 
 5) Genişletilebilir bir mimari olsun. Her şeyi değiştirebilirsin kendi model üretim asset store ekleyip, düzeltmeler yapabilirsin. Efektlerin ve entitylerin 3D modellerin gerçekçi olması çok önemli.
 6) Bütün readme ve design dosyalarını sildim şimdilik bir şeye bağımlı kalmanı istemiyorum senin yaratıcılığın önemli seni sınırlamak istemiyorum. Sende olabildiğince readme dosyaları ile kendini sınırlama.
+7) Aerodinamik ile ilgili bir kelime kullanılmasın.

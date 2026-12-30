@@ -10,8 +10,8 @@
   "gear": "atr72_600",
   "max_takeoff_kg": 23000,
   "propeller_engines": [
-    {"name": "motor_sol", "engine": "pw127m", "propeller": "atr72_600", "at_m": [2.097, 4.05, 0.92]},
-    {"name": "motor_sag", "engine": "pw127m", "propeller": "atr72_600", "at_m": [2.097, -4.05, 0.92]}
+    {"name": "motor_sol", "engine": "pw127m", "propeller": "atr72_600", "at_m": [2.472, 4.05, 0.38]},
+    {"name": "motor_sag", "engine": "pw127m", "propeller": "atr72_600", "at_m": [2.472, -4.05, 0.38]}
   ],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [1.88, 16.23, 0.6], "capacity_kg": 5000}],
   "surfaces": [
@@ -24,11 +24,11 @@
   "control_law": {"type": "direct", "feel_q_pa": 3500},
   "resources": [{"name": "electrical", "supply": 40000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [9.844, 0.45, -0.4], "entry_m": [8.84, 2.2], "entry_s": 30},
-    {"name": "yardimci", "at_m": [9.844, -0.45, -0.4], "entry_m": [8.84, 2.2], "entry_s": 30, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [9.672, 0.45, -0.4], "entry_m": [8.67, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [9.672, -0.45, -0.4], "entry_m": [8.67, 2.2], "entry_s": 30, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [10.416, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [10.042, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [4.891, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [4.075, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0.272, 0, -0.3], "max_mass_kg": 7550, "accepts": ["cargo"]}

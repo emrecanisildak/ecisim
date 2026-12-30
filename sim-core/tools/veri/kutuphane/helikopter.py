@@ -98,7 +98,7 @@ def write(data, t):
     else:
         front = t["gunner"]
         body["seats"] = [{"name": "pilot", "at_m": at([x, 0, z]), "entry_m": [round(x - x0, 2), -1.5], "entry_s": 15}, {"name": "nisanci", "at_m": at(front), "entry_m": [round(front[0] - x0, 2), 1.5], "entry_s": 15, "crew": True, "controls": []}]
-    nose = box[1][0] if not t.get("second") else t["nose_x"]
+    nose = t.get("nose_x", box[1][0])  # palın burnu aştığı modellerde burnun yeri ayrıca verilir
     body["mounts"] = [{"name": "burun_alti", "at_m": at(heads.get("Turret", [nose - 0.6, 0, z0 - 0.6])), "max_mass_kg": 150, "accepts": ["camera", "turret"]},
                       {"name": "govde_ici_1", "at_m": at([x0 - 0.12 * length, 0, z0]), "max_mass_kg": 60, "accepts": ["avionics"]}]
     if t.get("cargo"):
@@ -140,7 +140,14 @@ def write(data, t):
         note = "Kızak dört noktayla temsil edilir."
     names = {"MainWheel_L": "ana_sol", "MainWheel_R": "ana_sag", "TailWheel": "kuyruk", "NoseWheel": "burun", "AftWheel_L": "arka_sol", "AftWheel_R": "arka_sag", "NoseWheel_L": "burun_sol", "NoseWheel_R": "burun_sag"}
     load, sink = t["mass"] * G / len(points), 0.08
-    skids = [{"name": names.get(n, n), "at_m": [round(x - x0, 3), round(y, 3), round(-z0 - sink, 3)], "spring_n_per_m": load / sink, "damping_ns_per_m": 0.9 * math.sqrt(load / G * load / sink), "friction": 0.6} for n, x, y in points]
+    loads = [load] * len(points)
+    if t.get("balance"):  # ana tekerlek ağırlık merkezine yakınsa yükün çoğunu o taşır; yaylar her tekeri aynı kadar çökertir
+        middle = x0 + t.get("cg_x", 0.05)
+        ahead, behind = [p for p in points if p[1] > middle], [p for p in points if p[1] <= middle]
+        front, back = sum(p[1] for p in ahead) / len(ahead), sum(p[1] for p in behind) / len(behind)
+        share = (middle - back) / (front - back)
+        loads = [t["mass"] * G * (share / len(ahead) if p in ahead else (1 - share) / len(behind)) for p in points]
+    skids = [{"name": names.get(n, n), "at_m": [round(x - x0, 3), round(y, 3), round(-z0 - sink, 3)], "spring_n_per_m": w / sink, "damping_ns_per_m": 0.9 * math.sqrt(w / G * w / sink), "friction": 0.6} for (n, x, y), w in zip(points, loads)]
     structure = [{"name": "burun", "at_m": at([nose - 0.3, 0, max(z0 - 0.5, 0.55)])}, {"name": "karin", "at_m": at([x0 - 0.05 * length, 0, t.get("belly", 0.4)])},
                  {"name": "kuyruk", "at_m": [round(tail_x, 2), 0, round((t["tail"]["at"][2] - t["tail"]["radius"]) if not t.get("second") else (0.9 - z0), 2)]}]
     save(data, "gear", {"id": t["id"], "display_name": t["title"] + " iniş takımı", "note": note + " tools/veri/kutuphane üretir, elle değiştirilmez.", "retractable": False, "skids": skids, "structure": structure,

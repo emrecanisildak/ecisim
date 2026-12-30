@@ -1,0 +1,20 @@
+{
+  "id": "pd170_ikiz",
+  "display_name": "TEI-PD170, 170 hp",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 126769], [1500, 126769], [3000, 126769], [4500, 126769], [6000, 126769], [7500, 109723], [9000, 94400], [10500, 80689], [12000, 66867]],
+  "rated_rpm": 1650,
+  "idle_rpm": 825,
+  "fuel_kg_per_kwh": 0.23,
+  "idle_fuel_kg_s": 0.00064793,
+  "lag_s": 0.6,
+  "start_s": 6,
+  "friction_torque_nm": 14.6734,
+  "sources": {
+    "power_table": {"status": "estimated", "source": "Deniz seviyesi gücü: TUSAŞ Aksungur broşürü: 2 × PD170, 170 hp. İrtifayla azalması 6000 m'ye kadar sabit, sonra yoğunluk^0,85"},
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

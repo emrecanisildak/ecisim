@@ -1,0 +1,20 @@
+{
+  "id": "ai450t",
+  "display_name": "AI-450T, 450 hp",
+  "note": "tools/veri/kutuphane üretir, elle değiştirilmez.",
+  "power_table": [[0, 335565], [1500, 335565], [3000, 335565], [4500, 335565], [6000, 305714], [7500, 264606], [9000, 227654], [10500, 194589], [12000, 161256]],
+  "rated_rpm": 2000,
+  "idle_rpm": 1000,
+  "fuel_kg_per_kwh": 0.33,
+  "idle_fuel_kg_s": 0.00246081,
+  "lag_s": 0.8,
+  "start_s": 6,
+  "friction_torque_nm": 32.0441,
+  "sources": {
+    "power_table": {"status": "estimated", "source": "Deniz seviyesi gücü: 450 hp sınıfı; kaynakla doğrulanmadı. İrtifayla azalması 5000 m'ye kadar sabit, sonra yoğunluk^0,85"},
+    "rated_rpm": {"status": "estimated", "source": "Pervane milinde; motor ailesinin alışılmış pervane devri"},
+    "fuel_kg_per_kwh": {"status": "estimated", "source": "Motor sınıfının alışılmış özgül tüketimi"},
+    "idle_fuel_kg_s": {"status": "estimated", "source": "Kaynaksız"},
+    "friction_torque_nm": {"status": "estimated", "source": "Kaynaksız"}
+  }
+}

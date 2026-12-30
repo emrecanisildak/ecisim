@@ -48,23 +48,35 @@ void World::SetTerrain(std::shared_ptr<const ITerrain> terrain) {
     if (!terrain) throw std::invalid_argument("Zemin boş olamaz");
     terrain_ = std::move(terrain);
     environment_.terrain = terrain_.get();
+    RefreshAround();
 }
 
 void World::SetObstacles(std::shared_ptr<const IObstacles> obstacles) {
     obstacles_ = std::move(obstacles);
     environment_.obstacles = obstacles_.get();
+    RefreshAround();
 }
 
 void World::SetLadders(std::vector<Ladder> ladders) {
     ladders_ = std::move(ladders);
     environment_.ladders = &ladders_;
+    RefreshAround();
 }
 
 EntityId World::Spawn(const std::string& definition, const std::string& fit, const StartState& start) {
     const DefinitionPtr type = library_->Entity(definition);
+    const Fit resolved = library_->ResolveFit(*type, fit);
     const EntityId id = next_id_++;
-    auto entity = std::make_unique<Entity>(id, type, library_, library_->ResolveFit(*type, fit), start, environment_);
-    order_.push_back(entity.get());
+    Environment& around = around_[id];  // modeller adresini saklayabilir: varlıktan önce yerleşir
+    SetAround(around, start.position);
+    std::unique_ptr<Entity> entity;
+    try {
+        entity = std::make_unique<Entity>(id, type, library_, resolved, start, around);
+    } catch (...) {
+        around_.erase(id);
+        throw;
+    }
+    order_.push_back({entity.get(), &around});
     entities_[id] = std::move(entity);
     return id;
 }
@@ -77,8 +89,9 @@ void World::Remove(EntityId id) {
         PutOut(id, "");
         seats_.erase(it);
     }
-    std::erase(order_, &Get(id));
+    std::erase_if(order_, [entity = &Get(id)](const Slot& slot) { return slot.entity == entity; });
     entities_.erase(id);
+    around_.erase(id);
 }
 
 Entity& World::Get(EntityId id) {
@@ -93,14 +106,33 @@ std::vector<EntityId> World::Ids() const {
     return ids;
 }
 
+void World::SetAround(Environment& around, const Vec3& position) const {
+    around = environment_;
+    if (!weather_) return;
+    const WeatherSample here = weather_->At(position, Time());
+    around.wind = here.wind;
+    around.air_density = kSeaLevelDensity * here.pressure_ratio;
+    around.temperature_offset = here.temperature_offset;
+    around.icing = here.icing;
+    around.ground_friction = here.GroundFriction();
+}
+
+void World::RefreshAround() {
+    for (const Slot& slot : order_) SetAround(*slot.around, slot.entity->GetState().position);
+}
+
 void World::Step() {
+    const auto step = [this](const Slot& slot) {
+        SetAround(*slot.around, slot.entity->GetState().position);
+        slot.entity->Step(*slot.around, kStep);
+    };
     if (workers_ && order_.size() > kChunk)
-        workers_->Run((order_.size() + kChunk - 1) / kChunk, [this](std::size_t part) {
+        workers_->Run((order_.size() + kChunk - 1) / kChunk, [&](std::size_t part) {
             const std::size_t end = std::min(order_.size(), (part + 1) * kChunk);
-            for (std::size_t i = part * kChunk; i < end; ++i) order_[i]->Step(environment_, kStep);
+            for (std::size_t i = part * kChunk; i < end; ++i) step(order_[i]);
         });
     else
-        for (Entity* entity : order_) entity->Step(environment_, kStep);
+        for (const Slot& slot : order_) step(slot);
     UpdateSeats();
     ++step_;
 }

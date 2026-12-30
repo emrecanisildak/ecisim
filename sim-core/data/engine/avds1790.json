@@ -1,0 +1,16 @@
+{
+  "id": "avds1790",
+  "display_name": "AVDS-1790-2, 750 hp",
+  "note": "tools/veri/kutuphane üretir. Azami güç dışında eğri tahmindir.",
+  "torque_table": [[630, 1557], [912, 2224], [1200, 2669], [1440, 2758], [1680, 2669], [2040, 2491], [2400, 2224], [2544, 1335], [2688, 0]],
+  "friction_table": [[0, 67], [1200, 111], [2640, 245]],
+  "inertia_kgm2": 5.18,
+  "idle_rpm": 700,
+  "max_rpm": 2640,
+  "response_s": 0.4,
+  "sources": {
+    "torque_table": {"status": "estimated", "source": "Azami güç 559 kW: Wikipedia, M60 tank; devri ve eğrinin biçimi tahmin"},
+    "friction_table": {"status": "estimated", "source": "Torkun oranı"},
+    "inertia_kgm2": {"status": "estimated", "source": "Güçle ölçeklendi"}
+  }
+}

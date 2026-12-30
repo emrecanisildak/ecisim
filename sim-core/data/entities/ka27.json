@@ -8,7 +8,7 @@
   "inertia_kgm2": [7511.56, 25418.3, 24269.6],
   "gear": "ka27",
   "main_rotor": {
-    "at_m": [0, 0, 3.61],
+    "at_m": [0, 0, 3.41],
     "blades": 3,
     "radius_m": 7.9,
     "chord_m": 0.48,
@@ -27,10 +27,10 @@
     "drag_factor": 1,
     "ground_effect": 0.0379
   },
-  "second_rotor": {"at_m": [0, 0, 2.33], "wash_from_main": 0.85, "wash_to_main": 0.25, "pitch_collective": 0, "pitch_cyclic": 1, "pedal_collective": -1},
+  "second_rotor": {"at_m": [0, 0, 2.01], "wash_from_main": 0.85, "wash_to_main": 0.25, "pitch_collective": 0, "pitch_cyclic": 1, "pedal_collective": -1},
   "body": {
-    "at_m": [0, 0, 0.73],
-    "drag_m2": 4.74376,
+    "at_m": [0, 0, 0.68],
+    "drag_m2": 4.77673,
     "drag_alpha2_m2": 7.36464,
     "drag_beta2_m2": 10.8846,
     "drag_top_m2": 9.89556,
@@ -46,14 +46,14 @@
     {
       "name": "yatay_kuyruk",
       "axis": "horizontal",
-      "at_m": [-5.3, 0, 0.1],
+      "at_m": [-6.2, 0, 0.4],
       "area_m2": 2,
       "aspect_ratio": 4,
       "incidence_deg": -2,
       "pressure_ratio": 0.85,
       "wash_table": [[0, 0], [60, 0.6], [80, 0.9], [90, 0.9]]
     },
-    {"name": "dikey_kuyruklar", "axis": "vertical", "at_m": [-5.3, 0, 0.5], "area_m2": 5, "aspect_ratio": 1.4, "incidence_deg": 0, "pressure_ratio": 0.85}
+    {"name": "dikey_kuyruklar", "axis": "vertical", "at_m": [-6.2, 0, 0.5], "area_m2": 5, "aspect_ratio": 1.4, "incidence_deg": 0, "pressure_ratio": 0.85}
   ],
   "controls": {"collective_deg": [5, 21.5], "cyclic_forward_deg": [-11, 14], "cyclic_right_deg": [-8, 8], "tail_deg": [-4, 4]},
   "engines": [{"name": "motor_1", "engine": "tv3_117v"}, {"name": "motor_2", "engine": "tv3_117v"}],
@@ -61,18 +61,18 @@
   "tanks": [{"name": "govde", "at_m": [0, 0, -0.2], "size_m": [1.356, 1.75, 0.7], "capacity_kg": 2450}],
   "sas": {
     "authority": 0.2,
-    "pitch": {"feedforward": [0, 0.127045, 0], "feedback": [-0.282322, -0.423483, 0], "lags_s": [4, 0.05]},
-    "roll": {"feedforward": [0, 0.0389346, 0], "feedback": [0.113559, 0.129782, 0], "lags_s": [4, 0.05]},
+    "pitch": {"feedforward": [0, 0.131831, 0], "feedback": [-0.292959, -0.439438, 0], "lags_s": [4, 0.05]},
+    "roll": {"feedforward": [0, 0.0404014, 0], "feedback": [0.117838, 0.134671, 0], "lags_s": [4, 0.05]},
     "yaw": {"feedforward": [0, 0.0824915, 0], "feedback": [0.152762, 0.274972, 0], "lags_s": [4, 0.05]}
   },
   "limits": {"speed_m_s": 84, "rotor_rpm": [245, 291], "max_mass_kg": 12000, "cg_x_m": [-0.35, 0.45], "cg_y_m": 0.15},
   "resources": [{"name": "electrical", "supply": 20000, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [3.1, -0.55, -0.25], "entry_m": [3.1, -1.7], "entry_s": 15},
-    {"name": "yardimci", "at_m": [3.1, 0.55, -0.25], "entry_m": [3.1, 1.7], "entry_s": 15, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [2.49, -0.394, -0.47], "entry_m": [2.49, -1.7], "entry_s": 15},
+    {"name": "yardimci", "at_m": [2.49, 0.394, -0.47], "entry_m": [2.49, 1.7], "entry_s": 15, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun_alti", "at_m": [4.12, 0, -0.77], "max_mass_kg": 150, "accepts": ["camera", "turret"]},
+    {"name": "burun_alti", "at_m": [3.86, 0, -1.05], "max_mass_kg": 150, "accepts": ["camera", "turret"]},
     {"name": "govde_ici_1", "at_m": [-1.356, 0, 0], "max_mass_kg": 60, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0, 0, -0.4], "max_mass_kg": 4000, "accepts": ["cargo"]}
   ],

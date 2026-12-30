@@ -9,7 +9,7 @@
   "aero": "cessna172",
   "gear": "cessna172",
   "max_takeoff_kg": 1111.3,
-  "propeller_engines": [{"name": "motor", "engine": "io360_l2a", "propeller": "cessna172", "at_m": [2.86, 0, -0.161]}],
+  "propeller_engines": [{"name": "motor", "engine": "io360_l2a", "propeller": "cessna172", "at_m": [2.227, 0, -0.03]}],
   "tanks": [{"name": "kanat", "at_m": [0, 0, 0], "size_m": [1.19, 6.6, 0.6], "capacity_kg": 152.628}],
   "surfaces": [
     {"name": "elevator", "limit_deg": [-25, 25], "rate_deg_s": 90, "lag_s": 0.05, "pitch_deg": -25},
@@ -20,11 +20,11 @@
   "control_law": {"type": "direct", "feel_q_pa": 1500},
   "resources": [{"name": "electrical", "supply": 1500, "policy": "kapat"}],
   "seats": [
-    {"name": "pilot", "at_m": [0.75, 0.27, -0.25], "entry_m": [-0.25, 2.2], "entry_s": 30},
-    {"name": "yardimci", "at_m": [0.75, -0.27, -0.25], "entry_m": [-0.25, 2.2], "entry_s": 30, "crew": true, "controls": []}
+    {"name": "pilot", "at_m": [0.122, 0.27, -0.25], "entry_m": [-0.88, 2.2], "entry_s": 30},
+    {"name": "yardimci", "at_m": [0.122, -0.27, -0.25], "entry_m": [-0.88, 2.2], "entry_s": 30, "crew": true, "controls": []}
   ],
   "mounts": [
-    {"name": "burun", "at_m": [2.783, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
+    {"name": "burun", "at_m": [1.975, 0, 0], "max_mass_kg": 300, "accepts": ["radar"]},
     {"name": "govde_ici_1", "at_m": [1.491, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "govde_ici_2", "at_m": [1.242, 0, 0.1], "max_mass_kg": 80, "accepts": ["avionics"]},
     {"name": "kabin", "at_m": [0.083, 0, -0.3], "max_mass_kg": 250, "accepts": ["cargo"]}
